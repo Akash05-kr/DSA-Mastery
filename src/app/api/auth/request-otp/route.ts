@@ -120,6 +120,7 @@ export async function POST(req: NextRequest) {
   );
 
   let delivery: "sms" | "webhook" | "demo" = "demo";
+  let notice: string | undefined;
   try {
     if (await sendViaTwilio(normalizedPhone, otp)) {
       delivery = "sms";
@@ -135,13 +136,21 @@ export async function POST(req: NextRequest) {
       );
     }
   } catch (err) {
-    return NextResponse.json(
-      {
-        error:
-          err instanceof Error ? err.message : "Failed to deliver OTP SMS.",
-      },
-      { status: 502 }
-    );
+    const msg =
+      err instanceof Error ? err.message : "Failed to deliver OTP SMS.";
+    const isTwilioTrialBlock =
+      msg.includes("21608") || /trial|unverified/i.test(msg);
+
+    if (isTwilioTrialBlock && process.env.OTP_DEMO_DISABLED !== "true") {
+      delivery = "demo";
+      notice =
+        "Twilio trial account cannot SMS unverified numbers yet — using instant verification code.";
+    } else {
+      return NextResponse.json(
+        { error: msg },
+        { status: 502 }
+      );
+    }
   }
 
   const response = NextResponse.json({
@@ -149,6 +158,7 @@ export async function POST(req: NextRequest) {
     delivery,
     maskedPhone,
     expiresInSec: OTP_TTL_SEC,
+    ...(notice ? { notice } : {}),
     ...(delivery === "demo" ? { demoOtp: otp } : {}),
   });
 
