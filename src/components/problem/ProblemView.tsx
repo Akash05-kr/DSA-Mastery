@@ -96,6 +96,8 @@ export function ProblemView({
   const recordStudyVisit = useProgressStore((s) => s.recordStudyVisit);
   const distractionFree = useProgressStore((s) => s.distractionFree);
   const setDistractionFree = useProgressStore((s) => s.setDistractionFree);
+  const requireAuth = useProgressStore((s) => s.requireAuth);
+  const user = useProgressStore((s) => s.user);
 
   useEffect(() => {
     setMounted(true);
@@ -175,11 +177,15 @@ export function ProblemView({
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={status}
-              onChange={(e) =>
-                setProblemStatus(problem.id, e.target.value as LearningStatus)
-              }
+              onChange={(e) => {
+                const nextStatus = e.target.value as LearningStatus;
+                requireAuth(
+                  "Verify your Name, Phone Number & OTP once to save your solved progress.",
+                  () => setProblemStatus(problem.id, nextStatus)
+                );
+              }}
               aria-label="Learning status"
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)]"
+              className="rounded-[1px] border border-[var(--border-strong)] bg-[var(--bg-secondary)] px-2.5 py-1.5 font-mono text-xs font-medium text-[var(--text-primary)]"
             >
               <option value="not-started">Not Started</option>
               <option value="learning">Learning</option>
@@ -189,11 +195,16 @@ export function ProblemView({
             </select>
 
             <button
-              onClick={() => toggleBookmark(problem.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              onClick={() =>
+                requireAuth(
+                  "Sign in with Name, Phone & OTP to save bookmarks to your profile.",
+                  () => toggleBookmark(problem.id)
+                )
+              }
+              className={`inline-flex items-center gap-1.5 rounded-[1px] border px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider font-medium transition-colors ${
                 isBookmarked
                   ? "border-[var(--better-border)] bg-[var(--better-bg)] text-[var(--better-fg)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  : "border-[var(--border-strong)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
               title="Bookmark problem"
             >
@@ -204,11 +215,16 @@ export function ProblemView({
             </button>
 
             <button
-              onClick={() => toggleRevisionFlag(problem.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              onClick={() =>
+                requireAuth(
+                  "Sign in with Name, Phone & OTP to add problems to your revision queue.",
+                  () => toggleRevisionFlag(problem.id)
+                )
+              }
+              className={`inline-flex items-center gap-1.5 rounded-[1px] border px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider font-medium transition-colors ${
                 isRevision
                   ? "border-[var(--brute-border)] bg-[var(--brute-bg)] text-[var(--brute-fg)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  : "border-[var(--border-strong)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
               title="Mark for revision queue"
             >
@@ -888,7 +904,12 @@ export function ProblemView({
               {([1, 2, 3, 4, 5] as const).map((lvl) => (
                 <button
                   key={lvl}
-                  onClick={() => setConfidence(problem.id, lvl)}
+                  onClick={() =>
+                    requireAuth(
+                      "Sign in with Name, Phone & OTP to save confidence ratings.",
+                      () => setConfidence(problem.id, lvl)
+                    )
+                  }
                   className={`h-6 w-6 rounded-[1px] font-mono text-xs border ${
                     confidence === lvl
                       ? "bg-[var(--accent)] text-white border-[var(--accent)]"
@@ -902,13 +923,31 @@ export function ProblemView({
           </div>
 
           {(showNotes || notes.length > 0) && (
-            <textarea
-              value={notes}
-              onChange={(e) => setProblemNotes(problem.id, e.target.value)}
-              placeholder="Write your own intuition notes, pitfalls, or interview reminders here (saved locally)..."
-              rows={4}
-              className="w-full rounded-[1px] border border-[var(--border-strong)] bg-[var(--bg-primary)] p-3 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
-            />
+            <div className="space-y-2">
+              <textarea
+                value={notes}
+                onChange={(e) => setProblemNotes(problem.id, e.target.value)}
+                placeholder="Write your own intuition notes, pitfalls, or interview reminders here..."
+                rows={4}
+                className="w-full rounded-[1px] border border-[var(--border-strong)] bg-[var(--bg-primary)] p-3 text-xs text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              />
+              {!user && (
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                  <span>Notes stay in this browser until you sign in to sync.</span>
+                  <button
+                    onClick={() =>
+                      requireAuth(
+                        "Sign in with Name, Phone & OTP to save your personal notes to the server.",
+                        () => setProblemNotes(problem.id, notes)
+                      )
+                    }
+                    className="ananta-btn-outline py-1 px-2.5 text-[10px]"
+                  >
+                    Save to Account
+                  </button>
+                </div>
+              )}
+            </div>
           )}
         </section>
 

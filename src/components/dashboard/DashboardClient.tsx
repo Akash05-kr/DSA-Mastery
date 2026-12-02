@@ -45,6 +45,20 @@ export function DashboardClient({
   const activity = useProgressStore((s) => s.activity);
   const activeDates = useProgressStore((s) => s.activeDates);
   const lastStudiedId = useProgressStore((s) => s.lastStudiedProblemId);
+  const user = useProgressStore((s) => s.user);
+  const targetTrack = useProgressStore((s) => s.targetTrack);
+  const dailyGoal = useProgressStore((s) => s.dailyGoal);
+  const submissions = useProgressStore((s) => s.submissions);
+  const openAuthModal = useProgressStore((s) => s.openAuthModal);
+
+  const timeGreeting = useMemo(() => {
+    const h = new Date().getHours();
+    if (h < 12) return "morning";
+    if (h < 17) return "afternoon";
+    return "evening";
+  }, []);
+
+  const firstName = mounted && user ? user.name.split(/\s+/)[0] : null;
 
   useEffect(() => {
     setMounted(true);
@@ -231,24 +245,49 @@ export function DashboardClient({
       <section className="space-y-5 border-b border-[var(--border-strong)] pb-7">
         <EyebrowRule
           index="A2Z"
-          label="C++17 Interview Preparation Broadsheet"
-          rightText={`${coverageSummary.totalSourceEntries} ENTRIES · 17 CHAPTERS`}
+          label={
+            firstName
+              ? `${user!.name}'s Personal Prep Workspace`
+              : "C++17 Interview Preparation Broadsheet"
+          }
+          rightText={
+            firstName
+              ? `${targetTrack.toUpperCase()} · GOAL ${dailyGoal}/DAY`
+              : `${coverageSummary.totalSourceEntries} ENTRIES · 17 CHAPTERS`
+          }
         />
 
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
               <TiltedStrip tone="saffron">432 / 432 Verified</TiltedStrip>
-              <TiltedStrip tone="navy">Local-First + g++ 16.2</TiltedStrip>
+              <TiltedStrip tone="navy">
+                {firstName
+                  ? `${submissions.length} Saved Runs`
+                  : "Public · Save via OTP"}
+              </TiltedStrip>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold uppercase tracking-[-0.03em] leading-[0.9] text-[var(--text-primary)]">
-              LEARNING{" "}
-              <em className="font-serif italic font-normal normal-case tracking-normal text-[var(--saffron-text)]">
-                and mastery log.
-              </em>
+              {firstName ? (
+                <>
+                  WELCOME BACK,{" "}
+                  <em className="font-serif italic font-normal normal-case tracking-normal text-[var(--saffron-text)]">
+                    {firstName}.
+                  </em>
+                </>
+              ) : (
+                <>
+                  LEARNING{" "}
+                  <em className="font-serif italic font-normal normal-case tracking-normal text-[var(--saffron-text)]">
+                    and mastery log.
+                  </em>
+                </>
+              )}
             </h1>
             <p className="text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-              Every problem across the Striver A2Z handbook backed by verified C++17 code, interactive dry-run traces, spaced repetition, and an optional AI Socratic coach.
+              {firstName
+                ? `Good ${timeGreeting}, ${firstName} — you have ${stats.solved} solved entries on a ${stats.streak}d streak toward your ${dailyGoal}/day target. All progress & C++ submissions are synced.`
+                : "Open for everyone to read and learn — 432 Striver A2Z problems backed by verified C++17 code, interactive dry runs, and an AI Socratic coach. Verify once with Name + Phone OTP before submitting to save your progress."}
             </p>
           </div>
 
@@ -265,6 +304,19 @@ export function DashboardClient({
                 </span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
+            )}
+            {!firstName && mounted && (
+              <button
+                onClick={() =>
+                  openAuthModal(
+                    "Personalize your DSA Mastery dashboard and save your progress with Name, Phone & OTP."
+                  )
+                }
+                className="ananta-btn-outline px-4 py-3"
+              >
+                <span>Personalize / Sign In</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
             )}
             <Link href="/sheet" className="ananta-btn-outline px-4 py-3">
               <span>Complete DSA Sheet</span>

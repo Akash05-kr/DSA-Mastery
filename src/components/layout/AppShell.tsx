@@ -14,6 +14,8 @@ import {
   Flame,
   LayoutDashboard,
   Layers,
+  LogIn,
+  LogOut,
   Menu,
   Moon,
   PanelLeftClose,
@@ -25,11 +27,13 @@ import {
   ShieldCheck,
   Sun,
   Terminal,
+  User,
   X,
 } from "lucide-react";
 import type { InventoryEntry, TopicMeta } from "@/types/dsa";
 import { useProgressStore } from "@/store/progressStore";
 import { GlobalSearchModal } from "./GlobalSearchModal";
+import { AuthModal } from "@/components/auth/AuthModal";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -42,6 +46,7 @@ export function AppShell({ children, topics, inventory }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>({});
   const [mounted, setMounted] = useState(false);
 
@@ -49,10 +54,18 @@ export function AppShell({ children, topics, inventory }: AppShellProps) {
   const toggleTheme = useProgressStore((s) => s.toggleTheme);
   const problemsProgress = useProgressStore((s) => s.problems);
   const distractionFree = useProgressStore((s) => s.distractionFree);
+  const user = useProgressStore((s) => s.user);
+  const syncStatus = useProgressStore((s) => s.syncStatus);
+  const targetTrack = useProgressStore((s) => s.targetTrack);
+  const dailyGoal = useProgressStore((s) => s.dailyGoal);
+  const fetchSession = useProgressStore((s) => s.fetchSession);
+  const openAuthModal = useProgressStore((s) => s.openAuthModal);
+  const signOut = useProgressStore((s) => s.signOut);
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    fetchSession();
+  }, [fetchSession]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -357,6 +370,81 @@ export function AppShell({ children, topics, inventory }: AppShellProps) {
             >
               Practice
             </Link>
+
+            {mounted && user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setUserMenuOpen((o) => !o)}
+                  className="inline-flex items-center gap-1.5 border border-[var(--border-strong)] bg-[var(--bg-secondary)] px-2.5 py-1 text-xs hover:border-[var(--accent)] rounded-[1px]"
+                  title={`${user.name} (${user.maskedPhone})`}
+                >
+                  <span className="h-5 w-5 inline-flex items-center justify-center bg-[#13204a] text-[#f7f0e3] font-mono text-[10px] font-bold">
+                    {user.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((w) => w[0]?.toUpperCase() || "")
+                      .join("")}
+                  </span>
+                  <span className="hidden sm:inline font-mono text-[11px] font-semibold max-w-[96px] truncate">
+                    {user.name.split(/\s+/)[0]}
+                  </span>
+                </button>
+
+                {userMenuOpen && (
+                  <div
+                    className="absolute right-0 mt-1.5 w-60 rounded-[2px] border-2 border-[var(--border-strong)] bg-[var(--bg-secondary)] shadow-xl p-3 space-y-2.5 z-50 text-xs"
+                    onMouseLeave={() => setUserMenuOpen(false)}
+                  >
+                    <div className="border-b border-[var(--border-subtle)] pb-2 space-y-0.5">
+                      <div className="font-display text-base font-bold uppercase tracking-tight truncate">
+                        {user.name}
+                      </div>
+                      <div className="font-mono text-[10px] text-[var(--text-muted)]">
+                        {user.maskedPhone} ·{" "}
+                        <span className="text-[var(--optimal-fg)] uppercase">
+                          {syncStatus === "syncing" ? "Syncing..." : "Saved"}
+                        </span>
+                      </div>
+                      <div className="font-mono text-[10px] text-[var(--saffron-text)]">
+                        {targetTrack} · {dailyGoal}/day goal
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <Link
+                        href="/settings"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2 px-2 py-1.5 hover:bg-[var(--bg-primary)] rounded-[1px]"
+                      >
+                        <User className="h-3.5 w-3.5 text-[var(--accent)]" />
+                        <span>Profile &amp; Goals</span>
+                      </Link>
+                      <button
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          signOut();
+                        }}
+                        className="w-full flex items-center gap-2 px-2 py-1.5 hover:bg-[var(--brute-bg)] text-[var(--brute-fg)] rounded-[1px] text-left"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                onClick={() =>
+                  openAuthModal(
+                    "Sign in once with your Name, Phone & OTP to sync your solved problems, submissions, and personalized dashboard."
+                  )
+                }
+                className="ananta-btn-outline px-2.5 py-1.5 text-[11px]"
+              >
+                <LogIn className="h-3 w-3 text-[var(--accent)]" />
+                <span>Sign In</span>
+              </button>
+            )}
           </div>
         </header>
       )}
@@ -401,6 +489,8 @@ export function AppShell({ children, topics, inventory }: AppShellProps) {
         onClose={() => setSearchOpen(false)}
         inventory={inventory}
       />
+
+      <AuthModal />
     </div>
   );
 }

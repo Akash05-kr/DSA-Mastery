@@ -43,3 +43,20 @@ python scripts/verify_cpp.py 1 432
 # 4. Production build
 npm run build
 ```
+
+## Public Login, Data Persistence & Deployment
+
+The platform is **open for public browsing** (problems, dry runs, flashcards, pattern guides, and AI hints) and asks learners for a **1-step Name + Phone + 6-digit OTP verification** before submitting code or saving progress, personalizing the dashboard and syncing their solved status, notes, confidence ratings, and submission runs.
+
+### Option A: Deploy with Live `g++` + Persistent Storage (Recommended — Railway / Render / Fly.io)
+Using the included [`Dockerfile`](Dockerfile), your public site runs with **native `g++` (C++17 execution)** AND **persistent JSON user storage** without needing external databases:
+1. Connect your GitHub repo (`Akash05-kr/DSA-Mastery`) to **Railway** or **Render** (select Docker runtime).
+2. Add a persistent volume mounted at `/app/.data` so saved user accounts & progress survive redeploys.
+3. Add environment variable `AUTH_SECRET` (any 32+ char random string).
+4. Optional env vars: `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` for AI hints, and `TWILIO_*` or `OTP_WEBHOOK_URL` for live SMS OTPs (without Twilio/Webhook, Instant Demo OTP works automatically so anyone can sign in).
+
+### Option B: Deploy to Vercel (Global CDN)
+1. Import `Akash05-kr/DSA-Mastery` in [Vercel](https://vercel.com/new) and click **Deploy**.
+2. Set **`AUTH_SECRET`** in Project Settings → Environment Variables.
+3. Add **Upstash Redis** (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) from Vercel Integrations (free tier) so user progress persists across serverless invocations.
+4. Optionally add `JUDGE0_API_URL` + `JUDGE0_API_KEY` (if you want live remote C++ execution on serverless Vercel), `LLM_API_KEY` for AI hints, and `TWILIO_*` / `OTP_WEBHOOK_URL` for SMS OTP.

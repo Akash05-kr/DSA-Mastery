@@ -47,6 +47,14 @@ export function PlaygroundClient({
     [inventory]
   );
   const theme = useProgressStore((s) => s.theme);
+  const user = useProgressStore((s) => s.user);
+  const requireAuth = useProgressStore((s) => s.requireAuth);
+  const syncToServer = useProgressStore((s) => s.syncToServer);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [selectedId, setSelectedId] = useState<number>(
     readyProblems[0]?.id ?? 1
@@ -122,7 +130,7 @@ export function PlaygroundClient({
     setResult(null);
   };
 
-  const handleRun = async () => {
+  const executeSubmission = async () => {
     setRunning(true);
     setActiveBottomTab("output");
     try {
@@ -133,6 +141,20 @@ export function PlaygroundClient({
       });
       const data = await res.json();
       setResult(data);
+      const passed = Boolean(
+        res.ok &&
+          !data.compileError &&
+          !data.error &&
+          (!activeApproach?.expectedOutput ||
+            (data.stdout || "").trim() ===
+              activeApproach.expectedOutput.trim())
+      );
+      await syncToServer({
+        problemId: selectedId,
+        mode: "playground",
+        passed,
+        runtimeMs: data.elapsedMs ?? null,
+      });
     } catch (err) {
       setResult({
         error: err instanceof Error ? err.message : "Execution failed",
@@ -140,6 +162,15 @@ export function PlaygroundClient({
     } finally {
       setRunning(false);
     }
+  };
+
+  const handleRun = () => {
+    requireAuth(
+      "Verify your Name, Phone Number & OTP once before submitting C++ code so we can save your runs & progress.",
+      () => {
+        void executeSubmission();
+      }
+    );
   };
 
   const matchesExpected =
@@ -194,6 +225,11 @@ export function PlaygroundClient({
               Compiler disabled
             </span>
           )}
+          {mounted && (
+            <span className="hidden md:inline-block font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              {user ? `Saving as ${user.name.split(/\s+/)[0]}` : "OTP Login on Submit"}
+            </span>
+          )}
           <button
             onClick={handleReset}
             className="ananta-btn-outline py-1 px-2.5 text-[11px]"
@@ -211,7 +247,7 @@ export function PlaygroundClient({
             ) : (
               <Play className="h-3.5 w-3.5" />
             )}
-            <span>Run C++17</span>
+            <span>Submit &amp; Run C++17</span>
           </button>
         </div>
       </div>

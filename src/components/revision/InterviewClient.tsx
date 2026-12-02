@@ -61,6 +61,9 @@ export function InterviewClient({
 
   const setProblemStatus = useProgressStore((s) => s.setProblemStatus);
   const theme = useProgressStore((s) => s.theme);
+  const requireAuth = useProgressStore((s) => s.requireAuth);
+  const syncToServer = useProgressStore((s) => s.syncToServer);
+  const user = useProgressStore((s) => s.user);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -105,7 +108,7 @@ export function InterviewClient({
     setSelectedId(next.id);
   };
 
-  const handleRun = async () => {
+  const executeInterviewRun = async () => {
     setRunning(true);
     try {
       const res = await fetch("/api/execute", {
@@ -120,11 +123,28 @@ export function InterviewClient({
           data.stdout ||
           "(executed with empty stdout)"
       );
+      if (doc) {
+        await syncToServer({
+          problemId: doc.id,
+          mode: "interview",
+          passed: Boolean(res.ok && !data.compileError && !data.error),
+          runtimeMs: data.elapsedMs ?? null,
+        });
+      }
     } catch (err) {
       setRunOut(err instanceof Error ? err.message : "Failed");
     } finally {
       setRunning(false);
     }
+  };
+
+  const handleRun = () => {
+    requireAuth(
+      "Verify your Name, Phone & OTP before submitting interview code so we can save your attempt.",
+      () => {
+        void executeInterviewRun();
+      }
+    );
   };
 
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
@@ -320,7 +340,12 @@ export function InterviewClient({
                         Self-assessment:
                       </span>
                       <button
-                        onClick={() => setProblemStatus(doc.id, "solved")}
+                        onClick={() =>
+                          requireAuth(
+                            "Sign in with Name, Phone & OTP to record solved status.",
+                            () => setProblemStatus(doc.id, "solved")
+                          )
+                        }
                         className="inline-flex items-center gap-1 rounded-[1px] bg-[var(--optimal-bg)] border border-[var(--optimal-border)] px-2.5 py-1 text-[var(--optimal-fg)]"
                       >
                         <CheckCircle2 className="h-3 w-3" />
@@ -328,7 +353,10 @@ export function InterviewClient({
                       </button>
                       <button
                         onClick={() =>
-                          setProblemStatus(doc.id, "needs-revision")
+                          requireAuth(
+                            "Sign in with Name, Phone & OTP to save revision status.",
+                            () => setProblemStatus(doc.id, "needs-revision")
+                          )
                         }
                         className="rounded-[1px] bg-[var(--brute-bg)] border border-[var(--brute-border)] px-2.5 py-1 text-[var(--brute-fg)]"
                       >
@@ -350,7 +378,10 @@ export function InterviewClient({
         <div className="lg:col-span-6 flex flex-col min-h-[420px]">
           <div className="border-b border-[var(--border-strong)] bg-[var(--bg-secondary)] px-3 py-2 flex items-center justify-between text-xs">
             <span className="font-mono text-[var(--text-secondary)]">
-              interview_solution.cpp
+              interview_solution.cpp{" "}
+              <span className="text-[10px] text-[var(--text-muted)] ml-2">
+                {user ? `(${user.name.split(/\s+/)[0]})` : "(OTP login on submit)"}
+              </span>
             </span>
             <button
               onClick={handleRun}
@@ -358,7 +389,7 @@ export function InterviewClient({
               className="ananta-btn py-1 px-3 text-[11px]"
             >
               <Play className="h-3 w-3" />
-              {running ? "Running..." : "Compile & Run"}
+              {running ? "Running..." : "Submit & Run"}
             </button>
           </div>
           <div className="flex-1 min-h-[300px]">

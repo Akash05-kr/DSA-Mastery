@@ -1,11 +1,28 @@
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { NextRequest } from "next/server";
 import { ProblemDocumentSchema, InventoryEntrySchema } from "@/lib/schema";
 import { createInventorySearch } from "@/lib/search";
 import { nextIntervalDays } from "@/store/progressStore";
+import {
+  OTP_COOKIE_NAME,
+  SESSION_COOKIE_NAME,
+  maskPhone,
+  normalizePhone,
+} from "@/lib/auth";
 import { GET as getAiHintStatus, POST as postAiHint } from "@/app/api/ai-hint/route";
+import { POST as requestOtp } from "@/app/api/auth/request-otp/route";
+import { POST as verifyOtp } from "@/app/api/auth/verify-otp/route";
+import {
+  GET as getSession,
+  DELETE as deleteSession,
+} from "@/app/api/auth/session/route";
+import {
+  GET as getUserProgress,
+  PUT as putUserProgress,
+} from "@/app/api/user/progress/route";
 import type { Flashcard, InventoryEntry, TopicMeta } from "@/types/dsa";
 
 const contentDir = path.join(process.cwd(), "src", "content");
@@ -220,6 +237,154 @@ describe("Optional AI Hint & Doubt-Solver API", () => {
       else process.env.LLM_BASE_URL = prevBase;
       if (prevModel === undefined) delete process.env.LLM_MODEL;
       else process.env.LLM_MODEL = prevModel;
+    }
+  });
+});
+
+describe("Public OTP Auth & Personalized User Progress", () => {
+  it("normalizes and masks phone numbers consistently", () => {
+    expect(normalizePhone("9876543210")).toBe("+919876543210");
+    expect(normalizePhone("+1 (415) 555-0199")).toBe("+14155550199");
+    expect(normalizePhone("12345")).toBeNull();
+    expect(maskPhone("+919876543210")).toContain("3210");
+  });
+
+  it("completes Name + Phone + OTP login, rejects bad OTP, and persists user data", async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "dsa-auth-test-"));
+    const prevDir = process.env.USER_DATA_DIR;
+    const prevSecret = process.env.AUTH_SECRET;
+    process.env.USER_DATA_DIR = tmpDir;
+    process.env.AUTH_SECRET = "unit-test-secret-32-chars-minimum!";
+
+    try {
+      // Unauthenticated user cannot push progress before login
+      const unauthPut = await putUserProgress(
+        new NextRequest("http://localhost:3000/api/user/progress", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetTrack: "Product / MAANG Prep" }),
+        })
+      );
+      expect(unauthPut.status).toBe(401);
+
+      // Step 1: Request OTP with Name + Phone
+      const reqOtp = new NextRequest("http://localhost:3000/api/auth/request-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "Akash Tester", phone: "9876543210" }),
+      });
+      const otpRes = await requestOtp(reqOtp);
+      const otpJson = await otpRes.json();
+      expect(otpRes.status).toBe(200);
+      expect(otpJson.ok).toBe(true);
+      expect(otpJson.delivery).toBe("demo");
+      expect(otpJson.demoOtp).toMatch(/^\d{6}$/);
+
+      const challengeCookie = otpRes.cookies.get(OTP_COOKIE_NAME)?.value;
+      expect(challengeCookie).toBeTruthy();
+
+      // Step 2a: Wrong OTP is rejected with 401
+      const wrongVerify = await verifyOtp(
+        new NextRequest("http://localhost:3000/api/auth/verify-otp", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `${OTP_COOKIE_NAME}=${challengeCookie}`,
+          },
+          body: JSON.stringify({
+            otp: otpJson.demoOtp === "000000" ? "111111" : "000000",
+          }),
+        })
+      );
+      expect(wrongVerify.status).toBe(401);
+
+      // Step 2b: Correct OTP sets session cookie & creates profile
+      const goodVerify = await verifyOtp(
+        new NextRequest("http://localhost:3000/api/auth/verify-otp", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `${OTP_COOKIE_NAME}=${challengeCookie}`,
+          },
+          body: JSON.stringify({ otp: otpJson.demoOtp }),
+        })
+      );
+      const goodJson = await goodVerify.json();
+      expect(goodVerify.status).toBe(200);
+      expect(goodJson.authenticated).toBe(true);
+      expect(goodJson.user.name).toBe("Akash Tester");
+
+      const sessionCookie = goodVerify.cookies.get(SESSION_COOKIE_NAME)?.value;
+      expect(sessionCookie).toBeTruthy();
+
+      // Step 3: Save personalized goals + solved progress + code submission
+      const putRes = await putUserProgress(
+        new NextRequest("http://localhost:3000/api/user/progress", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}`,
+          },
+          body: JSON.stringify({
+            targetTrack: "Campus Placements",
+            dailyGoal: 5,
+            progress: {
+              problems: {
+                45: {
+                  problemId: 45,
+                  status: "solved",
+                  bookmarked: true,
+                  markedForRevision: false,
+                  notes: "Reset running sum < 0",
+                  intervalDays: 1,
+                  attempts: 1,
+                  confidence: 5,
+                  approachesStudied: ["optimal"],
+                },
+              },
+              activeDates: ["2026-12-02"],
+            },
+            submission: {
+              problemId: 45,
+              mode: "playground",
+              passed: true,
+              runtimeMs: 42,
+            },
+          }),
+        })
+      );
+      const putJson = await putRes.json();
+      expect(putRes.status).toBe(200);
+      expect(putJson.profile.targetTrack).toBe("Campus Placements");
+      expect(putJson.profile.dailyGoal).toBe(5);
+      expect(putJson.profile.submissions).toHaveLength(1);
+
+      // Step 4: Session + reload reads saved data from storage
+      const sessRes = await getSession(
+        new NextRequest("http://localhost:3000/api/auth/session", {
+          headers: { Cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` },
+        })
+      );
+      const sessJson = await sessRes.json();
+      expect(sessJson.authenticated).toBe(true);
+      expect(sessJson.user.name).toBe("Akash Tester");
+
+      const progRes = await getUserProgress(
+        new NextRequest("http://localhost:3000/api/user/progress", {
+          headers: { Cookie: `${SESSION_COOKIE_NAME}=${sessionCookie}` },
+        })
+      );
+      const progJson = await progRes.json();
+      expect(progJson.profile.progress.problems[45].status).toBe("solved");
+
+      const signOutRes = await deleteSession();
+      expect(signOutRes.status).toBe(200);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      if (prevDir === undefined) delete process.env.USER_DATA_DIR;
+      else process.env.USER_DATA_DIR = prevDir;
+      if (prevSecret === undefined) delete process.env.AUTH_SECRET;
+      else process.env.AUTH_SECRET = prevSecret;
     }
   });
 });

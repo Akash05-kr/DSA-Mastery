@@ -9,8 +9,18 @@ import type {
   ProblemProgress,
   RecallRating,
 } from "@/types/dsa";
+import type { SubmissionRecord, UserProfileRecord } from "@/lib/userStore";
 
 const INTERVAL_LADDER = [1, 3, 7, 14, 30];
+
+export interface AuthUserSummary {
+  userId: string;
+  name: string;
+  maskedPhone: string;
+  targetTrack: string;
+  dailyGoal: number;
+  createdAt?: string;
+}
 
 export function nextIntervalDays(
   currentDays: number,
@@ -23,7 +33,6 @@ export function nextIntervalDays(
     if (idx === -1) return Math.round(currentDays * 1.5);
     return INTERVAL_LADDER[Math.min(idx + 1, INTERVAL_LADDER.length - 1)];
   }
-  // easy
   if (idx === -1) return Math.round(currentDays * 2);
   return INTERVAL_LADDER[Math.min(idx + 2, INTERVAL_LADDER.length - 1)];
 }
@@ -57,6 +66,35 @@ export function computeStreak(activeDates: string[]): number {
   return streak;
 }
 
+function mergeProblems(
+  local: Record<number, ProblemProgress>,
+  remote: Record<number, ProblemProgress>
+): Record<number, ProblemProgress> {
+  const merged: Record<number, ProblemProgress> = { ...remote };
+  for (const [idStr, loc] of Object.entries(local)) {
+    const id = Number(idStr);
+    const rem = merged[id];
+    if (!rem) {
+      merged[id] = loc;
+      continue;
+    }
+    const locTime = loc.lastAttemptedAt ? Date.parse(loc.lastAttemptedAt) : 0;
+    const remTime = rem.lastAttemptedAt ? Date.parse(rem.lastAttemptedAt) : 0;
+    const newer = locTime >= remTime ? loc : rem;
+    merged[id] = {
+      ...newer,
+      bookmarked: loc.bookmarked || rem.bookmarked,
+      markedForRevision: newer.markedForRevision,
+      notes: loc.notes.trim().length >= rem.notes.trim().length ? loc.notes : rem.notes,
+      approachesStudied: Array.from(
+        new Set([...(rem.approachesStudied || []), ...(loc.approachesStudied || [])])
+      ),
+      attempts: Math.max(loc.attempts || 0, rem.attempts || 0),
+    };
+  }
+  return merged;
+}
+
 interface ProgressStoreState {
   schemaVersion: number;
   theme: "dark" | "light";
@@ -66,6 +104,19 @@ interface ProgressStoreState {
   activeDates: string[];
   lastStudiedProblemId?: number;
   distractionFree: boolean;
+  targetTrack: string;
+  dailyGoal: number;
+
+  // Auth & cloud sync
+  user: AuthUserSummary | null;
+  submissions: SubmissionRecord[];
+  authLoading: boolean;
+  syncStatus: "idle" | "syncing" | "synced" | "error";
+  storageBackend: string;
+  otpMode: string;
+  authModalOpen: boolean;
+  authPromptReason: string | null;
+  pendingAuthAction: (() => void) | null;
 
   setTheme: (theme: "dark" | "light") => void;
   toggleTheme: () => void;
@@ -84,6 +135,27 @@ interface ProgressStoreState {
   exportJson: () => string;
   importJson: (jsonStr: string) => { ok: boolean; error?: string };
   resetAll: () => void;
+
+  openAuthModal: (reason?: string, onAuthenticated?: () => void) => void;
+  closeAuthModal: () => void;
+  requireAuth: (reason: string, action: () => void) => void;
+  fetchSession: () => Promise<void>;
+  completeAuth: (payload: {
+    user: AuthUserSummary;
+    profile: UserProfileRecord | null;
+  }) => Promise<void>;
+  syncToServer: (submission?: {
+    problemId: number;
+    mode: "playground" | "interview" | "codeblock";
+    passed: boolean;
+    runtimeMs?: number | null;
+  }) => Promise<void>;
+  updatePreferences: (prefs: {
+    name?: string;
+    targetTrack?: string;
+    dailyGoal?: number;
+  }) => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 const DEFAULT_PROBLEM = (id: number): ProblemProgress => ({
@@ -118,6 +190,16 @@ function recordActiveDate(dates: string[]): string[] {
   return [...dates, t].slice(-365);
 }
 
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleSync(fn: () => Promise<void>) {
+  if (typeof window === "undefined") return;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    fn().catch(() => {});
+  }, 400);
+}
+
 export const useProgressStore = create<ProgressStoreState>()(
   persist(
     (set, get) => ({
@@ -129,6 +211,18 @@ export const useProgressStore = create<ProgressStoreState>()(
       activeDates: [],
       lastStudiedProblemId: undefined,
       distractionFree: false,
+      targetTrack: "Product / MAANG Prep",
+      dailyGoal: 3,
+
+      user: null,
+      submissions: [],
+      authLoading: true,
+      syncStatus: "idle",
+      storageBackend: "local-fs",
+      otpMode: "demo",
+      authModalOpen: false,
+      authPromptReason: null,
+      pendingAuthAction: null,
 
       setTheme: (theme) => set({ theme }),
       toggleTheme: () =>
@@ -137,7 +231,7 @@ export const useProgressStore = create<ProgressStoreState>()(
 
       getProblemProgress: (id) => get().problems[id] ?? DEFAULT_PROBLEM(id),
 
-      setProblemStatus: (id, status) =>
+      setProblemStatus: (id, status) => {
         set((s) => {
           const prev = s.problems[id] ?? DEFAULT_PROBLEM(id);
           const now = new Date().toISOString();
@@ -163,9 +257,11 @@ export const useProgressStore = create<ProgressStoreState>()(
             activeDates: recordActiveDate(s.activeDates),
             activity: appendActivity(s.activity, id, `Marked as ${status}`),
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      toggleBookmark: (id) =>
+      toggleBookmark: (id) => {
         set((s) => {
           const prev = s.problems[id] ?? DEFAULT_PROBLEM(id);
           const next = !prev.bookmarked;
@@ -180,9 +276,11 @@ export const useProgressStore = create<ProgressStoreState>()(
               next ? "Bookmarked problem" : "Removed bookmark"
             ),
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      toggleRevisionFlag: (id) =>
+      toggleRevisionFlag: (id) => {
         set((s) => {
           const prev = s.problems[id] ?? DEFAULT_PROBLEM(id);
           const next = !prev.markedForRevision;
@@ -202,33 +300,41 @@ export const useProgressStore = create<ProgressStoreState>()(
               next ? "Added to revision queue" : "Cleared revision flag"
             ),
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      setProblemNotes: (id, notes) =>
+      setProblemNotes: (id, notes) => {
         set((s) => {
           const prev = s.problems[id] ?? DEFAULT_PROBLEM(id);
           return {
             problems: { ...s.problems, [id]: { ...prev, notes } },
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      setConfidence: (id, confidence) =>
+      setConfidence: (id, confidence) => {
         set((s) => {
           const prev = s.problems[id] ?? DEFAULT_PROBLEM(id);
           return {
             problems: { ...s.problems, [id]: { ...prev, confidence } },
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      setPersonalDifficulty: (id, personalDifficulty) =>
+      setPersonalDifficulty: (id, personalDifficulty) => {
         set((s) => {
           const prev = s.problems[id] ?? DEFAULT_PROBLEM(id);
           return {
             problems: { ...s.problems, [id]: { ...prev, personalDifficulty } },
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      markApproachStudied: (id, approachId) =>
+      markApproachStudied: (id, approachId) => {
         set((s) => {
           const prev = s.problems[id] ?? DEFAULT_PROBLEM(id);
           if (prev.approachesStudied.includes(approachId)) return s;
@@ -241,15 +347,19 @@ export const useProgressStore = create<ProgressStoreState>()(
               },
             },
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      recordStudyVisit: (id) =>
+      recordStudyVisit: (id) => {
         set((s) => ({
           lastStudiedProblemId: id,
           activeDates: recordActiveDate(s.activeDates),
-        })),
+        }));
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      reviewProblem: (id, rating) =>
+      reviewProblem: (id, rating) => {
         set((s) => {
           const prev = s.problems[id] ?? DEFAULT_PROBLEM(id);
           const now = new Date().toISOString();
@@ -281,9 +391,11 @@ export const useProgressStore = create<ProgressStoreState>()(
               `Revised (${rating}, next in ${days}d)`
             ),
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
-      reviewFlashcard: (cardId, rating) =>
+      reviewFlashcard: (cardId, rating) => {
         set((s) => {
           const prev = s.flashcards[cardId];
           const now = new Date().toISOString();
@@ -291,7 +403,13 @@ export const useProgressStore = create<ProgressStoreState>()(
           const ease = Math.max(
             1.3,
             (prev?.easeFactor ?? 2.5) +
-              (rating === "easy" ? 0.15 : rating === "hard" ? -0.15 : rating === "again" ? -0.3 : 0)
+              (rating === "easy"
+                ? 0.15
+                : rating === "hard"
+                  ? -0.15
+                  : rating === "again"
+                    ? -0.3
+                    : 0)
           );
           return {
             flashcards: {
@@ -308,7 +426,9 @@ export const useProgressStore = create<ProgressStoreState>()(
             },
             activeDates: recordActiveDate(s.activeDates),
           };
-        }),
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
 
       exportJson: () => {
         const s = get();
@@ -316,11 +436,13 @@ export const useProgressStore = create<ProgressStoreState>()(
           {
             schemaVersion: s.schemaVersion,
             exportedAt: new Date().toISOString(),
+            user: s.user,
             problems: s.problems,
             flashcards: s.flashcards,
             activity: s.activity,
             activeDates: s.activeDates,
             lastStudiedProblemId: s.lastStudiedProblemId,
+            submissions: s.submissions,
           },
           null,
           2
@@ -337,9 +459,12 @@ export const useProgressStore = create<ProgressStoreState>()(
             problems: parsed.problems || {},
             flashcards: parsed.flashcards || {},
             activity: Array.isArray(parsed.activity) ? parsed.activity : [],
-            activeDates: Array.isArray(parsed.activeDates) ? parsed.activeDates : [],
+            activeDates: Array.isArray(parsed.activeDates)
+              ? parsed.activeDates
+              : [],
             lastStudiedProblemId: parsed.lastStudiedProblemId,
           });
+          if (get().user) scheduleSync(() => get().syncToServer());
           return { ok: true };
         } catch (err) {
           return {
@@ -349,18 +474,248 @@ export const useProgressStore = create<ProgressStoreState>()(
         }
       },
 
-      resetAll: () =>
+      resetAll: () => {
         set({
           problems: {},
           flashcards: {},
           activity: [],
           activeDates: [],
           lastStudiedProblemId: undefined,
+          submissions: [],
+        });
+        if (get().user) scheduleSync(() => get().syncToServer());
+      },
+
+      openAuthModal: (reason, onAuthenticated) =>
+        set({
+          authModalOpen: true,
+          authPromptReason:
+            reason ||
+            "Verify your Name & Phone via OTP to save your progress and personalize your workspace.",
+          pendingAuthAction: onAuthenticated || null,
         }),
+
+      closeAuthModal: () =>
+        set({
+          authModalOpen: false,
+          authPromptReason: null,
+          pendingAuthAction: null,
+        }),
+
+      requireAuth: (reason, action) => {
+        if (get().user) {
+          action();
+          return;
+        }
+        get().openAuthModal(reason, action);
+      },
+
+      fetchSession: async () => {
+        try {
+          const res = await fetch("/api/auth/session", { cache: "no-store" });
+          const data = await res.json();
+          if (data.authenticated && data.user) {
+            const profile = data.profile as UserProfileRecord | null;
+            const localState = get();
+            const mergedProblems = profile
+              ? mergeProblems(localState.problems, profile.progress.problems || {})
+              : localState.problems;
+            const mergedFlashcards = profile
+              ? { ...(profile.progress.flashcards || {}), ...localState.flashcards }
+              : localState.flashcards;
+            const mergedDates = profile
+              ? Array.from(
+                  new Set([
+                    ...(profile.progress.activeDates || []),
+                    ...localState.activeDates,
+                  ])
+                ).slice(-365)
+              : localState.activeDates;
+            const mergedActivity = profile
+              ? [...localState.activity, ...(profile.progress.activity || [])]
+                  .filter(
+                    (item, idx, arr) =>
+                      arr.findIndex((x) => x.id === item.id) === idx
+                  )
+                  .slice(0, 50)
+              : localState.activity;
+
+            set({
+              user: data.user,
+              targetTrack: data.user.targetTrack || localState.targetTrack,
+              dailyGoal: data.user.dailyGoal || localState.dailyGoal,
+              problems: mergedProblems,
+              flashcards: mergedFlashcards,
+              activeDates: mergedDates,
+              activity: mergedActivity,
+              submissions: profile?.submissions || [],
+              lastStudiedProblemId:
+                localState.lastStudiedProblemId ??
+                profile?.progress.lastStudiedProblemId,
+              storageBackend: data.storageBackend || "local-fs",
+              otpMode: data.otpMode || "demo",
+              authLoading: false,
+              syncStatus: "synced",
+            });
+          } else {
+            set({
+              user: null,
+              storageBackend: data.storageBackend || "local-fs",
+              otpMode: data.otpMode || "demo",
+              authLoading: false,
+            });
+          }
+        } catch {
+          set({ authLoading: false });
+        }
+      },
+
+      completeAuth: async ({ user, profile }) => {
+        const localState = get();
+        const pending = localState.pendingAuthAction;
+
+        if (profile) {
+          const mergedProblems = mergeProblems(
+            localState.problems,
+            profile.progress.problems || {}
+          );
+          const mergedFlashcards = {
+            ...(profile.progress.flashcards || {}),
+            ...localState.flashcards,
+          };
+          const mergedDates = Array.from(
+            new Set([
+              ...(profile.progress.activeDates || []),
+              ...localState.activeDates,
+            ])
+          ).slice(-365);
+          const mergedActivity = [
+            ...localState.activity,
+            ...(profile.progress.activity || []),
+          ]
+            .filter(
+              (item, idx, arr) =>
+                arr.findIndex((x) => x.id === item.id) === idx
+            )
+            .slice(0, 50);
+
+          set({
+            user,
+            targetTrack: user.targetTrack || localState.targetTrack,
+            dailyGoal: user.dailyGoal || localState.dailyGoal,
+            problems: mergedProblems,
+            flashcards: mergedFlashcards,
+            activeDates: mergedDates,
+            activity: mergedActivity,
+            submissions: profile.submissions || [],
+            lastStudiedProblemId:
+              localState.lastStudiedProblemId ??
+              profile.progress.lastStudiedProblemId,
+            authModalOpen: false,
+            authPromptReason: null,
+            pendingAuthAction: null,
+            syncStatus: "syncing",
+          });
+        } else {
+          set({
+            user,
+            authModalOpen: false,
+            authPromptReason: null,
+            pendingAuthAction: null,
+          });
+        }
+
+        if (pending) {
+          pending();
+        }
+        await get().syncToServer();
+      },
+
+      syncToServer: async (submission) => {
+        const s = get();
+        if (!s.user) return;
+        set({ syncStatus: "syncing" });
+        try {
+          const res = await fetch("/api/user/progress", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: s.user.name,
+              targetTrack: s.targetTrack,
+              dailyGoal: s.dailyGoal,
+              progress: {
+                schemaVersion: s.schemaVersion,
+                problems: s.problems,
+                flashcards: s.flashcards,
+                activity: s.activity,
+                activeDates: s.activeDates,
+                lastStudiedProblemId: s.lastStudiedProblemId,
+              },
+              ...(submission ? { submission } : {}),
+            }),
+          });
+          if (!res.ok) {
+            set({ syncStatus: "error" });
+            return;
+          }
+          const data = await res.json();
+          set({
+            syncStatus: "synced",
+            submissions: data.profile?.submissions || s.submissions,
+          });
+        } catch {
+          set({ syncStatus: "error" });
+        }
+      },
+
+      updatePreferences: async (prefs) => {
+        set((s) => ({
+          targetTrack: prefs.targetTrack ?? s.targetTrack,
+          dailyGoal: prefs.dailyGoal ?? s.dailyGoal,
+          user: s.user
+            ? {
+                ...s.user,
+                name: prefs.name?.trim() || s.user.name,
+                targetTrack: prefs.targetTrack ?? s.user.targetTrack,
+                dailyGoal: prefs.dailyGoal ?? s.user.dailyGoal,
+              }
+            : null,
+        }));
+        if (get().user) {
+          await get().syncToServer();
+        }
+      },
+
+      signOut: async () => {
+        try {
+          await fetch("/api/auth/session", { method: "DELETE" });
+        } catch {
+          // ignore
+        }
+        set({
+          user: null,
+          submissions: [],
+          syncStatus: "idle",
+        });
+      },
     }),
     {
       name: "dsa-mastery-progress-v1",
-      version: 1,
+      version: 2,
+      partialize: (state) => ({
+        schemaVersion: state.schemaVersion,
+        theme: state.theme,
+        problems: state.problems,
+        flashcards: state.flashcards,
+        activity: state.activity,
+        activeDates: state.activeDates,
+        lastStudiedProblemId: state.lastStudiedProblemId,
+        distractionFree: state.distractionFree,
+        targetTrack: state.targetTrack,
+        dailyGoal: state.dailyGoal,
+        user: state.user,
+        submissions: state.submissions,
+      }),
     }
   )
 );
