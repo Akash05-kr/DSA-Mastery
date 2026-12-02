@@ -1,0 +1,636 @@
+{
+  "id": 23,
+  "sourceNo": "23",
+  "slug": "merge-sort",
+  "title": "Merge Sort",
+  "originalTitle": "23. Merge Sort",
+  "topic": "Sorting",
+  "topicSlug": "sorting",
+  "subtopic": "Sorting Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Divide and conquer; merge two sorted halves"
+  ],
+  "sourcePageStart": 29,
+  "sourcePageEnd": 30,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 29–30; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort an array in O(N log N) using divide and conquer: split in two halves, sort each recursively, then merge the two sorted halves.",
+  "whatToCalculate": "the same array sorted ascending",
+  "inputFormat": "array of N integers",
+  "outputFormat": "the same array sorted ascending",
+  "constraints": [
+    "Merging two sorted arrays takes linear time: repeatedly take the smaller front element.",
+    "When two front elements are equal, take the **left** one (`<=`): this keeps equal elements in their original order, so merge sort is **stable**.",
+    "It needs O(N) extra memory for merging (unlike quick sort), plus O(log N) recursion stack."
+  ],
+  "observations": [
+    "Split in halves, sort each, merge two sorted halves: O(N log N) always, O(N) extra space, stable."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[5, 2, 4, 6, 1, 3]` -> halves `[5,2,4]` and `[6,1,3]` -> sorted halves `[2,4,5]` and `[1,3,6]` -> merge -> `[1,2,3,4,5,6]`.",
+      "explanation": "`[5, 2, 4, 6, 1, 3]` -> halves `[5,2,4]` and `[6,1,3]` -> sorted halves `[2,4,5]` and `[1,3,6]` -> merge -> `[1,2,3,4,5,6]`."
+    }
+  ],
+  "intuition": [
+    "Sorting is hard, but **merging two already sorted arrays is easy**. Divide and conquer reduces the whole problem to repeated merging: single elements are trivially sorted; merge them into sorted pairs, pairs into sorted quadruples, and so on.",
+    "Cost: the array is halved log2(N) times (depth of the recursion), and each level of the recursion tree merges N elements in total. So N work per level x log N levels = O(N log N), for **every** input (best, average, worst).",
+    "Merge sort is the gateway to \"count inversions\" and other divide-and-conquer problems later in the notes."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive merge sort with a temporary array",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Recursively sort `arr[l..mid]` and `arr[mid+1..r]`, then merge them using a temporary array.",
+      "correctnessExplanation": "Both halves are sorted by induction, and the merge of two sorted sequences is a sorted sequence containing exactly the same elements.",
+      "algorithmSteps": [
+        "If `l >= r`, return (0 or 1 element is sorted).",
+        "Compute `mid = l + (r - l) / 2`.",
+        "Recursively sort the left half and the right half.",
+        "Merge: use two pointers `i` (left half) and `j` (right half), append the smaller (left on ties) to `temp`; copy the leftovers; copy `temp` back to `arr[l..r]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// Merge the sorted ranges arr[l..mid] and arr[mid+1..r].\n// (Named mergeHalves to avoid confusion with std::merge.)\nvoid mergeHalves(vector<int>& arr, int l, int mid, int r) {\n    vector<int> temp;  // collects the merged result\n    int i = l, j = mid + 1;  // fronts of the left and right halves\n    while (i <= mid && j <= r) {\n        if (arr[i] <= arr[j]) temp.push_back(arr[i++]);  // '<=' takes left on ties: stable\n        else                  temp.push_back(arr[j++]);\n    }\n    while (i <= mid) temp.push_back(arr[i++]); // leftovers of the left half\n    while (j <= r)   temp.push_back(arr[j++]); // leftovers of the right half\n    for (int k = l; k <= r; k++) arr[k] = temp[k - l];  // copy back\n}\n\nvoid mergeSort(vector<int>& arr, int l, int r) {\n    if (l >= r) return;  // base case: at most one element\n    int mid = l + (r - l) / 2;  // avoids overflow of (l + r)\n    mergeSort(arr, l, mid);  // sort left half\n    mergeSort(arr, mid + 1, r);  // sort right half\n    mergeHalves(arr, l, mid, r);  // combine\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// Merge the sorted ranges arr[l..mid] and arr[mid+1..r].\n// (Named mergeHalves to avoid confusion with std::merge.)\nvoid mergeHalves(vector<int>& arr, int l, int mid, int r) {\n    vector<int> temp;  // collects the merged result\n    int i = l, j = mid + 1;  // fronts of the left and right halves\n    while (i <= mid && j <= r) {\n        if (arr[i] <= arr[j]) temp.push_back(arr[i++]);  // '<=' takes left on ties: stable\n        else                  temp.push_back(arr[j++]);\n    }\n    while (i <= mid) temp.push_back(arr[i++]); // leftovers of the left half\n    while (j <= r)   temp.push_back(arr[j++]); // leftovers of the right half\n    for (int k = l; k <= r; k++) arr[k] = temp[k - l];  // copy back\n}\n\nvoid mergeSort(vector<int>& arr, int l, int r) {\n    if (l >= r) return;  // base case: at most one element\n    int mid = l + (r - l) / 2;  // avoids overflow of (l + r)\n    mergeSort(arr, l, mid);  // sort left half\n    mergeSort(arr, mid + 1, r);  // sort right half\n    mergeHalves(arr, l, mid, r);  // combine\n}\n\nint main() {\n    vector<vector<int>> tests = {{5, 2, 4, 6, 1, 3}, {}, {1}, {3, 1, 2}, {1, 2, 3, 4, 5},\n                                 {5, 4, 3, 2, 1}, {4, -2, 4, 0, -2}, {2, 2, 2}};\n    for (auto a : tests) {\n        string before = show(a);\n        mergeSort(a, 0, (int)a.size() - 1);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    mt19937 rng(12345);\n    vector<int> big(100000);\n    for (int& x : big) x = (int)(rng() % 1000000) - 500000;\n    vector<int> expected = big;\n    sort(expected.begin(), expected.end());\n    mergeSort(big, 0, (int)big.size() - 1);\n    cout << \"large random array (100000 elements): \" << (big == expected ? \"matches std::sort\" : \"WRONG\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[5, 2, 4, 6, 1, 3] -> [1, 2, 3, 4, 5, 6]\n[] -> []\n[1] -> [1]\n[3, 1, 2] -> [1, 2, 3]\n[1, 2, 3, 4, 5] -> [1, 2, 3, 4, 5]\n[5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5]\n[4, -2, 4, 0, -2] -> [-2, -2, 0, 4, 4]\n[2, 2, 2] -> [2, 2, 2]\nlarge random array (100000 elements): matches std::sort",
+      "codeExplanation": [
+        "`mid = l + (r - l) / 2` prevents integer overflow of `l + r` for huge indices.",
+        "`arr[i] <= arr[j]` (not `<`) is what makes the sort stable.",
+        "`(int)a.size() - 1` converts the unsigned size safely for empty arrays."
+      ],
+      "stlUsed": [
+        "`std::vector::push_back`; `std::stable_sort` is the library merge-sort-based stable sort."
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) temp array + O(log N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "T(N) = 2 T(N/2) + O(N): the recursion tree has log2 N levels and every level merges N elements in total, so the time is N x log N in the best, average and worst case. Space: the temporary array holds up to N elements, and the recursion depth is log2 N, so O(N) overall.",
+      "advantages": [
+        "Both halves are sorted by induction, and the merge of two sorted sequences is a sorted sequence containing exactly the same elements."
+      ],
+      "limitations": [
+        "Needs O(N) extra memory (not in-place) and allocates a temporary vector per merge call here (a single reusable buffer would be faster)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p23-a1-dry1",
+          "title": "arr = [5, 2, 4, 6, 1, 3] (full recursion)",
+          "headers": [
+            "Step",
+            "Call",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "mergeSort(0,5)",
+              "mid = 2: split into [0..2] and [3..5]",
+              "[5, 2, 4, 6, 1, 3]"
+            ],
+            [
+              "2",
+              "mergeSort(0,2)",
+              "mid = 1: split into [0..1] and [2..2]",
+              "[5, 2, 4, 6, 1, 3]"
+            ],
+            [
+              "3",
+              "mergeSort(0,1)",
+              "mid = 0: split into [0..0] and [1..1]",
+              "[5, 2, 4, 6, 1, 3]"
+            ],
+            [
+              "4",
+              "mergeSort(0,0)",
+              "l >= r: single element, return",
+              "[5, 2, 4, 6, 1, 3]"
+            ],
+            [
+              "5",
+              "mergeSort(1,1)",
+              "l >= r: single element, return",
+              "[5, 2, 4, 6, 1, 3]"
+            ],
+            [
+              "6",
+              "merge(0,0,1)",
+              "merge [5] and [2] -> [2, 5]",
+              "[2, 5, 4, 6, 1, 3]"
+            ],
+            [
+              "7",
+              "mergeSort(2,2)",
+              "l >= r: single element, return",
+              "[2, 5, 4, 6, 1, 3]"
+            ],
+            [
+              "8",
+              "merge(0,1,2)",
+              "merge [2, 5] and [4] -> [2, 4, 5]",
+              "[2, 4, 5, 6, 1, 3]"
+            ],
+            [
+              "9",
+              "mergeSort(3,5)",
+              "mid = 4: split into [3..4] and [5..5]",
+              "[2, 4, 5, 6, 1, 3]"
+            ],
+            [
+              "10",
+              "mergeSort(3,4)",
+              "mid = 3: split into [3..3] and [4..4]",
+              "[2, 4, 5, 6, 1, 3]"
+            ],
+            [
+              "11",
+              "mergeSort(3,3)",
+              "l >= r: single element, return",
+              "[2, 4, 5, 6, 1, 3]"
+            ],
+            [
+              "12",
+              "mergeSort(4,4)",
+              "l >= r: single element, return",
+              "[2, 4, 5, 6, 1, 3]"
+            ],
+            [
+              "13",
+              "merge(3,3,4)",
+              "merge [6] and [1] -> [1, 6]",
+              "[2, 4, 5, 1, 6, 3]"
+            ],
+            [
+              "14",
+              "mergeSort(5,5)",
+              "l >= r: single element, return",
+              "[2, 4, 5, 1, 6, 3]"
+            ],
+            [
+              "15",
+              "merge(3,4,5)",
+              "merge [1, 6] and [3] -> [1, 3, 6]",
+              "[2, 4, 5, 1, 3, 6]"
+            ],
+            [
+              "16",
+              "merge(0,2,5)",
+              "merge [2, 4, 5] and [1, 3, 6] -> [1, 2, 3, 4, 5, 6]",
+              "[1, 2, 3, 4, 5, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Call": "mergeSort(0,5)",
+                "Action": "mid = 2: split into [0..2] and [3..5]",
+                "Array": "[5, 2, 4, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 1 | Call: mergeSort(0,5) | Action: mid = 2: split into [0..2] and [3..5] | Array: [5, 2, 4, 6, 1, 3]",
+              "action": "mid = 2: split into [0..2] and [3..5]",
+              "explanation": "[5, 2, 4, 6, 1, 3]",
+              "currentResult": "[5, 2, 4, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Call": "mergeSort(0,2)",
+                "Action": "mid = 1: split into [0..1] and [2..2]",
+                "Array": "[5, 2, 4, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 2 | Call: mergeSort(0,2) | Action: mid = 1: split into [0..1] and [2..2] | Array: [5, 2, 4, 6, 1, 3]",
+              "action": "mid = 1: split into [0..1] and [2..2]",
+              "explanation": "[5, 2, 4, 6, 1, 3]",
+              "currentResult": "[5, 2, 4, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Call": "mergeSort(0,1)",
+                "Action": "mid = 0: split into [0..0] and [1..1]",
+                "Array": "[5, 2, 4, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 3 | Call: mergeSort(0,1) | Action: mid = 0: split into [0..0] and [1..1] | Array: [5, 2, 4, 6, 1, 3]",
+              "action": "mid = 0: split into [0..0] and [1..1]",
+              "explanation": "[5, 2, 4, 6, 1, 3]",
+              "currentResult": "[5, 2, 4, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Step": "4",
+                "Call": "mergeSort(0,0)",
+                "Action": "l >= r: single element, return",
+                "Array": "[5, 2, 4, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 4 | Call: mergeSort(0,0) | Action: l >= r: single element, return | Array: [5, 2, 4, 6, 1, 3]",
+              "action": "l >= r: single element, return",
+              "explanation": "[5, 2, 4, 6, 1, 3]",
+              "currentResult": "[5, 2, 4, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Step": "5",
+                "Call": "mergeSort(1,1)",
+                "Action": "l >= r: single element, return",
+                "Array": "[5, 2, 4, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 5 | Call: mergeSort(1,1) | Action: l >= r: single element, return | Array: [5, 2, 4, 6, 1, 3]",
+              "action": "l >= r: single element, return",
+              "explanation": "[5, 2, 4, 6, 1, 3]",
+              "currentResult": "[5, 2, 4, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "Step": "6",
+                "Call": "merge(0,0,1)",
+                "Action": "merge [5] and [2] -> [2, 5]",
+                "Array": "[2, 5, 4, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 6 | Call: merge(0,0,1) | Action: merge [5] and [2] -> [2, 5] | Array: [2, 5, 4, 6, 1, 3]",
+              "action": "merge [5] and [2] -> [2, 5]",
+              "explanation": "[2, 5, 4, 6, 1, 3]",
+              "currentResult": "[2, 5, 4, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "Step": "7",
+                "Call": "mergeSort(2,2)",
+                "Action": "l >= r: single element, return",
+                "Array": "[2, 5, 4, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 7 | Call: mergeSort(2,2) | Action: l >= r: single element, return | Array: [2, 5, 4, 6, 1, 3]",
+              "action": "l >= r: single element, return",
+              "explanation": "[2, 5, 4, 6, 1, 3]",
+              "currentResult": "[2, 5, 4, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "Step": "8",
+                "Call": "merge(0,1,2)",
+                "Action": "merge [2, 5] and [4] -> [2, 4, 5]",
+                "Array": "[2, 4, 5, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 8 | Call: merge(0,1,2) | Action: merge [2, 5] and [4] -> [2, 4, 5] | Array: [2, 4, 5, 6, 1, 3]",
+              "action": "merge [2, 5] and [4] -> [2, 4, 5]",
+              "explanation": "[2, 4, 5, 6, 1, 3]",
+              "currentResult": "[2, 4, 5, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "9",
+              "variables": {
+                "Step": "9",
+                "Call": "mergeSort(3,5)",
+                "Action": "mid = 4: split into [3..4] and [5..5]",
+                "Array": "[2, 4, 5, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 9 | Call: mergeSort(3,5) | Action: mid = 4: split into [3..4] and [5..5] | Array: [2, 4, 5, 6, 1, 3]",
+              "action": "mid = 4: split into [3..4] and [5..5]",
+              "explanation": "[2, 4, 5, 6, 1, 3]",
+              "currentResult": "[2, 4, 5, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "10",
+              "variables": {
+                "Step": "10",
+                "Call": "mergeSort(3,4)",
+                "Action": "mid = 3: split into [3..3] and [4..4]",
+                "Array": "[2, 4, 5, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 10 | Call: mergeSort(3,4) | Action: mid = 3: split into [3..3] and [4..4] | Array: [2, 4, 5, 6, 1, 3]",
+              "action": "mid = 3: split into [3..3] and [4..4]",
+              "explanation": "[2, 4, 5, 6, 1, 3]",
+              "currentResult": "[2, 4, 5, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "11",
+              "variables": {
+                "Step": "11",
+                "Call": "mergeSort(3,3)",
+                "Action": "l >= r: single element, return",
+                "Array": "[2, 4, 5, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 11 | Call: mergeSort(3,3) | Action: l >= r: single element, return | Array: [2, 4, 5, 6, 1, 3]",
+              "action": "l >= r: single element, return",
+              "explanation": "[2, 4, 5, 6, 1, 3]",
+              "currentResult": "[2, 4, 5, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "12",
+              "variables": {
+                "Step": "12",
+                "Call": "mergeSort(4,4)",
+                "Action": "l >= r: single element, return",
+                "Array": "[2, 4, 5, 6, 1, 3]"
+              },
+              "dataStructureState": "Step: 12 | Call: mergeSort(4,4) | Action: l >= r: single element, return | Array: [2, 4, 5, 6, 1, 3]",
+              "action": "l >= r: single element, return",
+              "explanation": "[2, 4, 5, 6, 1, 3]",
+              "currentResult": "[2, 4, 5, 6, 1, 3]"
+            },
+            {
+              "stepNumber": 13,
+              "iteration": "13",
+              "variables": {
+                "Step": "13",
+                "Call": "merge(3,3,4)",
+                "Action": "merge [6] and [1] -> [1, 6]",
+                "Array": "[2, 4, 5, 1, 6, 3]"
+              },
+              "dataStructureState": "Step: 13 | Call: merge(3,3,4) | Action: merge [6] and [1] -> [1, 6] | Array: [2, 4, 5, 1, 6, 3]",
+              "action": "merge [6] and [1] -> [1, 6]",
+              "explanation": "[2, 4, 5, 1, 6, 3]",
+              "currentResult": "[2, 4, 5, 1, 6, 3]"
+            },
+            {
+              "stepNumber": 14,
+              "iteration": "14",
+              "variables": {
+                "Step": "14",
+                "Call": "mergeSort(5,5)",
+                "Action": "l >= r: single element, return",
+                "Array": "[2, 4, 5, 1, 6, 3]"
+              },
+              "dataStructureState": "Step: 14 | Call: mergeSort(5,5) | Action: l >= r: single element, return | Array: [2, 4, 5, 1, 6, 3]",
+              "action": "l >= r: single element, return",
+              "explanation": "[2, 4, 5, 1, 6, 3]",
+              "currentResult": "[2, 4, 5, 1, 6, 3]"
+            },
+            {
+              "stepNumber": 15,
+              "iteration": "15",
+              "variables": {
+                "Step": "15",
+                "Call": "merge(3,4,5)",
+                "Action": "merge [1, 6] and [3] -> [1, 3, 6]",
+                "Array": "[2, 4, 5, 1, 3, 6]"
+              },
+              "dataStructureState": "Step: 15 | Call: merge(3,4,5) | Action: merge [1, 6] and [3] -> [1, 3, 6] | Array: [2, 4, 5, 1, 3, 6]",
+              "action": "merge [1, 6] and [3] -> [1, 3, 6]",
+              "explanation": "[2, 4, 5, 1, 3, 6]",
+              "currentResult": "[2, 4, 5, 1, 3, 6]"
+            },
+            {
+              "stepNumber": 16,
+              "iteration": "16",
+              "variables": {
+                "Step": "16",
+                "Call": "merge(0,2,5)",
+                "Action": "merge [2, 4, 5] and [1, 3, 6] -> [1, 2, 3, 4, 5, 6]",
+                "Array": "[1, 2, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: 16 | Call: merge(0,2,5) | Action: merge [2, 4, 5] and [1, 3, 6] -> [1, 2, 3, 4, 5, 6] | Array: [1, 2, 3, 4, 5, 6]",
+              "action": "merge [2, 4, 5] and [1, 3, 6] -> [1, 2, 3, 4, 5, 6]",
+              "explanation": "[1, 2, 3, 4, 5, 6]",
+              "currentResult": "[1, 2, 3, 4, 5, 6]"
+            }
+          ]
+        },
+        {
+          "id": "p23-a1-dry2-1",
+          "title": "Detail of the last merge: left = [2, 4, 5], right = [1, 3, 6]",
+          "headers": [
+            "(i, j) offsets",
+            "Comparison",
+            "Action",
+            "temp"
+          ],
+          "rows": [
+            [
+              "0, 0",
+              "2 <= 1 ? no",
+              "take 1 from right",
+              "[1]"
+            ],
+            [
+              "0, 1",
+              "2 <= 3 ? yes",
+              "take 2 from left",
+              "[1, 2]"
+            ],
+            [
+              "1, 1",
+              "4 <= 3 ? no",
+              "take 3 from right",
+              "[1, 2, 3]"
+            ],
+            [
+              "1, 2",
+              "4 <= 6 ? yes",
+              "take 4 from left",
+              "[1, 2, 3, 4]"
+            ],
+            [
+              "2, 2",
+              "5 <= 6 ? yes",
+              "take 5 from left",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "3, 2",
+              "left exhausted",
+              "copy 6 from right",
+              "[1, 2, 3, 4, 5, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0, 0",
+              "variables": {
+                "(i, j) offsets": "0, 0",
+                "Comparison": "2 <= 1 ? no",
+                "Action": "take 1 from right",
+                "temp": "[1]"
+              },
+              "dataStructureState": "(i, j) offsets: 0, 0 | Comparison: 2 <= 1 ? no | Action: take 1 from right | temp: [1]",
+              "action": "take 1 from right",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0, 1",
+              "variables": {
+                "(i, j) offsets": "0, 1",
+                "Comparison": "2 <= 3 ? yes",
+                "Action": "take 2 from left",
+                "temp": "[1, 2]"
+              },
+              "dataStructureState": "(i, j) offsets: 0, 1 | Comparison: 2 <= 3 ? yes | Action: take 2 from left | temp: [1, 2]",
+              "action": "take 2 from left",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1, 1",
+              "variables": {
+                "(i, j) offsets": "1, 1",
+                "Comparison": "4 <= 3 ? no",
+                "Action": "take 3 from right",
+                "temp": "[1, 2, 3]"
+              },
+              "dataStructureState": "(i, j) offsets: 1, 1 | Comparison: 4 <= 3 ? no | Action: take 3 from right | temp: [1, 2, 3]",
+              "action": "take 3 from right",
+              "explanation": "[1, 2, 3]",
+              "currentResult": "[1, 2, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1, 2",
+              "variables": {
+                "(i, j) offsets": "1, 2",
+                "Comparison": "4 <= 6 ? yes",
+                "Action": "take 4 from left",
+                "temp": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "(i, j) offsets: 1, 2 | Comparison: 4 <= 6 ? yes | Action: take 4 from left | temp: [1, 2, 3, 4]",
+              "action": "take 4 from left",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "2, 2",
+              "variables": {
+                "(i, j) offsets": "2, 2",
+                "Comparison": "5 <= 6 ? yes",
+                "Action": "take 5 from left",
+                "temp": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "(i, j) offsets: 2, 2 | Comparison: 5 <= 6 ? yes | Action: take 5 from left | temp: [1, 2, 3, 4, 5]",
+              "action": "take 5 from left",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "3, 2",
+              "variables": {
+                "(i, j) offsets": "3, 2",
+                "Comparison": "left exhausted",
+                "Action": "copy 6 from right",
+                "temp": "[1, 2, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "(i, j) offsets: 3, 2 | Comparison: left exhausted | Action: copy 6 from right | temp: [1, 2, 3, 4, 5, 6]",
+              "action": "copy 6 from right",
+              "explanation": "[1, 2, 3, 4, 5, 6]",
+              "currentResult": "[1, 2, 3, 4, 5, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-23-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[5, 2, 4, 6, 1, 3] -> [1, 2, 3, 4, 5, 6]\n[] -> []\n[1] -> [1]\n[3, 1, 2] -> [1, 2, 3]\n[1, 2, 3, 4, 5] -> [1, 2, 3, 4, 5]\n[5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5]\n[4, -2, 4, 0, -2] -> [-2, -2, 0, 4, 4]\n[2, 2, 2] -> [2, 2, 2]\nlarge random array (100000 elements): matches std::sort",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Recursive merge sort with a temporary array",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Both halves are sorted by induction, and the merge of two sorted sequences is a sorted sequence containing exactly the same elements",
+      "limitation": "Needs O(N) extra memory (not in-place) and allocates a temporary vector per merge call here (a single reusable buffer would be faster)"
+    }
+  ],
+  "keyTakeaway": "Split in halves, sort each, merge two sorted halves: O(N log N) always, O(N) extra space, stable.",
+  "patternClues": "\"Sort with guaranteed O(N log N)\", \"stable sort\", \"count inversions\", \"sort a linked list\", \"merge sorted arrays\".",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "duplicates",
+    "negative values",
+    "already sorted"
+  ],
+  "commonMistakes": [
+    "Using `<` in the merge (loses stability).",
+    "`mid = (l + r) / 2` can overflow for big indices.",
+    "Forgetting to copy leftovers or to copy `temp` back.",
+    "Assuming O(1) extra space."
+  ],
+  "interviewTips": [
+    "Say \"log N levels x N work per level\". Mention stability and O(N) extra space, and contrast with quick sort (in place, not stable)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`std::vector::push_back`; `std::stable_sort` is the library merge-sort-based stable sort."
+  ],
+  "quickRevision": {
+    "pattern": "Divide and conquer; merge two sorted halves",
+    "oneLineStatement": "Sort an array in O(N log N) using divide and conquer: split in two halves, sort each recursively, then merge the two sorted halves.",
+    "keyObservation": "Split in halves, sort each, merge two sorted halves: O(N log N) always, O(N) extra space, stable.",
+    "bestApproach": "Recursive merge sort with a temporary array",
+    "shortAlgorithm": "If `l >= r`, return (0 or 1 element is sorted). -> Compute `mid = l + (r - l) / 2`. -> Recursively sort the left half and the right half. -> Merge: use two pointers `i` (left half) and `j` (right half), append the smaller (left on ties) to `temp`; copy the leftovers; copy `temp` back to `arr[l..r]`.",
+    "importantCode": "void mergeHalves(vector<int>& a, int l, int mid, int r) {\n    vector<int> temp; int i = l, j = mid + 1;\n    while (i <= mid && j <= r) temp.push_back(a[i] <= a[j] ? a[i++] : a[j++]);\n    while (i <= mid) temp.push_back(a[i++]);\n    while (j <= r)   temp.push_back(a[j++]);\n    for (int k = l; k <= r; k++) a[k] = temp[k - l];\n}\nvoid mergeSort(vector<int>& a, int l, int r) {\n    if (l >= r) return;\n    int mid = l + (r - l) / 2;\n    mergeSort(a, l, mid); mergeSort(a, mid + 1, r);\n    mergeHalves(a, l, mid, r);\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "duplicates",
+      "negative values"
+    ],
+    "commonMistake": "Using `<` in the merge (loses stability).",
+    "oneLineTakeaway": "Divide in half, sort both, merge two sorted lists in linear time."
+  },
+  "relatedProblems": [
+    22
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Function names `merge` and `partition` (used in the source) clash with `std::merge` / `std::partition` when `using namespace std;` is active. Renamed to `mergeHalves` (here) and `lomutoPartition` (Quick Sort)."
+  ]
+}

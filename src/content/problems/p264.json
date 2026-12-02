@@ -1,0 +1,329 @@
+{
+  "id": 264,
+  "sourceNo": "11",
+  "slug": "candy",
+  "title": "Candy",
+  "originalTitle": "11. Candy",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Two-Pass / Slope Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Left-Right + Right-Left Pass",
+    "O(1)-Space Mountain Slope"
+  ],
+  "sourcePageStart": 1076,
+  "sourcePageEnd": 1083,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1076–1083",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `N` children with `ratings[]`, distribute minimum candies such that every child gets `>= 1` candy and any child with a strictly higher rating than an adjacent neighbor receives strictly more candies.",
+  "whatToCalculate": "Minimum total candies.",
+  "inputFormat": "Integer array `ratings`.",
+  "outputFormat": "Minimum total candies.",
+  "constraints": [
+    "Two-Pass (`O(N)` space): satisfy left-neighbors going L->R, then take `max(cur, right + 1)` going R->L",
+    "Slope Greedy (`O(1)` space): sum rising `1+2+...+peak` and falling `1+2+...+valley` steps above baseline `n`, then subtract `min(peak, valley)` so the peak holds `max(peak, valley) + 1`!"
+  ],
+  "observations": [
+    "Either Two-Pass `max` (`O(N)` space) OR Peak/Valley Slope math subtracting `min(peak, valley)` (`O(1)` space)!"
+  ],
+  "examples": [
+    {
+      "input": "Integer array `ratings`.",
+      "output": "`{1, 0, 5} -> 5`; `{1, 3, 6, 8, 9, 5, 3} -> 18`.",
+      "explanation": "`{1, 0, 5} -> 5`; `{1, 3, 6, 8, 9, 5, 3} -> 18`."
+    }
+  ],
+  "intuition": [
+    "Two directional passes cleanly decouple left-increasing and right-increasing constraints via `max`.",
+    "Treating the ratings array as a chain of ascending/descending slopes solves it in strict `O(N)` time and `O(1)` auxiliary space!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Two-Pass Left & Right Greedy (`O(N)` Space)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Sweep L->R enforcing left neighbor constraint, then sweep R->L enforcing `max(c[i], c[i+1]+1)`.",
+      "correctnessExplanation": "Taking `max` on the reverse pass preserves the left-pass inequality while enforcing the right-pass inequality simultaneously.",
+      "algorithmSteps": [
+        "Init `candies(n, 1)`.",
+        "L->R: if `r[i] > r[i-1]`, `c[i] = c[i-1] + 1`.",
+        "R->L: if `r[i] > r[i+1]`, `c[i] = max(c[i], c[i+1] + 1)`."
+      ],
+      "cppCode": "int candyTwoPass(const vector<int>& ratings) {\n    int n = (int)ratings.size();\n    vector<int> candies(n, 1);\n    for (int i = 1; i < n; i++) {\n        if (ratings[i] > ratings[i - 1]) candies[i] = candies[i - 1] + 1;\n    }\n    for (int i = n - 2; i >= 0; i--) {\n        if (ratings[i] > ratings[i + 1]) candies[i] = max(candies[i], candies[i + 1] + 1);\n    }\n    return accumulate(candies.begin(), candies.end(), 0);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint candyTwoPass(const vector<int>& ratings) {\n    int n = (int)ratings.size();\n    vector<int> candies(n, 1);\n    for (int i = 1; i < n; i++) {\n        if (ratings[i] > ratings[i - 1]) candies[i] = candies[i - 1] + 1;\n    }\n    for (int i = n - 2; i >= 0; i--) {\n        if (ratings[i] > ratings[i + 1]) candies[i] = max(candies[i], candies[i + 1] + 1);\n    }\n    return accumulate(candies.begin(), candies.end(), 0);\n}\n\nint main() {\n    cout << candyTwoPass({1, 0, 5}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "accumulate"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two passes + candies vector.",
+      "advantages": [
+        "Taking `max` on the reverse pass preserves the left-pass inequality while enforcing the right-pass inequality simultaneously."
+      ],
+      "limitations": [
+        "Uses O(N) auxiliary array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p264-a1-d1",
+          "title": "[1,0,5]",
+          "headers": [
+            "Pass",
+            "candies"
+          ],
+          "rows": [
+            [
+              "Init",
+              "[1,1,1]"
+            ],
+            [
+              "L->R",
+              "[1,1,2]"
+            ],
+            [
+              "R->L",
+              "[2,1,2] -> 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Init",
+              "variables": {
+                "Pass": "Init",
+                "candies": "[1,1,1]"
+              },
+              "dataStructureState": "Pass: Init | candies: [1,1,1]",
+              "action": "Init",
+              "explanation": "[1,1,1]",
+              "currentResult": "[1,1,1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "L->R",
+              "variables": {
+                "Pass": "L->R",
+                "candies": "[1,1,2]"
+              },
+              "dataStructureState": "Pass: L->R | candies: [1,1,2]",
+              "action": "L->R",
+              "explanation": "[1,1,2]",
+              "currentResult": "[1,1,2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "R->L",
+              "variables": {
+                "Pass": "R->L",
+                "candies": "[2,1,2] -> 5"
+              },
+              "dataStructureState": "Pass: R->L | candies: [2,1,2] -> 5",
+              "action": "R->L",
+              "explanation": "[2,1,2] -> 5",
+              "currentResult": "[2,1,2] -> 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Single-Pass Peak/Valley Slope (`O(N), O(1)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Start at `candies = n`; add `1..peak` on up-slopes and `1..valley` on down-slopes, subtracting `min(peak, valley)`.",
+      "correctnessExplanation": "The peak at the crest was credited `+peak` going up AND `+valley` coming down, when it only needs `max(peak, valley) = peak + valley - min(peak, valley)`.",
+      "algorithmSteps": [
+        "Init `candies = n`, `i = 1`.",
+        "Skip equal plateaus (`r[i] == r[i-1]`).",
+        "Accumulate up-slope `peak` and down-slope `valley`, subtract `min(peak, valley)`."
+      ],
+      "cppCode": "int candySlope(const vector<int>& ratings) {\n    int n = (int)ratings.size();\n    int candies = n, i = 1;\n    while (i < n) {\n        if (ratings[i] == ratings[i - 1]) { i++; continue; }\n        int peak = 0;\n        while (i < n && ratings[i] > ratings[i - 1]) {\n            peak++;\n            candies += peak;\n            i++;\n        }\n        int valley = 0;\n        while (i < n && ratings[i] < ratings[i - 1]) {\n            valley++;\n            candies += valley;\n            i++;\n        }\n        candies -= min(peak, valley); // Peak only needs max(peak, valley) + 1 total\n    }\n    return candies;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint candySlope(const vector<int>& ratings) {\n    int n = (int)ratings.size();\n    int candies = n, i = 1;\n    while (i < n) {\n        if (ratings[i] == ratings[i - 1]) { i++; continue; }\n        int peak = 0;\n        while (i < n && ratings[i] > ratings[i - 1]) {\n            peak++;\n            candies += peak;\n            i++;\n        }\n        int valley = 0;\n        while (i < n && ratings[i] < ratings[i - 1]) {\n            valley++;\n            candies += valley;\n            i++;\n        }\n        candies -= min(peak, valley); // Peak only needs max(peak, valley) + 1 total\n    }\n    return candies;\n}\n\nint main() {\n    cout << candySlope({1, 0, 5}) << \"\\n\";\n    cout << candySlope({1, 3, 6, 8, 9, 5, 3}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5\n18",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each index inspected once without extra array.",
+      "advantages": [
+        "The peak at the crest was credited `+peak` going up AND `+valley` coming down, when it only needs `max(peak, valley) = peak + valley - min(peak, valley)`."
+      ],
+      "limitations": [
+        "Careful with flat plateaus (`r[i] == r[i-1]` resets slope cleanly)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p264-a2-d1",
+          "title": "[1,3,6,8,9,5,3] (base n=7)",
+          "headers": [
+            "Segment",
+            "peak / valley",
+            "candies"
+          ],
+          "rows": [
+            [
+              "1->3->6->8->9",
+              "peak = 4",
+              "7 + (1+2+3+4) = 17"
+            ],
+            [
+              "9->5->3",
+              "valley = 2",
+              "17 + (1+2) = 20"
+            ],
+            [
+              "Subtract min(4,2)",
+              "2",
+              "20 - 2 = 18!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1->3->6->8->9",
+              "variables": {
+                "Segment": "1->3->6->8->9",
+                "peak / valley": "peak = 4",
+                "candies": "7 + (1+2+3+4) = 17"
+              },
+              "dataStructureState": "Segment: 1->3->6->8->9 | peak / valley: peak = 4 | candies: 7 + (1+2+3+4) = 17",
+              "action": "peak = 4",
+              "explanation": "7 + (1+2+3+4) = 17",
+              "currentResult": "7 + (1+2+3+4) = 17"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "9->5->3",
+              "variables": {
+                "Segment": "9->5->3",
+                "peak / valley": "valley = 2",
+                "candies": "17 + (1+2) = 20"
+              },
+              "dataStructureState": "Segment: 9->5->3 | peak / valley: valley = 2 | candies: 17 + (1+2) = 20",
+              "action": "valley = 2",
+              "explanation": "17 + (1+2) = 20",
+              "currentResult": "17 + (1+2) = 20"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Subtract min(4,2)",
+              "variables": {
+                "Segment": "Subtract min(4,2)",
+                "peak / valley": "2",
+                "candies": "20 - 2 = 18!"
+              },
+              "dataStructureState": "Segment: Subtract min(4,2) | peak / valley: 2 | candies: 20 - 2 = 18!",
+              "action": "2",
+              "explanation": "20 - 2 = 18!",
+              "currentResult": "20 - 2 = 18!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5\n18",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Two-Pass Left & Right Greedy (`O(N)` Space)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Taking `max` on the reverse pass preserves the left-pass inequality while enforcing the right-pass inequality simultaneously",
+      "limitation": "Uses O(N) auxiliary array"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single-Pass Peak/Valley Slope (`O(N), O(1)`)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "The peak at the crest was credited `+peak` going up AND `+valley` coming down, when it only needs `max(peak, valley) = peak + valley - min(peak, valley)`",
+      "limitation": "Careful with flat plateaus (`r[i] == r[i-1]` resets slope cleanly)"
+    }
+  ],
+  "keyTakeaway": "Either Two-Pass `max` (`O(N)` space) OR Peak/Valley Slope math subtracting `min(peak, valley)` (`O(1)` space)!",
+  "patternClues": "Minimum candy distribution satisfying strict neighbor inequalities.",
+  "edgeCases": [
+    "Flat ratings `[2, 2, 2] -> 3`",
+    "Plateau after peak `[1, 2, 2, 1] -> 6` (`1,2,2,1` -> `peak=1, plateau, valley=1`, no shared peak subtract!)"
+  ],
+  "commonMistakes": [
+    "Enforcing strict > on *equal* ratings (`[1, 2, 2]` only requires `[1, 2, 1] = 4`, NOT `[1, 2, 2] = 5`!)."
+  ],
+  "interviewTips": [
+    "Explain BOTH Two-Pass (easiest bug-free code) and Peak/Valley Slope (`O(1)` follow-up) smoothly!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "accumulate"
+  ],
+  "quickRevision": {
+    "pattern": "Left-Right + Right-Left Pass, O(1)-Space Mountain Slope",
+    "oneLineStatement": "Given `N` children with `ratings[]`, distribute minimum candies such that every child gets `>= 1` candy and any child with a strictly higher rating than an adjacent neighbor receives strictly more candies.",
+    "keyObservation": "Either Two-Pass `max` (`O(N)` space) OR Peak/Valley Slope math subtracting `min(peak, valley)` (`O(1)` space)!",
+    "bestApproach": "Single-Pass Peak/Valley Slope (`O(N), O(1)`)",
+    "shortAlgorithm": "Init `candies = n`, `i = 1`. -> Skip equal plateaus (`r[i] == r[i-1]`). -> Accumulate up-slope `peak` and down-slope `valley`, subtract `min(peak, valley)`.",
+    "importantCode": "int candySlope(const vector<int>& ratings) {\n    int n = (int)ratings.size();\n    int candies = n, i = 1;\n    while (i < n) {\n        if (ratings[i] == ratings[i - 1]) { i++; continue; }\n        int peak = 0;\n        while (i < n && ratings[i] > ratings[i - 1]) {\n            peak++;\n            candies += peak;\n            i++;\n        }\n        int valley = 0;\n        while (i < n && ratings[i] < ratings[i - 1]) {\n            valley++;\n            candies += valley;\n            i++;\n        }\n        candies -= min(peak, valley); // Peak only needs max(peak, valley) + 1 total\n    }\n    return candies;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Flat ratings `[2, 2, 2] -> 3`",
+      "Plateau after peak `[1, 2, 2, 1] -> 6` (`1,2,2,1` -> `peak=1, plateau, valley=1`, no shared peak subtract!)"
+    ],
+    "commonMistake": "Enforcing strict > on *equal* ratings (`[1, 2, 2]` only requires `[1, 2, 1] = 4`, NOT `[1, 2, 2] = 5`!).",
+    "oneLineTakeaway": "Two-pass L->R/R->L `max` OR single-pass up/down slope minus `min(peak, valley)`."
+  },
+  "relatedProblems": [
+    214
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

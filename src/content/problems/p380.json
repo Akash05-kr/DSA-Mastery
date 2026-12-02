@@ -1,0 +1,395 @@
+{
+  "id": 380,
+  "sourceNo": "10",
+  "slug": "minimum-path-sum-in-a-grid-dp-10",
+  "title": "Minimum Path Sum In a Grid (DP 10)",
+  "originalTitle": "Minimum Path Sum In a Grid (DP 10)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2D Grid Min-Cost Path",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Grid DP",
+    "Minimum Cost Path",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1652,
+  "sourcePageEnd": 1659,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1652–1659",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `m x n` grid filled with non-negative integers, find a path from top-left `(0, 0)` to bottom-right `(m - 1, n - 1)` moving only **Right** or **Down** that **minimizes the sum** of values along the path.",
+  "whatToCalculate": "Minimum path sum.",
+  "inputFormat": "Integer matrix `grid` of size `n x m`.",
+  "outputFormat": "Minimum path sum.",
+  "constraints": [
+    "`1 <= n, m <= 200`; `0 <= grid[i][j] <= 200`."
+  ],
+  "observations": [
+    "`dp[i][j] = grid[i][j] + min(up, left)` using `1e9` (not `INT_MAX`) for out-of-bounds."
+  ],
+  "examples": [
+    {
+      "input": "Integer matrix `grid` of size `n x m`.",
+      "output": "**Input**: `[[5,9,6],[11,5,2]]`\n**Output**: `21` (`5 -> 9 -> 5 -> 2`).",
+      "explanation": "**Input**: `[[5,9,6],[11,5,2]]`\n**Output**: `21` (`5 -> 9 -> 5 -> 2`)."
+    }
+  ],
+  "intuition": [
+    "Greedy fails when a cheaper local step leads into huge numbers later (`5 -> 9` looks worse than staying low, wait: `5 -> 11 -> 5 -> 2 = 23` vs `5 -> 9 -> 5 -> 2 = 21`). DP captures exact optimal prefix cost at `(i, j)`: `grid[i][j] + min(up, left)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse from `(n - 1, m - 1)` returning `1e9` out of bounds so invalid paths never beat valid ones.",
+      "correctnessExplanation": "Computes optimal minimum path sum cleanly.",
+      "algorithmSteps": [
+        "Base case: `(0,0) -> grid[0][0]`, out-of-bounds -> `1e9`.",
+        "Transition: `grid[i][j] + min(minPath(i-1, j), minPath(i, j-1))`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minPath(int i, int j, const vector<vector<int>>& grid, vector<vector<int>>& dp) {\n        if (i == 0 && j == 0) return grid[0][0];\n        if (i < 0 || j < 0) return 1e9;\n        if (dp[i][j] != -1) return dp[i][j];\n        return dp[i][j] = grid[i][j] + min(minPath(i - 1, j, grid, dp), minPath(i, j - 1, grid, dp));\n    }\n\n    int minPathSum(const vector<vector<int>>& grid) {\n        int n = grid.size(), m = grid[0].size();\n        vector<vector<int>> dp(n, vector<int>(m, -1));\n        return minPath(n - 1, m - 1, grid, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minPath(int i, int j, const vector<vector<int>>& grid, vector<vector<int>>& dp) {\n        if (i == 0 && j == 0) return grid[0][0];\n        if (i < 0 || j < 0) return 1e9;\n        if (dp[i][j] != -1) return dp[i][j];\n        return dp[i][j] = grid[i][j] + min(minPath(i - 1, j, grid, dp), minPath(i, j - 1, grid, dp));\n    }\n\n    int minPathSum(const vector<vector<int>>& grid) {\n        int n = grid.size(), m = grid[0].size();\n        vector<vector<int>> dp(n, vector<int>(m, -1));\n        return minPath(n - 1, m - 1, grid, dp);\n    }\n};\n\nint main() {\n    vector<vector<int>> grid{{5, 9, 6}, {11, 5, 2}};\n    Solution obj;\n    cout << obj.minPathSum(grid) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "21",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M) + O(N + M) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M) + O(N + M) stack"
+        }
+      ],
+      "complexityExplanation": "Every cell evaluated once.",
+      "advantages": [
+        "Computes optimal minimum path sum cleanly."
+      ],
+      "limitations": [
+        "Uses `1e9` sentinel assuming path sums stay below `10^9` (safe vs `INT_MAX` overflow on addition)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Min Cost Memoization [[5,9,6],[11,5,2]]",
+          "headers": [
+            "Row",
+            "Col 0",
+            "Col 1",
+            "Col 2"
+          ],
+          "rows": [
+            [
+              "0",
+              "5",
+              "14",
+              "20"
+            ],
+            [
+              "1",
+              "16",
+              "19",
+              "21"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "Col 0": "5",
+                "Col 1": "14",
+                "Col 2": "20"
+              },
+              "dataStructureState": "Row: 0 | Col 0: 5 | Col 1: 14 | Col 2: 20",
+              "action": "14",
+              "explanation": "20",
+              "currentResult": "20"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "Col 0": "16",
+                "Col 1": "19",
+                "Col 2": "21"
+              },
+              "dataStructureState": "Row: 1 | Col 0: 16 | Col 1: 19 | Col 2: 21",
+              "action": "19",
+              "explanation": "21",
+              "currentResult": "21"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "21",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Build `dp[n][m]` from `(0, 0)` using `matrix[i][j] + min(up, left)`.",
+      "correctnessExplanation": "Eliminates recursion overhead.",
+      "algorithmSteps": [
+        "Set `dp[0][0] = matrix[0][0]`.",
+        "Compute `up` (`dp[i-1][j]` if `i > 0` else `1e9`) and `left` (`dp[i][j-1]` if `j > 0` else `1e9`).",
+        "Store `matrix[i][j] + min(up, left)`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<vector<int>> dp(n, vector<int>(m, 0));\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                if (i == 0 && j == 0) dp[i][j] = matrix[i][j];\n                else {\n                    int up = (i > 0) ? dp[i - 1][j] : (int)1e9;\n                    int left = (j > 0) ? dp[i][j - 1] : (int)1e9;\n                    dp[i][j] = matrix[i][j] + min(up, left);\n                }\n            }\n        }\n        return dp[n - 1][m - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<vector<int>> dp(n, vector<int>(m, 0));\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                if (i == 0 && j == 0) dp[i][j] = matrix[i][j];\n                else {\n                    int up = (i > 0) ? dp[i - 1][j] : (int)1e9;\n                    int left = (j > 0) ? dp[i][j - 1] : (int)1e9;\n                    dp[i][j] = matrix[i][j] + min(up, left);\n                }\n            }\n        }\n        return dp[n - 1][m - 1];\n    }\n};\n\nint main() {\n    vector<vector<int>> matrix{{5, 9, 6}, {11, 5, 2}};\n    Solution obj;\n    cout << obj.minPathSum(matrix) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "21",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Single nested loop over all cells.",
+      "advantages": [
+        "Eliminates recursion overhead."
+      ],
+      "limitations": [
+        "Retains whole 2D DP table."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Bottom-Up Min Cost Grid",
+          "headers": [
+            "Row",
+            "Values"
+          ],
+          "rows": [
+            [
+              "0",
+              "[5, 14, 20]"
+            ],
+            [
+              "1",
+              "[16, 19, 21]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "Values": "[5, 14, 20]"
+              },
+              "dataStructureState": "Row: 0 | Values: [5, 14, 20]",
+              "action": "0",
+              "explanation": "[5, 14, 20]",
+              "currentResult": "[5, 14, 20]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "Values": "[16, 19, 21]"
+              },
+              "dataStructureState": "Row: 1 | Values: [16, 19, 21]",
+              "action": "1",
+              "explanation": "[16, 19, 21]",
+              "currentResult": "[16, 19, 21]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "21",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(M) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Use `prev` (previous row) and `temp` (current row) 1D arrays of length `M`.",
+      "correctnessExplanation": "Reduces space from `O(N * M)` to `O(M)`.",
+      "algorithmSteps": [
+        "Initialize `prev(m, 0)`.",
+        "Compute `temp[j] = matrix[i][j] + min(up, left)` using `prev[j]` and `temp[j - 1]`.",
+        "Assign `prev = temp` after each row."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minSumPath(int n, int m, const vector<vector<int>>& matrix) {\n        vector<int> prev(m, 0);\n        for (int i = 0; i < n; i++) {\n            vector<int> temp(m, 0);\n            for (int j = 0; j < m; j++) {\n                if (i == 0 && j == 0) temp[j] = matrix[i][j];\n                else {\n                    int up = (i > 0) ? prev[j] : (int)1e9;\n                    int left = (j > 0) ? temp[j - 1] : (int)1e9;\n                    temp[j] = matrix[i][j] + min(up, left);\n                }\n            }\n            prev = temp;\n        }\n        return prev[m - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minSumPath(int n, int m, const vector<vector<int>>& matrix) {\n        vector<int> prev(m, 0);\n        for (int i = 0; i < n; i++) {\n            vector<int> temp(m, 0);\n            for (int j = 0; j < m; j++) {\n                if (i == 0 && j == 0) temp[j] = matrix[i][j];\n                else {\n                    int up = (i > 0) ? prev[j] : (int)1e9;\n                    int left = (j > 0) ? temp[j - 1] : (int)1e9;\n                    temp[j] = matrix[i][j] + min(up, left);\n                }\n            }\n            prev = temp;\n        }\n        return prev[m - 1];\n    }\n};\n\nint main() {\n    vector<vector<int>> matrix{{5, 9, 6}, {11, 5, 2}};\n    Solution obj;\n    cout << obj.minSumPath(matrix.size(), matrix[0].size(), matrix) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "21",
+      "codeExplanation": [
+        "Adding `grid[i][j]` to `INT_MAX` causes signed overflow UB—always add AFTER `min(up, left)` or use `1e9`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "Only `M` integers stored across rows.",
+      "advantages": [
+        "Reduces space from `O(N * M)` to `O(M)`."
+      ],
+      "limitations": [
+        "Do not use `INT_MAX` as invalid sentinel when adding `grid[i][j]` (`INT_MAX + x` overflows!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Row-Compressed Cost",
+          "headers": [
+            "Row",
+            "prev after row"
+          ],
+          "rows": [
+            [
+              "0",
+              "[5, 14, 20]"
+            ],
+            [
+              "1",
+              "[16, 19, 21]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "prev after row": "[5, 14, 20]"
+              },
+              "dataStructureState": "Row: 0 | prev after row: [5, 14, 20]",
+              "action": "0",
+              "explanation": "[5, 14, 20]",
+              "currentResult": "[5, 14, 20]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "prev after row": "[16, 19, 21]"
+              },
+              "dataStructureState": "Row: 1 | prev after row: [16, 19, 21]",
+              "action": "1",
+              "explanation": "[16, 19, 21]",
+              "currentResult": "[16, 19, 21]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "21",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(N * M)",
+      "space": "O(N * M) + O(N + M) stack",
+      "advantage": "Computes optimal minimum path sum cleanly",
+      "limitation": "Uses `1e9` sentinel assuming path sums stay below `10^9` (safe vs `INT_MAX` overflow on addition)"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Eliminates recursion overhead",
+      "limitation": "Retains whole 2D DP table"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(M) Space Optimization",
+      "time": "O(N * M)",
+      "space": "O(M)",
+      "advantage": "Reduces space from `O(N * M)` to `O(M)`",
+      "limitation": "Do not use `INT_MAX` as invalid sentinel when adding `grid[i][j]` (`INT_MAX + x` overflows!)"
+    }
+  ],
+  "keyTakeaway": "`dp[i][j] = grid[i][j] + min(up, left)` using `1e9` (not `INT_MAX`) for out-of-bounds.",
+  "patternClues": "Minimum sum path in right/down grid",
+  "edgeCases": [
+    "`1 x 1` grid -> `grid[0][0]`"
+  ],
+  "commonMistakes": [
+    "`matrix[i][j] + INT_MAX` integer overflow",
+    "Greedy choice failing later rows"
+  ],
+  "interviewTips": [
+    "Either add `grid[i][j]` AFTER `min(up, left)` or use a safe `1e9` infinity."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Grid DP, Minimum Cost Path, Space Optimization",
+    "oneLineStatement": "Given an `m x n` grid filled with non-negative integers, find a path from top-left `(0, 0)` to bottom-right `(m - 1, n - 1)` moving only **Right** or **Down** that **minimizes the sum** of values along the path.",
+    "keyObservation": "`dp[i][j] = grid[i][j] + min(up, left)` using `1e9` (not `INT_MAX`) for out-of-bounds.",
+    "bestApproach": "O(M) Space Optimization",
+    "shortAlgorithm": "Initialize `prev(m, 0)`. -> Compute `temp[j] = matrix[i][j] + min(up, left)` using `prev[j]` and `temp[j - 1]`. -> Assign `prev = temp` after each row.",
+    "importantCode": "class Solution {\npublic:\n    int minSumPath(int n, int m, const vector<vector<int>>& matrix) {\n        vector<int> prev(m, 0);\n        for (int i = 0; i < n; i++) {\n            vector<int> temp(m, 0);\n            for (int j = 0; j < m; j++) {\n                if (i == 0 && j == 0) temp[j] = matrix[i][j];\n                else {\n                    int up = (i > 0) ? prev[j] : (int)1e9;\n                    int left = (j > 0) ? temp[j - 1] : (int)1e9;\n                    temp[j] = matrix[i][j] + min(up, left);\n                }\n            }\n            prev = temp;\n        }\n        return prev[m - 1];\n    }\n};",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "`1 x 1` grid -> `grid[0][0]`"
+    ],
+    "commonMistake": "`matrix[i][j] + INT_MAX` integer overflow",
+    "oneLineTakeaway": "Accumulate `grid[i][j] + min(prev[j], cur[j-1])` row by row in `O(M)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,225 @@
+{
+  "id": 250,
+  "sourceNo": "13",
+  "slug": "kth-largest-element-in-a-stream-of-running-integers",
+  "title": "Kth Largest Element in a Stream of Running Integers",
+  "originalTitle": "13. Kth Largest Element in a Stream of Running Integers",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Top-K & Selection",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Streaming Size-K Min-Heap"
+  ],
+  "sourcePageStart": 1002,
+  "sourcePageEnd": 1004,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1002–1004",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Design a streaming class `KthLargest(k, nums)` whose `add(val)` inserts `val` and returns the current `k`-th largest element in `O(log k)` time.",
+  "whatToCalculate": "`k`-th largest after each `add`.",
+  "inputFormat": "Initial `k`, `nums`, and stream of `add(val)` calls.",
+  "outputFormat": "`k`-th largest after each `add`.",
+  "constraints": [
+    "Keep strictly a **Min-Heap** of size `k` — its root holds the smallest of the top `k` items, which IS the `k`-th largest overall!"
+  ],
+  "observations": [
+    "Cap a Min-Heap at size `k` — `minHeap.top()` is always the `k`-th largest element in O(log k) per `add`."
+  ],
+  "examples": [
+    {
+      "input": "Initial `k`, `nums`, and stream of `add(val)` calls.",
+      "output": "`k=3, {1,2,3,4}` -> `add(5)=3, add(2)=3, add(7)=4`.",
+      "explanation": "`k=3, {1,2,3,4}` -> `add(5)=3, add(2)=3, add(7)=4`."
+    }
+  ],
+  "intuition": [
+    "Maintain a Min-Heap capped at capacity `k`: every `add(val)` pushes `val` and pops `top()` whenever `size() > k`, leaving the `k`-th largest instantly readable at `minHeap.top()` in `O(1)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Size-`k` Streaming Min-Heap",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Delegate constructor inserts to `add(x)`, which pushes into a Min-Heap and trims to size `k`.",
+      "correctnessExplanation": "Never needs sorting or storing elements below the top `k`, bounding space strictly to `O(k)`.",
+      "algorithmSteps": [
+        "Store `k` and a `greater<int>` Min-Heap.",
+        "In `add(val)`: push `val`, `if (minHeap.size() > k) minHeap.pop()`, return `minHeap.top()`."
+      ],
+      "cppCode": "class KthLargest {\n    priority_queue<int, vector<int>, greater<int>> minHeap;\n    int k;\npublic:\n    KthLargest(int kVal, const vector<int>& nums) : k(kVal) {\n        for (int x : nums) add(x);\n    }\n    int add(int val) {\n        minHeap.push(val);\n        if ((int)minHeap.size() > k) minHeap.pop();\n        return minHeap.top();\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass KthLargest {\n    priority_queue<int, vector<int>, greater<int>> minHeap;\n    int k;\npublic:\n    KthLargest(int kVal, const vector<int>& nums) : k(kVal) {\n        for (int x : nums) add(x);\n    }\n    int add(int val) {\n        minHeap.push(val);\n        if ((int)minHeap.size() > k) minHeap.pop();\n        return minHeap.top();\n    }\n};\n\nint main() {\n    KthLargest kl(3, {1, 2, 3, 4});\n    cout << kl.add(5) << \" \" << kl.add(2) << \" \" << kl.add(7) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3 3 4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "Init: O(N log k); add(): O(log k)",
+      "spaceComplexity": "O(k)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "Init: O(N log k); add(): O(log k)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(k)"
+        }
+      ],
+      "complexityExplanation": "Heap stores at most `k + 1` ints temporarily.",
+      "advantages": [
+        "Never needs sorting or storing elements below the top `k`, bounding space strictly to `O(k)`."
+      ],
+      "limitations": [
+        "Assumes at least `k` items have been seen once `add` queries are scored."
+      ],
+      "dryRuns": [
+        {
+          "id": "p250-d1",
+          "title": "k=3, init {1,2,3,4}",
+          "headers": [
+            "Op",
+            "Min-Heap (k<=3)",
+            "Kth Largest"
+          ],
+          "rows": [
+            [
+              "init {1,2,3,4}",
+              "[2, 3, 4]",
+              "2"
+            ],
+            [
+              "add(5)",
+              "[3, 4, 5]",
+              "3"
+            ],
+            [
+              "add(2)",
+              "[3, 4, 5]",
+              "3"
+            ],
+            [
+              "add(7)",
+              "[4, 5, 7]",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init {1,2,3,4}",
+              "variables": {
+                "Op": "init {1,2,3,4}",
+                "Min-Heap (k<=3)": "[2, 3, 4]",
+                "Kth Largest": "2"
+              },
+              "dataStructureState": "Op: init {1,2,3,4} | Min-Heap (k<=3): [2, 3, 4] | Kth Largest: 2",
+              "action": "[2, 3, 4]",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "add(5)",
+              "variables": {
+                "Op": "add(5)",
+                "Min-Heap (k<=3)": "[3, 4, 5]",
+                "Kth Largest": "3"
+              },
+              "dataStructureState": "Op: add(5) | Min-Heap (k<=3): [3, 4, 5] | Kth Largest: 3",
+              "action": "[3, 4, 5]",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "add(2)",
+              "variables": {
+                "Op": "add(2)",
+                "Min-Heap (k<=3)": "[3, 4, 5]",
+                "Kth Largest": "3"
+              },
+              "dataStructureState": "Op: add(2) | Min-Heap (k<=3): [3, 4, 5] | Kth Largest: 3",
+              "action": "[3, 4, 5]",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "add(7)",
+              "variables": {
+                "Op": "add(7)",
+                "Min-Heap (k<=3)": "[4, 5, 7]",
+                "Kth Largest": "4"
+              },
+              "dataStructureState": "Op: add(7) | Min-Heap (k<=3): [4, 5, 7] | Kth Largest: 4",
+              "action": "[4, 5, 7]",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3 3 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Size-`k` Streaming Min-Heap",
+      "time": "Init: O(N log k); add(): O(log k)",
+      "space": "O(k)",
+      "advantage": "Never needs sorting or storing elements below the top `k`, bounding space strictly to `O(k)`",
+      "limitation": "Assumes at least `k` items have been seen once `add` queries are scored"
+    }
+  ],
+  "keyTakeaway": "Cap a Min-Heap at size `k` — `minHeap.top()` is always the `k`-th largest element in O(log k) per `add`.",
+  "patternClues": "Maintain K-th largest element over infinite data stream.",
+  "edgeCases": [
+    "Initial `nums` has `k - 1` elements -> first `add()` reaches `k`"
+  ],
+  "commonMistakes": [
+    "Accidentally using a Max-Heap (root gives 1st largest, forcing O(k log k) pops per query!)."
+  ],
+  "interviewTips": [
+    "Notice reusing `add(x)` inside the constructor eliminates duplicate `push`/`if(size>k) pop` code!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Streaming Size-K Min-Heap",
+    "oneLineStatement": "Design a streaming class `KthLargest(k, nums)` whose `add(val)` inserts `val` and returns the current `k`-th largest element in `O(log k)` time.",
+    "keyObservation": "Cap a Min-Heap at size `k` — `minHeap.top()` is always the `k`-th largest element in O(log k) per `add`.",
+    "bestApproach": "Size-`k` Streaming Min-Heap",
+    "shortAlgorithm": "Store `k` and a `greater<int>` Min-Heap. -> In `add(val)`: push `val`, `if (minHeap.size() > k) minHeap.pop()`, return `minHeap.top()`.",
+    "importantCode": "class KthLargest {\n    priority_queue<int, vector<int>, greater<int>> minHeap;\n    int k;\npublic:\n    KthLargest(int kVal, const vector<int>& nums) : k(kVal) {\n        for (int x : nums) add(x);\n    }\n    int add(int val) {\n        minHeap.push(val);\n        if ((int)minHeap.size() > k) minHeap.pop();\n        return minHeap.top();\n    }\n};",
+    "timeComplexity": "Init: O(N log k); add(): O(log k)",
+    "spaceComplexity": "O(k)",
+    "edgeCases": [
+      "Initial `nums` has `k - 1` elements -> first `add()` reaches `k`"
+    ],
+    "commonMistake": "Accidentally using a Max-Heap (root gives 1st largest, forcing O(k log k) pops per query!).",
+    "oneLineTakeaway": "Min-Heap capped at size `k`; `add(val)` pushes + trims + returns `top()`."
+  },
+  "relatedProblems": [
+    242
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Reused `add(x)` in constructor cleanly instead of duplicating heap push/trim loop."
+  ]
+}

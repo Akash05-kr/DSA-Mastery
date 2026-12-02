@@ -1,0 +1,437 @@
+{
+  "id": 419,
+  "sourceNo": "49",
+  "slug": "minimum-cost-to-cut-the-stick-dp-50",
+  "title": "Minimum Cost to Cut the Stick (DP - 50)",
+  "originalTitle": "Minimum Cost to Cut the Stick (DP - 50)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Boundary-Padded Partition DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Partition DP",
+    "Sorted Cut Boundaries",
+    "Independent Subsegments"
+  ],
+  "sourcePageStart": 1871,
+  "sourcePageEnd": 1878,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1871–1878",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a wooden stick of length `n` and integer array `cuts` of positions where you must make cuts (cost of cutting any stick piece equals its current length), return the **minimum total cost** over all possible cut orderings.",
+  "whatToCalculate": "Minimum total cutting cost.",
+  "inputFormat": "Stick length `n` and vector `cuts`.",
+  "outputFormat": "Minimum total cutting cost.",
+  "constraints": [
+    "`2 <= n <= 10^6`; `1 <= cuts.length <= 100`; `1 <= cuts[i] <= n - 1`."
+  ],
+  "observations": [
+    "Pad `{0, ..., n}`, **sort**, and partition on cut indices `1..c` with segment cost `cuts[j+1] - cuts[i-1]`."
+  ],
+  "examples": [
+    {
+      "input": "Stick length `n` and vector `cuts`.",
+      "output": "**Input**: `n = 7, cuts = [3, 5, 1, 4]`\n**Output**: `16`",
+      "explanation": "**Input**: `n = 7, cuts = [3, 5, 1, 4]`\n**Output**: `16`"
+    }
+  ],
+  "intuition": [
+    "**Sort `cuts` and pad `0` at front and `n` at back**! Why? Because once `cuts` is sorted, choosing split cut `cuts[ind]` inside `[i..j]` divides the remaining cuts into two **completely independent** subranges `[i..ind-1]` and `[ind+1..j]`, and the piece length being cut right now is simply `cuts[j + 1] - cuts[i - 1]`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Pure Partition Recursion",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Sort padded `cuts`, then try every `ind in [i..j]` summing `(cuts[j+1] - cuts[i-1]) + f(i, ind-1) + f(ind+1, j)`.",
+      "correctnessExplanation": "Demonstrates subsegment independence once `cuts` is sorted.",
+      "algorithmSteps": [
+        "Prepend `0`, append `n`, and sort `cuts`.",
+        "Base case: `if (i > j) return 0;` (no remaining cuts in range).",
+        "Try `ind = i..j` paying `cuts[j+1] - cuts[i-1]`."
+      ],
+      "cppCode": "class Solution {\n    int solve(int i, int j, const vector<int>& cuts) {\n        if (i > j) return 0;\n        int mini = INT_MAX;\n        for (int ind = i; ind <= j; ind++) {\n            int cost = cuts[j + 1] - cuts[i - 1] + solve(i, ind - 1, cuts) + solve(ind + 1, j, cuts);\n            mini = min(mini, cost);\n        }\n        return mini;\n    }\npublic:\n    int minimumCost(int n, int c, vector<int> cuts) {\n        cuts.push_back(n);\n        cuts.insert(cuts.begin(), 0);\n        sort(cuts.begin(), cuts.end());\n        return solve(1, c, cuts);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int solve(int i, int j, const vector<int>& cuts) {\n        if (i > j) return 0;\n        int mini = INT_MAX;\n        for (int ind = i; ind <= j; ind++) {\n            int cost = cuts[j + 1] - cuts[i - 1] + solve(i, ind - 1, cuts) + solve(ind + 1, j, cuts);\n            mini = min(mini, cost);\n        }\n        return mini;\n    }\npublic:\n    int minimumCost(int n, int c, vector<int> cuts) {\n        cuts.push_back(n);\n        cuts.insert(cuts.begin(), 0);\n        sort(cuts.begin(), cuts.end());\n        return solve(1, c, cuts);\n    }\n};\n\nint main() {\n    Solution sol;\n    vector<int> cuts = {3, 5, 1, 4};\n    cout << sol.minimumCost(7, cuts.size(), cuts) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "16",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2^C) (Catalan branching)",
+      "spaceComplexity": "O(C) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2^C) (Catalan branching)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(C) stack"
+        }
+      ],
+      "complexityExplanation": "Re-evaluates shared `[i..j]` cut intervals repeatedly.",
+      "advantages": [
+        "Demonstrates subsegment independence once `cuts` is sorted."
+      ],
+      "limitations": [
+        "Exponential blowup when `C > 20`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Sorted Padded Cuts [0, 1, 3, 4, 5, 7]",
+          "headers": [
+            "Interval (i,j)",
+            "Piece Len",
+            "First Cut ind",
+            "Total Cost"
+          ],
+          "rows": [
+            [
+              "(1, 4)",
+              "7 - 0 = 7",
+              "ind=2 (cut at 3)",
+              "7 + left(2) + right(7) = 16"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 4)",
+              "variables": {
+                "Interval (i,j)": "(1, 4)",
+                "Piece Len": "7 - 0 = 7",
+                "First Cut ind": "ind=2 (cut at 3)",
+                "Total Cost": "7 + left(2) + right(7) = 16"
+              },
+              "dataStructureState": "Interval (i,j): (1, 4) | Piece Len: 7 - 0 = 7 | First Cut ind: ind=2 (cut at 3) | Total Cost: 7 + left(2) + right(7) = 16",
+              "action": "ind=2 (cut at 3)",
+              "explanation": "7 + left(2) + right(7) = 16",
+              "currentResult": "7 + left(2) + right(7) = 16"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "16",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Top-Down Memoization",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Cache `solve(i, j)` in a `(c + 1) x (c + 1)` DP matrix.",
+      "correctnessExplanation": "Drops time from exponential to `O(C^3)` (`C <= 100` runs in ~1ms regardless of `n <= 10^6`!).",
+      "algorithmSteps": [
+        "Sort padded `cuts = {0, ..., n}`.",
+        "Cache `dp[i][j]` (`c + 1` size)."
+      ],
+      "cppCode": "class Solution {\n    int solve(int i, int j, const vector<int>& cuts, vector<vector<int>>& dp) {\n        if (i > j) return 0;\n        if (dp[i][j] != -1) return dp[i][j];\n        int mini = INT_MAX;\n        for (int ind = i; ind <= j; ind++) {\n            int cost = cuts[j + 1] - cuts[i - 1] + solve(i, ind - 1, cuts, dp) + solve(ind + 1, j, cuts, dp);\n            mini = min(mini, cost);\n        }\n        return dp[i][j] = mini;\n    }\npublic:\n    int minimumCost(int n, int c, vector<int> cuts) {\n        cuts.push_back(n);\n        cuts.insert(cuts.begin(), 0);\n        sort(cuts.begin(), cuts.end());\n        vector<vector<int>> dp(c + 1, vector<int>(c + 1, -1));\n        return solve(1, c, cuts, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int solve(int i, int j, const vector<int>& cuts, vector<vector<int>>& dp) {\n        if (i > j) return 0;\n        if (dp[i][j] != -1) return dp[i][j];\n        int mini = INT_MAX;\n        for (int ind = i; ind <= j; ind++) {\n            int cost = cuts[j + 1] - cuts[i - 1] + solve(i, ind - 1, cuts, dp) + solve(ind + 1, j, cuts, dp);\n            mini = min(mini, cost);\n        }\n        return dp[i][j] = mini;\n    }\npublic:\n    int minimumCost(int n, int c, vector<int> cuts) {\n        cuts.push_back(n);\n        cuts.insert(cuts.begin(), 0);\n        sort(cuts.begin(), cuts.end());\n        vector<vector<int>> dp(c + 1, vector<int>(c + 1, -1));\n        return solve(1, c, cuts, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    vector<int> cuts = {3, 5, 1, 4};\n    cout << sol.minimumCost(7, cuts.size(), cuts) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "16",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(C^3)",
+      "spaceComplexity": "O(C^2) + O(C) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(C^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(C^2) + O(C) stack"
+        }
+      ],
+      "complexityExplanation": "Notice complexity depends only on `C = cuts.size()`, completely independent of stick length `n`!",
+      "advantages": [
+        "Drops time from exponential to `O(C^3)` (`C <= 100` runs in ~1ms regardless of `n <= 10^6`!)."
+      ],
+      "limitations": [
+        "Recursion stack `O(C)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Memoized Cut Subranges [0,1,3,4,5,7]",
+          "headers": [
+            "(i, j)",
+            "Segment [cuts[i-1]..cuts[j+1]]",
+            "dp[i][j]"
+          ],
+          "rows": [
+            [
+              "(1, 1)",
+              "[0..3]",
+              "3"
+            ],
+            [
+              "(3, 4)",
+              "[3..7]",
+              "7 (cut 5->4)"
+            ],
+            [
+              "(1, 4)",
+              "[0..7]",
+              "16"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 1)",
+              "variables": {
+                "(i, j)": "(1, 1)",
+                "Segment [cuts[i-1]..cuts[j+1]]": "[0..3]",
+                "dp[i][j]": "3"
+              },
+              "dataStructureState": "(i, j): (1, 1) | Segment [cuts[i-1]..cuts[j+1]]: [0..3] | dp[i][j]: 3",
+              "action": "[0..3]",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(3, 4)",
+              "variables": {
+                "(i, j)": "(3, 4)",
+                "Segment [cuts[i-1]..cuts[j+1]]": "[3..7]",
+                "dp[i][j]": "7 (cut 5->4)"
+              },
+              "dataStructureState": "(i, j): (3, 4) | Segment [cuts[i-1]..cuts[j+1]]: [3..7] | dp[i][j]: 7 (cut 5->4)",
+              "action": "[3..7]",
+              "explanation": "7 (cut 5->4)",
+              "currentResult": "7 (cut 5->4)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(1, 4)",
+              "variables": {
+                "(i, j)": "(1, 4)",
+                "Segment [cuts[i-1]..cuts[j+1]]": "[0..7]",
+                "dp[i][j]": "16"
+              },
+              "dataStructureState": "(i, j): (1, 4) | Segment [cuts[i-1]..cuts[j+1]]: [0..7] | dp[i][j]: 16",
+              "action": "[0..7]",
+              "explanation": "16",
+              "currentResult": "16"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "16",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Bottom-Up Tabulation (Size c + 2)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Allocate `dp[c + 2][c + 2]` initialized to `0`, sweeping `i` backward (`c..1`) and `j` forward (`i..c`).",
+      "correctnessExplanation": "Eliminates recursion and safely guards `dp[ind + 1][j]` when `ind == c` via `c + 2` padding.",
+      "algorithmSteps": [
+        "Sort padded `cuts` (`0` and `n`).",
+        "Sweep `i = c` down to `1`, `j = i` up to `c`: minimize `cuts[j + 1] - cuts[i - 1] + dp[i][ind - 1] + dp[ind + 1][j]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minimumCost(int n, int c, vector<int> cuts) {\n        cuts.push_back(n);\n        cuts.insert(cuts.begin(), 0);\n        sort(cuts.begin(), cuts.end());\n        vector<vector<int>> dp(c + 2, vector<int>(c + 2, 0));\n        for (int i = c; i >= 1; i--) {\n            for (int j = i; j <= c; j++) {\n                int mini = INT_MAX;\n                for (int ind = i; ind <= j; ind++) {\n                    int cost = cuts[j + 1] - cuts[i - 1] + dp[i][ind - 1] + dp[ind + 1][j];\n                    mini = min(mini, cost);\n                }\n                dp[i][j] = mini;\n            }\n        }\n        return dp[1][c];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minimumCost(int n, int c, vector<int> cuts) {\n        cuts.push_back(n);\n        cuts.insert(cuts.begin(), 0);\n        sort(cuts.begin(), cuts.end());\n        vector<vector<int>> dp(c + 2, vector<int>(c + 2, 0));\n        for (int i = c; i >= 1; i--) {\n            for (int j = i; j <= c; j++) {\n                int mini = INT_MAX;\n                for (int ind = i; ind <= j; ind++) {\n                    int cost = cuts[j + 1] - cuts[i - 1] + dp[i][ind - 1] + dp[ind + 1][j];\n                    mini = min(mini, cost);\n                }\n                dp[i][j] = mini;\n            }\n        }\n        return dp[1][c];\n    }\n};\n\nint main() {\n    Solution sol;\n    vector<int> cuts = {3, 5, 1, 4};\n    cout << sol.minimumCost(7, cuts.size(), cuts) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "16",
+      "codeExplanation": [
+        "Sorting `cuts` BEFORE padding (or after inserting `0` and `n`) is mandatory—unsorted `cuts` break subrange independence!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(C^3)",
+      "spaceComplexity": "O(C^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(C^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(C^2)"
+        }
+      ],
+      "complexityExplanation": "Three nested loops over sorted cut indices `1..c`.",
+      "advantages": [
+        "Eliminates recursion and safely guards `dp[ind + 1][j]` when `ind == c` via `c + 2` padding."
+      ],
+      "limitations": [
+        "Remember `c + 2` dimension so `ind = c -> dp[c + 1][c]` reads `0` cleanly!"
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Tabulation i=c..1, j=i..c",
+          "headers": [
+            "i \\ j",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "rows": [
+            [
+              "4",
+              "-",
+              "-",
+              "-",
+              "4"
+            ],
+            [
+              "3",
+              "-",
+              "-",
+              "4",
+              "7"
+            ],
+            [
+              "1",
+              "3",
+              "7",
+              "11",
+              "16"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "i \\ j": "4",
+                "1": "-",
+                "2": "-",
+                "3": "-",
+                "4": "4"
+              },
+              "dataStructureState": "i \\ j: 4 | 1: - | 2: - | 3: - | 4: 4",
+              "action": "-",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "i \\ j": "3",
+                "1": "-",
+                "2": "-",
+                "3": "4",
+                "4": "7"
+              },
+              "dataStructureState": "i \\ j: 3 | 1: - | 2: - | 3: 4 | 4: 7",
+              "action": "4",
+              "explanation": "7",
+              "currentResult": "7"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i \\ j": "1",
+                "1": "3",
+                "2": "7",
+                "3": "11",
+                "4": "16"
+              },
+              "dataStructureState": "i \\ j: 1 | 1: 3 | 2: 7 | 3: 11 | 4: 16",
+              "action": "11",
+              "explanation": "16",
+              "currentResult": "16"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "16",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Pure Partition Recursion",
+      "time": "O(2^C) (Catalan branching)",
+      "space": "O(C) stack",
+      "advantage": "Demonstrates subsegment independence once `cuts` is sorted",
+      "limitation": "Exponential blowup when `C > 20`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Top-Down Memoization",
+      "time": "O(C^3)",
+      "space": "O(C^2) + O(C) stack",
+      "advantage": "Drops time from exponential to `O(C^3)` (`C <= 100` runs in ~1ms regardless of `n <= 10^6`!)",
+      "limitation": "Recursion stack `O(C)`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Tabulation (Size c + 2)",
+      "time": "O(C^3)",
+      "space": "O(C^2)",
+      "advantage": "Eliminates recursion and safely guards `dp[ind + 1][j]` when `ind == c` via `c + 2` padding",
+      "limitation": "Remember `c + 2` dimension so `ind = c -> dp[c + 1][c]` reads `0` cleanly!"
+    }
+  ],
+  "keyTakeaway": "Pad `{0, ..., n}`, **sort**, and partition on cut indices `1..c` with segment cost `cuts[j+1] - cuts[i-1]`.",
+  "patternClues": "Cut stick at given positions minimizing length cost; Unsorted cuts order doesn't matter",
+  "edgeCases": [
+    "Single cut `[x]` -> cost `n`",
+    "`n = 10^6` works fast because DP state is `C x C`, not `n x n`!"
+  ],
+  "commonMistakes": [
+    "Forgetting `sort(cuts)` so left/right intervals overlap",
+    "Allocating `dp[c+1][c+1]` in Tabulation instead of `c + 2` (`dp[ind+1][j]` overflows!)"
+  ],
+  "interviewTips": [
+    "Notice `dp[i][ind-1]` and `dp[ind+1][j]` both stay in bounds when `dp` is `(c+2) x (c+2)` initialized to `0`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Partition DP, Sorted Cut Boundaries, Independent Subsegments",
+    "oneLineStatement": "Given a wooden stick of length `n` and integer array `cuts` of positions where you must make cuts (cost of cutting any stick piece equals its current length), return the **minimum total cost** over all possible cut orderings.",
+    "keyObservation": "Pad `{0, ..., n}`, **sort**, and partition on cut indices `1..c` with segment cost `cuts[j+1] - cuts[i-1]`.",
+    "bestApproach": "Bottom-Up Tabulation (Size c + 2)",
+    "shortAlgorithm": "Sort padded `cuts` (`0` and `n`). -> Sweep `i = c` down to `1`, `j = i` up to `c`: minimize `cuts[j + 1] - cuts[i - 1] + dp[i][ind - 1] + dp[ind + 1][j]`.",
+    "importantCode": "class Solution {\npublic:\n    int minimumCost(int n, int c, vector<int> cuts) {\n        cuts.push_back(n);\n        cuts.insert(cuts.begin(), 0);\n        sort(cuts.begin(), cuts.end());\n        vector<vector<int>> dp(c + 2, vector<int>(c + 2, 0));\n        for (int i = c; i >= 1; i--) {\n            for (int j = i; j <= c; j++) {\n                int mini = INT_MAX;\n                for (int ind = i; ind <= j; ind++) {\n                    int cost = cuts[j + 1] - cuts[i - 1] + dp[i][ind - 1] + dp[ind + 1][j];\n                    mini = min(mini, cost);\n                }\n                dp[i][j] = mini;\n            }\n        }\n        return dp[1][c];\n    }\n};",
+    "timeComplexity": "O(C^3)",
+    "spaceComplexity": "O(C^2)",
+    "edgeCases": [
+      "Single cut `[x]` -> cost `n`",
+      "`n = 10^6` works fast because DP state is `C x C`, not `n x n`!"
+    ],
+    "commonMistake": "Forgetting `sort(cuts)` so left/right intervals overlap",
+    "oneLineTakeaway": "Sort `0`-and-`n` padded `cuts`, then sweep `i=c..1, j=i..c` minimizing `cuts[j+1] - cuts[i-1] + left + right`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [],
+  "flag": "Not a top-level heading in source; found inside DP-49 section (DP-50)"
+}

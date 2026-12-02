@@ -1,0 +1,171 @@
+{
+  "id": 175,
+  "sourceNo": "24",
+  "slug": "sudoku-solver",
+  "title": "Sudoku Solver",
+  "originalTitle": "24. Sudoku Solver",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Constraint Satisfaction Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Grid Constraint Backtracking"
+  ],
+  "sourcePageStart": 646,
+  "sourcePageEnd": 651,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 646–651",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Solve a partially filled `9 x 9` Sudoku board in-place by replacing `'.'` cells with digits `'1'-'9'` satisfying row, column, and `3 x 3` sub-box uniqueness.",
+  "whatToCalculate": "Solved `9 x 9` board printed cleanly.",
+  "inputFormat": "`9 x 9` `vector<vector<char>>` board.",
+  "outputFormat": "Solved `9 x 9` board printed cleanly.",
+  "constraints": [
+    "Sub-box cell indexing: `3 * (row / 3) + i / 3`, `3 * (col / 3) + i % 3` covers all 9 cells in a single `0..8` loop",
+    "Returning `false` immediately after trying `'1'..'9'` on an empty cell with no valid fit prevents scanning further empty cells!"
+  ],
+  "observations": [
+    "Fill next `'.'`, try `'1'..'9'` via `3*(r/3)+i/3` box index; `return false` inside empty cell when all 9 fail."
+  ],
+  "examples": [
+    {
+      "input": "`9 x 9` `vector<vector<char>>` board.",
+      "output": "Partially filled `9x9` board -> unique solved `9x9` grid starting with `9 5 7 6 1 3 2 8 4`.",
+      "explanation": "Partially filled `9x9` board -> unique solved `9x9` grid starting with `9 5 7 6 1 3 2 8 4`."
+    }
+  ],
+  "intuition": [
+    "Scan for the next `'.'` cell. Try `'1'..'9'`; if valid across row, col, and 3x3 box, place and recurse. If all 9 digits fail, `return false` immediately to backtrack; if no `'.'` remains, `return true`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Single-Loop Constraint Check + Backtracking",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Pick first empty cell, test `'1'..'9'` across row/col/box, place and recurse, returning early on first full solve.",
+      "correctnessExplanation": "Short-circuiting with `return false` inside the first empty cell guarantees dead boards unwind immediately.",
+      "algorithmSteps": [
+        "Find first `board[r][c] == '.'`.",
+        "Try `'1'..'9'` passing `isValidCell`.",
+        "Recurse `solveSudoku(board)`; if `true` propagate `true`, else restore `'.'`.",
+        "If all digits fail return `false`; if board full return `true`."
+      ],
+      "cppCode": "bool isValidCell(const vector<vector<char>>& board, int row, int col, char c) {\n    for (int i = 0; i < 9; i++) {\n        if (board[i][col] == c) return false;\n        if (board[row][i] == c) return false;\n        if (board[3 * (row / 3) + i / 3][3 * (col / 3) + i % 3] == c) return false;\n    }\n    return true;\n}\n\nbool solveSudoku(vector<vector<char>>& board) {\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            if (board[r][c] == '.') {\n                for (char ch = '1'; ch <= '9'; ch++) {\n                    if (isValidCell(board, r, c, ch)) {\n                        board[r][c] = ch;\n                        if (solveSudoku(board)) return true;\n                        board[r][c] = '.';\n                    }\n                }\n                return false; // No digit works -> trigger backtrack!\n            }\n        }\n    }\n    return true; // All cells filled\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isValidCell(const vector<vector<char>>& board, int row, int col, char c) {\n    for (int i = 0; i < 9; i++) {\n        if (board[i][col] == c) return false;\n        if (board[row][i] == c) return false;\n        if (board[3 * (row / 3) + i / 3][3 * (col / 3) + i % 3] == c) return false;\n    }\n    return true;\n}\n\nbool solveSudoku(vector<vector<char>>& board) {\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            if (board[r][c] == '.') {\n                for (char ch = '1'; ch <= '9'; ch++) {\n                    if (isValidCell(board, r, c, ch)) {\n                        board[r][c] = ch;\n                        if (solveSudoku(board)) return true;\n                        board[r][c] = '.';\n                    }\n                }\n                return false; // No digit works -> trigger backtrack!\n            }\n        }\n    }\n    return true; // All cells filled\n}\n\nint main() {\n    vector<vector<char>> board = {\n        {'9','5','7','.','1','3','.','8','4'},\n        {'4','8','3','.','5','7','1','.','6'},\n        {'.','1','2','.','4','9','5','3','7'},\n        {'1','7','.','3','.','4','9','.','2'},\n        {'5','.','4','9','7','.','3','6','.'},\n        {'3','.','9','5','.','8','7','.','1'},\n        {'8','4','5','7','9','.','6','1','3'},\n        {'.','9','1','.','3','6','.','7','5'},\n        {'7','.','6','1','8','5','4','.','9'}\n    };\n    solveSudoku(board);\n    for (int i = 0; i < 9; i++) {\n        for (int j = 0; j < 9; j++) cout << board[i][j] << (j < 8 ? \" \" : \"\");\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "9 5 7 6 1 3 2 8 4\n4 8 3 2 5 7 1 9 6\n6 1 2 8 4 9 5 3 7\n1 7 8 3 6 4 9 5 2\n5 2 4 9 7 1 3 6 8\n3 6 9 5 2 8 7 4 1\n8 4 5 7 9 2 6 1 3\n2 9 1 4 3 6 8 7 5\n7 3 6 1 8 5 4 2 9",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(9^E) worst where E = empty cells (bounded 9x9)",
+      "spaceComplexity": "O(E) recursion stack (<= 81)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(9^E) worst where E = empty cells (bounded 9x9)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(E) recursion stack (<= 81)"
+        }
+      ],
+      "complexityExplanation": "Up to 9 choices per empty cell on fixed 9x9 board.",
+      "advantages": [
+        "Short-circuiting with `return false` inside the first empty cell guarantees dead boards unwind immediately."
+      ],
+      "limitations": [
+        "Bitmasking row/col/box into three `int[9]` arrays makes `isValid` O(1) instead of loop of 9."
+      ],
+      "dryRuns": [
+        {
+          "id": "p175-d1",
+          "title": "Cell (0, 3)",
+          "headers": [
+            "Used in Row 0 / Col 3 / Box (0,1)",
+            "Try '1'..'9'",
+            "First Valid"
+          ],
+          "rows": [
+            [
+              "{9,5,7,1,3,8,4} & col {3,5,7}",
+              "1..5 blocked",
+              "'6' -> place & recurse to (0,6)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "{9,5,7,1,3,8,4} & col {3,5,7}",
+              "variables": {
+                "Used in Row 0 / Col 3 / Box (0,1)": "{9,5,7,1,3,8,4} & col {3,5,7}",
+                "Try '1'..'9'": "1..5 blocked",
+                "First Valid": "'6' -> place & recurse to (0,6)"
+              },
+              "dataStructureState": "Used in Row 0 / Col 3 / Box (0,1): {9,5,7,1,3,8,4} & col {3,5,7} | Try '1'..'9': 1..5 blocked | First Valid: '6' -> place & recurse to (0,6)",
+              "action": "1..5 blocked",
+              "explanation": "'6' -> place & recurse to (0,6)",
+              "currentResult": "'6' -> place & recurse to (0,6)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "9 5 7 6 1 3 2 8 4\n4 8 3 2 5 7 1 9 6\n6 1 2 8 4 9 5 3 7\n1 7 8 3 6 4 9 5 2\n5 2 4 9 7 1 3 6 8\n3 6 9 5 2 8 7 4 1\n8 4 5 7 9 2 6 1 3\n2 9 1 4 3 6 8 7 5\n7 3 6 1 8 5 4 2 9",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Single-Loop Constraint Check + Backtracking",
+      "time": "O(9^E) worst where E = empty cells (bounded 9x9)",
+      "space": "O(E) recursion stack (<= 81)",
+      "advantage": "Short-circuiting with `return false` inside the first empty cell guarantees dead boards unwind immediately",
+      "limitation": "Bitmasking row/col/box into three `int[9]` arrays makes `isValid` O(1) instead of loop of 9"
+    }
+  ],
+  "keyTakeaway": "Fill next `'.'`, try `'1'..'9'` via `3*(r/3)+i/3` box index; `return false` inside empty cell when all 9 fail.",
+  "patternClues": "Classic 9x9 constraint satisfaction solver.",
+  "edgeCases": [
+    "Already solved board",
+    "Minimum-clue boards"
+  ],
+  "commonMistakes": [
+    "Forgetting `return false;` after the `'1'..'9'` loop (keeps walking to next `.` instead of backtracking!)."
+  ],
+  "interviewTips": [
+    "Mention the three `int rowMask[9], colMask[9], boxMask[9]` optimization to speed up `isValid` from 9 iterations to 1 bitwise `&`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Grid Constraint Backtracking",
+    "oneLineStatement": "Solve a partially filled `9 x 9` Sudoku board in-place by replacing `'.'` cells with digits `'1'-'9'` satisfying row, column, and `3 x 3` sub-box uniqueness.",
+    "keyObservation": "Fill next `'.'`, try `'1'..'9'` via `3*(r/3)+i/3` box index; `return false` inside empty cell when all 9 fail.",
+    "bestApproach": "Single-Loop Constraint Check + Backtracking",
+    "shortAlgorithm": "Find first `board[r][c] == '.'`. -> Try `'1'..'9'` passing `isValidCell`. -> Recurse `solveSudoku(board)`; if `true` propagate `true`, else restore `'.'`. -> If all digits fail return `false`; if board full return `true`.",
+    "importantCode": "bool isValidCell(const vector<vector<char>>& board, int row, int col, char c) {\n    for (int i = 0; i < 9; i++) {\n        if (board[i][col] == c) return false;\n        if (board[row][i] == c) return false;\n        if (board[3 * (row / 3) + i / 3][3 * (col / 3) + i % 3] == c) return false;\n    }\n    return true;\n}\n\nbool solveSudoku(vector<vector<char>>& board) {\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            if (board[r][c] == '.') {\n                for (char ch = '1'; ch <= '9'; ch++) {\n                    if (isValidCell(board, r, c, ch)) {\n                        board[r][c] = ch;\n                        if (solveSudoku(board)) return true;\n                        board[r][c] = '.';\n                    }\n                }\n                return false; // No digit works -> trigger backtrack!\n            }\n        }\n    }\n    return true; // All cells filled\n}",
+    "timeComplexity": "O(9^E) worst where E = empty cells (bounded 9x9)",
+    "spaceComplexity": "O(E) recursion stack (<= 81)",
+    "edgeCases": [
+      "Already solved board",
+      "Minimum-clue boards"
+    ],
+    "commonMistake": "Forgetting `return false;` after the `'1'..'9'` loop (keeps walking to next `.` instead of backtracking!).",
+    "oneLineTakeaway": "First `.` -> try `1..9` -> recurse -> restore `.` -> `return false` if stuck."
+  },
+  "relatedProblems": [
+    171,
+    174
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

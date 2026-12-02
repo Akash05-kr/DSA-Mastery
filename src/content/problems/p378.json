@@ -1,0 +1,419 @@
+{
+  "id": 378,
+  "sourceNo": "8",
+  "slug": "grid-unique-paths-dp-on-grids-dp-8",
+  "title": "Grid Unique Paths : DP on Grids (DP 8)",
+  "originalTitle": "Grid Unique Paths : DP on Grids (DP 8)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2D Grid Path Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "2D Grid DP",
+    "Combinatorics",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1638,
+  "sourcePageEnd": 1643,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1638–1643",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `m x n` grid, start at `(0, 0)` and move only **Right** or **Down**. Return the total number of **unique paths** to `(m - 1, n - 1)`.",
+  "whatToCalculate": "Number of unique paths.",
+  "inputFormat": "Two integers `m` (rows) and `n` (cols).",
+  "outputFormat": "Number of unique paths.",
+  "constraints": [
+    "`1 <= m, n <= 100` (fits within standard 32-bit `int` here when `C(m+n-2, m-1) <= 2 * 10^9`)."
+  ],
+  "observations": [
+    "`dp[i][j] = up + left`; optimize to one 1D row since `dp[i][j]` only needs `prev[j]` and `cur[j-1]`."
+  ],
+  "examples": [
+    {
+      "input": "Two integers `m` (rows) and `n` (cols).",
+      "output": "**Input**: `m = 3, n = 2`\n**Output**: `3` (`DDR`, `DRD`, `RDD`).",
+      "explanation": "**Input**: `m = 3, n = 2`\n**Output**: `3` (`DDR`, `DRD`, `RDD`)."
+    }
+  ],
+  "intuition": [
+    "Every path arriving at `(i, j)` must enter from `(i - 1, j)` (above) or `(i, j - 1)` (left), so `dp[i][j] = dp[i-1][j] + dp[i][j-1]`. (Alternatively, choosing `m - 1` down steps out of `m + n - 2` total moves takes `O(min(m, n))` time via `nCr`.)"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse backward from `(m-1, n-1)` summing paths from `(i-1, j)` and `(i, j-1)`.",
+      "correctnessExplanation": "Avoids recomputing overlapping grid coordinates.",
+      "algorithmSteps": [
+        "Base cases: `(0,0) -> 1`, `i < 0 || j < 0 -> 0`.",
+        "Cache `dp[i][j] = func(i - 1, j) + func(i, j - 1)`."
+      ],
+      "cppCode": "class Solution {\n    int func(int i, int j, vector<vector<int>>& dp) {\n        if (i == 0 && j == 0) return 1;\n        if (i < 0 || j < 0) return 0;\n        if (dp[i][j] != -1) return dp[i][j];\n        return dp[i][j] = func(i - 1, j, dp) + func(i, j - 1, dp);\n    }\npublic:\n    int uniquePaths(int m, int n) {\n        vector<vector<int>> dp(m, vector<int>(n, -1));\n        return func(m - 1, n - 1, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int func(int i, int j, vector<vector<int>>& dp) {\n        if (i == 0 && j == 0) return 1;\n        if (i < 0 || j < 0) return 0;\n        if (dp[i][j] != -1) return dp[i][j];\n        return dp[i][j] = func(i - 1, j, dp) + func(i, j - 1, dp);\n    }\npublic:\n    int uniquePaths(int m, int n) {\n        vector<vector<int>> dp(m, vector<int>(n, -1));\n        return func(m - 1, n - 1, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.uniquePaths(3, 2) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n) + O(m + n) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(m * n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(m * n) + O(m + n) stack"
+        }
+      ],
+      "complexityExplanation": "Each grid coordinate evaluated at most once.",
+      "advantages": [
+        "Avoids recomputing overlapping grid coordinates."
+      ],
+      "limitations": [
+        "Allocates `m * n` DP table."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Memoized Paths on 3x2 Grid",
+          "headers": [
+            "Cell (i,j)",
+            "(0,0)",
+            "(0,1)",
+            "(1,0)",
+            "(1,1)",
+            "(2,0)",
+            "(2,1)"
+          ],
+          "rows": [
+            [
+              "Ways",
+              "1",
+              "1",
+              "1",
+              "2",
+              "1",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Ways",
+              "variables": {
+                "Cell (i,j)": "Ways",
+                "(0,0)": "1",
+                "(0,1)": "1",
+                "(1,0)": "1",
+                "(1,1)": "2",
+                "(2,0)": "1",
+                "(2,1)": "3"
+              },
+              "dataStructureState": "Cell (i,j): Ways | (0,0): 1 | (0,1): 1 | (1,0): 1 | (1,1): 2 | (2,0): 1 | (2,1): 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Fill `dp[m][n]` row-by-row starting with `dp[0][0] = 1`.",
+      "correctnessExplanation": "Eliminates recursion overhead.",
+      "algorithmSteps": [
+        "Set `dp[0][0] = 1`.",
+        "For `(i, j)` in row-major order, add `dp[i-1][j]` and `dp[i][j-1]` when in bounds."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int uniquePaths(int m, int n) {\n        vector<vector<int>> dp(m, vector<int>(n, 0));\n        for (int i = 0; i < m; i++) {\n            for (int j = 0; j < n; j++) {\n                if (i == 0 && j == 0) { dp[0][0] = 1; continue; }\n                int up = (i > 0) ? dp[i - 1][j] : 0;\n                int left = (j > 0) ? dp[i][j - 1] : 0;\n                dp[i][j] = up + left;\n            }\n        }\n        return dp[m - 1][n - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int uniquePaths(int m, int n) {\n        vector<vector<int>> dp(m, vector<int>(n, 0));\n        for (int i = 0; i < m; i++) {\n            for (int j = 0; j < n; j++) {\n                if (i == 0 && j == 0) { dp[0][0] = 1; continue; }\n                int up = (i > 0) ? dp[i - 1][j] : 0;\n                int left = (j > 0) ? dp[i][j - 1] : 0;\n                dp[i][j] = up + left;\n            }\n        }\n        return dp[m - 1][n - 1];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.uniquePaths(3, 2) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(m * n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(m * n)"
+        }
+      ],
+      "complexityExplanation": "Visits all `m * n` cells iteratively.",
+      "advantages": [
+        "Eliminates recursion overhead."
+      ],
+      "limitations": [
+        "Keeps full 2D grid in memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "DP Table 3x2",
+          "headers": [
+            "Row \\ Col",
+            "0",
+            "1"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row \\ Col": "0",
+                "0": "1",
+                "1": "1"
+              },
+              "dataStructureState": "Row \\ Col: 0 | 0: 1 | 1: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row \\ Col": "1",
+                "0": "1",
+                "1": "2"
+              },
+              "dataStructureState": "Row \\ Col: 1 | 0: 1 | 1: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row \\ Col": "2",
+                "0": "1",
+                "1": "3"
+              },
+              "dataStructureState": "Row \\ Col: 2 | 0: 1 | 1: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(n) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain only the previous row `prev[n]` and update `temp[j] = prev[j] + temp[j-1]`.",
+      "correctnessExplanation": "Shrinks auxiliary space from `O(m * n)` down to `O(n)`.",
+      "algorithmSteps": [
+        "Initialize `prev(n, 0)`.",
+        "For each row `i`: compute `temp[j] = up + left`, then assign `prev = temp`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int uniquePaths(int m, int n) {\n        vector<int> prev(n, 0);\n        for (int i = 0; i < m; i++) {\n            vector<int> temp(n, 0);\n            for (int j = 0; j < n; j++) {\n                if (i == 0 && j == 0) { temp[j] = 1; continue; }\n                int up = (i > 0) ? prev[j] : 0;\n                int left = (j > 0) ? temp[j - 1] : 0;\n                temp[j] = up + left;\n            }\n            prev.swap(temp);\n        }\n        return prev[n - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int uniquePaths(int m, int n) {\n        vector<int> prev(n, 0);\n        for (int i = 0; i < m; i++) {\n            vector<int> temp(n, 0);\n            for (int j = 0; j < n; j++) {\n                if (i == 0 && j == 0) { temp[j] = 1; continue; }\n                int up = (i > 0) ? prev[j] : 0;\n                int left = (j > 0) ? temp[j - 1] : 0;\n                temp[j] = up + left;\n            }\n            prev.swap(temp);\n        }\n        return prev[n - 1];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.uniquePaths(3, 2) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(n)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(m * n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n)"
+        }
+      ],
+      "complexityExplanation": "Only one row stored between outer iterations (combinatorial `nCr` runs even faster in `O(min(m, n))` when no obstacles exist).",
+      "advantages": [
+        "Shrinks auxiliary space from `O(m * n)` down to `O(n)`."
+      ],
+      "limitations": [
+        "Combinatorial formula fails when obstacles are introduced, whereas this DP generalizes immediately."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Row-Compressed Transitions (3x2)",
+          "headers": [
+            "Row i",
+            "temp / prev"
+          ],
+          "rows": [
+            [
+              "0",
+              "[1, 1]"
+            ],
+            [
+              "1",
+              "[1, 2]"
+            ],
+            [
+              "2",
+              "[1, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row i": "0",
+                "temp / prev": "[1, 1]"
+              },
+              "dataStructureState": "Row i: 0 | temp / prev: [1, 1]",
+              "action": "0",
+              "explanation": "[1, 1]",
+              "currentResult": "[1, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row i": "1",
+                "temp / prev": "[1, 2]"
+              },
+              "dataStructureState": "Row i: 1 | temp / prev: [1, 2]",
+              "action": "1",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row i": "2",
+                "temp / prev": "[1, 3]"
+              },
+              "dataStructureState": "Row i: 2 | temp / prev: [1, 3]",
+              "action": "2",
+              "explanation": "[1, 3]",
+              "currentResult": "[1, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(m * n)",
+      "space": "O(m * n) + O(m + n) stack",
+      "advantage": "Avoids recomputing overlapping grid coordinates",
+      "limitation": "Allocates `m * n` DP table"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(m * n)",
+      "space": "O(m * n)",
+      "advantage": "Eliminates recursion overhead",
+      "limitation": "Keeps full 2D grid in memory"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(n) Space Optimization",
+      "time": "O(m * n)",
+      "space": "O(n)",
+      "advantage": "Shrinks auxiliary space from `O(m * n)` down to `O(n)`",
+      "limitation": "Combinatorial formula fails when obstacles are introduced, whereas this DP generalizes immediately"
+    }
+  ],
+  "keyTakeaway": "`dp[i][j] = up + left`; optimize to one 1D row since `dp[i][j]` only needs `prev[j]` and `cur[j-1]`.",
+  "patternClues": "Grid right/down movements only; Count unique paths",
+  "edgeCases": [
+    "`1 x 1` grid -> `1`"
+  ],
+  "commonMistakes": [
+    "Using `C(m+n, n)` instead of `C(m+n-2, m-1)` if solving combinatorially",
+    "Forgetting `(0,0)` base = 1"
+  ],
+  "interviewTips": [
+    "Note that row `i` can actually update a single 1D array in-place (`dp[j] += dp[j-1]`) because `dp[j]` holds `prev[j]` while `dp[j-1]` is already updated to `cur[j-1]`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "2D Grid DP, Combinatorics, Space Optimization",
+    "oneLineStatement": "Given an `m x n` grid, start at `(0, 0)` and move only **Right** or **Down**. Return the total number of **unique paths** to `(m - 1, n - 1)`.",
+    "keyObservation": "`dp[i][j] = up + left`; optimize to one 1D row since `dp[i][j]` only needs `prev[j]` and `cur[j-1]`.",
+    "bestApproach": "O(n) Space Optimization",
+    "shortAlgorithm": "Initialize `prev(n, 0)`. -> For each row `i`: compute `temp[j] = up + left`, then assign `prev = temp`.",
+    "importantCode": "class Solution {\npublic:\n    int uniquePaths(int m, int n) {\n        vector<int> prev(n, 0);\n        for (int i = 0; i < m; i++) {\n            vector<int> temp(n, 0);\n            for (int j = 0; j < n; j++) {\n                if (i == 0 && j == 0) { temp[j] = 1; continue; }\n                int up = (i > 0) ? prev[j] : 0;\n                int left = (j > 0) ? temp[j - 1] : 0;\n                temp[j] = up + left;\n            }\n            prev.swap(temp);\n        }\n        return prev[n - 1];\n    }\n};",
+    "timeComplexity": "O(m * n)",
+    "spaceComplexity": "O(n)",
+    "edgeCases": [
+      "`1 x 1` grid -> `1`"
+    ],
+    "commonMistake": "Using `C(m+n, n)` instead of `C(m+n-2, m-1)` if solving combinatorially",
+    "oneLineTakeaway": "Accumulate `up + left` per cell with `O(n)` rolling row space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

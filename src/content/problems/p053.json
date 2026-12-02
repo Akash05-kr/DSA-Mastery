@@ -1,0 +1,449 @@
+{
+  "id": 53,
+  "sourceNo": "27",
+  "slug": "spiral-traversal-of-matrix",
+  "title": "Spiral Traversal of a Matrix",
+  "originalTitle": "27. Spiral Traversal of Matrix",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Four shrinking boundaries (layer-by-layer traversal)"
+  ],
+  "sourcePageStart": 135,
+  "sourcePageEnd": 137,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 135–137; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Return all elements of an `n x m` matrix in clockwise spiral order, starting at the top-left corner.",
+  "whatToCalculate": "elements in spiral order",
+  "inputFormat": "n x m matrix",
+  "outputFormat": "elements in spiral order",
+  "constraints": [
+    "Walk the matrix **layer by layer**: top row (left to right), right column (top to bottom), bottom row (right to left), left column (bottom to top); then move one layer inward.",
+    "The two `if` checks before the bottom row and the left column protect against single remaining rows / columns, where the walk would otherwise repeat elements.",
+    "The source reads `mat[0].size()` even for an empty matrix (undefined behaviour); an empty matrix is handled here."
+  ],
+  "observations": [
+    "Four shrinking boundaries; guard the bottom and left sides with `top <= bottom` / `left <= right`."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]` -> `1 2 3 4 8 12 16 15 14 13 9 5 6 7 11 10`.",
+      "explanation": "`[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]]` -> `1 2 3 4 8 12 16 15 14 13 9 5 6 7 11 10`."
+    }
+  ],
+  "intuition": [
+    "Keep four boundaries `top`, `bottom`, `left`, `right` that shrink after each side is walked.",
+    "After finishing the top row, `top++`; after the right column, `right--`; after the bottom row, `bottom--`; after the left column, `left++`. Stop when the boundaries cross.",
+    "The checks `top <= bottom` and `left <= right` before the last two sides stop the walk from re-reading a row or column when only one is left (for example a 1 x 5 or 5 x 1 matrix)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Boundary pointers, layer by layer",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Walk the four sides of the current layer, shrinking `top`, `right`, `bottom`, `left` after each side.",
+      "correctnessExplanation": "After each full layer the boundaries move inward by one, and the two guards prevent the bottom/left sides from re-visiting cells when the layer has collapsed into a single row or column.",
+      "algorithmSteps": [
+        "Initialise `top = 0`, `left = 0`, `bottom = n-1`, `right = m-1`.",
+        "While `top <= bottom` and `left <= right`: walk the top row, the right column, and (if `top <= bottom`) the bottom row, and (if `left <= right`) the left column, updating the boundaries."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvector<int> spiralOrder(const vector<vector<int>>& mat) {\n    vector<int> ans;\n    // the source reads mat[0] even for an empty matrix\n    if (mat.empty() || mat[0].empty()) return ans;\n    int top = 0, left = 0;\n    int bottom = (int)mat.size() - 1, right = (int)mat[0].size() - 1;\n    while (top <= bottom && left <= right) {\n        // top row, left -> right\n        for (int i = left; i <= right; i++) ans.push_back(mat[top][i]);\n        top++;\n        // right column, top -> bottom\n        for (int i = top; i <= bottom; i++) ans.push_back(mat[i][right]);\n        right--;\n        if (top <= bottom) {  // a bottom row still exists\n            for (int i = right; i >= left; i--) ans.push_back(mat[bottom][i]); // bottom row, right -> left\n            bottom--;\n        }\n        if (left <= right) {  // a left column still exists\n            // left column, bottom -> top\n            for (int i = bottom; i >= top; i--) ans.push_back(mat[i][left]);\n            left++;\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvector<int> spiralOrder(const vector<vector<int>>& mat) {\n    vector<int> ans;\n    // the source reads mat[0] even for an empty matrix\n    if (mat.empty() || mat[0].empty()) return ans;\n    int top = 0, left = 0;\n    int bottom = (int)mat.size() - 1, right = (int)mat[0].size() - 1;\n    while (top <= bottom && left <= right) {\n        // top row, left -> right\n        for (int i = left; i <= right; i++) ans.push_back(mat[top][i]);\n        top++;\n        // right column, top -> bottom\n        for (int i = top; i <= bottom; i++) ans.push_back(mat[i][right]);\n        right--;\n        if (top <= bottom) {  // a bottom row still exists\n            for (int i = right; i >= left; i--) ans.push_back(mat[bottom][i]); // bottom row, right -> left\n            bottom--;\n        }\n        if (left <= right) {  // a left column still exists\n            // left column, bottom -> top\n            for (int i = bottom; i >= top; i--) ans.push_back(mat[i][left]);\n            left++;\n        }\n    }\n    return ans;\n}\n\nint main() {\n    vector<vector<vector<int>>> tests = {\n        {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}, {13, 14, 15, 16}}, {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}},\n        {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}, {10, 11, 12}}, {{1, 2, 3, 4, 5}}, {{1}, {2}, {3}, {4}, {5}}, {{1}}, {{1, 2}, {3, 4}}, {}};\n    for (const auto& m : tests) cout << show(m) << \" -> \" << show(spiralOrder(m)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3, 4] | [5, 6, 7, 8] | [9, 10, 11, 12] | [13, 14, 15, 16] -> [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5, 6, 7, 11, 10]\n[1, 2, 3, 4] | [5, 6, 7, 8] | [9, 10, 11, 12] -> [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]\n[1, 2, 3] | [4, 5, 6] | [7, 8, 9] | [10, 11, 12] -> [1, 2, 3, 6, 9, 12, 11, 10, 7, 4, 5, 8]\n[1, 2, 3, 4, 5] -> [1, 2, 3, 4, 5]\n[1] | [2] | [3] | [4] | [5] -> [1, 2, 3, 4, 5]\n[1] -> [1]\n[1, 2] | [3, 4] -> [1, 2, 4, 3]\n(empty) -> []",
+      "codeExplanation": [
+        "Without `if (top <= bottom)`, a single row would be printed again right to left.",
+        "Without `if (left <= right)`, a single column would be printed again bottom to top."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N x M)",
+      "spaceComplexity": "O(1) beyond the output",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N x M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) beyond the O(N x M) answer"
+        }
+      ],
+      "complexityExplanation": "Every cell is visited exactly once (each side loop only touches cells of the current layer), so there are N x M visits. Apart from the answer list only a few integers are used.",
+      "advantages": [
+        "After each full layer the boundaries move inward by one, and the two guards prevent the bottom/left sides from re-visiting cells when the layer has collapsed into a single row or column."
+      ],
+      "limitations": [
+        "None; the order of the four sides and the two guards must be exact."
+      ],
+      "dryRuns": [
+        {
+          "id": "p53-a1-dry1",
+          "title": "matrix = 3 x 4 [[1,2,3,4],[5,6,7,8],[9,10,11,12]]",
+          "headers": [
+            "Side",
+            "Added",
+            "Result so far"
+          ],
+          "rows": [
+            [
+              "top row 0, cols 0..3",
+              "+[1, 2, 3, 4]",
+              "[1, 2, 3, 4]"
+            ],
+            [
+              "right column 3, rows 1..2",
+              "+[8, 12]",
+              "[1, 2, 3, 4, 8, 12]"
+            ],
+            [
+              "bottom row 2, cols 2..0 (right to left)",
+              "+[11, 10, 9]",
+              "[1, 2, 3, 4, 8, 12, 11, 10, 9]"
+            ],
+            [
+              "left column 0, rows 1..1 (bottom to top)",
+              "+[5]",
+              "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5]"
+            ],
+            [
+              "layer done: top=1, left=1, bottom=1, right=2",
+              "-",
+              "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5]"
+            ],
+            [
+              "top row 1, cols 1..2",
+              "+[6, 7]",
+              "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            ],
+            [
+              "right column 2, rows 2..1",
+              "+[]",
+              "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            ],
+            [
+              "bottom row skipped",
+              "top > bottom: rows exhausted",
+              "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            ],
+            [
+              "left column 1, rows 1..2 (bottom to top)",
+              "+[]",
+              "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            ],
+            [
+              "layer done: top=2, left=2, bottom=1, right=1",
+              "-",
+              "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "top row 0, cols 0..3",
+              "variables": {
+                "Side": "top row 0, cols 0..3",
+                "Added": "+[1, 2, 3, 4]",
+                "Result so far": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "Side: top row 0, cols 0..3 | Added: +[1, 2, 3, 4] | Result so far: [1, 2, 3, 4]",
+              "action": "+[1, 2, 3, 4]",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "right column 3, rows 1..2",
+              "variables": {
+                "Side": "right column 3, rows 1..2",
+                "Added": "+[8, 12]",
+                "Result so far": "[1, 2, 3, 4, 8, 12]"
+              },
+              "dataStructureState": "Side: right column 3, rows 1..2 | Added: +[8, 12] | Result so far: [1, 2, 3, 4, 8, 12]",
+              "action": "+[8, 12]",
+              "explanation": "[1, 2, 3, 4, 8, 12]",
+              "currentResult": "[1, 2, 3, 4, 8, 12]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "bottom row 2, cols 2..0 (right to left)",
+              "variables": {
+                "Side": "bottom row 2, cols 2..0 (right to left)",
+                "Added": "+[11, 10, 9]",
+                "Result so far": "[1, 2, 3, 4, 8, 12, 11, 10, 9]"
+              },
+              "dataStructureState": "Side: bottom row 2, cols 2..0 (right to left) | Added: +[11, 10, 9] | Result so far: [1, 2, 3, 4, 8, 12, 11, 10, 9]",
+              "action": "+[11, 10, 9]",
+              "explanation": "[1, 2, 3, 4, 8, 12, 11, 10, 9]",
+              "currentResult": "[1, 2, 3, 4, 8, 12, 11, 10, 9]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "left column 0, rows 1..1 (bottom to top)",
+              "variables": {
+                "Side": "left column 0, rows 1..1 (bottom to top)",
+                "Added": "+[5]",
+                "Result so far": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5]"
+              },
+              "dataStructureState": "Side: left column 0, rows 1..1 (bottom to top) | Added: +[5] | Result so far: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5]",
+              "action": "+[5]",
+              "explanation": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5]",
+              "currentResult": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "layer done: top=1, left=1, bottom=1, right=2",
+              "variables": {
+                "Side": "layer done: top=1, left=1, bottom=1, right=2",
+                "Added": "-",
+                "Result so far": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5]"
+              },
+              "dataStructureState": "Side: layer done: top=1, left=1, bottom=1, right=2 | Added: - | Result so far: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5]",
+              "currentResult": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "top row 1, cols 1..2",
+              "variables": {
+                "Side": "top row 1, cols 1..2",
+                "Added": "+[6, 7]",
+                "Result so far": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+              },
+              "dataStructureState": "Side: top row 1, cols 1..2 | Added: +[6, 7] | Result so far: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "action": "+[6, 7]",
+              "explanation": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "currentResult": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "right column 2, rows 2..1",
+              "variables": {
+                "Side": "right column 2, rows 2..1",
+                "Added": "+[]",
+                "Result so far": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+              },
+              "dataStructureState": "Side: right column 2, rows 2..1 | Added: +[] | Result so far: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "action": "+[]",
+              "explanation": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "currentResult": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "bottom row skipped",
+              "variables": {
+                "Side": "bottom row skipped",
+                "Added": "top > bottom: rows exhausted",
+                "Result so far": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+              },
+              "dataStructureState": "Side: bottom row skipped | Added: top > bottom: rows exhausted | Result so far: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "action": "top > bottom: rows exhausted",
+              "explanation": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "currentResult": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "left column 1, rows 1..2 (bottom to top)",
+              "variables": {
+                "Side": "left column 1, rows 1..2 (bottom to top)",
+                "Added": "+[]",
+                "Result so far": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+              },
+              "dataStructureState": "Side: left column 1, rows 1..2 (bottom to top) | Added: +[] | Result so far: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "action": "+[]",
+              "explanation": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "currentResult": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "layer done: top=2, left=2, bottom=1, right=1",
+              "variables": {
+                "Side": "layer done: top=2, left=2, bottom=1, right=1",
+                "Added": "-",
+                "Result so far": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+              },
+              "dataStructureState": "Side: layer done: top=2, left=2, bottom=1, right=1 | Added: - | Result so far: [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+              "currentResult": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]"
+            }
+          ]
+        },
+        {
+          "id": "p53-a1-dry2-1",
+          "title": "Single row (1 x 5): the guards stop the walk after the top row",
+          "headers": [
+            "Side",
+            "Added",
+            "Result so far"
+          ],
+          "rows": [
+            [
+              "top row 0, cols 0..4",
+              "+[1, 2, 3, 4, 5]",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "right column 4, rows 1..0",
+              "+[]",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "bottom row skipped",
+              "top > bottom: rows exhausted",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "left column 0, rows 0..1 (bottom to top)",
+              "+[]",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "layer done: top=1, left=1, bottom=0, right=3",
+              "-",
+              "[1, 2, 3, 4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "top row 0, cols 0..4",
+              "variables": {
+                "Side": "top row 0, cols 0..4",
+                "Added": "+[1, 2, 3, 4, 5]",
+                "Result so far": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Side: top row 0, cols 0..4 | Added: +[1, 2, 3, 4, 5] | Result so far: [1, 2, 3, 4, 5]",
+              "action": "+[1, 2, 3, 4, 5]",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "right column 4, rows 1..0",
+              "variables": {
+                "Side": "right column 4, rows 1..0",
+                "Added": "+[]",
+                "Result so far": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Side: right column 4, rows 1..0 | Added: +[] | Result so far: [1, 2, 3, 4, 5]",
+              "action": "+[]",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "bottom row skipped",
+              "variables": {
+                "Side": "bottom row skipped",
+                "Added": "top > bottom: rows exhausted",
+                "Result so far": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Side: bottom row skipped | Added: top > bottom: rows exhausted | Result so far: [1, 2, 3, 4, 5]",
+              "action": "top > bottom: rows exhausted",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "left column 0, rows 0..1 (bottom to top)",
+              "variables": {
+                "Side": "left column 0, rows 0..1 (bottom to top)",
+                "Added": "+[]",
+                "Result so far": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Side: left column 0, rows 0..1 (bottom to top) | Added: +[] | Result so far: [1, 2, 3, 4, 5]",
+              "action": "+[]",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "layer done: top=1, left=1, bottom=0, right=3",
+              "variables": {
+                "Side": "layer done: top=1, left=1, bottom=0, right=3",
+                "Added": "-",
+                "Result so far": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Side: layer done: top=1, left=1, bottom=0, right=3 | Added: - | Result so far: [1, 2, 3, 4, 5]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-53-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3, 4] | [5, 6, 7, 8] | [9, 10, 11, 12] | [13, 14, 15, 16] -> [1, 2, 3, 4, 8, 12, 16, 15, 14, 13, 9, 5, 6, 7, 11, 10]\n[1, 2, 3, 4] | [5, 6, 7, 8] | [9, 10, 11, 12] -> [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]\n[1, 2, 3] | [4, 5, 6] | [7, 8, 9] | [10, 11, 12] -> [1, 2, 3, 6, 9, 12, 11, 10, 7, 4, 5, 8]\n[1, 2, 3, 4, 5] -> [1, 2, 3, 4, 5]\n[1] | [2] | [3] | [4] | [5] -> [1, 2, 3, 4, 5]\n[1] -> [1]\n[1, 2] | [3, 4] -> [1, 2, 4, 3]\n(empty) -> []",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Boundary pointers, layer by layer",
+      "time": "O(N x M)",
+      "space": "O(1) beyond the output",
+      "advantage": "After each full layer the boundaries move inward by one, and the two guards prevent the bottom/left sides from re-visiting cells when the layer has collapsed into a single row or column",
+      "limitation": "None; the order of the four sides and the two guards must be exact"
+    }
+  ],
+  "keyTakeaway": "Four shrinking boundaries; guard the bottom and left sides with `top <= bottom` / `left <= right`.",
+  "patternClues": "\"Spiral order\", \"print matrix in a spiral\", layer-by-layer matrix walks.",
+  "edgeCases": [
+    "empty matrix",
+    "single row / single column",
+    "1 x 1",
+    "non-square matrices"
+  ],
+  "commonMistakes": [
+    "Missing the two guards (duplicates for 1 x N or N x 1).",
+    "Reading `mat[0]` of an empty matrix.",
+    "Wrong boundary updates."
+  ],
+  "interviewTips": [
+    "Draw the four boundaries and explain the two guards with a 1 x 5 example."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Four shrinking boundaries (layer-by-layer traversal)",
+    "oneLineStatement": "Return all elements of an `n x m` matrix in clockwise spiral order, starting at the top-left corner.",
+    "keyObservation": "Four shrinking boundaries; guard the bottom and left sides with `top <= bottom` / `left <= right`.",
+    "bestApproach": "Boundary pointers, layer by layer",
+    "shortAlgorithm": "Initialise `top = 0`, `left = 0`, `bottom = n-1`, `right = m-1`. -> While `top <= bottom` and `left <= right`: walk the top row, the right column, and (if `top <= bottom`) the bottom row, and (if `left <= right`) the left column, updating the boundaries.",
+    "importantCode": "vector<int> spiralOrder(const vector<vector<int>>& mat) {\n    vector<int> ans;\n    if (mat.empty() || mat[0].empty()) return ans;\n    int top = 0, left = 0, bottom = (int)mat.size() - 1, right = (int)mat[0].size() - 1;\n    while (top <= bottom && left <= right) {\n        for (int i = left; i <= right; i++) ans.push_back(mat[top][i]);\n        top++;\n        for (int i = top; i <= bottom; i++) ans.push_back(mat[i][right]);\n        right--;\n        if (top <= bottom) { for (int i = right; i >= left; i--) ans.push_back(mat[bottom][i]); bottom--; }\n        if (left <= right) { for (int i = bottom; i >= top; i--) ans.push_back(mat[i][left]); left++; }\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N x M)",
+    "spaceComplexity": "O(1) beyond the output",
+    "edgeCases": [
+      "empty matrix",
+      "single row / single column",
+      "1 x 1",
+      "non-square matrices"
+    ],
+    "commonMistake": "Missing the two guards (duplicates for 1 x N or N x 1).",
+    "oneLineTakeaway": "top/bottom/left/right; walk 4 sides; guards for the last two."
+  },
+  "relatedProblems": [
+    52
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source reads `mat[0].size()` on an empty matrix (libstdc++ assertion failure). An empty-matrix guard is added.",
+    "Source states \"Space Complexity: O(n)\" for the answer list; the list has n x m elements (O(n x m) output) and the auxiliary space is O(1).",
+    "The source passes the matrix by value (a full copy); passed by `const&` here."
+  ]
+}

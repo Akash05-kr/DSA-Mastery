@@ -1,0 +1,211 @@
+{
+  "id": 169,
+  "sourceNo": "18",
+  "slug": "palindrome-partitioning",
+  "title": "Palindrome Partitioning",
+  "originalTitle": "18. Palindrome Partitioning",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Partitioning & Grid Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Prefix-Cut Backtracking"
+  ],
+  "sourcePageStart": 608,
+  "sourcePageEnd": 611,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 608–611",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Partition string `s` into all possible lists of substrings such that every substring in the partition is a palindrome.",
+  "whatToCalculate": "All palindrome partitions of `s`.",
+  "inputFormat": "String `s`.",
+  "outputFormat": "All palindrome partitions of `s`.",
+  "constraints": [
+    "Every cut `[idx..i]` must be a palindrome before recursing on `i + 1`",
+    "Optional optimization: precompute `isPal[i][j]` DP table in `O(N^2)` so palindrome checks are `O(1)`"
+  ],
+  "observations": [
+    "Try every prefix cut `s[idx..i]`: only recurse to `i + 1` when `s[idx..i]` is a palindrome."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "`\"aab\"` -> `[\"a\",\"a\",\"b\"]`, `[\"aa\",\"b\"]`.",
+      "explanation": "`\"aab\"` -> `[\"a\",\"a\",\"b\"]`, `[\"aa\",\"b\"]`."
+    }
+  ],
+  "intuition": [
+    "Try every possible split point `i >= idx`. Whenever `s[idx..i]` is a palindrome, push that substring onto `path`, recursively partition `s[i+1..]`, and pop on backtrack."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Backtracking Prefix Cut + Palindrome Check",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Try prefix `s[idx..i]`; if palindrome, append and recurse from `i + 1`.",
+      "correctnessExplanation": "Every valid partition has a unique first cut point `i`, so branching over all palindrome prefixes covers all partitions.",
+      "algorithmSteps": [
+        "Base `idx == s.size()`: push `path`.",
+        "For `i = idx..n-1`: if `isPal(s, idx, i)`, push `s.substr(...)`, recurse `i + 1`, pop."
+      ],
+      "cppCode": "bool isPalRange(const string& s, int l, int r) {\n    while (l < r) if (s[l++] != s[r--]) return false;\n    return true;\n}\n\nvoid solvePartition(int idx, const string& s, vector<string>& path, vector<vector<string>>& ans) {\n    if (idx == (int)s.size()) {\n        ans.push_back(path);\n        return;\n    }\n    for (int i = idx; i < (int)s.size(); i++) {\n        if (isPalRange(s, idx, i)) {\n            path.push_back(s.substr(idx, i - idx + 1));\n            solvePartition(i + 1, s, path, ans);\n            path.pop_back();\n        }\n    }\n}\n\nvector<vector<string>> partitionPalindrome(const string& s) {\n    vector<vector<string>> ans;\n    vector<string> path;\n    solvePartition(0, s, path, ans);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPalRange(const string& s, int l, int r) {\n    while (l < r) if (s[l++] != s[r--]) return false;\n    return true;\n}\n\nvoid solvePartition(int idx, const string& s, vector<string>& path, vector<vector<string>>& ans) {\n    if (idx == (int)s.size()) {\n        ans.push_back(path);\n        return;\n    }\n    for (int i = idx; i < (int)s.size(); i++) {\n        if (isPalRange(s, idx, i)) {\n            path.push_back(s.substr(idx, i - idx + 1));\n            solvePartition(i + 1, s, path, ans);\n            path.pop_back();\n        }\n    }\n}\n\nvector<vector<string>> partitionPalindrome(const string& s) {\n    vector<vector<string>> ans;\n    vector<string> path;\n    solvePartition(0, s, path, ans);\n    return ans;\n}\n\nint main() {\n    for (const auto& part : partitionPalindrome(\"aab\")) {\n        cout << \"[\"; for (size_t i = 0; i < part.size(); i++) cout << (i ? \",\" : \"\") << part[i]; cout << \"]\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "[a,a,b]\n[aa,b]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * 2^N)",
+      "spaceComplexity": "O(N) stack + output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack + output"
+        }
+      ],
+      "complexityExplanation": "There are `2^(N-1)` possible cut masks; each partition builds O(N) total substring length.",
+      "advantages": [
+        "Every valid partition has a unique first cut point `i`, so branching over all palindrome prefixes covers all partitions."
+      ],
+      "limitations": [
+        "Palindrome check adds O(N) factor unless memoized."
+      ],
+      "dryRuns": [
+        {
+          "id": "p169-d1",
+          "title": "s = \"aab\"",
+          "headers": [
+            "idx",
+            "Prefix [idx..i]",
+            "Pal?",
+            "path"
+          ],
+          "rows": [
+            [
+              "0",
+              "\"a\" [0..0]",
+              "Yes",
+              "[\"a\"] -> cut \"ab\""
+            ],
+            [
+              "1",
+              "\"a\" [1..1]",
+              "Yes",
+              "[\"a\",\"a\",\"b\"]"
+            ],
+            [
+              "0",
+              "\"aa\" [0..1]",
+              "Yes",
+              "[\"aa\",\"b\"]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Prefix [idx..i]": "\"a\" [0..0]",
+                "Pal?": "Yes",
+                "path": "[\"a\"] -> cut \"ab\""
+              },
+              "dataStructureState": "idx: 0 | Prefix [idx..i]: \"a\" [0..0] | Pal?: Yes | path: [\"a\"] -> cut \"ab\"",
+              "action": "Yes",
+              "explanation": "[\"a\"] -> cut \"ab\"",
+              "currentResult": "[\"a\"] -> cut \"ab\""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "idx": "1",
+                "Prefix [idx..i]": "\"a\" [1..1]",
+                "Pal?": "Yes",
+                "path": "[\"a\",\"a\",\"b\"]"
+              },
+              "dataStructureState": "idx: 1 | Prefix [idx..i]: \"a\" [1..1] | Pal?: Yes | path: [\"a\",\"a\",\"b\"]",
+              "action": "Yes",
+              "explanation": "[\"a\",\"a\",\"b\"]",
+              "currentResult": "[\"a\",\"a\",\"b\"]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Prefix [idx..i]": "\"aa\" [0..1]",
+                "Pal?": "Yes",
+                "path": "[\"aa\",\"b\"]"
+              },
+              "dataStructureState": "idx: 0 | Prefix [idx..i]: \"aa\" [0..1] | Pal?: Yes | path: [\"aa\",\"b\"]",
+              "action": "Yes",
+              "explanation": "[\"aa\",\"b\"]",
+              "currentResult": "[\"aa\",\"b\"]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[a,a,b]\n[aa,b]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Backtracking Prefix Cut + Palindrome Check",
+      "time": "O(N * 2^N)",
+      "space": "O(N) stack + output",
+      "advantage": "Every valid partition has a unique first cut point `i`, so branching over all palindrome prefixes covers all partitions",
+      "limitation": "Palindrome check adds O(N) factor unless memoized"
+    }
+  ],
+  "keyTakeaway": "Try every prefix cut `s[idx..i]`: only recurse to `i + 1` when `s[idx..i]` is a palindrome.",
+  "patternClues": "Partition string into palindrome pieces.",
+  "edgeCases": [
+    "Single char -> [[s]]",
+    "All identical chars \"aaa\" -> 2^(N-1) = 4 partitions"
+  ],
+  "commonMistakes": [
+    "Attempting DP alone when asked to return *all* partitions (min-cut count is DP, enumerating all partitions still requires backtracking!)."
+  ],
+  "interviewTips": [
+    "Mention precomputing `isPal[l][r]` DP table as an interviewer-favorite speedup."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Prefix-Cut Backtracking",
+    "oneLineStatement": "Partition string `s` into all possible lists of substrings such that every substring in the partition is a palindrome.",
+    "keyObservation": "Try every prefix cut `s[idx..i]`: only recurse to `i + 1` when `s[idx..i]` is a palindrome.",
+    "bestApproach": "Backtracking Prefix Cut + Palindrome Check",
+    "shortAlgorithm": "Base `idx == s.size()`: push `path`. -> For `i = idx..n-1`: if `isPal(s, idx, i)`, push `s.substr(...)`, recurse `i + 1`, pop.",
+    "importantCode": "bool isPalRange(const string& s, int l, int r) {\n    while (l < r) if (s[l++] != s[r--]) return false;\n    return true;\n}\n\nvoid solvePartition(int idx, const string& s, vector<string>& path, vector<vector<string>>& ans) {\n    if (idx == (int)s.size()) {\n        ans.push_back(path);\n        return;\n    }\n    for (int i = idx; i < (int)s.size(); i++) {\n        if (isPalRange(s, idx, i)) {\n            path.push_back(s.substr(idx, i - idx + 1));\n            solvePartition(i + 1, s, path, ans);\n            path.pop_back();\n        }\n    }\n}\n\nvector<vector<string>> partitionPalindrome(const string& s) {\n    vector<vector<string>> ans;\n    vector<string> path;\n    solvePartition(0, s, path, ans);\n    return ans;\n}",
+    "timeComplexity": "O(N * 2^N)",
+    "spaceComplexity": "O(N) stack + output",
+    "edgeCases": [
+      "Single char -> [[s]]",
+      "All identical chars \"aaa\" -> 2^(N-1) = 4 partitions"
+    ],
+    "commonMistake": "Attempting DP alone when asked to return *all* partitions (min-cut count is DP, enumerating all partitions still requires backtracking!).",
+    "oneLineTakeaway": "Split every palindrome prefix `[idx..i]` and recurse on `i + 1`."
+  },
+  "relatedProblems": [
+    122
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,209 @@
+{
+  "id": 309,
+  "sourceNo": "6",
+  "slug": "insert-a-given-node-in-binary-search-tree",
+  "title": "Insert a given Node in Binary Search Tree",
+  "originalTitle": "6. Insert a given Node in Binary Search Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Queries & Updates",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Iterative Leaf-Slot Insertion"
+  ],
+  "sourcePageStart": 1295,
+  "sourcePageEnd": 1298,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1295–1298",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Insert a new integer `key` into a Binary Search Tree at a valid leaf position while preserving BST ordering, returning the tree root.",
+  "whatToCalculate": "Updated BST root.",
+  "inputFormat": "Root pointer `TreeNode* root` and integer `key`.",
+  "outputFormat": "Updated BST root.",
+  "constraints": [
+    "Empty tree creates new root (`if (!root) return new TreeNode(key);`)",
+    "Existing nodes never shift — every new unique key attaches directly to the first reached `nullptr` child slot"
+  ],
+  "observations": [
+    "Never restructure upper nodes: just descend comparing `key` until the target `left`/`right` child is `nullptr` and attach `new TreeNode(key)` there!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and integer `key`.",
+      "output": "Insert `4, 2, 6, 1, 3, 5, 7, 8` -> Inorder: `1 2 3 4 5 6 7 8 `.",
+      "explanation": "Insert `4, 2, 6, 1, 3, 5, 7, 8` -> Inorder: `1 2 3 4 5 6 7 8 `."
+    }
+  ],
+  "intuition": [
+    "Walk down just like Search (#305): compare `key` against `curr->val`, go `left` if smaller or `right` if larger. Instead of waiting until `curr == nullptr`, stop one step early when the target child pointer IS `nullptr` and attach `new TreeNode(key)` there!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Iterative Leaf-Slot Attachment (`O(H)`, `O(1)` Aux Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Descend comparing `key` vs `curr->val` until the appropriate child pointer is `nullptr`, attach new node there, and return `root`.",
+      "correctnessExplanation": "Appending at the leaf slot where binary search fails preserves `Left < Node < Right` along the entire ancestor path.",
+      "algorithmSteps": [
+        "If `!root` return `new TreeNode(key)`.",
+        "Loop `curr`: if `key < curr->val`, advance left or attach left & break; if `key > curr->val`, advance right or attach right & break.",
+        "Return `root`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* insertIntoBST(TreeNode* root, int key) {\n    if (!root) return new TreeNode(key);\n    TreeNode* curr = root;\n    while (true) {\n        if (key < curr->val) {\n            if (curr->left) curr = curr->left;\n            else { curr->left = new TreeNode(key); break; }\n        } else if (key > curr->val) {\n            if (curr->right) curr = curr->right;\n            else { curr->right = new TreeNode(key); break; }\n        } else {\n            break; // Duplicate guard\n        }\n    }\n    return root;\n}\n\nvoid printInOrder(const TreeNode* r) { if (!r) return; printInOrder(r->left); cout << r->val << \" \"; printInOrder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* insertIntoBST(TreeNode* root, int key) {\n    if (!root) return new TreeNode(key);\n    TreeNode* curr = root;\n    while (true) {\n        if (key < curr->val) {\n            if (curr->left) curr = curr->left;\n            else { curr->left = new TreeNode(key); break; }\n        } else if (key > curr->val) {\n            if (curr->right) curr = curr->right;\n            else { curr->right = new TreeNode(key); break; }\n        } else {\n            break; // Duplicate guard\n        }\n    }\n    return root;\n}\n\nvoid printInOrder(const TreeNode* r) { if (!r) return; printInOrder(r->left); cout << r->val << \" \"; printInOrder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }\n\nint main() {\n    TreeNode* root = nullptr;\n    for (int x : {4, 2, 6, 1, 3, 5, 7, 8}) root = insertIntoBST(root, x);\n    printInOrder(root);\n    cout << \"\\n\";\n    deleteTree(root);\n    return 0;\n}",
+      "expectedOutput": "1 2 3 4 5 6 7 8",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Iterative insertion touches one path of length `<= H`.",
+      "advantages": [
+        "Appending at the leaf slot where binary search fails preserves `Left < Node < Right` along the entire ancestor path."
+      ],
+      "limitations": [
+        "Does not rebalance skewed trees (`H` can grow to `N`); added duplicate-key guard."
+      ],
+      "dryRuns": [
+        {
+          "id": "p309-d1",
+          "title": "Insert 8 into [4,2,6,1,3,5,7]",
+          "headers": [
+            "curr",
+            "Compare",
+            "Action"
+          ],
+          "rows": [
+            [
+              "4",
+              "8 > 4",
+              "curr->right (6)"
+            ],
+            [
+              "6",
+              "8 > 6",
+              "curr->right (7)"
+            ],
+            [
+              "7",
+              "8 > 7",
+              "right==null -> attach 8!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "curr": "4",
+                "Compare": "8 > 4",
+                "Action": "curr->right (6)"
+              },
+              "dataStructureState": "curr: 4 | Compare: 8 > 4 | Action: curr->right (6)",
+              "action": "8 > 4",
+              "explanation": "curr->right (6)",
+              "currentResult": "curr->right (6)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "6",
+              "variables": {
+                "curr": "6",
+                "Compare": "8 > 6",
+                "Action": "curr->right (7)"
+              },
+              "dataStructureState": "curr: 6 | Compare: 8 > 6 | Action: curr->right (7)",
+              "action": "8 > 6",
+              "explanation": "curr->right (7)",
+              "currentResult": "curr->right (7)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "7",
+              "variables": {
+                "curr": "7",
+                "Compare": "8 > 7",
+                "Action": "right==null -> attach 8!"
+              },
+              "dataStructureState": "curr: 7 | Compare: 8 > 7 | Action: right==null -> attach 8!",
+              "action": "8 > 7",
+              "explanation": "right==null -> attach 8!",
+              "currentResult": "right==null -> attach 8!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 4 5 6 7 8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Leaf-Slot Attachment (`O(H)`, `O(1)` Aux Space)",
+      "time": "O(H)",
+      "space": "O(1) aux",
+      "advantage": "Appending at the leaf slot where binary search fails preserves `Left < Node < Right` along the entire ancestor path",
+      "limitation": "Does not rebalance skewed trees (`H` can grow to `N`); added duplicate-key guard"
+    }
+  ],
+  "keyTakeaway": "Never restructure upper nodes: just descend comparing `key` until the target `left`/`right` child is `nullptr` and attach `new TreeNode(key)` there!",
+  "patternClues": "Insert a value into a BST.",
+  "edgeCases": [
+    "Empty BST -> returns new single node as root",
+    "Duplicate `key == curr->val` guarded safely"
+  ],
+  "commonMistakes": [
+    "Forgetting the `root == nullptr` empty-tree case (returns `nullptr` instead of the new root!).",
+    "Attaching to `curr = new TreeNode(key)` without wiring parent's `left` or `right` pointer!"
+  ],
+  "interviewTips": [
+    "Iterative insertion avoids `O(H)` recursion stack and cleanly demonstrates parent-child wiring."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Iterative Leaf-Slot Insertion",
+    "oneLineStatement": "Insert a new integer `key` into a Binary Search Tree at a valid leaf position while preserving BST ordering, returning the tree root.",
+    "keyObservation": "Never restructure upper nodes: just descend comparing `key` until the target `left`/`right` child is `nullptr` and attach `new TreeNode(key)` there!",
+    "bestApproach": "Iterative Leaf-Slot Attachment (`O(H)`, `O(1)` Aux Space)",
+    "shortAlgorithm": "If `!root` return `new TreeNode(key)`. -> Loop `curr`: if `key < curr->val`, advance left or attach left & break; if `key > curr->val`, advance right or attach right & break. -> Return `root`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* insertIntoBST(TreeNode* root, int key) {\n    if (!root) return new TreeNode(key);\n    TreeNode* curr = root;\n    while (true) {\n        if (key < curr->val) {\n            if (curr->left) curr = curr->left;\n            else { curr->left = new TreeNode(key); break; }\n        } else if (key > curr->val) {\n            if (curr->right) curr = curr->right;\n            else { curr->right = new TreeNode(key); break; }\n        } else {\n            break; // Duplicate guard\n        }\n    }\n    return root;\n}\n\nvoid printInOrder(const TreeNode* r) { if (!r) return; printInOrder(r->left); cout << r->val << \" \"; printInOrder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+    "timeComplexity": "O(H)",
+    "spaceComplexity": "O(1) aux",
+    "edgeCases": [
+      "Empty BST -> returns new single node as root",
+      "Duplicate `key == curr->val` guarded safely"
+    ],
+    "commonMistake": "Forgetting the `root == nullptr` empty-tree case (returns `nullptr` instead of the new root!).",
+    "oneLineTakeaway": "Descend iteratively until `curr->left`/`right` is `nullptr`, attach `new TreeNode(key)`, return original `root` in `O(H), O(1)`."
+  },
+  "relatedProblems": [
+    305,
+    310
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added duplicate-key guard (`else break`) and postorder `deleteTree` cleanup cleanly."
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "id": 109,
+  "sourceNo": "11",
+  "slug": "implement-atoi-string-to-integer",
+  "title": "Implement atoi (String to Integer)",
+  "originalTitle": "11. Implement atoi (String to Integer)",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Parsing & Conversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "State Machine / Early Clamp"
+  ],
+  "sourcePageStart": 369,
+  "sourcePageEnd": 373,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 369–373",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement `myAtoi(s)`: skip leading spaces, read optional `+`/`-`, parse digits until a non-digit, and clamp to `[INT_MIN, INT_MAX]`.",
+  "whatToCalculate": "Clamped 32-bit signed integer.",
+  "inputFormat": "Input string `s`.",
+  "outputFormat": "Clamped 32-bit signed integer.",
+  "constraints": [
+    "Clamp immediately per digit to avoid 64-bit overflow on huge digit strings",
+    "Cast to `unsigned char` when calling `std::isdigit`"
+  ],
+  "observations": [
+    "Parse spaces -> sign -> digits, clamping per digit inside the loop."
+  ],
+  "examples": [
+    {
+      "input": "Input string `s`.",
+      "output": "`\"   -42\"` -> `-42`; `\"91283472332\"` -> `2147483647`.",
+      "explanation": "`\"   -42\"` -> `-42`; `\"91283472332\"` -> `2147483647`."
+    }
+  ],
+  "intuition": [
+    "Follow the 4 deterministic parsing phases in strict order, clamping at each digit so `res` never overflows."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear Parser with Per-Digit Clamping",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Skip spaces, read sign, accumulate in `long long` and clamp immediately if exceeding 32-bit limits.",
+      "correctnessExplanation": "Checking bounds inside the loop prevents overflowing even 64-bit integers on 100-digit inputs.",
+      "algorithmSteps": [
+        "Skip `' '`.",
+        "Read optional `'+'` or `'-'`.",
+        "While `isdigit`: `res = res * 10 + d`, clamp to `INT_MAX` / `INT_MIN`."
+      ],
+      "cppCode": "int myAtoi(const string& s) {\n    size_t i = 0, n = s.size();\n    while (i < n && s[i] == ' ') i++;\n    int sign = 1;\n    if (i < n && (s[i] == '+' || s[i] == '-')) {\n        if (s[i] == '-') sign = -1;\n        i++;\n    }\n    long long res = 0;\n    while (i < n && isdigit((unsigned char)s[i])) {\n        res = res * 10 + (s[i] - '0');\n        if (sign == 1 && res > INT_MAX) return INT_MAX;\n        if (sign == -1 && -res < INT_MIN) return INT_MIN;\n        i++;\n    }\n    return (int)(sign * res);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint myAtoi(const string& s) {\n    size_t i = 0, n = s.size();\n    while (i < n && s[i] == ' ') i++;\n    int sign = 1;\n    if (i < n && (s[i] == '+' || s[i] == '-')) {\n        if (s[i] == '-') sign = -1;\n        i++;\n    }\n    long long res = 0;\n    while (i < n && isdigit((unsigned char)s[i])) {\n        res = res * 10 + (s[i] - '0');\n        if (sign == 1 && res > INT_MAX) return INT_MAX;\n        if (sign == -1 && -res < INT_MIN) return INT_MIN;\n        i++;\n    }\n    return (int)(sign * res);\n}\n\nint main() {\n    cout << myAtoi(\"   -42\") << \"\\n\";\n    cout << myAtoi(\"4193 with words\") << \"\\n\";\n    cout << myAtoi(\"words and 987\") << \"\\n\";\n    cout << myAtoi(\"91283472332\") << \"\\n\";\n    cout << myAtoi(\"-91283472332\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "-42\n4193\n0\n2147483647\n-2147483648",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single scan with scalar state.",
+      "advantages": [
+        "Checking bounds inside the loop prevents overflowing even 64-bit integers on 100-digit inputs."
+      ],
+      "limitations": [
+        "Only skips ASCII `' '` per problem spec."
+      ],
+      "dryRuns": [
+        {
+          "id": "p109-d1",
+          "title": "s = \"   -42\"",
+          "headers": [
+            "Phase",
+            "Index / Char",
+            "sign",
+            "res",
+            "Action"
+          ],
+          "rows": [
+            [
+              "Spaces",
+              "0..2 (' ')",
+              "1",
+              "0",
+              "skip spaces"
+            ],
+            [
+              "Sign",
+              "3 ('-')",
+              "-1",
+              "0",
+              "sign = -1"
+            ],
+            [
+              "Digit",
+              "4 ('4')",
+              "-1",
+              "4",
+              "res = 4"
+            ],
+            [
+              "Digit",
+              "5 ('2')",
+              "-1",
+              "42",
+              "end -> return -42"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Spaces",
+              "variables": {
+                "Phase": "Spaces",
+                "Index / Char": "0..2 (' ')",
+                "sign": "1",
+                "res": "0",
+                "Action": "skip spaces"
+              },
+              "dataStructureState": "Phase: Spaces | Index / Char: 0..2 (' ') | sign: 1 | res: 0 | Action: skip spaces",
+              "action": "0",
+              "explanation": "skip spaces",
+              "currentResult": "skip spaces"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Sign",
+              "variables": {
+                "Phase": "Sign",
+                "Index / Char": "3 ('-')",
+                "sign": "-1",
+                "res": "0",
+                "Action": "sign = -1"
+              },
+              "dataStructureState": "Phase: Sign | Index / Char: 3 ('-') | sign: -1 | res: 0 | Action: sign = -1",
+              "action": "0",
+              "explanation": "sign = -1",
+              "currentResult": "sign = -1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Digit",
+              "variables": {
+                "Phase": "Digit",
+                "Index / Char": "4 ('4')",
+                "sign": "-1",
+                "res": "4",
+                "Action": "res = 4"
+              },
+              "dataStructureState": "Phase: Digit | Index / Char: 4 ('4') | sign: -1 | res: 4 | Action: res = 4",
+              "action": "4",
+              "explanation": "res = 4",
+              "currentResult": "res = 4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "Digit",
+              "variables": {
+                "Phase": "Digit",
+                "Index / Char": "5 ('2')",
+                "sign": "-1",
+                "res": "42",
+                "Action": "end -> return -42"
+              },
+              "dataStructureState": "Phase: Digit | Index / Char: 5 ('2') | sign: -1 | res: 42 | Action: end -> return -42",
+              "action": "42",
+              "explanation": "end -> return -42",
+              "currentResult": "end -> return -42"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "-42\n4193\n0\n2147483647\n-2147483648",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Linear Parser with Per-Digit Clamping",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Checking bounds inside the loop prevents overflowing even 64-bit integers on 100-digit inputs",
+      "limitation": "Only skips ASCII `' '` per problem spec"
+    }
+  ],
+  "keyTakeaway": "Parse spaces -> sign -> digits, clamping per digit inside the loop.",
+  "patternClues": "String to 32-bit integer (`atoi`).",
+  "edgeCases": [
+    "\"   -42\"",
+    "\"words and 987\"",
+    "\"> INT_MAX\"",
+    "\"< INT_MIN\"",
+    "\"+-12\" -> 0"
+  ],
+  "commonMistakes": [
+    "Using `long` on Windows (32-bit LLP64!) instead of `long long`.",
+    "Clamping only after parsing all digits (overflows 64-bit on long strings)."
+  ],
+  "interviewTips": [
+    "Mention `long` vs `long long` portability on LLP64 platforms and per-digit overflow clamping."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "State Machine / Early Clamp",
+    "oneLineStatement": "Implement `myAtoi(s)`: skip leading spaces, read optional `+`/`-`, parse digits until a non-digit, and clamp to `[INT_MIN, INT_MAX]`.",
+    "keyObservation": "Parse spaces -> sign -> digits, clamping per digit inside the loop.",
+    "bestApproach": "Linear Parser with Per-Digit Clamping",
+    "shortAlgorithm": "Skip `' '`. -> Read optional `'+'` or `'-'`. -> While `isdigit`: `res = res * 10 + d`, clamp to `INT_MAX` / `INT_MIN`.",
+    "importantCode": "int myAtoi(const string& s) {\n    size_t i = 0, n = s.size();\n    while (i < n && s[i] == ' ') i++;\n    int sign = 1;\n    if (i < n && (s[i] == '+' || s[i] == '-')) {\n        if (s[i] == '-') sign = -1;\n        i++;\n    }\n    long long res = 0;\n    while (i < n && isdigit((unsigned char)s[i])) {\n        res = res * 10 + (s[i] - '0');\n        if (sign == 1 && res > INT_MAX) return INT_MAX;\n        if (sign == -1 && -res < INT_MIN) return INT_MIN;\n        i++;\n    }\n    return (int)(sign * res);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "\"   -42\"",
+      "\"words and 987\"",
+      "\"> INT_MAX\"",
+      "\"< INT_MIN\""
+    ],
+    "commonMistake": "Using `long` on Windows (32-bit LLP64!) instead of `long long`.",
+    "oneLineTakeaway": "Spaces -> sign -> digits with immediate 32-bit clamping."
+  },
+  "relatedProblems": [
+    2,
+    152
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed source `long res` (only 32-bit on Windows!) to `long long` and cast `isdigit((unsigned char)s[i])`."
+  ]
+}

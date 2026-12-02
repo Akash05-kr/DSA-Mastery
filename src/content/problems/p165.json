@@ -1,0 +1,336 @@
+{
+  "id": 165,
+  "sourceNo": "14",
+  "slug": "subset-sum-sum-of-all-subsets",
+  "title": "Subset Sum – Sum of All Subsets",
+  "originalTitle": "14. Subset Sum – Sum of All Subsets",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Combination & Subset Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Pick / Not-Pick Running Sum"
+  ],
+  "sourcePageStart": 588,
+  "sourcePageEnd": 592,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 588–592",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array `arr` of size `N`, compute the sum of all `2^N` subsets and return them sorted in non-decreasing order.",
+  "whatToCalculate": "Sorted list of `2^N` subset sums.",
+  "inputFormat": "Integer array `arr` (`N <= 20`).",
+  "outputFormat": "Sorted list of `2^N` subset sums.",
+  "constraints": [
+    "Keep duplicate sums (e.g. `{1,2}` and `{3}` both yield `3`)",
+    "Empty subset contributes sum `0`"
+  ],
+  "observations": [
+    "Maintain running `curSum` in Pick/Not-Pick recursion and sort the `2^N` collected leaf sums."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr` (`N <= 20`).",
+      "output": "`{5, 2, 1}` -> `0 1 2 3 5 6 7 8`; `{3, 1, 2}` -> `0 1 2 3 3 4 5 6`.",
+      "explanation": "`{5, 2, 1}` -> `0 1 2 3 5 6 7 8`; `{3, 1, 2}` -> `0 1 2 3 3 4 5 6`."
+    }
+  ],
+  "intuition": [
+    "Recursion avoids the extra `O(N)` bit-scanning loop inside bitmasking by maintaining a scalar `curSum` along root-to-leaf paths, generating all `2^N` sums in `O(2^N)` before sorting in `O(2^N log(2^N)) = O(N * 2^N)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bitmask Iteration",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Iterate `mask = 0..(1<<N)-1` summing set-bit positions, then sort.",
+      "correctnessExplanation": "Every bitmask maps uniquely to one subset.",
+      "algorithmSteps": [
+        "Loop `0..(1<<N)-1` summing elements at set bits.",
+        "Sort sums vector."
+      ],
+      "cppCode": "vector<int> subsetSumsBitmask(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> sums;\n    sums.reserve(1 << n);\n    for (int mask = 0; mask < (1 << n); mask++) {\n        int s = 0;\n        for (int i = 0; i < n; i++) if (mask & (1 << i)) s += arr[i];\n        sums.push_back(s);\n    }\n    sort(sums.begin(), sums.end());\n    return sums;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> subsetSumsBitmask(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> sums;\n    sums.reserve(1 << n);\n    for (int mask = 0; mask < (1 << n); mask++) {\n        int s = 0;\n        for (int i = 0; i < n; i++) if (mask & (1 << i)) s += arr[i];\n        sums.push_back(s);\n    }\n    sort(sums.begin(), sums.end());\n    return sums;\n}\n\nint main() {\n    for (int x : subsetSumsBitmask({5, 2, 1})) cout << x << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 2 3 5 6 7 8",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N * 2^N)",
+      "spaceComplexity": "O(2^N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(2^N)"
+        }
+      ],
+      "complexityExplanation": "Bit check loops N times per subset.",
+      "advantages": [
+        "Every bitmask maps uniquely to one subset."
+      ],
+      "limitations": [
+        "Extra inner loop vs scalar `curSum` recursion."
+      ],
+      "dryRuns": [
+        {
+          "id": "p165-a1-d1",
+          "title": "{5,2,1}",
+          "headers": [
+            "mask",
+            "Subset",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "0",
+              "[]",
+              "0"
+            ],
+            [
+              "4 (100)",
+              "[1]",
+              "1"
+            ],
+            [
+              "7 (111)",
+              "[5,2,1]",
+              "8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "mask": "0",
+                "Subset": "[]",
+                "Sum": "0"
+              },
+              "dataStructureState": "mask: 0 | Subset: [] | Sum: 0",
+              "action": "[]",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4 (100)",
+              "variables": {
+                "mask": "4 (100)",
+                "Subset": "[1]",
+                "Sum": "1"
+              },
+              "dataStructureState": "mask: 4 (100) | Subset: [1] | Sum: 1",
+              "action": "[1]",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "7 (111)",
+              "variables": {
+                "mask": "7 (111)",
+                "Subset": "[5,2,1]",
+                "Sum": "8"
+              },
+              "dataStructureState": "mask: 7 (111) | Subset: [5,2,1] | Sum: 8",
+              "action": "[5,2,1]",
+              "explanation": "8",
+              "currentResult": "8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 2 3 5 6 7 8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Pick / Not-Pick Recursion + Sort",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Branch `(idx+1, curSum + arr[idx])` and `(idx+1, curSum)` down to `idx == N`, then sort.",
+      "correctnessExplanation": "Passing scalar `curSum` takes O(1) work per recursion call (`O(2^N)` to collect all sums, plus sorting).",
+      "algorithmSteps": [
+        "Recurse `idx + 1` with `curSum + arr[idx]` and `curSum`.",
+        "At `idx == N`, push `curSum`.",
+        "Sort `sums`."
+      ],
+      "cppCode": "void subsetSumRec(int idx, int curSum, const vector<int>& arr, vector<int>& sums) {\n    if (idx == (int)arr.size()) {\n        sums.push_back(curSum);\n        return;\n    }\n    subsetSumRec(idx + 1, curSum + arr[idx], arr, sums);\n    subsetSumRec(idx + 1, curSum, arr, sums);\n}\n\nvector<int> subsetSums(const vector<int>& arr) {\n    vector<int> sums;\n    sums.reserve(1 << (int)arr.size());\n    subsetSumRec(0, 0, arr, sums);\n    sort(sums.begin(), sums.end());\n    return sums;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid subsetSumRec(int idx, int curSum, const vector<int>& arr, vector<int>& sums) {\n    if (idx == (int)arr.size()) {\n        sums.push_back(curSum);\n        return;\n    }\n    subsetSumRec(idx + 1, curSum + arr[idx], arr, sums);\n    subsetSumRec(idx + 1, curSum, arr, sums);\n}\n\nvector<int> subsetSums(const vector<int>& arr) {\n    vector<int> sums;\n    sums.reserve(1 << (int)arr.size());\n    subsetSumRec(0, 0, arr, sums);\n    sort(sums.begin(), sums.end());\n    return sums;\n}\n\nint main() {\n    auto v1 = subsetSums({5, 2, 1});\n    for (size_t i = 0; i < v1.size(); i++) cout << (i ? \" \" : \"\") << v1[i];\n    cout << \"\\n\";\n    auto v2 = subsetSums({3, 1, 2});\n    for (size_t i = 0; i < v2.size(); i++) cout << (i ? \" \" : \"\") << v2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 2 3 5 6 7 8\n0 1 2 3 3 4 5 6",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(2^N + 2^N log(2^N)) = O(N * 2^N)",
+      "spaceComplexity": "O(2^N) output + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2^N + 2^N log(2^N)) = O(N * 2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(2^N) output + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Generation is O(2^N); sorting `2^N` items takes `O(N * 2^N)`.",
+      "advantages": [
+        "Passing scalar `curSum` takes O(1) work per recursion call (`O(2^N)` to collect all sums, plus sorting)."
+      ],
+      "limitations": [
+        "Output vector size limits N <= 22."
+      ],
+      "dryRuns": [
+        {
+          "id": "p165-a2-d1",
+          "title": "{5, 2, 1}",
+          "headers": [
+            "idx",
+            "Pick/Skip",
+            "curSum at leaf"
+          ],
+          "rows": [
+            [
+              "0",
+              "skip all",
+              "0"
+            ],
+            [
+              "0",
+              "pick 1",
+              "1"
+            ],
+            [
+              "0",
+              "pick 5,2,1",
+              "8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Pick/Skip": "skip all",
+                "curSum at leaf": "0"
+              },
+              "dataStructureState": "idx: 0 | Pick/Skip: skip all | curSum at leaf: 0",
+              "action": "skip all",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Pick/Skip": "pick 1",
+                "curSum at leaf": "1"
+              },
+              "dataStructureState": "idx: 0 | Pick/Skip: pick 1 | curSum at leaf: 1",
+              "action": "pick 1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Pick/Skip": "pick 5,2,1",
+                "curSum at leaf": "8"
+              },
+              "dataStructureState": "idx: 0 | Pick/Skip: pick 5,2,1 | curSum at leaf: 8",
+              "action": "pick 5,2,1",
+              "explanation": "8",
+              "currentResult": "8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 2 3 5 6 7 8\n0 1 2 3 3 4 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Bitmask Iteration",
+      "time": "O(N * 2^N)",
+      "space": "O(2^N)",
+      "advantage": "Every bitmask maps uniquely to one subset",
+      "limitation": "Extra inner loop vs scalar `curSum` recursion"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Pick / Not-Pick Recursion + Sort",
+      "time": "O(2^N + 2^N log(2^N)) = O(N * 2^N)",
+      "space": "O(2^N) output + O(N) stack",
+      "advantage": "Passing scalar `curSum` takes O(1) work per recursion call (`O(2^N)` to collect all sums, plus sorting)",
+      "limitation": "Output vector size limits N <= 22"
+    }
+  ],
+  "keyTakeaway": "Maintain running `curSum` in Pick/Not-Pick recursion and sort the `2^N` collected leaf sums.",
+  "patternClues": "All subset sums in increasing order (foundation for Subset II).",
+  "edgeCases": [
+    "Empty array -> [0]",
+    "Duplicates in input array"
+  ],
+  "commonMistakes": [
+    "Deduplicating subset sums unintentionally (`{3}` and `{1,2}` must BOTH emit `3`)."
+  ],
+  "interviewTips": [
+    "Clarify that total cost including sorting is `O(2^N + N * 2^N)`, whereas generation alone is `O(2^N)`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Pick / Not-Pick Running Sum",
+    "oneLineStatement": "Given an array `arr` of size `N`, compute the sum of all `2^N` subsets and return them sorted in non-decreasing order.",
+    "keyObservation": "Maintain running `curSum` in Pick/Not-Pick recursion and sort the `2^N` collected leaf sums.",
+    "bestApproach": "Pick / Not-Pick Recursion + Sort",
+    "shortAlgorithm": "Recurse `idx + 1` with `curSum + arr[idx]` and `curSum`. -> At `idx == N`, push `curSum`. -> Sort `sums`.",
+    "importantCode": "void subsetSumRec(int idx, int curSum, const vector<int>& arr, vector<int>& sums) {\n    if (idx == (int)arr.size()) {\n        sums.push_back(curSum);\n        return;\n    }\n    subsetSumRec(idx + 1, curSum + arr[idx], arr, sums);\n    subsetSumRec(idx + 1, curSum, arr, sums);\n}\n\nvector<int> subsetSums(const vector<int>& arr) {\n    vector<int> sums;\n    sums.reserve(1 << (int)arr.size());\n    subsetSumRec(0, 0, arr, sums);\n    sort(sums.begin(), sums.end());\n    return sums;\n}",
+    "timeComplexity": "O(2^N + 2^N log(2^N)) = O(N * 2^N)",
+    "spaceComplexity": "O(2^N) output + O(N) stack",
+    "edgeCases": [
+      "Empty array -> [0]",
+      "Duplicates in input array"
+    ],
+    "commonMistake": "Deduplicating subset sums unintentionally (`{3}` and `{1,2}` must BOTH emit `3`).",
+    "oneLineTakeaway": "Pick/Not-Pick running sum -> collect at `idx == N` -> sort `2^N` sums."
+  },
+  "relatedProblems": [
+    159,
+    166
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

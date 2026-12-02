@@ -1,0 +1,351 @@
+{
+  "id": 274,
+  "sourceNo": "5",
+  "slug": "level-order-traversal-level-order-traversal-in-spiral-form",
+  "title": "Level Order Traversal / Level Order Traversal in Spiral Form",
+  "originalTitle": "5. Level Order Traversal / Level Order Traversal in Spiral Form",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "BFS Level Size Batching",
+    "Direction-Toggled Indexing"
+  ],
+  "sourcePageStart": 1129,
+  "sourcePageEnd": 1133,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1129–1133",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a Binary Tree, perform both: (1) normal **Level Order Traversal** (BFS), and (2) **Spiral (Zig-Zag) Level Order Traversal** alternating left-to-right and right-to-left per level.",
+  "whatToCalculate": "Level-by-level or spiral flattened traversal sequence.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Level-by-level or spiral flattened traversal sequence.",
+  "constraints": [
+    "Snapshot `int sz = q.size()` at the start of each level before pushing children",
+    "Level 0 starts Left-to-Right (or match problem's spiral start convention)"
+  ],
+  "observations": [
+    "ALWAYS freeze `int size = q.size()` per level, push children left-to-right, and index `leftToRight ? i : size - 1 - i`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "Tree `1 -> (2 -> (4, 5), 3)`: Normal levels `[1]`, `[2, 3]`, `[4, 5]`; Spiral: `1 3 2 4 5`.",
+      "explanation": "Tree `1 -> (2 -> (4, 5), 3)`: Normal levels `[1]`, `[2, 3]`, `[4, 5]`; Spiral: `1 3 2 4 5`."
+    }
+  ],
+  "intuition": [
+    "Capturing `sz = q.size()` before looping `0..sz-1` freezes the exact current depth boundary while still pushing children strictly left-to-right for the next level.",
+    "For Spiral form, keep BFS queue order unchanged and simply place `curr->data` at `index = leftToRight ? i : size - 1 - i` in a pre-sized buffer!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Level-Batched Queue BFS",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Snapshot `sz = q.size()` each iteration to group each level independently.",
+      "correctnessExplanation": "Prevents mixing nodes from depth `d` and depth `d+1`.",
+      "algorithmSteps": [
+        "If `!root` return `{}`.",
+        "Loop `sz = q.size()`: pop & enqueue left/right children."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<vector<int>> levelOrderLevels(Node* root) {\n    vector<vector<int>> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        int sz = (int)q.size();\n        vector<int> level;\n        level.reserve(sz);\n        for (int i = 0; i < sz; i++) {\n            Node* curr = q.front();\n            q.pop();\n            level.push_back(curr->data);\n            if (curr->left) q.push(curr->left);\n            if (curr->right) q.push(curr->right);\n        }\n        res.push_back(move(level));\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<vector<int>> levelOrderLevels(Node* root) {\n    vector<vector<int>> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        int sz = (int)q.size();\n        vector<int> level;\n        level.reserve(sz);\n        for (int i = 0; i < sz; i++) {\n            Node* curr = q.front();\n            q.pop();\n            level.push_back(curr->data);\n            if (curr->left) q.push(curr->left);\n            if (curr->right) q.push(curr->right);\n        }\n        res.push_back(move(level));\n    }\n    return res;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    for (const auto& lvl : levelOrderLevels(&n1)) {\n        for (size_t i = 0; i < lvl.size(); i++) cout << (i ? \" \" : \"\") << lvl[i];\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "1\n2 3\n4 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue",
+        "vector"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each node enqueued and dequeued once.",
+      "advantages": [
+        "Prevents mixing nodes from depth `d` and depth `d+1`."
+      ],
+      "limitations": [
+        "None."
+      ],
+      "dryRuns": [
+        {
+          "id": "p274-a1-d1",
+          "title": "BFS Levels",
+          "headers": [
+            "Depth",
+            "q.size()",
+            "Collected"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "[1]"
+            ],
+            [
+              "1",
+              "2",
+              "[2, 3]"
+            ],
+            [
+              "2",
+              "2",
+              "[4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Depth": "0",
+                "q.size()": "1",
+                "Collected": "[1]"
+              },
+              "dataStructureState": "Depth: 0 | q.size(): 1 | Collected: [1]",
+              "action": "1",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Depth": "1",
+                "q.size()": "2",
+                "Collected": "[2, 3]"
+              },
+              "dataStructureState": "Depth: 1 | q.size(): 2 | Collected: [2, 3]",
+              "action": "2",
+              "explanation": "[2, 3]",
+              "currentResult": "[2, 3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Depth": "2",
+                "q.size()": "2",
+                "Collected": "[4, 5]"
+              },
+              "dataStructureState": "Depth: 2 | q.size(): 2 | Collected: [4, 5]",
+              "action": "2",
+              "explanation": "[4, 5]",
+              "currentResult": "[4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n2 3\n4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Spiral / Zig-Zag Level Order (`leftToRight` Flag)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Enqueue children always left-to-right, but write `level[leftToRight ? i : size - 1 - i]` and flip the flag per level.",
+      "correctnessExplanation": "Preserves clean standard BFS child expansion while reversing output placement in O(1) per element without calling `std::reverse` or deque tricks.",
+      "algorithmSteps": [
+        "Init `leftToRight = true`.",
+        "Per level: allocate `level(size)`, write to `i` or `size - 1 - i`.",
+        "Append `level`, flip `leftToRight = !leftToRight`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> spiralLevelOrder(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    bool leftToRight = true;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        vector<int> level(size);\n        for (int i = 0; i < size; i++) {\n            Node* curr = q.front();\n            q.pop();\n            int index = leftToRight ? i : size - 1 - i;\n            level[index] = curr->data;\n            if (curr->left) q.push(curr->left);\n            if (curr->right) q.push(curr->right);\n        }\n        for (int val : level) res.push_back(val);\n        leftToRight = !leftToRight;\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> spiralLevelOrder(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    bool leftToRight = true;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        vector<int> level(size);\n        for (int i = 0; i < size; i++) {\n            Node* curr = q.front();\n            q.pop();\n            int index = leftToRight ? i : size - 1 - i;\n            level[index] = curr->data;\n            if (curr->left) q.push(curr->left);\n            if (curr->right) q.push(curr->right);\n        }\n        for (int val : level) res.push_back(val);\n        leftToRight = !leftToRight;\n    }\n    return res;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    auto res = spiralLevelOrder(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 3 2 4 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue",
+        "vector"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Direct index placement costs O(1) per node.",
+      "advantages": [
+        "Preserves clean standard BFS child expansion while reversing output placement in O(1) per element without calling `std::reverse` or deque tricks."
+      ],
+      "limitations": [
+        "Watch GFG Spiral vs LeetCode ZigZag initial direction (GFG starts R->L at root or L->R; check prompt!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p274-a2-d1",
+          "title": "Spiral [1,2,3,4,5]",
+          "headers": [
+            "Level",
+            "leftToRight",
+            "Queue Pop",
+            "Written level[]"
+          ],
+          "rows": [
+            [
+              "0",
+              "true",
+              "1",
+              "[1]"
+            ],
+            [
+              "1",
+              "false",
+              "2, 3",
+              "[3, 2]"
+            ],
+            [
+              "2",
+              "true",
+              "4, 5",
+              "[4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Level": "0",
+                "leftToRight": "true",
+                "Queue Pop": "1",
+                "Written level[]": "[1]"
+              },
+              "dataStructureState": "Level: 0 | leftToRight: true | Queue Pop: 1 | Written level[]: [1]",
+              "action": "1",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Level": "1",
+                "leftToRight": "false",
+                "Queue Pop": "2, 3",
+                "Written level[]": "[3, 2]"
+              },
+              "dataStructureState": "Level: 1 | leftToRight: false | Queue Pop: 2, 3 | Written level[]: [3, 2]",
+              "action": "2, 3",
+              "explanation": "[3, 2]",
+              "currentResult": "[3, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Level": "2",
+                "leftToRight": "true",
+                "Queue Pop": "4, 5",
+                "Written level[]": "[4, 5]"
+              },
+              "dataStructureState": "Level: 2 | leftToRight: true | Queue Pop: 4, 5 | Written level[]: [4, 5]",
+              "action": "4, 5",
+              "explanation": "[4, 5]",
+              "currentResult": "[4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 3 2 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Level-Batched Queue BFS",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Prevents mixing nodes from depth `d` and depth `d+1`",
+      "limitation": "None"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Spiral / Zig-Zag Level Order (`leftToRight` Flag)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Preserves clean standard BFS child expansion while reversing output placement in O(1) per element without calling `std::reverse` or deque tricks",
+      "limitation": "Watch GFG Spiral vs LeetCode ZigZag initial direction (GFG starts R->L at root or L->R; check prompt!)"
+    }
+  ],
+  "keyTakeaway": "ALWAYS freeze `int size = q.size()` per level, push children left-to-right, and index `leftToRight ? i : size - 1 - i`!",
+  "patternClues": "Level order traversal or alternating spiral / zig-zag BFS.",
+  "edgeCases": [
+    "Empty tree",
+    "Note GFG vs LeetCode level-0 direction convention"
+  ],
+  "commonMistakes": [
+    "Reversing child push order instead of output index — corrupts left-to-right structure after 2 levels!",
+    "Recomputing `q.size()` inside the `for` condition while pushing children."
+  ],
+  "interviewTips": [
+    "Writing directly into `level[index]` avoids an extra `reverse()` pass cleanly."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "vector"
+  ],
+  "quickRevision": {
+    "pattern": "BFS Level Size Batching, Direction-Toggled Indexing",
+    "oneLineStatement": "Given a Binary Tree, perform both: (1) normal **Level Order Traversal** (BFS), and (2) **Spiral (Zig-Zag) Level Order Traversal** alternating left-to-right and right-to-left per level.",
+    "keyObservation": "ALWAYS freeze `int size = q.size()` per level, push children left-to-right, and index `leftToRight ? i : size - 1 - i`!",
+    "bestApproach": "Spiral / Zig-Zag Level Order (`leftToRight` Flag)",
+    "shortAlgorithm": "Init `leftToRight = true`. -> Per level: allocate `level(size)`, write to `i` or `size - 1 - i`. -> Append `level`, flip `leftToRight = !leftToRight`.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> spiralLevelOrder(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    bool leftToRight = true;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        vector<int> level(size);\n        for (int i = 0; i < size; i++) {\n            Node* curr = q.front();\n            q.pop();\n            int index = leftToRight ? i : size - 1 - i;\n            level[index] = curr->data;\n            if (curr->left) q.push(curr->left);\n            if (curr->right) q.push(curr->right);\n        }\n        for (int val : level) res.push_back(val);\n        leftToRight = !leftToRight;\n    }\n    return res;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty tree",
+      "Note GFG vs LeetCode level-0 direction convention"
+    ],
+    "commonMistake": "Reversing child push order instead of output index — corrupts left-to-right structure after 2 levels!",
+    "oneLineTakeaway": "Queue BFS with `size = q.size()`; place into `i` or `size - 1 - i` and flip `leftToRight` per depth."
+  },
+  "relatedProblems": [
+    272,
+    283
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `main()` driver for Approach 2 and batched normal BFS output cleanly by level."
+  ]
+}

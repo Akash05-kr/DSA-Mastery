@@ -1,0 +1,292 @@
+{
+  "id": 99,
+  "sourceNo": "1",
+  "slug": "remove-outermost-parentheses",
+  "title": "Remove Outermost Parentheses",
+  "originalTitle": "1. Remove Outermost Parentheses",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Basic String & Parentheses",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Parentheses Depth Counter"
+  ],
+  "sourcePageStart": 326,
+  "sourcePageEnd": 329,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 326–329",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a valid parentheses string `s`, decompose it into primitive valid parentheses substrings and remove the outermost `(` and `)` of every primitive.",
+  "whatToCalculate": "Resulting string after stripping outermost parentheses of each primitive.",
+  "inputFormat": "Valid parentheses string `s`.",
+  "outputFormat": "Resulting string after stripping outermost parentheses of each primitive.",
+  "constraints": [
+    "`s` is a valid balanced parentheses string",
+    "Empty primitives like `\"()\"` become `\"\"`"
+  ],
+  "observations": [
+    "Skip '(' when level == 0 before incrementing, and skip ')' when level == 0 after decrementing."
+  ],
+  "examples": [
+    {
+      "input": "Valid parentheses string `s`.",
+      "output": "`\"()(()())(())\"` -> `\"()()()\"` (from `\"()\" -> \"\"`, `\"(()())\" -> \"()()\"`, `\"(())\" -> \"()\"`).",
+      "explanation": "`\"()(()())(())\"` -> `\"()()()\"` (from `\"()\" -> \"\"`, `\"(()())\" -> \"()()\"`, `\"(())\" -> \"()\"`)."
+    }
+  ],
+  "intuition": [
+    "Track nesting depth `level`. A primitive begins when `level` moves `0 -> 1` and ends when `level` drops `1 -> 0`.",
+    "Therefore, skip `(` when `level == 0` and skip `)` after decrementing to `level == 0`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nesting Level Counter",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track open parentheses depth; append only characters inside depth > 0.",
+      "correctnessExplanation": "Outermost `(` occurs at pre-increment level 0; outermost `)` occurs at post-decrement level 0.",
+      "algorithmSteps": [
+        "Initialize `level = 0`, `result = \"\"`.",
+        "On `'('`: if `level > 0` append `'('`; then `level++`.",
+        "On `')'`: `level--`; if `level > 0` append `')'`."
+      ],
+      "cppCode": "string removeOuterParentheses(const string& s) {\n    string result;\n    result.reserve(s.size());\n    int level = 0;\n    for (char ch : s) {\n        if (ch == '(') {\n            if (level > 0) result += ch;\n            level++;\n        } else if (ch == ')') {\n            level--;\n            if (level > 0) result += ch;\n        }\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring removeOuterParentheses(const string& s) {\n    string result;\n    result.reserve(s.size());\n    int level = 0;\n    for (char ch : s) {\n        if (ch == '(') {\n            if (level > 0) result += ch;\n            level++;\n        } else if (ch == ')') {\n            level--;\n            if (level > 0) result += ch;\n        }\n    }\n    return result;\n}\n\nint main() {\n    cout << removeOuterParentheses(\"((()))\") << \"\\n\";\n    cout << removeOuterParentheses(\"()(()())(())\") << \"\\n\";\n    cout << removeOuterParentheses(\"()()\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "(())\n()()()",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) auxiliary (O(N) output)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) auxiliary (O(N) output)"
+        }
+      ],
+      "complexityExplanation": "Single pass with constant integer depth counter.",
+      "advantages": [
+        "Outermost `(` occurs at pre-increment level 0; outermost `)` occurs at post-decrement level 0."
+      ],
+      "limitations": [
+        "Assumes valid parentheses input."
+      ],
+      "dryRuns": [
+        {
+          "id": "p99-d1",
+          "title": "s = \"(()())\"",
+          "headers": [
+            "Idx",
+            "Char",
+            "Level Before",
+            "Level After",
+            "Action / Output"
+          ],
+          "rows": [
+            [
+              "0",
+              "(",
+              "0",
+              "1",
+              "outermost -> skip; res=\"\""
+            ],
+            [
+              "1",
+              "(",
+              "1",
+              "2",
+              "inner -> append; res=\"(\""
+            ],
+            [
+              "2",
+              ")",
+              "2",
+              "1",
+              "inner -> append; res=\"()\""
+            ],
+            [
+              "3",
+              "(",
+              "1",
+              "2",
+              "inner -> append; res=\"()(\""
+            ],
+            [
+              "4",
+              ")",
+              "2",
+              "1",
+              "inner -> append; res=\"()()\""
+            ],
+            [
+              "5",
+              ")",
+              "1",
+              "0",
+              "outermost -> skip; res=\"()()\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Idx": "0",
+                "Char": "(",
+                "Level Before": "0",
+                "Level After": "1",
+                "Action / Output": "outermost -> skip; res=\"\""
+              },
+              "dataStructureState": "Idx: 0 | Char: ( | Level Before: 0 | Level After: 1 | Action / Output: outermost -> skip; res=\"\"",
+              "action": "1",
+              "explanation": "outermost -> skip; res=\"\"",
+              "currentResult": "outermost -> skip; res=\"\""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Idx": "1",
+                "Char": "(",
+                "Level Before": "1",
+                "Level After": "2",
+                "Action / Output": "inner -> append; res=\"(\""
+              },
+              "dataStructureState": "Idx: 1 | Char: ( | Level Before: 1 | Level After: 2 | Action / Output: inner -> append; res=\"(\"",
+              "action": "2",
+              "explanation": "inner -> append; res=\"(\"",
+              "currentResult": "inner -> append; res=\"(\""
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Idx": "2",
+                "Char": ")",
+                "Level Before": "2",
+                "Level After": "1",
+                "Action / Output": "inner -> append; res=\"()\""
+              },
+              "dataStructureState": "Idx: 2 | Char: ) | Level Before: 2 | Level After: 1 | Action / Output: inner -> append; res=\"()\"",
+              "action": "1",
+              "explanation": "inner -> append; res=\"()\"",
+              "currentResult": "inner -> append; res=\"()\""
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Idx": "3",
+                "Char": "(",
+                "Level Before": "1",
+                "Level After": "2",
+                "Action / Output": "inner -> append; res=\"()(\""
+              },
+              "dataStructureState": "Idx: 3 | Char: ( | Level Before: 1 | Level After: 2 | Action / Output: inner -> append; res=\"()(\"",
+              "action": "2",
+              "explanation": "inner -> append; res=\"()(\"",
+              "currentResult": "inner -> append; res=\"()(\""
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "Idx": "4",
+                "Char": ")",
+                "Level Before": "2",
+                "Level After": "1",
+                "Action / Output": "inner -> append; res=\"()()\""
+              },
+              "dataStructureState": "Idx: 4 | Char: ) | Level Before: 2 | Level After: 1 | Action / Output: inner -> append; res=\"()()\"",
+              "action": "1",
+              "explanation": "inner -> append; res=\"()()\"",
+              "currentResult": "inner -> append; res=\"()()\""
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "Idx": "5",
+                "Char": ")",
+                "Level Before": "1",
+                "Level After": "0",
+                "Action / Output": "outermost -> skip; res=\"()()\""
+              },
+              "dataStructureState": "Idx: 5 | Char: ) | Level Before: 1 | Level After: 0 | Action / Output: outermost -> skip; res=\"()()\"",
+              "action": "0",
+              "explanation": "outermost -> skip; res=\"()()\"",
+              "currentResult": "outermost -> skip; res=\"()()\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "(())\n()()()",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Nesting Level Counter",
+      "time": "O(N)",
+      "space": "O(1) auxiliary (O(N) output)",
+      "advantage": "Outermost `(` occurs at pre-increment level 0; outermost `)` occurs at post-decrement level 0",
+      "limitation": "Assumes valid parentheses input"
+    }
+  ],
+  "keyTakeaway": "Skip '(' when level == 0 before incrementing, and skip ')' when level == 0 after decrementing.",
+  "patternClues": "Remove outermost parentheses / primitive decomposition.",
+  "edgeCases": [
+    "Empty string",
+    "\"()()\"",
+    "Deeply nested \"((()))\""
+  ],
+  "commonMistakes": [
+    "Checking `level > 0` BEFORE decrementing on `')'` (keeps the closing outer bracket!)."
+  ],
+  "interviewTips": [
+    "Mention why a stack isn't needed: only the depth integer matters."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Parentheses Depth Counter",
+    "oneLineStatement": "Given a valid parentheses string `s`, decompose it into primitive valid parentheses substrings and remove the outermost `(` and `)` of every primitive.",
+    "keyObservation": "Skip '(' when level == 0 before incrementing, and skip ')' when level == 0 after decrementing.",
+    "bestApproach": "Nesting Level Counter",
+    "shortAlgorithm": "Initialize `level = 0`, `result = \"\"`. -> On `'('`: if `level > 0` append `'('`; then `level++`. -> On `')'`: `level--`; if `level > 0` append `')'`.",
+    "importantCode": "string removeOuterParentheses(const string& s) {\n    string result;\n    result.reserve(s.size());\n    int level = 0;\n    for (char ch : s) {\n        if (ch == '(') {\n            if (level > 0) result += ch;\n            level++;\n        } else if (ch == ')') {\n            level--;\n            if (level > 0) result += ch;\n        }\n    }\n    return result;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) auxiliary (O(N) output)",
+    "edgeCases": [
+      "Empty string",
+      "\"()()\"",
+      "Deeply nested \"((()))\""
+    ],
+    "commonMistake": "Checking `level > 0` BEFORE decrementing on `')'` (keeps the closing outer bracket!).",
+    "oneLineTakeaway": "Depth counter: append '(' if level++ > 0, append ')' if --level > 0."
+  },
+  "relatedProblems": [
+    107,
+    114
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `result.reserve(s.size())` and `else if (ch == ')')` guard.",
+    "Source Example 2 explanation writes `\"\" + \"()()\" + \"()\"` but prints `\"(()())()\"` on the next line; the true result is `\"()()()\"`."
+  ]
+}

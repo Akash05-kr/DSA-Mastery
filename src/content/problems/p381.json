@@ -1,0 +1,491 @@
+{
+  "id": 381,
+  "sourceNo": "11",
+  "slug": "minimum-path-sum-in-triangular-grid-dp-11",
+  "title": "Minimum Path Sum in Triangular Grid (DP 11)",
+  "originalTitle": "Minimum Path Sum in Triangular Grid (DP 11)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Variable-Width Triangular DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bottom-Up Grid DP",
+    "Variable Endpoint",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1660,
+  "sourcePageEnd": 1666,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1660–1666",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a `triangle` array of `n` rows (`row i` has `i + 1` elements), start at `(0, 0)` and move only to `(i + 1, j)` or `(i + 1, j + 1)`. Return the **minimum path sum** from top to bottom.",
+  "whatToCalculate": "Minimum path sum from apex `(0, 0)` to any cell in row `n - 1`.",
+  "inputFormat": "Lower-triangular matrix `triangle` with `n` rows.",
+  "outputFormat": "Minimum path sum from apex `(0, 0)` to any cell in row `n - 1`.",
+  "constraints": [
+    "`1 <= n <= 200`; `-10^4 <= triangle[i][j] <= 10^4`."
+  ],
+  "observations": [
+    "Start recursion from `(0, 0)` (fixed start) and tabulate backward from row `n - 1` up to `(0, 0)`."
+  ],
+  "examples": [
+    {
+      "input": "Lower-triangular matrix `triangle` with `n` rows.",
+      "output": "**Input**: `[[1],[2,3],[3,6,7],[8,9,6,10]]`\n**Output**: `14` (`1 + 2 + 3 + 8 = 14`).",
+      "explanation": "**Input**: `[[1],[2,3],[3,6,7],[8,9,6,10]]`\n**Output**: `14` (`1 + 2 + 3 + 8 = 14`)."
+    }
+  ],
+  "intuition": [
+    "Notice the asymmetry: there is **1 fixed start `(0, 0)`** and **`n` possible destinations** at row `n - 1`! Running recursion / tabulation **top-to-bottom in definition** (`f(i, j)` = min sum from `(i, j)` to the bottom row) avoids testing `n` different endpoints and eliminates out-of-bounds column checks completely!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization (Start at Apex)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Define `solve(i, j)` as minimum path from `(i, j)` down to row `n - 1`; start at `solve(0, 0)`.",
+      "correctnessExplanation": "Fixed starting point at `(0, 0)` requires a single call, never crossing triangular bounds.",
+      "algorithmSteps": [
+        "Base case: `if (i == n - 1) return triangle[i][j];`.",
+        "Recurse `down = solve(i + 1, j)` and `diag = solve(i + 1, j + 1)`.",
+        "Return `dp[i][j] = triangle[i][j] + min(down, diag)`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int solve(int i, int j, const vector<vector<int>>& triangle, int n, vector<vector<int>>& dp) {\n        if (i == n - 1) return triangle[i][j];\n        if (dp[i][j] != -1) return dp[i][j];\n        int down = triangle[i][j] + solve(i + 1, j, triangle, n, dp);\n        int diag = triangle[i][j] + solve(i + 1, j + 1, triangle, n, dp);\n        return dp[i][j] = min(down, diag);\n    }\n\n    int minimumPathSum(const vector<vector<int>>& triangle) {\n        int n = triangle.size();\n        vector<vector<int>> dp(n, vector<int>(n, -1));\n        return solve(0, 0, triangle, n, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int solve(int i, int j, const vector<vector<int>>& triangle, int n, vector<vector<int>>& dp) {\n        if (i == n - 1) return triangle[i][j];\n        if (dp[i][j] != -1) return dp[i][j];\n        int down = triangle[i][j] + solve(i + 1, j, triangle, n, dp);\n        int diag = triangle[i][j] + solve(i + 1, j + 1, triangle, n, dp);\n        return dp[i][j] = min(down, diag);\n    }\n\n    int minimumPathSum(const vector<vector<int>>& triangle) {\n        int n = triangle.size();\n        vector<vector<int>> dp(n, vector<int>(n, -1));\n        return solve(0, 0, triangle, n, dp);\n    }\n};\n\nint main() {\n    vector<vector<int>> triangle{{1}, {2, 3}, {3, 6, 7}, {8, 9, 6, 10}};\n    Solution obj;\n    cout << obj.minimumPathSum(triangle) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "14",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Triangle has `N(N+1)/2` states.",
+      "advantages": [
+        "Fixed starting point at `(0, 0)` requires a single call, never crossing triangular bounds."
+      ],
+      "limitations": [
+        "Memo sentinel `-1` collides only if optimal path sum equals `-1` (use `INT_MIN` sentinel or `bool` table if negatives exist)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Bottom-To-Apex Memo Values",
+          "headers": [
+            "Row i",
+            "dp[i][0..i]"
+          ],
+          "rows": [
+            [
+              "3 (base)",
+              "[8, 9, 6, 10]"
+            ],
+            [
+              "2",
+              "[11, 12, 13]"
+            ],
+            [
+              "1",
+              "[13, 15]"
+            ],
+            [
+              "0",
+              "[14]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3 (base)",
+              "variables": {
+                "Row i": "3 (base)",
+                "dp[i][0..i]": "[8, 9, 6, 10]"
+              },
+              "dataStructureState": "Row i: 3 (base) | dp[i][0..i]: [8, 9, 6, 10]",
+              "action": "3 (base)",
+              "explanation": "[8, 9, 6, 10]",
+              "currentResult": "[8, 9, 6, 10]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Row i": "2",
+                "dp[i][0..i]": "[11, 12, 13]"
+              },
+              "dataStructureState": "Row i: 2 | dp[i][0..i]: [11, 12, 13]",
+              "action": "2",
+              "explanation": "[11, 12, 13]",
+              "currentResult": "[11, 12, 13]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "Row i": "1",
+                "dp[i][0..i]": "[13, 15]"
+              },
+              "dataStructureState": "Row i: 1 | dp[i][0..i]: [13, 15]",
+              "action": "1",
+              "explanation": "[13, 15]",
+              "currentResult": "[13, 15]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "Row i": "0",
+                "dp[i][0..i]": "[14]"
+              },
+              "dataStructureState": "Row i: 0 | dp[i][0..i]: [14]",
+              "action": "0",
+              "explanation": "[14]",
+              "currentResult": "[14]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "14",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation (Row n-1 up to 0)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Initialize row `n - 1` directly from `triangle[n - 1]` and sweep upward to row `0`.",
+      "correctnessExplanation": "Natural opposite direction of `solve(0, 0)` recursion removes stack usage.",
+      "algorithmSteps": [
+        "Copy `triangle[n - 1]` into `dp[n - 1]`.",
+        "For `i = n - 2` down to `0` and `j = 0..i`: `dp[i][j] = triangle[i][j] + min(dp[i + 1][j], dp[i + 1][j + 1])`.",
+        "Return `dp[0][0]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minimumPathSum(const vector<vector<int>>& triangle, int n) {\n        vector<vector<int>> dp(n, vector<int>(n, 0));\n        for (int j = 0; j < n; j++) dp[n - 1][j] = triangle[n - 1][j];\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j = i; j >= 0; j--) {\n                dp[i][j] = triangle[i][j] + min(dp[i + 1][j], dp[i + 1][j + 1]);\n            }\n        }\n        return dp[0][0];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minimumPathSum(const vector<vector<int>>& triangle, int n) {\n        vector<vector<int>> dp(n, vector<int>(n, 0));\n        for (int j = 0; j < n; j++) dp[n - 1][j] = triangle[n - 1][j];\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j = i; j >= 0; j--) {\n                dp[i][j] = triangle[i][j] + min(dp[i + 1][j], dp[i + 1][j + 1]);\n            }\n        }\n        return dp[0][0];\n    }\n};\n\nint main() {\n    vector<vector<int>> triangle{{1}, {2, 3}, {3, 6, 7}, {8, 9, 6, 10}};\n    Solution obj;\n    cout << obj.minimumPathSum(triangle, triangle.size()) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "14",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Processes each cell once bottom-up.",
+      "advantages": [
+        "Natural opposite direction of `solve(0, 0)` recursion removes stack usage."
+      ],
+      "limitations": [
+        "Allocates `N x N` table."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Upward Sweep",
+          "headers": [
+            "i",
+            "row values",
+            "dp[i]"
+          ],
+          "rows": [
+            [
+              "3",
+              "[8,9,6,10]",
+              "[8,9,6,10]"
+            ],
+            [
+              "2",
+              "[3,6,7]",
+              "[11,12,13]"
+            ],
+            [
+              "1",
+              "[2,3]",
+              "[13,15]"
+            ],
+            [
+              "0",
+              "[1]",
+              "[14]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "row values": "[8,9,6,10]",
+                "dp[i]": "[8,9,6,10]"
+              },
+              "dataStructureState": "i: 3 | row values: [8,9,6,10] | dp[i]: [8,9,6,10]",
+              "action": "[8,9,6,10]",
+              "explanation": "[8,9,6,10]",
+              "currentResult": "[8,9,6,10]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "row values": "[3,6,7]",
+                "dp[i]": "[11,12,13]"
+              },
+              "dataStructureState": "i: 2 | row values: [3,6,7] | dp[i]: [11,12,13]",
+              "action": "[3,6,7]",
+              "explanation": "[11,12,13]",
+              "currentResult": "[11,12,13]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "row values": "[2,3]",
+                "dp[i]": "[13,15]"
+              },
+              "dataStructureState": "i: 1 | row values: [2,3] | dp[i]: [13,15]",
+              "action": "[2,3]",
+              "explanation": "[13,15]",
+              "currentResult": "[13,15]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "row values": "[1]",
+                "dp[i]": "[14]"
+              },
+              "dataStructureState": "i: 0 | row values: [1] | dp[i]: [14]",
+              "action": "[1]",
+              "explanation": "[14]",
+              "currentResult": "[14]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "14",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(N) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sweep upward storing only the row below `front` and computing `cur` above it.",
+      "correctnessExplanation": "Achieves `O(N)` extra space safely even with negative cell values.",
+      "algorithmSteps": [
+        "Initialize `front = triangle[n - 1]`.",
+        "Loop `i = n - 2` down to `0`, building `cur[j] = triangle[i][j] + min(front[j], front[j + 1])`.",
+        "Assign `front = cur`; answer is `front[0]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minimumPathSum(const vector<vector<int>>& triangle, int n) {\n        vector<int> front = triangle[n - 1], cur(n, 0);\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j = 0; j <= i; j++) {\n                cur[j] = triangle[i][j] + min(front[j], front[j + 1]);\n            }\n            front = cur;\n        }\n        return front[0];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minimumPathSum(const vector<vector<int>>& triangle, int n) {\n        vector<int> front = triangle[n - 1], cur(n, 0);\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j = 0; j <= i; j++) {\n                cur[j] = triangle[i][j] + min(front[j], front[j + 1]);\n            }\n            front = cur;\n        }\n        return front[0];\n    }\n};\n\nint main() {\n    vector<vector<int>> triangle{{1}, {2, 3}, {3, 6, 7}, {8, 9, 6, 10}};\n    Solution obj;\n    cout << obj.minimumPathSum(triangle, triangle.size()) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "14",
+      "codeExplanation": [
+        "Tabulate from row `n - 2` up to `0`—reverse of the recursion—so `dp[0][0]` gives the unique apex answer."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Only one 1D vector of length `N` maintained.",
+      "advantages": [
+        "Achieves `O(N)` extra space safely even with negative cell values."
+      ],
+      "limitations": [
+        "Input remains unmodified (read-only)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling front[] Row",
+          "headers": [
+            "After Row i",
+            "front[0..i]"
+          ],
+          "rows": [
+            [
+              "3",
+              "[8, 9, 6, 10]"
+            ],
+            [
+              "2",
+              "[11, 12, 13]"
+            ],
+            [
+              "1",
+              "[13, 15]"
+            ],
+            [
+              "0",
+              "[14]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "After Row i": "3",
+                "front[0..i]": "[8, 9, 6, 10]"
+              },
+              "dataStructureState": "After Row i: 3 | front[0..i]: [8, 9, 6, 10]",
+              "action": "3",
+              "explanation": "[8, 9, 6, 10]",
+              "currentResult": "[8, 9, 6, 10]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "After Row i": "2",
+                "front[0..i]": "[11, 12, 13]"
+              },
+              "dataStructureState": "After Row i: 2 | front[0..i]: [11, 12, 13]",
+              "action": "2",
+              "explanation": "[11, 12, 13]",
+              "currentResult": "[11, 12, 13]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "After Row i": "1",
+                "front[0..i]": "[13, 15]"
+              },
+              "dataStructureState": "After Row i: 1 | front[0..i]: [13, 15]",
+              "action": "1",
+              "explanation": "[13, 15]",
+              "currentResult": "[13, 15]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "After Row i": "0",
+                "front[0..i]": "[14]"
+              },
+              "dataStructureState": "After Row i: 0 | front[0..i]: [14]",
+              "action": "0",
+              "explanation": "[14]",
+              "currentResult": "[14]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "14",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization (Start at Apex)",
+      "time": "O(N^2)",
+      "space": "O(N^2) + O(N) stack",
+      "advantage": "Fixed starting point at `(0, 0)` requires a single call, never crossing triangular bounds",
+      "limitation": "Memo sentinel `-1` collides only if optimal path sum equals `-1` (use `INT_MIN` sentinel or `bool` table if negatives exist)"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation (Row n-1 up to 0)",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Natural opposite direction of `solve(0, 0)` recursion removes stack usage",
+      "limitation": "Allocates `N x N` table"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(N) Space Optimization",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Achieves `O(N)` extra space safely even with negative cell values",
+      "limitation": "Input remains unmodified (read-only)"
+    }
+  ],
+  "keyTakeaway": "Start recursion from `(0, 0)` (fixed start) and tabulate backward from row `n - 1` up to `(0, 0)`.",
+  "patternClues": "Triangle matrix; Fixed top start, variable bottom end",
+  "edgeCases": [
+    "1-row triangle `[[5]]` -> `5`"
+  ],
+  "commonMistakes": [
+    "Starting recursion from row `n - 1` (forces `n` calls + boundary checks)",
+    "Tabulating top-down when base is bottom row"
+  ],
+  "interviewTips": [
+    "Notice bottom-up with `for j = 0..i` could even overwrite `front[j]` in-place without `cur`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bottom-Up Grid DP, Variable Endpoint, Space Optimization",
+    "oneLineStatement": "Given a `triangle` array of `n` rows (`row i` has `i + 1` elements), start at `(0, 0)` and move only to `(i + 1, j)` or `(i + 1, j + 1)`. Return the **minimum path sum** from top to bottom.",
+    "keyObservation": "Start recursion from `(0, 0)` (fixed start) and tabulate backward from row `n - 1` up to `(0, 0)`.",
+    "bestApproach": "O(N) Space Optimization",
+    "shortAlgorithm": "Initialize `front = triangle[n - 1]`. -> Loop `i = n - 2` down to `0`, building `cur[j] = triangle[i][j] + min(front[j], front[j + 1])`. -> Assign `front = cur`; answer is `front[0]`.",
+    "importantCode": "class Solution {\npublic:\n    int minimumPathSum(const vector<vector<int>>& triangle, int n) {\n        vector<int> front = triangle[n - 1], cur(n, 0);\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j = 0; j <= i; j++) {\n                cur[j] = triangle[i][j] + min(front[j], front[j + 1]);\n            }\n            front = cur;\n        }\n        return front[0];\n    }\n};",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "1-row triangle `[[5]]` -> `5`"
+    ],
+    "commonMistake": "Starting recursion from row `n - 1` (forces `n` calls + boundary checks)",
+    "oneLineTakeaway": "Compute upward from the bottom row using `front[j] = tri[i][j] + min(front[j], front[j+1])` in `O(N)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

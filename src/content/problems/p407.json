@@ -1,0 +1,419 @@
+{
+  "id": 407,
+  "sourceNo": "37",
+  "slug": "buy-and-sell-stock-iv-dp-38",
+  "title": "Buy and Sell Stock – IV (DP-38)",
+  "originalTitle": "Buy and Sell Stock – IV (DP-38)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "At Most K Stock Transactions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "3D DP Generalization",
+    "Buy/Sell State Machine",
+    "O(K) Space"
+  ],
+  "sourcePageStart": 1823,
+  "sourcePageEnd": 1830,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1823–1830",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given stock prices `arr[]` for `n` days and integer `K`, find the maximum profit using **at most `K` transactions**.",
+  "whatToCalculate": "Maximum profit with at most `k` buy+sell pairs.",
+  "inputFormat": "Price vector `arr` and max transactions `k`.",
+  "outputFormat": "Maximum profit with at most `k` buy+sell pairs.",
+  "constraints": [
+    "`1 <= n <= 10^3`; `0 <= k <= 100`."
+  ],
+  "observations": [
+    "Identical to Stock-III except `2` becomes `K`; roll `2 x (K + 1)` arrays for `O(K)` space."
+  ],
+  "examples": [
+    {
+      "input": "Price vector `arr` and max transactions `k`.",
+      "output": "**Input**: `prices = [3, 3, 5, 0, 0, 3, 1, 4], k = 2`\n**Output**: `6`",
+      "explanation": "**Input**: `prices = [3, 3, 5, 0, 0, 3, 1, 4], k = 2`\n**Output**: `6`"
+    }
+  ],
+  "intuition": [
+    "Identical to Stock-III (`DP-37`) with transaction bound `2` generalized to `K`: state `(ind, buy, cap)` with `0 <= cap <= K`. (Note: if `K >= n / 2`, unlimited transactions greedy gives the exact optimum in `O(n)` time and `O(1)` space!)"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "3D Memoization (ind, buy, cap)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse forward from `(0, 0, k)` caching `dp[n][2][k + 1]`.",
+      "correctnessExplanation": "Direct generalization of Stock-III.",
+      "algorithmSteps": [
+        "Base case: `ind == n || cap == 0 -> 0`.",
+        "Buy (`0 -> 1` costing `-arr[ind]`) vs Sell (`1 -> 0` earning `+arr[ind]`, `cap - 1`)."
+      ],
+      "cppCode": "class StockBuySell {\n    int solve(int ind, int buy, int cap, const vector<int>& arr, vector<vector<vector<int>>>& dp) {\n        if (ind == (int)arr.size() || cap == 0) return 0;\n        if (dp[ind][buy][cap] != -1) return dp[ind][buy][cap];\n        if (buy == 0) {\n            return dp[ind][buy][cap] = max(solve(ind + 1, 0, cap, arr, dp),\n                                           -arr[ind] + solve(ind + 1, 1, cap, arr, dp));\n        }\n        return dp[ind][buy][cap] = max(solve(ind + 1, 1, cap, arr, dp),\n                                       arr[ind] + solve(ind + 1, 0, cap - 1, arr, dp));\n    }\npublic:\n    int maximumProfit(const vector<int>& prices, int k) {\n        int n = prices.size();\n        vector<vector<vector<int>>> dp(n, vector<vector<int>>(2, vector<int>(k + 1, -1)));\n        return solve(0, 0, k, prices, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass StockBuySell {\n    int solve(int ind, int buy, int cap, const vector<int>& arr, vector<vector<vector<int>>>& dp) {\n        if (ind == (int)arr.size() || cap == 0) return 0;\n        if (dp[ind][buy][cap] != -1) return dp[ind][buy][cap];\n        if (buy == 0) {\n            return dp[ind][buy][cap] = max(solve(ind + 1, 0, cap, arr, dp),\n                                           -arr[ind] + solve(ind + 1, 1, cap, arr, dp));\n        }\n        return dp[ind][buy][cap] = max(solve(ind + 1, 1, cap, arr, dp),\n                                       arr[ind] + solve(ind + 1, 0, cap - 1, arr, dp));\n    }\npublic:\n    int maximumProfit(const vector<int>& prices, int k) {\n        int n = prices.size();\n        vector<vector<vector<int>>> dp(n, vector<vector<int>>(2, vector<int>(k + 1, -1)));\n        return solve(0, 0, k, prices, dp);\n    }\n};\n\nint main() {\n    StockBuySell obj;\n    cout << obj.maximumProfit({3, 3, 5, 0, 0, 3, 1, 4}, 2) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * 2 * K)",
+      "spaceComplexity": "O(N * 2 * K) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 2 * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * 2 * K) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "`2 * K` states per day.",
+      "advantages": [
+        "Direct generalization of Stock-III."
+      ],
+      "limitations": [
+        "Allocates `O(N * K)` cube."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "K=2 Memo States",
+          "headers": [
+            "(ind, buy, cap)",
+            "Best Choice",
+            "Profit"
+          ],
+          "rows": [
+            [
+              "(3, 0, 2)",
+              "Buy at 0",
+              "6"
+            ],
+            [
+              "(0, 0, 2)",
+              "Skip until day 3",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(3, 0, 2)",
+              "variables": {
+                "(ind, buy, cap)": "(3, 0, 2)",
+                "Best Choice": "Buy at 0",
+                "Profit": "6"
+              },
+              "dataStructureState": "(ind, buy, cap): (3, 0, 2) | Best Choice: Buy at 0 | Profit: 6",
+              "action": "Buy at 0",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(0, 0, 2)",
+              "variables": {
+                "(ind, buy, cap)": "(0, 0, 2)",
+                "Best Choice": "Skip until day 3",
+                "Profit": "6"
+              },
+              "dataStructureState": "(ind, buy, cap): (0, 0, 2) | Best Choice: Skip until day 3 | Profit: 6",
+              "action": "Skip until day 3",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up 3D Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Tabulate backward from `ind = n - 1` down to `0` across `cap = 1..k`.",
+      "correctnessExplanation": "Removes recursion stack.",
+      "algorithmSteps": [
+        "Zero-initialize `dp[n + 1][2][k + 1]`.",
+        "Sweep `ind = n - 1..0, buy in {0,1}, cap = 1..k`."
+      ],
+      "cppCode": "class StockBuySell {\npublic:\n    int maximumProfit(const vector<int>& arr, int k) {\n        int n = arr.size();\n        vector<vector<vector<int>>> dp(n + 1, vector<vector<int>>(2, vector<int>(k + 1, 0)));\n        for (int ind = n - 1; ind >= 0; ind--) {\n            for (int buy = 0; buy <= 1; buy++) {\n                for (int cap = 1; cap <= k; cap++) {\n                    if (buy == 0) dp[ind][buy][cap] = max(dp[ind + 1][0][cap], -arr[ind] + dp[ind + 1][1][cap]);\n                    else dp[ind][buy][cap] = max(dp[ind + 1][1][cap], arr[ind] + dp[ind + 1][0][cap - 1]);\n                }\n            }\n        }\n        return dp[0][0][k];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass StockBuySell {\npublic:\n    int maximumProfit(const vector<int>& arr, int k) {\n        int n = arr.size();\n        vector<vector<vector<int>>> dp(n + 1, vector<vector<int>>(2, vector<int>(k + 1, 0)));\n        for (int ind = n - 1; ind >= 0; ind--) {\n            for (int buy = 0; buy <= 1; buy++) {\n                for (int cap = 1; cap <= k; cap++) {\n                    if (buy == 0) dp[ind][buy][cap] = max(dp[ind + 1][0][cap], -arr[ind] + dp[ind + 1][1][cap]);\n                    else dp[ind][buy][cap] = max(dp[ind + 1][1][cap], arr[ind] + dp[ind + 1][0][cap - 1]);\n                }\n            }\n        }\n        return dp[0][0][k];\n    }\n};\n\nint main() {\n    StockBuySell obj;\n    cout << obj.maximumProfit({3, 3, 5, 0, 0, 3, 1, 4}, 2) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(N * K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * K)"
+        }
+      ],
+      "complexityExplanation": "Nested loops evaluate `2 * N * K` states.",
+      "advantages": [
+        "Removes recursion stack."
+      ],
+      "limitations": [
+        "Stores `N` day slices."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Slice K=2",
+          "headers": [
+            "Day ind",
+            "dp[ind][0][2]"
+          ],
+          "rows": [
+            [
+              "5",
+              "3"
+            ],
+            [
+              "3",
+              "6"
+            ],
+            [
+              "0",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "Day ind": "5",
+                "dp[ind][0][2]": "3"
+              },
+              "dataStructureState": "Day ind: 5 | dp[ind][0][2]: 3",
+              "action": "5",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Day ind": "3",
+                "dp[ind][0][2]": "6"
+              },
+              "dataStructureState": "Day ind: 3 | dp[ind][0][2]: 6",
+              "action": "3",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "Day ind": "0",
+                "dp[ind][0][2]": "6"
+              },
+              "dataStructureState": "Day ind: 0 | dp[ind][0][2]: 6",
+              "action": "0",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(K) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain two `2 x (K + 1)` tables `ahead` and `cur` across days.",
+      "correctnessExplanation": "Compresses auxiliary memory from `O(N * K)` down to `O(K)`.",
+      "algorithmSteps": [
+        "Initialize `ahead(2, vector<int>(k + 1, 0))` and `cur`.",
+        "Compute `cur` from `ahead` and copy `ahead = cur` per day."
+      ],
+      "cppCode": "class StockBuySell {\npublic:\n    int maximumProfit(const vector<int>& arr, int k) {\n        int n = arr.size();\n        vector<vector<int>> ahead(2, vector<int>(k + 1, 0)), cur(2, vector<int>(k + 1, 0));\n        for (int ind = n - 1; ind >= 0; ind--) {\n            for (int buy = 0; buy <= 1; buy++) {\n                for (int cap = 1; cap <= k; cap++) {\n                    if (buy == 0) cur[buy][cap] = max(ahead[0][cap], -arr[ind] + ahead[1][cap]);\n                    else cur[buy][cap] = max(ahead[1][cap], arr[ind] + ahead[0][cap - 1]);\n                }\n            }\n            ahead = cur;\n        }\n        return ahead[0][k];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass StockBuySell {\npublic:\n    int maximumProfit(const vector<int>& arr, int k) {\n        int n = arr.size();\n        vector<vector<int>> ahead(2, vector<int>(k + 1, 0)), cur(2, vector<int>(k + 1, 0));\n        for (int ind = n - 1; ind >= 0; ind--) {\n            for (int buy = 0; buy <= 1; buy++) {\n                for (int cap = 1; cap <= k; cap++) {\n                    if (buy == 0) cur[buy][cap] = max(ahead[0][cap], -arr[ind] + ahead[1][cap]);\n                    else cur[buy][cap] = max(ahead[1][cap], arr[ind] + ahead[0][cap - 1]);\n                }\n            }\n            ahead = cur;\n        }\n        return ahead[0][k];\n    }\n};\n\nint main() {\n    StockBuySell obj;\n    cout << obj.maximumProfit({3, 3, 5, 0, 0, 3, 1, 4}, 2) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K)"
+        }
+      ],
+      "complexityExplanation": "Space independent of `N`.",
+      "advantages": [
+        "Compresses auxiliary memory from `O(N * K)` down to `O(K)`."
+      ],
+      "limitations": [
+        "When `k >= n / 2`, summing every positive `arr[i] - arr[i-1]` saves the `K` loop completely in `O(N)` time!"
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling 2 x (K+1) Arrays",
+          "headers": [
+            "Day ind",
+            "ahead[0][1..2]"
+          ],
+          "rows": [
+            [
+              "7 (4)",
+              "[0, 0]"
+            ],
+            [
+              "5 (3)",
+              "[3, 3]"
+            ],
+            [
+              "0 (3)",
+              "[4, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "7 (4)",
+              "variables": {
+                "Day ind": "7 (4)",
+                "ahead[0][1..2]": "[0, 0]"
+              },
+              "dataStructureState": "Day ind: 7 (4) | ahead[0][1..2]: [0, 0]",
+              "action": "7 (4)",
+              "explanation": "[0, 0]",
+              "currentResult": "[0, 0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5 (3)",
+              "variables": {
+                "Day ind": "5 (3)",
+                "ahead[0][1..2]": "[3, 3]"
+              },
+              "dataStructureState": "Day ind: 5 (3) | ahead[0][1..2]: [3, 3]",
+              "action": "5 (3)",
+              "explanation": "[3, 3]",
+              "currentResult": "[3, 3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0 (3)",
+              "variables": {
+                "Day ind": "0 (3)",
+                "ahead[0][1..2]": "[4, 6]"
+              },
+              "dataStructureState": "Day ind: 0 (3) | ahead[0][1..2]: [4, 6]",
+              "action": "0 (3)",
+              "explanation": "[4, 6]",
+              "currentResult": "[4, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "3D Memoization (ind, buy, cap)",
+      "time": "O(N * 2 * K)",
+      "space": "O(N * 2 * K) + O(N) stack",
+      "advantage": "Direct generalization of Stock-III",
+      "limitation": "Allocates `O(N * K)` cube"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up 3D Tabulation",
+      "time": "O(N * K)",
+      "space": "O(N * K)",
+      "advantage": "Removes recursion stack",
+      "limitation": "Stores `N` day slices"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(K) Space Optimization",
+      "time": "O(N * K)",
+      "space": "O(K)",
+      "advantage": "Compresses auxiliary memory from `O(N * K)` down to `O(K)`",
+      "limitation": "When `k >= n / 2`, summing every positive `arr[i] - arr[i-1]` saves the `K` loop completely in `O(N)` time!"
+    }
+  ],
+  "keyTakeaway": "Identical to Stock-III except `2` becomes `K`; roll `2 x (K + 1)` arrays for `O(K)` space.",
+  "patternClues": "At most K buy/sell transactions",
+  "edgeCases": [
+    "`k == 0 -> 0`",
+    "`n <= 1 -> 0`"
+  ],
+  "commonMistakes": [
+    "Allocating `dp` with `k` instead of `k + 1` columns"
+  ],
+  "interviewTips": [
+    "Notice `transactionIndex` (`0..2K-1`) also solves this with a 2D `N x 2K` DP (`even=buy, odd=sell`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "3D DP Generalization, Buy/Sell State Machine, O(K) Space",
+    "oneLineStatement": "Given stock prices `arr[]` for `n` days and integer `K`, find the maximum profit using **at most `K` transactions**.",
+    "keyObservation": "Identical to Stock-III except `2` becomes `K`; roll `2 x (K + 1)` arrays for `O(K)` space.",
+    "bestApproach": "O(K) Space Optimization",
+    "shortAlgorithm": "Initialize `ahead(2, vector<int>(k + 1, 0))` and `cur`. -> Compute `cur` from `ahead` and copy `ahead = cur` per day.",
+    "importantCode": "class StockBuySell {\npublic:\n    int maximumProfit(const vector<int>& arr, int k) {\n        int n = arr.size();\n        vector<vector<int>> ahead(2, vector<int>(k + 1, 0)), cur(2, vector<int>(k + 1, 0));\n        for (int ind = n - 1; ind >= 0; ind--) {\n            for (int buy = 0; buy <= 1; buy++) {\n                for (int cap = 1; cap <= k; cap++) {\n                    if (buy == 0) cur[buy][cap] = max(ahead[0][cap], -arr[ind] + ahead[1][cap]);\n                    else cur[buy][cap] = max(ahead[1][cap], arr[ind] + ahead[0][cap - 1]);\n                }\n            }\n            ahead = cur;\n        }\n        return ahead[0][k];\n    }\n};",
+    "timeComplexity": "O(N * K)",
+    "spaceComplexity": "O(K)",
+    "edgeCases": [
+      "`k == 0 -> 0`",
+      "`n <= 1 -> 0`"
+    ],
+    "commonMistake": "Allocating `dp` with `k` instead of `k + 1` columns",
+    "oneLineTakeaway": "Roll `ahead/cur[2][k+1]` backward across days in `O(N * K)` time, `O(K)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

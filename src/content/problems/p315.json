@@ -1,0 +1,384 @@
+{
+  "id": 315,
+  "sourceNo": "12",
+  "slug": "inorder-successor-predecessor-in-binary-search-tree",
+  "title": "Inorder Successor / Predecessor in Binary Search Tree",
+  "originalTitle": "12. Inorder Successor / Predecessor in Binary Search Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Queries & Updates",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Strict Floor/Ceil BST Traversal",
+    "Single-Pass Subtree-Aware Fix"
+  ],
+  "sourcePageStart": 1328,
+  "sourcePageEnd": 1335,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1328–1335",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find both the **Inorder Predecessor** (largest value strictly `< key`) and **Inorder Successor** (smallest value strictly `> key`) of `key` in a BST (works whether `key` exists in the tree or not).",
+  "whatToCalculate": "Pair `(pre, suc)` (`-1` if none).",
+  "inputFormat": "Root pointer `TreeNode* root` and integer `key`.",
+  "outputFormat": "Pair `(pre, suc)` (`-1` if none).",
+  "constraints": [
+    "Strict inequalities `< key` (Predecessor) and `> key` (Successor), NOT `<=`/`>=` like Floor/Ceil!",
+    "If `key` IS found at `cur`, any closer predecessor lies rightmost in `cur->left` and any closer successor lies leftmost in `cur->right`!"
+  ],
+  "observations": [
+    "Two-pass strict-Floor/Ceil loops are shortest & bug-free; in Single-Pass, NEVER `break` on `cur->val == key` without descending `rightmost(left)` & `leftmost(right)`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and integer `key`.",
+      "output": "BST `[5, 3, 8, 2, 4, 7, 9]`: for `key = 8 -> (7, 9)`; `key = 5 -> (4, 7)`; absent `key = 6 -> (5, 7)`.",
+      "explanation": "BST `[5, 3, 8, 2, 4, 7, 9]`: for `key = 8 -> (7, 9)`; `key = 5 -> (4, 7)`; absent `key = 6 -> (5, 7)`."
+    }
+  ],
+  "intuition": [
+    "Just like Strict Ceil (`cur->val > key`: record `suc`, go left) and Strict Floor (`cur->val < key`: record `pre`, go right), two clean `O(H), O(1)` loops find `pre` and `suc` effortlessly.",
+    "In a single pass, if `cur->val == key`, you MUST finish scanning `cur->left`'s rightmost child and `cur->right`'s leftmost child — simply breaking (as written in the PDF!) returns stale ancestor bounds (`5, null` instead of `7, 9` for `key = 8`!)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Full Inorder Array Scan (`O(N)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Store sorted inorder vector and take largest `< key` and smallest `> key`.",
+      "correctnessExplanation": "Works even if `key` itself is missing from the BST.",
+      "algorithmSteps": [
+        "Inorder traverse, track last `< key` and first `> key`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorder(const TreeNode* r, vector<int>& arr) {\n    if (!r) return;\n    inorder(r->left, arr);\n    arr.push_back(r->val);\n    inorder(r->right, arr);\n}\n\npair<int, int> findPreSucBrute(const TreeNode* root, int key) {\n    vector<int> arr;\n    inorder(root, arr);\n    int pre = -1, suc = -1;\n    for (int x : arr) {\n        if (x < key) pre = x;\n        else if (x > key) { suc = x; break; }\n    }\n    return {pre, suc};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorder(const TreeNode* r, vector<int>& arr) {\n    if (!r) return;\n    inorder(r->left, arr);\n    arr.push_back(r->val);\n    inorder(r->right, arr);\n}\n\npair<int, int> findPreSucBrute(const TreeNode* root, int key) {\n    vector<int> arr;\n    inorder(root, arr);\n    int pre = -1, suc = -1;\n    for (int x : arr) {\n        if (x < key) pre = x;\n        else if (x > key) { suc = x; break; }\n    }\n    return {pre, suc};\n}\n\nint main() {\n    TreeNode n5(5), n3(3), n8(8), n2(2), n4(4), n7(7), n9(9);\n    n5.left = &n3; n5.right = &n8;\n    n3.left = &n2; n3.right = &n4;\n    n8.left = &n7; n8.right = &n9;\n    auto [p1, s1] = findPreSucBrute(&n5, 8);\n    cout << p1 << \" \" << s1 << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7 9",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Traverses whole tree instead of one root-to-leaf path.",
+      "advantages": [
+        "Works even if `key` itself is missing from the BST."
+      ],
+      "limitations": [
+        "O(N) space and time."
+      ],
+      "dryRuns": [
+        {
+          "id": "p315-a1-d1",
+          "title": "Inorder [2,3,4,5,7,8,9], key=8",
+          "headers": [
+            "last < 8",
+            "first > 8"
+          ],
+          "rows": [
+            [
+              "7",
+              "9"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "7",
+              "variables": {
+                "last < 8": "7",
+                "first > 8": "9"
+              },
+              "dataStructureState": "last < 8: 7 | first > 8: 9",
+              "action": "7",
+              "explanation": "9",
+              "currentResult": "9"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7 9",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two-Pass Strict Floor/Ceil Loops (`O(H)`, `O(1)` Space)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Pass 1: on `cur->val < key` save `pre` & go right, else go left; Pass 2: on `cur->val > key` save `suc` & go left, else go right.",
+      "correctnessExplanation": "Bypassing `==` down left (`<= key`) for `pre` or right (`>= key`) for `suc` automatically reaches `cur->left`'s rightmost and `cur->right`'s leftmost!",
+      "algorithmSteps": [
+        "Loop 1 (`pre`): `cur->val < key` -> `pre = cur, cur = right` else `left`.",
+        "Loop 2 (`suc`): `cur->val > key` -> `suc = cur, cur = left` else `right`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\npair<int, int> findPreSucTwoPass(const TreeNode* root, int key) {\n    const TreeNode* pre = nullptr;\n    const TreeNode* suc = nullptr;\n    const TreeNode* cur = root;\n    while (cur) {\n        if (cur->val < key) { pre = cur; cur = cur->right; }\n        else cur = cur->left;\n    }\n    cur = root;\n    while (cur) {\n        if (cur->val > key) { suc = cur; cur = cur->left; }\n        else cur = cur->right;\n    }\n    return {pre ? pre->val : -1, suc ? suc->val : -1};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\npair<int, int> findPreSucTwoPass(const TreeNode* root, int key) {\n    const TreeNode* pre = nullptr;\n    const TreeNode* suc = nullptr;\n    const TreeNode* cur = root;\n    while (cur) {\n        if (cur->val < key) { pre = cur; cur = cur->right; }\n        else cur = cur->left;\n    }\n    cur = root;\n    while (cur) {\n        if (cur->val > key) { suc = cur; cur = cur->left; }\n        else cur = cur->right;\n    }\n    return {pre ? pre->val : -1, suc ? suc->val : -1};\n}\n\nint main() {\n    TreeNode n5(5), n3(3), n8(8), n2(2), n4(4), n7(7), n9(9);\n    n5.left = &n3; n5.right = &n8;\n    n3.left = &n2; n3.right = &n4;\n    n8.left = &n7; n8.right = &n9;\n    auto [p1, s1] = findPreSucTwoPass(&n5, 8);\n    auto [p2, s2] = findPreSucTwoPass(&n5, 6);\n    cout << p1 << \" \" << s1 << \"\\n\";\n    cout << p2 << \" \" << s2 << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7 9\n5 7",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2H) = O(H)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2H) = O(H)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Zero recursion, zero edge bugs when `key` hits root or missing values.",
+      "advantages": [
+        "Bypassing `==` down left (`<= key`) for `pre` or right (`>= key`) for `suc` automatically reaches `cur->left`'s rightmost and `cur->right`'s leftmost!"
+      ],
+      "limitations": [
+        "Slightly cleaner than single-pass because no subtree rightmost/leftmost loop is needed!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p315-a2-d1",
+          "title": "key=8 on [5,3,8,2,4,7,9]",
+          "headers": [
+            "Pass",
+            "Path Walked",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Predecessor",
+              "5 (<8:pre=5)->8 (>=8 go L)->7 (<8:pre=7)",
+              "7"
+            ],
+            [
+              "Successor",
+              "5 (<=8 go R)->8 (<=8 go R)->9 (>8:suc=9)",
+              "9"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Predecessor",
+              "variables": {
+                "Pass": "Predecessor",
+                "Path Walked": "5 (<8:pre=5)->8 (>=8 go L)->7 (<8:pre=7)",
+                "Result": "7"
+              },
+              "dataStructureState": "Pass: Predecessor | Path Walked: 5 (<8:pre=5)->8 (>=8 go L)->7 (<8:pre=7) | Result: 7",
+              "action": "5 (<8:pre=5)->8 (>=8 go L)->7 (<8:pre=7)",
+              "explanation": "7",
+              "currentResult": "7"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Successor",
+              "variables": {
+                "Pass": "Successor",
+                "Path Walked": "5 (<=8 go R)->8 (<=8 go R)->9 (>8:suc=9)",
+                "Result": "9"
+              },
+              "dataStructureState": "Pass: Successor | Path Walked: 5 (<=8 go R)->8 (<=8 go R)->9 (>8:suc=9) | Result: 9",
+              "action": "5 (<=8 go R)->8 (<=8 go R)->9 (>8:suc=9)",
+              "explanation": "9",
+              "currentResult": "9"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7 9\n5 7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Single-Pass Search + Subtree Extremes (`O(H)`, `O(1)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Descend recording `suc` on left step and `pre` on right step; on `cur->val == key`, also take `max(cur->left)` and `min(cur->right)` if present.",
+      "correctnessExplanation": "Combines both ancestor tracking and subtree scanning into a single downward traversal.",
+      "algorithmSteps": [
+        "While `cur`: if `== key`, update `pre = rightmost(cur->left)` & `suc = leftmost(cur->right)` and `break`.",
+        "If `cur->val > key`: `suc = cur, cur = cur->left`; else `pre = cur, cur = cur->right`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\npair<int, int> findPreSucSinglePass(const TreeNode* root, int key) {\n    const TreeNode* pre = nullptr;\n    const TreeNode* suc = nullptr;\n    const TreeNode* cur = root;\n    while (cur) {\n        if (cur->val == key) {\n            // Fixed PDF omission: descend subtrees to find tighter child pre/suc!\n            if (cur->left) {\n                const TreeNode* p = cur->left;\n                while (p->right) p = p->right;\n                pre = p;\n            }\n            if (cur->right) {\n                const TreeNode* s = cur->right;\n                while (s->left) s = s->left;\n                suc = s;\n            }\n            break;\n        } else if (cur->val > key) {\n            suc = cur;\n            cur = cur->left;\n        } else {\n            pre = cur;\n            cur = cur->right;\n        }\n    }\n    return {pre ? pre->val : -1, suc ? suc->val : -1};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\npair<int, int> findPreSucSinglePass(const TreeNode* root, int key) {\n    const TreeNode* pre = nullptr;\n    const TreeNode* suc = nullptr;\n    const TreeNode* cur = root;\n    while (cur) {\n        if (cur->val == key) {\n            // Fixed PDF omission: descend subtrees to find tighter child pre/suc!\n            if (cur->left) {\n                const TreeNode* p = cur->left;\n                while (p->right) p = p->right;\n                pre = p;\n            }\n            if (cur->right) {\n                const TreeNode* s = cur->right;\n                while (s->left) s = s->left;\n                suc = s;\n            }\n            break;\n        } else if (cur->val > key) {\n            suc = cur;\n            cur = cur->left;\n        } else {\n            pre = cur;\n            cur = cur->right;\n        }\n    }\n    return {pre ? pre->val : -1, suc ? suc->val : -1};\n}\n\nint main() {\n    TreeNode n5(5), n3(3), n8(8), n2(2), n4(4), n7(7), n9(9);\n    n5.left = &n3; n5.right = &n8;\n    n3.left = &n2; n3.right = &n4;\n    n8.left = &n7; n8.right = &n9;\n    auto [p1, s1] = findPreSucSinglePass(&n5, 8);\n    auto [p2, s2] = findPreSucSinglePass(&n5, 5);\n    auto [p3, s3] = findPreSucSinglePass(&n5, 6);\n    cout << p1 << \" \" << s1 << \"\\n\";\n    cout << p2 << \" \" << s2 << \"\\n\";\n    cout << p3 << \" \" << s3 << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7 9\n4 7\n5 7",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single top-down pass of total depth `<= H`.",
+      "advantages": [
+        "Combines both ancestor tracking and subtree scanning into a single downward traversal."
+      ],
+      "limitations": [
+        "CRITICAL: PDF Approach 3 broke immediately on `cur->val == key`, returning stale `(5, null)` instead of `(7, 9)` whenever `cur` had children!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p315-a3-d1",
+          "title": "key=8 on [5,3,8,2,4,7,9]",
+          "headers": [
+            "cur",
+            "Updated Ancestor/Subtree",
+            "Final (pre, suc)"
+          ],
+          "rows": [
+            [
+              "5",
+              "5 < 8 -> pre = 5, go right",
+              "(5, null)"
+            ],
+            [
+              "8",
+              "hit 8! rightmost(left)=7, leftmost(right)=9",
+              "(7, 9)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "cur": "5",
+                "Updated Ancestor/Subtree": "5 < 8 -> pre = 5, go right",
+                "Final (pre, suc)": "(5, null)"
+              },
+              "dataStructureState": "cur: 5 | Updated Ancestor/Subtree: 5 < 8 -> pre = 5, go right | Final (pre, suc): (5, null)",
+              "action": "5 < 8 -> pre = 5, go right",
+              "explanation": "(5, null)",
+              "currentResult": "(5, null)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "8",
+              "variables": {
+                "cur": "8",
+                "Updated Ancestor/Subtree": "hit 8! rightmost(left)=7, leftmost(right)=9",
+                "Final (pre, suc)": "(7, 9)"
+              },
+              "dataStructureState": "cur: 8 | Updated Ancestor/Subtree: hit 8! rightmost(left)=7, leftmost(right)=9 | Final (pre, suc): (7, 9)",
+              "action": "hit 8! rightmost(left)=7, leftmost(right)=9",
+              "explanation": "(7, 9)",
+              "currentResult": "(7, 9)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7 9\n4 7\n5 7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Full Inorder Array Scan (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Works even if `key` itself is missing from the BST",
+      "limitation": "O(N) space and time"
+    },
+    {
+      "approach": "Better",
+      "technique": "Two-Pass Strict Floor/Ceil Loops (`O(H)`, `O(1)` Space)",
+      "time": "O(2H) = O(H)",
+      "space": "O(1)",
+      "advantage": "Bypassing `==` down left (`<= key`) for `pre` or right (`>= key`) for `suc` automatically reaches `cur->left`'s rightmost and `cur->right`'s leftmost!",
+      "limitation": "Slightly cleaner than single-pass because no subtree rightmost/leftmost loop is needed!"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single-Pass Search + Subtree Extremes (`O(H)`, `O(1)` Space)",
+      "time": "O(H)",
+      "space": "O(1)",
+      "advantage": "Combines both ancestor tracking and subtree scanning into a single downward traversal",
+      "limitation": "CRITICAL: PDF Approach 3 broke immediately on `cur->val == key`, returning stale `(5, null)` instead of `(7, 9)` whenever `cur` had children!"
+    }
+  ],
+  "keyTakeaway": "Two-pass strict-Floor/Ceil loops are shortest & bug-free; in Single-Pass, NEVER `break` on `cur->val == key` without descending `rightmost(left)` & `leftmost(right)`!",
+  "patternClues": "Find Inorder Predecessor and Inorder Successor in a BST.",
+  "edgeCases": [
+    "Key is root with both children (`key = 5 -> (4, 7)`)",
+    "Key is NOT in the BST (`key = 6 -> (5, 7)`)",
+    "Min node (`pre = -1`) or Max node (`suc = -1`)"
+  ],
+  "commonMistakes": [
+    "PDF Approach 3 bug (p. 1335): executed `if (root->val == key) break;` and missed closer children in `root->left` / `root->right` (`5` & `null` instead of `7` & `9` for `key=8`)!",
+    "PDF Approach 1 also crashed/skipped if `key` did not exist in the BST."
+  ],
+  "interviewTips": [
+    "Always highlight Approach 2's strict-Floor/Ceil symmetry (`cur->val < key` vs `cur->val > key`) alongside the fixed single-pass solution!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Strict Floor/Ceil BST Traversal, Single-Pass Subtree-Aware Fix",
+    "oneLineStatement": "Find both the **Inorder Predecessor** (largest value strictly `< key`) and **Inorder Successor** (smallest value strictly `> key`) of `key` in a BST (works whether `key` exists in the tree or not).",
+    "keyObservation": "Two-pass strict-Floor/Ceil loops are shortest & bug-free; in Single-Pass, NEVER `break` on `cur->val == key` without descending `rightmost(left)` & `leftmost(right)`!",
+    "bestApproach": "Single-Pass Search + Subtree Extremes (`O(H)`, `O(1)` Space)",
+    "shortAlgorithm": "While `cur`: if `== key`, update `pre = rightmost(cur->left)` & `suc = leftmost(cur->right)` and `break`. -> If `cur->val > key`: `suc = cur, cur = cur->left`; else `pre = cur, cur = cur->right`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\npair<int, int> findPreSucSinglePass(const TreeNode* root, int key) {\n    const TreeNode* pre = nullptr;\n    const TreeNode* suc = nullptr;\n    const TreeNode* cur = root;\n    while (cur) {\n        if (cur->val == key) {\n            // Fixed PDF omission: descend subtrees to find tighter child pre/suc!\n            if (cur->left) {\n                const TreeNode* p = cur->left;\n                while (p->right) p = p->right;\n                pre = p;\n            }\n            if (cur->right) {\n                const TreeNode* s = cur->right;\n                while (s->left) s = s->left;\n                suc = s;\n            }\n            break;\n        } else if (cur->val > key) {\n            suc = cur;\n            cur = cur->left;\n        } else {\n            pre = cur;\n            cur = cur->right;\n        }\n    }\n    return {pre ? pre->val : -1, suc ? suc->val : -1};\n}",
+    "timeComplexity": "O(H)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Key is root with both children (`key = 5 -> (4, 7)`)",
+      "Key is NOT in the BST (`key = 6 -> (5, 7)`)",
+      "Min node (`pre = -1`) or Max node (`suc = -1`)"
+    ],
+    "commonMistake": "PDF Approach 3 bug (p. 1335): executed `if (root->val == key) break;` and missed closer children in `root->left` / `root->right` (`5` & `null` instead of `7` & `9` for `key=8`)!",
+    "oneLineTakeaway": "Strict-Floor/Ceil two passes OR single-pass with `rightmost(left)` / `leftmost(right)` on exact hit -> `O(H), O(1)`."
+  },
+  "relatedProblems": [
+    307,
+    308
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "CRITICAL SOURCE FIX: Fixed Approach 3 (PDF p. 1335) which broke immediately on `root->val == key` without scanning `cur->left`'s rightmost and `cur->right`'s leftmost children; also generalized Approach 1 when `key` is absent and added `main()` drivers."
+  ]
+}

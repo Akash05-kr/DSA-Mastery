@@ -1,0 +1,211 @@
+{
+  "id": 145,
+  "sourceNo": "23",
+  "slug": "delete-all-occurrences-of-a-given-key-in-a-doubly-linked-list",
+  "title": "Delete all occurrences of a given key in a doubly linked list",
+  "originalTitle": "22. Delete all occurrences of a given key in a doubly linked list",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Doubly Linked List Operations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bidirectional Unlinking"
+  ],
+  "sourcePageStart": 514,
+  "sourcePageEnd": 515,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 514–515",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Delete every node whose `data == key` from a Doubly Linked List and return the updated head.",
+  "whatToCalculate": "Updated DLL `head` with all occurrences of `key` deleted.",
+  "inputFormat": "DLL `head` and integer `key`.",
+  "outputFormat": "Updated DLL `head` with all occurrences of `key` deleted.",
+  "constraints": [
+    "Update `head = nextNode` whenever deleting the current `head` node",
+    "Save `nextNode = cur->next` BEFORE deleting `cur`!"
+  ],
+  "observations": [
+    "Capture `prevNode` & `nextNode`, advance `head` if deleting head, splice neighbors, then `delete` node."
+  ],
+  "examples": [
+    {
+      "input": "DLL `head` and integer `key`.",
+      "output": "`10 <-> 4 <-> 10 <-> 10 <-> 6 <-> 10`, `key = 10` -> `4 <-> 6`.",
+      "explanation": "`10 <-> 4 <-> 10 <-> 10 <-> 6 <-> 10`, `key = 10` -> `4 <-> 6`."
+    }
+  ],
+  "intuition": [
+    "When `cur->data == key`, link `prevNode->next = nextNode` (if non-null) and `nextNode->prev = prevNode` (if non-null), advance `head` if `cur == head`, advance `cur = nextNode`, and `delete` the removed node."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Single-Pass Bidirectional Relink & Free",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Check `cur->data == key`, stitch `prevNode` and `nextNode`, update `head` if needed, and free `cur`.",
+      "correctnessExplanation": "Because each node holds both neighbors, deletion happens in O(1) per matched node.",
+      "algorithmSteps": [
+        "Walk `cur` from `head`.",
+        "On match: capture `prevNode, nextNode`; update `head` if `cur == head`; splice neighbors; `cur = nextNode`; `delete` old node."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteAllOccurrences(Node* head, int key) {\n    Node* cur = head;\n    while (cur != nullptr) {\n        if (cur->data == key) {\n            Node* toDel = cur;\n            Node* prevNode = cur->prev;\n            Node* nextNode = cur->next;\n            if (cur == head) head = nextNode;\n            if (prevNode) prevNode->next = nextNode;\n            if (nextNode) nextNode->prev = prevNode;\n            cur = nextNode;\n            delete toDel;\n        } else {\n            cur = cur->next;\n        }\n    }\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteAllOccurrences(Node* head, int key) {\n    Node* cur = head;\n    while (cur != nullptr) {\n        if (cur->data == key) {\n            Node* toDel = cur;\n            Node* prevNode = cur->prev;\n            Node* nextNode = cur->next;\n            if (cur == head) head = nextNode;\n            if (prevNode) prevNode->next = nextNode;\n            if (nextNode) nextNode->prev = prevNode;\n            cur = nextNode;\n            delete toDel;\n        } else {\n            cur = cur->next;\n        }\n    }\n    return head;\n}\n\nint main() {\n    printDLL(deleteAllOccurrences(buildDLL({10, 4, 10, 10, 6, 10}), 10));\n    printDLL(deleteAllOccurrences(buildDLL({5, 5, 5}), 5));\n    return 0;\n}",
+      "expectedOutput": "4 <-> 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each node visited once and unlinked in O(1).",
+      "advantages": [
+        "Because each node holds both neighbors, deletion happens in O(1) per matched node."
+      ],
+      "limitations": [
+        "Must handle multiple consecutive deletions including at head and tail."
+      ],
+      "dryRuns": [
+        {
+          "id": "p145-d1",
+          "title": "10 <-> 4 <-> 10, key = 10",
+          "headers": [
+            "cur",
+            "Match?",
+            "List State"
+          ],
+          "rows": [
+            [
+              "10",
+              "Yes (head)",
+              "head -> 4; delete 10"
+            ],
+            [
+              "4",
+              "No",
+              "4 <-> 10"
+            ],
+            [
+              "10",
+              "Yes (tail)",
+              "4->next = null; delete 10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "cur": "10",
+                "Match?": "Yes (head)",
+                "List State": "head -> 4; delete 10"
+              },
+              "dataStructureState": "cur: 10 | Match?: Yes (head) | List State: head -> 4; delete 10",
+              "action": "Yes (head)",
+              "explanation": "head -> 4; delete 10",
+              "currentResult": "head -> 4; delete 10"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "cur": "4",
+                "Match?": "No",
+                "List State": "4 <-> 10"
+              },
+              "dataStructureState": "cur: 4 | Match?: No | List State: 4 <-> 10",
+              "action": "No",
+              "explanation": "4 <-> 10",
+              "currentResult": "4 <-> 10"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "10",
+              "variables": {
+                "cur": "10",
+                "Match?": "Yes (tail)",
+                "List State": "4->next = null; delete 10"
+              },
+              "dataStructureState": "cur: 10 | Match?: Yes (tail) | List State: 4->next = null; delete 10",
+              "action": "Yes (tail)",
+              "explanation": "4->next = null; delete 10",
+              "currentResult": "4->next = null; delete 10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 <-> 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Single-Pass Bidirectional Relink & Free",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Because each node holds both neighbors, deletion happens in O(1) per matched node",
+      "limitation": "Must handle multiple consecutive deletions including at head and tail"
+    }
+  ],
+  "keyTakeaway": "Capture `prevNode` & `nextNode`, advance `head` if deleting head, splice neighbors, then `delete` node.",
+  "patternClues": "Delete all occurrences of target key in a doubly linked list.",
+  "edgeCases": [
+    "All nodes match key (`5 <-> 5 -> empty`)",
+    "Consecutive matches at start/middle/end",
+    "Key absent"
+  ],
+  "commonMistakes": [
+    "Reading `cur->next` *after* `delete cur` (use-after-free).",
+    "Forgetting `if (cur == head) head = nextNode` when `head` itself matches `key`."
+  ],
+  "interviewTips": [
+    "Always check empty output case when every node in the DLL matches `key`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bidirectional Unlinking",
+    "oneLineStatement": "Delete every node whose `data == key` from a Doubly Linked List and return the updated head.",
+    "keyObservation": "Capture `prevNode` & `nextNode`, advance `head` if deleting head, splice neighbors, then `delete` node.",
+    "bestApproach": "Single-Pass Bidirectional Relink & Free",
+    "shortAlgorithm": "Walk `cur` from `head`. -> On match: capture `prevNode, nextNode`; update `head` if `cur == head`; splice neighbors; `cur = nextNode`; `delete` old node.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteAllOccurrences(Node* head, int key) {\n    Node* cur = head;\n    while (cur != nullptr) {\n        if (cur->data == key) {\n            Node* toDel = cur;\n            Node* prevNode = cur->prev;\n            Node* nextNode = cur->next;\n            if (cur == head) head = nextNode;\n            if (prevNode) prevNode->next = nextNode;\n            if (nextNode) nextNode->prev = prevNode;\n            cur = nextNode;\n            delete toDel;\n        } else {\n            cur = cur->next;\n        }\n    }\n    return head;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "All nodes match key (`5 <-> 5 -> empty`)",
+      "Consecutive matches at start/middle/end",
+      "Key absent"
+    ],
+    "commonMistake": "Reading `cur->next` *after* `delete cur` (use-after-free).",
+    "oneLineTakeaway": "Relink `prevNode` <-> `nextNode` around every matching DLL node and update `head`."
+  },
+  "relatedProblems": [
+    129,
+    147
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added full `Node` DLL struct and verified driver (`main`) cleanly since source snippet omitted `main()`."
+  ],
+  "flag": "No code detected - verify"
+}

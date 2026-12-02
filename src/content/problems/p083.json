@@ -1,0 +1,615 @@
+{
+  "id": 83,
+  "sourceNo": "17",
+  "slug": "minimum-days-to-make-m-bouquets",
+  "title": "Minimum Days to Make M Bouquets",
+  "originalTitle": "17. Minimum days to make M bouquets",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary search on the day with a run-counting feasibility check"
+  ],
+  "sourcePageStart": 250,
+  "sourcePageEnd": 255,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 250–255; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Rose `i` blooms on day `arr[i]`. A bouquet needs `k` **adjacent** bloomed roses and each rose can be used once. Find the minimum day by which `m` bouquets can be made, or -1 if impossible.",
+  "whatToCalculate": "minimum day, or -1",
+  "inputFormat": "bloom days arr, m (bouquets), k (roses per bouquet)",
+  "outputFormat": "minimum day, or -1",
+  "constraints": [
+    "Impossible if `m * k > n` (not enough roses): return -1 immediately (`m * k` can overflow `int`, so use `long long`).",
+    "On day `d` a rose is usable iff `arr[i] <= d`; bouquets are formed greedily from **runs** of adjacent usable roses (every `k` consecutive ones form a bouquet, then the count restarts).",
+    "Monotone: if `m` bouquets are possible on day `d`, they are possible on any later day."
+  ],
+  "observations": [
+    "Binary search the day; feasibility = count runs of k adjacent bloomed roses; impossible when m*k > n."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`arr = [7,7,7,7,13,11,12,7]`, m = 2, k = 3 -> **12** (day 12: roses 0-3 give one bouquet, roses 5-7 another).",
+      "explanation": "`arr = [7,7,7,7,13,11,12,7]`, m = 2, k = 3 -> **12** (day 12: roses 0-3 give one bouquet, roses 5-7 another)."
+    }
+  ],
+  "intuition": [
+    "Brute force: try every day from `min(arr)` to `max(arr)` and test feasibility: O(N x (max - min)).",
+    "The feasibility test `possible(day)` is a single pass counting runs of bloomed roses. Because feasibility is **monotone** in the day, binary search the day in `[min(arr), max(arr)]`.",
+    "This is the same template as Koko: monotone check + binary search on the answer."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Try every day",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Test each day from the earliest bloom to the latest until `m` bouquets are possible.",
+      "correctnessExplanation": "Test each day from the earliest bloom to the latest until `m` bouquets are possible.",
+      "algorithmSteps": [
+        "If `m * k > n` return -1.",
+        "For `day = min(arr) .. max(arr)`: if `possible(day)` return `day`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n// can we make m bouquets by `day`?\nbool possible(const vector<int>& arr, int day, int m, int k) {\n    int count = 0, bouquets = 0;  // count = current run of adjacent bloomed roses\n    for (int bloom : arr) {\n        if (bloom <= day) {\n            count++;\n            if (count == k) { bouquets++; count = 0; }  // a full bouquet: start a new run\n        } else {\n            count = 0;  // an unbloomed rose breaks adjacency\n        }\n    }\n    return bouquets >= m;\n}\n\nint minDaysLinear(const vector<int>& arr, int m, int k) {  // arr non-empty\n    if (1LL * m * k > (long long)arr.size()) return -1;  // not enough roses\n    int lo = *min_element(arr.begin(), arr.end()), hi = *max_element(arr.begin(), arr.end());\n    for (int day = lo; day <= hi; day++)\n        if (possible(arr, day, m, k)) return day;  // the first feasible day is the minimum\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n// can we make m bouquets by `day`?\nbool possible(const vector<int>& arr, int day, int m, int k) {\n    int count = 0, bouquets = 0;  // count = current run of adjacent bloomed roses\n    for (int bloom : arr) {\n        if (bloom <= day) {\n            count++;\n            if (count == k) { bouquets++; count = 0; }  // a full bouquet: start a new run\n        } else {\n            count = 0;  // an unbloomed rose breaks adjacency\n        }\n    }\n    return bouquets >= m;\n}\n\nint minDaysLinear(const vector<int>& arr, int m, int k) {  // arr non-empty\n    if (1LL * m * k > (long long)arr.size()) return -1;  // not enough roses\n    int lo = *min_element(arr.begin(), arr.end()), hi = *max_element(arr.begin(), arr.end());\n    for (int day = lo; day <= hi; day++)\n        if (possible(arr, day, m, k)) return day;  // the first feasible day is the minimum\n    return -1;\n}\n\nint main() {\n    vector<tuple<vector<int>, int, int>> tests = {\n        {{7, 7, 7, 7, 13, 11, 12, 7}, 2, 3}, {{1, 10, 3, 10, 2}, 3, 1}, {{1, 10, 3, 10, 2}, 3, 2}, {{7, 7, 7, 7, 12, 7, 7}, 2, 3},\n        {{1000000000, 1000000000}, 1, 1}, {{5}, 1, 1}, {{2, 4, 6, 8}, 2, 2}, {{5, 5, 5, 5}, 1, 4}};\n    for (const auto& [arr, m, k] : tests)\n        cout << show(arr) << \", m = \" << m << \", k = \" << k << \" -> \" << minDaysLinear(arr, m, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3 -> 12\n[1, 10, 3, 10, 2], m = 3, k = 1 -> 3\n[1, 10, 3, 10, 2], m = 3, k = 2 -> -1\n[7, 7, 7, 7, 12, 7, 7], m = 2, k = 3 -> 12\n[1000000000, 1000000000], m = 1, k = 1 -> 1000000000\n[5], m = 1, k = 1 -> 5\n[2, 4, 6, 8], m = 2, k = 2 -> 8\n[5, 5, 5, 5], m = 1, k = 4 -> 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N x (max - min))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N x (max - min))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One O(N) check for each day in the range.",
+      "advantages": [],
+      "limitations": [
+        "The range of days can be 10^9."
+      ],
+      "dryRuns": [
+        {
+          "id": "p83-a1-dry1",
+          "title": "arr = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3 (days 7 to 13)",
+          "headers": [
+            "day",
+            "bouquets possible",
+            "enough?"
+          ],
+          "rows": [
+            [
+              "7",
+              "1",
+              "no"
+            ],
+            [
+              "8",
+              "1",
+              "no"
+            ],
+            [
+              "9",
+              "1",
+              "no"
+            ],
+            [
+              "10",
+              "1",
+              "no"
+            ],
+            [
+              "11",
+              "1",
+              "no"
+            ],
+            [
+              "12",
+              "2",
+              "yes: answer"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "7",
+              "variables": {
+                "day": "7",
+                "bouquets possible": "1",
+                "enough?": "no"
+              },
+              "dataStructureState": "day: 7 | bouquets possible: 1 | enough?: no",
+              "action": "1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "8",
+              "variables": {
+                "day": "8",
+                "bouquets possible": "1",
+                "enough?": "no"
+              },
+              "dataStructureState": "day: 8 | bouquets possible: 1 | enough?: no",
+              "action": "1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "9",
+              "variables": {
+                "day": "9",
+                "bouquets possible": "1",
+                "enough?": "no"
+              },
+              "dataStructureState": "day: 9 | bouquets possible: 1 | enough?: no",
+              "action": "1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "10",
+              "variables": {
+                "day": "10",
+                "bouquets possible": "1",
+                "enough?": "no"
+              },
+              "dataStructureState": "day: 10 | bouquets possible: 1 | enough?: no",
+              "action": "1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "11",
+              "variables": {
+                "day": "11",
+                "bouquets possible": "1",
+                "enough?": "no"
+              },
+              "dataStructureState": "day: 11 | bouquets possible: 1 | enough?: no",
+              "action": "1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "12",
+              "variables": {
+                "day": "12",
+                "bouquets possible": "2",
+                "enough?": "yes: answer"
+              },
+              "dataStructureState": "day: 12 | bouquets possible: 2 | enough?: yes: answer",
+              "action": "2",
+              "explanation": "yes: answer",
+              "currentResult": "yes: answer"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-83-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3 -> 12\n[1, 10, 3, 10, 2], m = 3, k = 1 -> 3\n[1, 10, 3, 10, 2], m = 3, k = 2 -> -1\n[7, 7, 7, 7, 12, 7, 7], m = 2, k = 3 -> 12\n[1000000000, 1000000000], m = 1, k = 1 -> 1000000000\n[5], m = 1, k = 1 -> 5\n[2, 4, 6, 8], m = 2, k = 2 -> 8\n[5, 5, 5, 5], m = 1, k = 4 -> 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search on the day",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Search the day range for the first day on which `m` bouquets can be made.",
+      "correctnessExplanation": "If a day is feasible every later day is too (more roses bloom, runs only get longer), so the feasible days form a suffix of the range; binary search finds its first element.",
+      "algorithmSteps": [
+        "If `m * k > n` return -1.",
+        "`low = min(arr)`, `high = max(arr)`, `ans = -1`.",
+        "While `low <= high`: if `possible(mid)`, `ans = mid`, `high = mid - 1`; else `low = mid + 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n// can we make m bouquets by `day`?\nbool possible(const vector<int>& arr, int day, int m, int k) {\n    int count = 0, bouquets = 0;  // count = current run of adjacent bloomed roses\n    for (int bloom : arr) {\n        if (bloom <= day) {\n            count++;\n            if (count == k) { bouquets++; count = 0; }  // a full bouquet: start a new run\n        } else {\n            count = 0;  // an unbloomed rose breaks adjacency\n        }\n    }\n    return bouquets >= m;\n}\n\nint minDays(const vector<int>& arr, int m, int k) {  // arr non-empty\n    // 64-bit product: m * k may overflow int\n    if (1LL * m * k > (long long)arr.size()) return -1;\n    int low = *min_element(arr.begin(), arr.end());\n    int high = *max_element(arr.begin(), arr.end());\n    int ans = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (possible(arr, mid, m, k)) {\n            ans = mid;  // feasible: look for an earlier day\n            high = mid - 1;\n        } else {\n            low = mid + 1;  // not enough bouquets yet: wait longer\n        }\n    }\n    return ans;\n}\n\nint minDaysLinear(const vector<int>& arr, int m, int k) {  // reference for the cross-check\n    if (1LL * m * k > (long long)arr.size()) return -1;\n    for (int day = *min_element(arr.begin(), arr.end()); day <= *max_element(arr.begin(), arr.end()); day++)\n        if (possible(arr, day, m, k)) return day;\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n// can we make m bouquets by `day`?\nbool possible(const vector<int>& arr, int day, int m, int k) {\n    int count = 0, bouquets = 0;  // count = current run of adjacent bloomed roses\n    for (int bloom : arr) {\n        if (bloom <= day) {\n            count++;\n            if (count == k) { bouquets++; count = 0; }  // a full bouquet: start a new run\n        } else {\n            count = 0;  // an unbloomed rose breaks adjacency\n        }\n    }\n    return bouquets >= m;\n}\n\nint minDays(const vector<int>& arr, int m, int k) {  // arr non-empty\n    // 64-bit product: m * k may overflow int\n    if (1LL * m * k > (long long)arr.size()) return -1;\n    int low = *min_element(arr.begin(), arr.end());\n    int high = *max_element(arr.begin(), arr.end());\n    int ans = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (possible(arr, mid, m, k)) {\n            ans = mid;  // feasible: look for an earlier day\n            high = mid - 1;\n        } else {\n            low = mid + 1;  // not enough bouquets yet: wait longer\n        }\n    }\n    return ans;\n}\n\nint minDaysLinear(const vector<int>& arr, int m, int k) {  // reference for the cross-check\n    if (1LL * m * k > (long long)arr.size()) return -1;\n    for (int day = *min_element(arr.begin(), arr.end()); day <= *max_element(arr.begin(), arr.end()); day++)\n        if (possible(arr, day, m, k)) return day;\n    return -1;\n}\n\nint main() {\n    vector<tuple<vector<int>, int, int>> tests = {\n        {{7, 7, 7, 7, 13, 11, 12, 7}, 2, 3}, {{1, 10, 3, 10, 2}, 3, 1}, {{1, 10, 3, 10, 2}, 3, 2}, {{7, 7, 7, 7, 12, 7, 7}, 2, 3},\n        {{1000000000, 1000000000}, 1, 1}, {{5}, 1, 1}, {{2, 4, 6, 8}, 2, 2}, {{5, 5, 5, 5}, 1, 4}};\n    for (const auto& [arr, m, k] : tests)\n        cout << show(arr) << \", m = \" << m << \", k = \" << k << \" -> \" << minDays(arr, m, k) << \"\\n\";\n    mt19937 rng(33);\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        vector<int> arr(1 + rng() % 10);\n        for (int& x : arr) x = 1 + rng() % 12;\n        int m = 1 + rng() % 4, k = 1 + rng() % 4;\n        if (minDays(arr, m, k) != minDaysLinear(arr, m, k)) ok = false;\n    }\n    cout << \"random cross-check vs linear search over days (3000 cases): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3 -> 12\n[1, 10, 3, 10, 2], m = 3, k = 1 -> 3\n[1, 10, 3, 10, 2], m = 3, k = 2 -> -1\n[7, 7, 7, 7, 12, 7, 7], m = 2, k = 3 -> 12\n[1000000000, 1000000000], m = 1, k = 1 -> 1000000000\n[5], m = 1, k = 1 -> 5\n[2, 4, 6, 8], m = 2, k = 2 -> 8\n[5, 5, 5, 5], m = 1, k = 4 -> 5\nrandom cross-check vs linear search over days (3000 cases): all agree",
+      "codeExplanation": [
+        "The source writes `mid = (low + high) / 2`; the overflow-safe form is used here (days can be up to 10^9 so the sum can approach 2 x 10^9).",
+        "The source text says \"Koko\" in this entry (a copy-paste slip); the algorithm is unaffected."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log(max - min))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log(max - min))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The day range halves each iteration (at most about 30 iterations) and each feasibility check is one pass over the N roses.",
+      "advantages": [
+        "If a day is feasible every later day is too (more roses bloom, runs only get longer), so the feasible days form a suffix of the range; binary search finds its first element."
+      ],
+      "limitations": [
+        "Needs the monotone check; the check itself is linear."
+      ],
+      "dryRuns": [
+        {
+          "id": "p83-a2-dry1",
+          "title": "arr = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "bouquets(mid)",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "7",
+              "13",
+              "10",
+              "1",
+              "1 < 2: lo = 11",
+              "-1"
+            ],
+            [
+              "11",
+              "13",
+              "12",
+              "2",
+              "2 >= 2: ans = 12, hi = 11",
+              "12"
+            ],
+            [
+              "11",
+              "11",
+              "11",
+              "1",
+              "1 < 2: lo = 12",
+              "12"
+            ],
+            [
+              "12",
+              "11",
+              "-",
+              "-",
+              "return 12",
+              "12"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "7",
+              "variables": {
+                "low": "7",
+                "high": "13",
+                "mid": "10",
+                "bouquets(mid)": "1",
+                "Decision": "1 < 2: lo = 11",
+                "ans": "-1"
+              },
+              "dataStructureState": "low: 7 | high: 13 | mid: 10 | bouquets(mid): 1 | Decision: 1 < 2: lo = 11 | ans: -1",
+              "action": "1 < 2: lo = 11",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "11",
+              "variables": {
+                "low": "11",
+                "high": "13",
+                "mid": "12",
+                "bouquets(mid)": "2",
+                "Decision": "2 >= 2: ans = 12, hi = 11",
+                "ans": "12"
+              },
+              "dataStructureState": "low: 11 | high: 13 | mid: 12 | bouquets(mid): 2 | Decision: 2 >= 2: ans = 12, hi = 11 | ans: 12",
+              "action": "2 >= 2: ans = 12, hi = 11",
+              "explanation": "12",
+              "currentResult": "12"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "11",
+              "variables": {
+                "low": "11",
+                "high": "11",
+                "mid": "11",
+                "bouquets(mid)": "1",
+                "Decision": "1 < 2: lo = 12",
+                "ans": "12"
+              },
+              "dataStructureState": "low: 11 | high: 11 | mid: 11 | bouquets(mid): 1 | Decision: 1 < 2: lo = 12 | ans: 12",
+              "action": "1 < 2: lo = 12",
+              "explanation": "12",
+              "currentResult": "12"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "12",
+              "variables": {
+                "low": "12",
+                "high": "11",
+                "mid": "-",
+                "bouquets(mid)": "-",
+                "Decision": "return 12",
+                "ans": "12"
+              },
+              "dataStructureState": "low: 12 | high: 11 | mid: - | bouquets(mid): - | Decision: return 12 | ans: 12",
+              "action": "return 12",
+              "explanation": "12",
+              "currentResult": "12"
+            }
+          ]
+        },
+        {
+          "id": "p83-a2-dry2",
+          "title": "arr = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3",
+          "headers": [
+            "i",
+            "bloom day",
+            "Action",
+            "bouquets"
+          ],
+          "rows": [
+            [
+              "0",
+              "7",
+              "bloomed (7 <= 12): run = 1",
+              "0"
+            ],
+            [
+              "1",
+              "7",
+              "bloomed (7 <= 12): run = 2",
+              "0"
+            ],
+            [
+              "2",
+              "7",
+              "bloomed (7 <= 12): run = 3 = k: bouquet #1, run resets",
+              "1"
+            ],
+            [
+              "3",
+              "7",
+              "bloomed (7 <= 12): run = 1",
+              "1"
+            ],
+            [
+              "4",
+              "13",
+              "not bloomed (13 > 12): run resets",
+              "1"
+            ],
+            [
+              "5",
+              "11",
+              "bloomed (11 <= 12): run = 1",
+              "1"
+            ],
+            [
+              "6",
+              "12",
+              "bloomed (12 <= 12): run = 2",
+              "1"
+            ],
+            [
+              "7",
+              "7",
+              "bloomed (7 <= 12): run = 3 = k: bouquet #2, run resets",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "bloom day": "7",
+                "Action": "bloomed (7 <= 12): run = 1",
+                "bouquets": "0"
+              },
+              "dataStructureState": "i: 0 | bloom day: 7 | Action: bloomed (7 <= 12): run = 1 | bouquets: 0",
+              "action": "bloomed (7 <= 12): run = 1",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "bloom day": "7",
+                "Action": "bloomed (7 <= 12): run = 2",
+                "bouquets": "0"
+              },
+              "dataStructureState": "i: 1 | bloom day: 7 | Action: bloomed (7 <= 12): run = 2 | bouquets: 0",
+              "action": "bloomed (7 <= 12): run = 2",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "bloom day": "7",
+                "Action": "bloomed (7 <= 12): run = 3 = k: bouquet #1, run resets",
+                "bouquets": "1"
+              },
+              "dataStructureState": "i: 2 | bloom day: 7 | Action: bloomed (7 <= 12): run = 3 = k: bouquet #1, run resets | bouquets: 1",
+              "action": "bloomed (7 <= 12): run = 3 = k: bouquet #1, run resets",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "bloom day": "7",
+                "Action": "bloomed (7 <= 12): run = 1",
+                "bouquets": "1"
+              },
+              "dataStructureState": "i: 3 | bloom day: 7 | Action: bloomed (7 <= 12): run = 1 | bouquets: 1",
+              "action": "bloomed (7 <= 12): run = 1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "bloom day": "13",
+                "Action": "not bloomed (13 > 12): run resets",
+                "bouquets": "1"
+              },
+              "dataStructureState": "i: 4 | bloom day: 13 | Action: not bloomed (13 > 12): run resets | bouquets: 1",
+              "action": "not bloomed (13 > 12): run resets",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "bloom day": "11",
+                "Action": "bloomed (11 <= 12): run = 1",
+                "bouquets": "1"
+              },
+              "dataStructureState": "i: 5 | bloom day: 11 | Action: bloomed (11 <= 12): run = 1 | bouquets: 1",
+              "action": "bloomed (11 <= 12): run = 1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "bloom day": "12",
+                "Action": "bloomed (12 <= 12): run = 2",
+                "bouquets": "1"
+              },
+              "dataStructureState": "i: 6 | bloom day: 12 | Action: bloomed (12 <= 12): run = 2 | bouquets: 1",
+              "action": "bloomed (12 <= 12): run = 2",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "7",
+              "variables": {
+                "i": "7",
+                "bloom day": "7",
+                "Action": "bloomed (7 <= 12): run = 3 = k: bouquet #2, run resets",
+                "bouquets": "2"
+              },
+              "dataStructureState": "i: 7 | bloom day: 7 | Action: bloomed (7 <= 12): run = 3 = k: bouquet #2, run resets | bouquets: 2",
+              "action": "bloomed (7 <= 12): run = 3 = k: bouquet #2, run resets",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-83-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3 -> 12\n[1, 10, 3, 10, 2], m = 3, k = 1 -> 3\n[1, 10, 3, 10, 2], m = 3, k = 2 -> -1\n[7, 7, 7, 7, 12, 7, 7], m = 2, k = 3 -> 12\n[1000000000, 1000000000], m = 1, k = 1 -> 1000000000\n[5], m = 1, k = 1 -> 5\n[2, 4, 6, 8], m = 2, k = 2 -> 8\n[5, 5, 5, 5], m = 1, k = 4 -> 5\nrandom cross-check vs linear search over days (3000 cases): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Try every day",
+      "time": "O(N x (max - min))",
+      "space": "O(1)",
+      "advantage": "Test each day from the earliest bloom to the latest until `m` bouquets are possible",
+      "limitation": "The range of days can be 10^9"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search on the day",
+      "time": "O(N log(max - min))",
+      "space": "O(1)",
+      "advantage": "If a day is feasible every later day is too (more roses bloom, runs only get longer), so the feasible days form a suffix of the range; binary search finds its first element",
+      "limitation": "Needs the monotone check; the check itself is linear"
+    }
+  ],
+  "keyTakeaway": "Binary search the day; feasibility = count runs of k adjacent bloomed roses; impossible when m*k > n.",
+  "patternClues": "\"Minimum days / time such that ... adjacent ...\", feasibility with a greedy scan + binary search.",
+  "edgeCases": [
+    "m * k > n",
+    "k = 1",
+    "all roses bloom the same day",
+    "single rose"
+  ],
+  "commonMistakes": [
+    "Not handling `m * k > n` (and its overflow).",
+    "Not resetting the run when a rose has not bloomed.",
+    "Forgetting to reset the run after completing a bouquet."
+  ],
+  "interviewTips": [
+    "Describe the monotone check first, then wrap the binary search around it."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary search on the day with a run-counting feasibility check",
+    "oneLineStatement": "Rose `i` blooms on day `arr[i]`. A bouquet needs `k` **adjacent** bloomed roses and each rose can be used once. Find the minimum day by which `m` bouquets can be made, or -1 if impossible.",
+    "keyObservation": "Binary search the day; feasibility = count runs of k adjacent bloomed roses; impossible when m*k > n.",
+    "bestApproach": "Binary search on the day",
+    "shortAlgorithm": "If `m * k > n` return -1. -> `low = min(arr)`, `high = max(arr)`, `ans = -1`. -> While `low <= high`: if `possible(mid)`, `ans = mid`, `high = mid - 1`; else `low = mid + 1`.",
+    "importantCode": "bool possible(const vector<int>& arr, int day, int m, int k) {\n    int count = 0, bouquets = 0;\n    for (int bloom : arr) {\n        if (bloom <= day) { if (++count == k) { bouquets++; count = 0; } }\n        else count = 0;\n    }\n    return bouquets >= m;\n}",
+    "timeComplexity": "O(N log(max - min))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "m * k > n",
+      "k = 1",
+      "all roses bloom the same day",
+      "single rose"
+    ],
+    "commonMistake": "Not handling `m * k > n` (and its overflow).",
+    "oneLineTakeaway": "possible(day): run of bloomed roses; every k of them = one bouquet; binary search the smallest feasible day."
+  },
+  "relatedProblems": [
+    82
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source describes the brute force (try every day) without code; code added as a supplementary baseline. Its binary-search solution is correct; `mid = (low + high) / 2` is replaced by the overflow-safe form and the `m * k > n` test already uses `long long` in the source.",
+    "The source text says \"Koko\" in this entry (copy-paste from the previous problem). Hinglish text translated."
+  ]
+}

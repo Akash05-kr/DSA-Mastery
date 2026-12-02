@@ -1,0 +1,183 @@
+{
+  "id": 207,
+  "sourceNo": "13",
+  "slug": "postfix-to-infix",
+  "title": "Postfix to Infix",
+  "originalTitle": "13. Postfix to Infix",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Bracket & Expression Stacks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Left-to-Right Expression Stack"
+  ],
+  "sourcePageStart": 754,
+  "sourcePageEnd": 756,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 754–756",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert a valid postfix expression into a fully parenthesized infix expression.",
+  "whatToCalculate": "Parenthesized infix expression.",
+  "inputFormat": "Valid postfix expression.",
+  "outputFormat": "Parenthesized infix expression.",
+  "constraints": [
+    "Left-to-right scan pops `op2` then `op1` and wraps `\"(\" + op1 + c + op2 + \")\"`"
+  ],
+  "observations": [
+    "Scan L->R: pop `op2` then `op1`, emit `\"(\" + op1 + c + op2 + \")\"`."
+  ],
+  "examples": [
+    {
+      "input": "Valid postfix expression.",
+      "output": "`ab+c*` -> `((a+b)*c)`.",
+      "explanation": "`ab+c*` -> `((a+b)*c)`."
+    }
+  ],
+  "intuition": [
+    "Operands wait on the stack until an operator arrives; the most recent item on top is `op2` (right) and below it is `op1` (left)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Left-to-Right String Stack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push operands; on operator pop `op2`, `op1` and push `'(' + op1 + c + op2 + ')'`.",
+      "correctnessExplanation": "Parentheses lock exact evaluation precedence without ambiguity.",
+      "algorithmSteps": [
+        "Scan L->R.",
+        "Push operands; on operator pop `op2, op1` and push `'(' + op1 + c + op2 + ')'`."
+      ],
+      "cppCode": "string postfixToInfix(const string& postfix) {\n    stack<string> st;\n    for (char c : postfix) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op2 = st.top(); st.pop();\n            string op1 = st.top(); st.pop();\n            st.push(\"(\" + op1 + c + op2 + \")\");\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring postfixToInfix(const string& postfix) {\n    stack<string> st;\n    for (char c : postfix) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op2 = st.top(); st.pop();\n            string op1 = st.top(); st.pop();\n            st.push(\"(\" + op1 + c + op2 + \")\");\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}\n\nint main() {\n    cout << postfixToInfix(\"ab+c*\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "((a+b)*c)",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N) tokens (O(N^2) string concat)",
+      "spaceComplexity": "O(N^2) worst string bytes",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) tokens (O(N^2) string concat)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) worst string bytes"
+        }
+      ],
+      "complexityExplanation": "Single forward scan.",
+      "advantages": [
+        "Parentheses lock exact evaluation precedence without ambiguity."
+      ],
+      "limitations": [
+        "Output is fully parenthesized."
+      ],
+      "dryRuns": [
+        {
+          "id": "p207-d1",
+          "title": "ab+c*",
+          "headers": [
+            "Char",
+            "Stack"
+          ],
+          "rows": [
+            [
+              "a,b -> +",
+              "(a+b)"
+            ],
+            [
+              "c -> *",
+              "((a+b)*c)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "a,b -> +",
+              "variables": {
+                "Char": "a,b -> +",
+                "Stack": "(a+b)"
+              },
+              "dataStructureState": "Char: a,b -> + | Stack: (a+b)",
+              "action": "a,b -> +",
+              "explanation": "(a+b)",
+              "currentResult": "(a+b)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "c -> *",
+              "variables": {
+                "Char": "c -> *",
+                "Stack": "((a+b)*c)"
+              },
+              "dataStructureState": "Char: c -> * | Stack: ((a+b)*c)",
+              "action": "c -> *",
+              "explanation": "((a+b)*c)",
+              "currentResult": "((a+b)*c)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "((a+b)*c)",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Left-to-Right String Stack",
+      "time": "O(N) tokens (O(N^2) string concat)",
+      "space": "O(N^2) worst string bytes",
+      "advantage": "Parentheses lock exact evaluation precedence without ambiguity",
+      "limitation": "Output is fully parenthesized"
+    }
+  ],
+  "keyTakeaway": "Scan L->R: pop `op2` then `op1`, emit `\"(\" + op1 + c + op2 + \")\"`.",
+  "patternClues": "Convert Postfix expression back to Infix.",
+  "edgeCases": [
+    "Non-commutative operators `-`, `/`"
+  ],
+  "commonMistakes": [
+    "Popping `op1` first instead of `op2` (`ab-` would become `(b-a)` instead of `(a-b)`!)."
+  ],
+  "interviewTips": [
+    "Notice the full 4-quadrant conversion summary (#204-#207) differs ONLY in scan direction (`L->R` vs `R->L`) and string template!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Left-to-Right Expression Stack",
+    "oneLineStatement": "Convert a valid postfix expression into a fully parenthesized infix expression.",
+    "keyObservation": "Scan L->R: pop `op2` then `op1`, emit `\"(\" + op1 + c + op2 + \")\"`.",
+    "bestApproach": "Left-to-Right String Stack",
+    "shortAlgorithm": "Scan L->R. -> Push operands; on operator pop `op2, op1` and push `'(' + op1 + c + op2 + ')'`.",
+    "importantCode": "string postfixToInfix(const string& postfix) {\n    stack<string> st;\n    for (char c : postfix) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op2 = st.top(); st.pop();\n            string op1 = st.top(); st.pop();\n            st.push(\"(\" + op1 + c + op2 + \")\");\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}",
+    "timeComplexity": "O(N) tokens (O(N^2) string concat)",
+    "spaceComplexity": "O(N^2) worst string bytes",
+    "edgeCases": [
+      "Non-commutative operators `-`, `/`"
+    ],
+    "commonMistake": "Popping `op1` first instead of `op2` (`ab-` would become `(b-a)` instead of `(a-b)`!).",
+    "oneLineTakeaway": "L->R scan: pop `op2`, pop `op1`, push `(op1 + c + op2)`."
+  },
+  "relatedProblems": [
+    204,
+    206
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

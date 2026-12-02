@@ -1,0 +1,208 @@
+{
+  "id": 304,
+  "sourceNo": "1",
+  "slug": "introduction-to-binary-search-trees",
+  "title": "Introduction to Binary Search Trees",
+  "originalTitle": "1.Introduction to Binary Search Trees",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Foundations",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Ordering Invariant (`Left < Node < Right`)"
+  ],
+  "sourcePageStart": 1277,
+  "sourcePageEnd": 1278,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1277–1278",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Understand the defining property of a **Binary Search Tree (BST)** — every node in the left subtree is strictly smaller than the root, every node in the right subtree is strictly larger, and both subtrees are recursively BSTs — enabling `O(log N)` balanced search vs `O(N)` in plain Binary Trees.",
+  "whatToCalculate": "Boolean verification of BST invariant (`Left < Node < Right`).",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "Boolean verification of BST invariant (`Left < Node < Right`).",
+  "constraints": [
+    "Invariant holds across EVERY ancestor-descendant pair (`LeftSubtree < Node < RightSubtree`), not just immediate children!",
+    "Balanced BST height is `O(log2 N)`, while skewed insertion yields degenerate `O(N)` height"
+  ],
+  "observations": [
+    "`LeftSubtree < Node < RightSubtree` at EVERY node -> Inorder traversal is strictly sorted; operations run in `O(H)` (`log N` balanced, `N` skewed)."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "BST `[8, 5, 12, 4, 7, 10, 14]`: Inorder `[4, 5, 7, 8, 10, 12, 14]` is strictly increasing -> `true`.",
+      "explanation": "BST `[8, 5, 12, 4, 7, 10, 14]`: Inorder `[4, 5, 7, 8, 10, 12, 14]` is strictly increasing -> `true`."
+    }
+  ],
+  "intuition": [
+    "Just like Binary Search halves a sorted array at every step, a BST places the pivot at every node so search discards half the remaining nodes at each edge.",
+    "Standard BST definitions forbid duplicate keys (or standardize duplicates consistently via count fields or `<=` on one side)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive BST Ordering Invariant Demo (`O(N)`)",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Verify `mn < root->val < mx` recursively narrowing `(mn, root->val)` left and `(root->val, mx)` right.",
+      "correctnessExplanation": "Encodes the transitive subtree ordering rule across the whole tree in `O(N)` time.",
+      "algorithmSteps": [
+        "Check `mn < root->val < mx` using 64-bit `LLONG_MIN`/`LLONG_MAX` bounds.",
+        "Recurse left with upper bound `root->val` and right with lower bound `root->val`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool isValidBstRange(const TreeNode* root, long long mn, long long mx) {\n    if (!root) return true;\n    if (root->val <= mn || root->val >= mx) return false;\n    return isValidBstRange(root->left, mn, root->val) &&\n           isValidBstRange(root->right, root->val, mx);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool isValidBstRange(const TreeNode* root, long long mn, long long mx) {\n    if (!root) return true;\n    if (root->val <= mn || root->val >= mx) return false;\n    return isValidBstRange(root->left, mn, root->val) &&\n           isValidBstRange(root->right, root->val, mx);\n}\n\nint main() {\n    TreeNode n8(8), n5(5), n12(12), n4(4), n7(7), n10(10), n14(14);\n    n8.left = &n5; n8.right = &n12;\n    n5.left = &n4; n5.right = &n7;\n    n12.left = &n10; n12.right = &n14;\n    cout << boolalpha << isValidBstRange(&n8, LLONG_MIN, LLONG_MAX) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Checks every node against its ancestor range once.",
+      "advantages": [
+        "Encodes the transitive subtree ordering rule across the whole tree in `O(N)` time."
+      ],
+      "limitations": [
+        "Unbalanced BSTs degrade to O(N) unless self-balancing (AVL / Red-Black)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p304-d1",
+          "title": "BST vs Binary Tree Complexity",
+          "headers": [
+            "Operation",
+            "Balanced BST",
+            "Skewed BST (Worst)"
+          ],
+          "rows": [
+            [
+              "Search / Floor / Ceil",
+              "O(log2 N)",
+              "O(N)"
+            ],
+            [
+              "Insert / Delete",
+              "O(log2 N)",
+              "O(N)"
+            ],
+            [
+              "Inorder Traversal",
+              "O(N) sorted ascending",
+              "O(N)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Search / Floor / Ceil",
+              "variables": {
+                "Operation": "Search / Floor / Ceil",
+                "Balanced BST": "O(log2 N)",
+                "Skewed BST (Worst)": "O(N)"
+              },
+              "dataStructureState": "Operation: Search / Floor / Ceil | Balanced BST: O(log2 N) | Skewed BST (Worst): O(N)",
+              "action": "O(log2 N)",
+              "explanation": "O(N)",
+              "currentResult": "O(N)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Insert / Delete",
+              "variables": {
+                "Operation": "Insert / Delete",
+                "Balanced BST": "O(log2 N)",
+                "Skewed BST (Worst)": "O(N)"
+              },
+              "dataStructureState": "Operation: Insert / Delete | Balanced BST: O(log2 N) | Skewed BST (Worst): O(N)",
+              "action": "O(log2 N)",
+              "explanation": "O(N)",
+              "currentResult": "O(N)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Inorder Traversal",
+              "variables": {
+                "Operation": "Inorder Traversal",
+                "Balanced BST": "O(N) sorted ascending",
+                "Skewed BST (Worst)": "O(N)"
+              },
+              "dataStructureState": "Operation: Inorder Traversal | Balanced BST: O(N) sorted ascending | Skewed BST (Worst): O(N)",
+              "action": "O(N) sorted ascending",
+              "explanation": "O(N)",
+              "currentResult": "O(N)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Recursive BST Ordering Invariant Demo (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Encodes the transitive subtree ordering rule across the whole tree in `O(N)` time",
+      "limitation": "Unbalanced BSTs degrade to O(N) unless self-balancing (AVL / Red-Black)"
+    }
+  ],
+  "keyTakeaway": "`LeftSubtree < Node < RightSubtree` at EVERY node -> Inorder traversal is strictly sorted; operations run in `O(H)` (`log N` balanced, `N` skewed).",
+  "patternClues": "BST properties, height comparison, and ordering rule.",
+  "edgeCases": [
+    "Empty tree -> valid BST",
+    "Skewed sorted insertion -> `H = N` (`O(N)` height)"
+  ],
+  "commonMistakes": [
+    "Only checking `left->val < root->val < right->val` locally without enforcing ancestor bounds!"
+  ],
+  "interviewTips": [
+    "Connect BST immediately to Binary Search on sorted arrays — each BST node acts like `mid`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Ordering Invariant (`Left < Node < Right`)",
+    "oneLineStatement": "Understand the defining property of a **Binary Search Tree (BST)** — every node in the left subtree is strictly smaller than the root, every node in the right subtree is strictly larger, and both subtrees are recursively BSTs — enabling `O(log N)` balanced search vs `O(N)` in plain Binary Trees.",
+    "keyObservation": "`LeftSubtree < Node < RightSubtree` at EVERY node -> Inorder traversal is strictly sorted; operations run in `O(H)` (`log N` balanced, `N` skewed).",
+    "bestApproach": "Recursive BST Ordering Invariant Demo (`O(N)`)",
+    "shortAlgorithm": "Check `mn < root->val < mx` using 64-bit `LLONG_MIN`/`LLONG_MAX` bounds. -> Recurse left with upper bound `root->val` and right with lower bound `root->val`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool isValidBstRange(const TreeNode* root, long long mn, long long mx) {\n    if (!root) return true;\n    if (root->val <= mn || root->val >= mx) return false;\n    return isValidBstRange(root->left, mn, root->val) &&\n           isValidBstRange(root->right, root->val, mx);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Empty tree -> valid BST",
+      "Skewed sorted insertion -> `H = N` (`O(N)` height)"
+    ],
+    "commonMistake": "Only checking `left->val < root->val < right->val` locally without enforcing ancestor bounds!",
+    "oneLineTakeaway": "BST enforces `LeftSubtree < Root < RightSubtree` everywhere, turning Inorder sorted and operations `O(H)`."
+  },
+  "relatedProblems": [
+    305,
+    312
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added runnable C++ BST range-validator demo matching the PDF's example tree cleanly."
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "id": 215,
+  "sourceNo": "21",
+  "slug": "sum-of-subarray-minimums",
+  "title": "Sum of Subarray Minimums",
+  "originalTitle": "21. Sum of Subarray Minimums",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Monotonic Stack Contribution",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Contribution Technique (PSEE + NSE)"
+  ],
+  "sourcePageStart": 789,
+  "sourcePageEnd": 795,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 789–795",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Return the sum of `min(subarray)` over every contiguous subarray of `arr` modulo `10^9 + 7`.",
+  "whatToCalculate": "Sum modulo `10^9 + 7`.",
+  "inputFormat": "Integer array `arr`.",
+  "outputFormat": "Sum modulo `10^9 + 7`.",
+  "constraints": [
+    "Duplicate tie-breaker MUST be asymmetric: strictly smaller on one side (`>=` pop for NSE) and smaller-or-equal on the other (`>` pop for PSEE) so duplicate elements don't double-count the same subarray!"
+  ],
+  "observations": [
+    "Each `arr[i]` contributes `(i - psee[i]) * (nse[i] - i) * arr[i]` — make ONE side strict (`>=`) and the other inclusive (`>`) to avoid duplicate double-counting!"
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr`.",
+      "output": "`[3, 1, 2, 5]` -> `18`; `[1, 1]` -> `3`.",
+      "explanation": "`[3, 1, 2, 5]` -> `18`; `[1, 1]` -> `3`."
+    }
+  ],
+  "intuition": [
+    "Instead of iterating `N^2` subarrays, compute how many subarrays have `arr[i]` as their leftmost minimum: `(i - psee[i]) * (nse[i] - i)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Running Minimum Brute Force",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Fix start `i`, maintain running `mini` across `j >= i`, add modulo `1e9+7`.",
+      "correctnessExplanation": "Checks all N(N+1)/2 subarrays.",
+      "algorithmSteps": [
+        "Nested loop updating running minimum."
+      ],
+      "cppCode": "int sumSubarrayMinsBrute(const vector<int>& arr) {\n    int n = (int)arr.size(), mod = 1000000007;\n    long long sum = 0;\n    for (int i = 0; i < n; i++) {\n        int mini = arr[i];\n        for (int j = i; j < n; j++) {\n            mini = min(mini, arr[j]);\n            sum = (sum + mini) % mod;\n        }\n    }\n    return (int)sum;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint sumSubarrayMinsBrute(const vector<int>& arr) {\n    int n = (int)arr.size(), mod = 1000000007;\n    long long sum = 0;\n    for (int i = 0; i < n; i++) {\n        int mini = arr[i];\n        for (int j = i; j < n; j++) {\n            mini = min(mini, arr[j]);\n            sum = (sum + mini) % mod;\n        }\n    }\n    return (int)sum;\n}\n\nint main() {\n    cout << sumSubarrayMinsBrute({3, 1, 2, 5}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "18",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic loops.",
+      "advantages": [
+        "Checks all N(N+1)/2 subarrays."
+      ],
+      "limitations": [
+        "TLE when N = 3 * 10^4."
+      ],
+      "dryRuns": [
+        {
+          "id": "p215-a1-d1",
+          "title": "[3,1,2,5]",
+          "headers": [
+            "i=1 subarrays",
+            "Sums"
+          ],
+          "rows": [
+            [
+              "[1],[1,2],[1,2,5]",
+              "1+1+1=3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1],[1,2],[1,2,5]",
+              "variables": {
+                "i=1 subarrays": "[1],[1,2],[1,2,5]",
+                "Sums": "1+1+1=3"
+              },
+              "dataStructureState": "i=1 subarrays: [1],[1,2],[1,2,5] | Sums: 1+1+1=3",
+              "action": "[1],[1,2],[1,2,5]",
+              "explanation": "1+1+1=3",
+              "currentResult": "1+1+1=3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "18",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Monotonic Stack Contribution (`PSEE` + `NSE`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute index of Next Strictly Smaller (`nse`) and Previous Smaller-or-Equal (`psee`); sum `arr[i] * (i - psee[i]) * (nse[i] - i) % MOD`.",
+      "correctnessExplanation": "Strict `<` on right and `<=` on left assigns `[l..r]` containing equal minimums uniquely to the leftmost copy!",
+      "algorithmSteps": [
+        "Compute `nse` (pop `>=`).",
+        "Compute `psee` (pop `>`).",
+        "Accumulate `(i - psee[i]) * (nse[i] - i) * arr[i] % MOD`."
+      ],
+      "cppCode": "int sumSubarrayMins(const vector<int>& arr) {\n    int n = (int)arr.size();\n    const long long MOD = 1000000007LL;\n    vector<int> nse(n, n), psee(n, -1);\n    stack<int> st;\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && arr[st.top()] >= arr[i]) st.pop();\n        nse[i] = st.empty() ? n : st.top();\n        st.push(i);\n    }\n    while (!st.empty()) st.pop();\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && arr[st.top()] > arr[i]) st.pop();\n        psee[i] = st.empty() ? -1 : st.top();\n        st.push(i);\n    }\n    long long total = 0;\n    for (int i = 0; i < n; i++) {\n        long long left = i - psee[i];\n        long long right = nse[i] - i;\n        total = (total + ((left * right) % MOD) * arr[i]) % MOD;\n    }\n    return (int)total;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint sumSubarrayMins(const vector<int>& arr) {\n    int n = (int)arr.size();\n    const long long MOD = 1000000007LL;\n    vector<int> nse(n, n), psee(n, -1);\n    stack<int> st;\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && arr[st.top()] >= arr[i]) st.pop();\n        nse[i] = st.empty() ? n : st.top();\n        st.push(i);\n    }\n    while (!st.empty()) st.pop();\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && arr[st.top()] > arr[i]) st.pop();\n        psee[i] = st.empty() ? -1 : st.top();\n        st.push(i);\n    }\n    long long total = 0;\n    for (int i = 0; i < n; i++) {\n        long long left = i - psee[i];\n        long long right = nse[i] - i;\n        total = (total + ((left * right) % MOD) * arr[i]) % MOD;\n    }\n    return (int)total;\n}\n\nint main() {\n    cout << sumSubarrayMins({3, 1, 2, 5}) << \"\\n\";\n    cout << sumSubarrayMins({1, 1}) << \"\\n\"; // Duplicate guard: 1 + 1 + 1 = 3!\n    return 0;\n}",
+      "expectedOutput": "18\n3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two linear monotonic stack passes.",
+      "advantages": [
+        "Strict `<` on right and `<=` on left assigns `[l..r]` containing equal minimums uniquely to the leftmost copy!"
+      ],
+      "limitations": [
+        "Remember `1e9+7` modular arithmetic on intermediate products."
+      ],
+      "dryRuns": [
+        {
+          "id": "p215-a2-d1",
+          "title": "[3, 1, 2, 5]",
+          "headers": [
+            "i (val)",
+            "psee[i]",
+            "nse[i]",
+            "L * R * val"
+          ],
+          "rows": [
+            [
+              "0 (3)",
+              "-1",
+              "1",
+              "1 * 1 * 3 = 3"
+            ],
+            [
+              "1 (1)",
+              "-1",
+              "4",
+              "2 * 3 * 1 = 6"
+            ],
+            [
+              "2 (2)",
+              "1",
+              "4",
+              "1 * 2 * 2 = 4"
+            ],
+            [
+              "3 (5)",
+              "2",
+              "4",
+              "1 * 1 * 5 = 5 -> sum = 18"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (3)",
+              "variables": {
+                "i (val)": "0 (3)",
+                "psee[i]": "-1",
+                "nse[i]": "1",
+                "L * R * val": "1 * 1 * 3 = 3"
+              },
+              "dataStructureState": "i (val): 0 (3) | psee[i]: -1 | nse[i]: 1 | L * R * val: 1 * 1 * 3 = 3",
+              "action": "1",
+              "explanation": "1 * 1 * 3 = 3",
+              "currentResult": "1 * 1 * 3 = 3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (1)",
+              "variables": {
+                "i (val)": "1 (1)",
+                "psee[i]": "-1",
+                "nse[i]": "4",
+                "L * R * val": "2 * 3 * 1 = 6"
+              },
+              "dataStructureState": "i (val): 1 (1) | psee[i]: -1 | nse[i]: 4 | L * R * val: 2 * 3 * 1 = 6",
+              "action": "4",
+              "explanation": "2 * 3 * 1 = 6",
+              "currentResult": "2 * 3 * 1 = 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (2)",
+              "variables": {
+                "i (val)": "2 (2)",
+                "psee[i]": "1",
+                "nse[i]": "4",
+                "L * R * val": "1 * 2 * 2 = 4"
+              },
+              "dataStructureState": "i (val): 2 (2) | psee[i]: 1 | nse[i]: 4 | L * R * val: 1 * 2 * 2 = 4",
+              "action": "4",
+              "explanation": "1 * 2 * 2 = 4",
+              "currentResult": "1 * 2 * 2 = 4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3 (5)",
+              "variables": {
+                "i (val)": "3 (5)",
+                "psee[i]": "2",
+                "nse[i]": "4",
+                "L * R * val": "1 * 1 * 5 = 5 -> sum = 18"
+              },
+              "dataStructureState": "i (val): 3 (5) | psee[i]: 2 | nse[i]: 4 | L * R * val: 1 * 1 * 5 = 5 -> sum = 18",
+              "action": "4",
+              "explanation": "1 * 1 * 5 = 5 -> sum = 18",
+              "currentResult": "1 * 1 * 5 = 5 -> sum = 18"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "18\n3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Running Minimum Brute Force",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Checks all N(N+1)/2 subarrays",
+      "limitation": "TLE when N = 3 * 10^4"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Monotonic Stack Contribution (`PSEE` + `NSE`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Strict `<` on right and `<=` on left assigns `[l",
+      "limitation": "Remember `1e9+7` modular arithmetic on intermediate products"
+    }
+  ],
+  "keyTakeaway": "Each `arr[i]` contributes `(i - psee[i]) * (nse[i] - i) * arr[i]` — make ONE side strict (`>=`) and the other inclusive (`>`) to avoid duplicate double-counting!",
+  "patternClues": "Sum of subarray minimums in O(N).",
+  "edgeCases": [
+    "Duplicates (`[1, 1] -> 3`)",
+    "Large product `(left * right) * arr[i]` overflow -> mod carefully"
+  ],
+  "commonMistakes": [
+    "Popping `>=` in BOTH `nse` and `psee` (counts `[1, 1]`'s whole subarray `[1, 1]` TWICE -> returns 4 instead of 3!) or `>` in BOTH (misses `[1, 1]` completely!)."
+  ],
+  "interviewTips": [
+    "Explicitly test `[1, 1]`! It immediately catches symmetric `<` / `<=` tie-breaking mistakes."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Contribution Technique (PSEE + NSE)",
+    "oneLineStatement": "Return the sum of `min(subarray)` over every contiguous subarray of `arr` modulo `10^9 + 7`.",
+    "keyObservation": "Each `arr[i]` contributes `(i - psee[i]) * (nse[i] - i) * arr[i]` — make ONE side strict (`>=`) and the other inclusive (`>`) to avoid duplicate double-counting!",
+    "bestApproach": "Monotonic Stack Contribution (`PSEE` + `NSE`)",
+    "shortAlgorithm": "Compute `nse` (pop `>=`). -> Compute `psee` (pop `>`). -> Accumulate `(i - psee[i]) * (nse[i] - i) * arr[i] % MOD`.",
+    "importantCode": "int sumSubarrayMins(const vector<int>& arr) {\n    int n = (int)arr.size();\n    const long long MOD = 1000000007LL;\n    vector<int> nse(n, n), psee(n, -1);\n    stack<int> st;\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && arr[st.top()] >= arr[i]) st.pop();\n        nse[i] = st.empty() ? n : st.top();\n        st.push(i);\n    }\n    while (!st.empty()) st.pop();\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && arr[st.top()] > arr[i]) st.pop();\n        psee[i] = st.empty() ? -1 : st.top();\n        st.push(i);\n    }\n    long long total = 0;\n    for (int i = 0; i < n; i++) {\n        long long left = i - psee[i];\n        long long right = nse[i] - i;\n        total = (total + ((left * right) % MOD) * arr[i]) % MOD;\n    }\n    return (int)total;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Duplicates (`[1, 1] -> 3`)",
+      "Large product `(left * right) * arr[i]` overflow -> mod carefully"
+    ],
+    "commonMistake": "Popping `>=` in BOTH `nse` and `psee` (counts `[1, 1]`'s whole subarray `[1, 1]` TWICE -> returns 4 instead of 3!) or `>` in BOTH (misses `[1, 1]` completely!).",
+    "oneLineTakeaway": "`(i - psee[i]) * (nse[i] - i) * arr[i]` with asymmetric `>=` / `>` stack pops."
+  },
+  "relatedProblems": [
+    211,
+    217
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added duplicate `[1, 1]` test case verifying asymmetric `PSEE`/`NSE` tie-breaking cleanly."
+  ]
+}

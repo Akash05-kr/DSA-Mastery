@@ -1,0 +1,290 @@
+{
+  "id": 339,
+  "sourceNo": "20",
+  "slug": "topological-sort-algorithm-dfs-g-21",
+  "title": "Topological Sort Algorithm | DFS : G-21",
+  "originalTitle": "20. Topological Sort Algorithm | DFS : G-21",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Topological Sort & DAG Ordering",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "DFS Postorder Finishing Stack",
+    "Kahn's Indegree-0 Queue BFS"
+  ],
+  "sourcePageStart": 1447,
+  "sourcePageEnd": 1453,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1447–1453",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a **Directed Acyclic Graph (DAG)** with `V` vertices (`0..V-1`), return any valid **Topological Sort** — a linear ordering where for every directed edge `u -> v`, `u` appears before `v`.",
+  "whatToCalculate": "Valid topological ordering of all `V` vertices.",
+  "inputFormat": "Vertex count `V` and directed DAG `adj`.",
+  "outputFormat": "Valid topological ordering of all `V` vertices.",
+  "constraints": [
+    "Topological sorting exists IF AND ONLY IF the directed graph is acyclic (**DAG**)",
+    "DFS pushes `node` onto `stack` AFTER visiting all outgoing edges; popping the stack reverses finishing times into valid topo order!"
+  ],
+  "observations": [
+    "DFS: `st.push(node)` AFTER exploring all `adj[node]`, then pop stack! Or Kahn's BFS: peel `indegree == 0` nodes."
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and directed DAG `adj`.",
+      "output": "`adj = [[], [], [3], [1], [0,1], [0,2]]`: DFS gives `5 4 2 3 1 0`; Kahn's BFS gives `4 5 0 2 3 1` (both valid!).",
+      "explanation": "`adj = [[], [], [3], [1], [0,1], [0,2]]`: DFS gives `5 4 2 3 1 0`; Kahn's BFS gives `4 5 0 2 3 1` (both valid!)."
+    }
+  ],
+  "intuition": [
+    "In DFS, a vertex `u` finishes strictly AFTER all nodes reachable from `u`, so pushing `u` onto a LIFO stack upon DFS exit guarantees `u` pops BEFORE all its descendants `v`.",
+    "In Kahn's BFS (#340), repeatedly peel vertices with `indegree == 0`, decrementing neighbor indegrees — automatically detecting cycles too if `< V` nodes are emitted!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "DFS Postorder Finishing Stack (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run DFS over all components, pushing each `node` onto `stack` AFTER all its outgoing edges finish; pop stack into output.",
+      "correctnessExplanation": "Finishing time of `u` strictly exceeds every reachable `v`, so reversing postorder puts every `u` before `v`.",
+      "algorithmSteps": [
+        "Loop `i = 0..V-1`: call `dfs(i)` if unvisited.",
+        "Inside `dfs`: recurse unvisited neighbors, then `st.push(node)`.",
+        "Pop all elements of `st` into `ans`."
+      ],
+      "cppCode": "void dfs(int node, const vector<vector<int>>& adj, vector<int>& vis, stack<int>& st) {\n    vis[node] = 1;\n    for (int it : adj[node]) {\n        if (!vis[it]) dfs(it, adj, vis, st);\n    }\n    st.push(node); // Push AFTER all descendants finish!\n}\n\nvector<int> topoSortDFS(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0);\n    stack<int> st;\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) dfs(i, adj, vis, st);\n    }\n    vector<int> ans;\n    while (!st.empty()) {\n        ans.push_back(st.top());\n        st.pop();\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfs(int node, const vector<vector<int>>& adj, vector<int>& vis, stack<int>& st) {\n    vis[node] = 1;\n    for (int it : adj[node]) {\n        if (!vis[it]) dfs(it, adj, vis, st);\n    }\n    st.push(node); // Push AFTER all descendants finish!\n}\n\nvector<int> topoSortDFS(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0);\n    stack<int> st;\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) dfs(i, adj, vis, st);\n    }\n    vector<int> ans;\n    while (!st.empty()) {\n        ans.push_back(st.top());\n        st.pop();\n    }\n    return ans;\n}\n\nint main() {\n    vector<vector<int>> adj = {{}, {}, {3}, {1}, {0, 1}, {0, 2}};\n    auto res = topoSortDFS(6, adj);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5 4 2 3 1 0",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Each node pushed/popped once.",
+      "advantages": [
+        "Finishing time of `u` strictly exceeds every reachable `v`, so reversing postorder puts every `u` before `v`."
+      ],
+      "limitations": [
+        "Unlike Kahn's BFS, raw DFS topo-sort does NOT warn you if input unexpectedly contains a cycle unless paired with `pathVis`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p339-a1-d1",
+          "title": "DAG 5->{0,2}, 4->{0,1}, 2->3->1",
+          "headers": [
+            "Finish Order",
+            "Stack Push",
+            "Popped Topo"
+          ],
+          "rows": [
+            [
+              "0 -> 1 -> 3 -> 2 -> 4 -> 5",
+              "[0, 1, 3, 2, 4, 5]",
+              "5 4 2 3 1 0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 -> 1 -> 3 -> 2 -> 4 -> 5",
+              "variables": {
+                "Finish Order": "0 -> 1 -> 3 -> 2 -> 4 -> 5",
+                "Stack Push": "[0, 1, 3, 2, 4, 5]",
+                "Popped Topo": "5 4 2 3 1 0"
+              },
+              "dataStructureState": "Finish Order: 0 -> 1 -> 3 -> 2 -> 4 -> 5 | Stack Push: [0, 1, 3, 2, 4, 5] | Popped Topo: 5 4 2 3 1 0",
+              "action": "[0, 1, 3, 2, 4, 5]",
+              "explanation": "5 4 2 3 1 0",
+              "currentResult": "5 4 2 3 1 0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 4 2 3 1 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Kahn's Indegree-0 Queue BFS (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute `indegree[]`; enqueue all `0`-indegree vertices, peel & decrement neighbor indegrees to `0`.",
+      "correctnessExplanation": "Any `0`-indegree vertex has all prerequisites already satisfied.",
+      "algorithmSteps": [
+        "Count `indegree[v]++` for all edges `u -> v`.",
+        "Enqueue `indegree == 0` vertices.",
+        "Pop `node` into `topo`; `--indegree[nbr] == 0 -> push`."
+      ],
+      "cppCode": "vector<int> topoSortKahn(int V, const vector<vector<int>>& adj) {\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) indegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    vector<int> topo;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        topo.push_back(node);\n        for (int it : adj[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    return topo;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> topoSortKahn(int V, const vector<vector<int>>& adj) {\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) indegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    vector<int> topo;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        topo.push_back(node);\n        for (int it : adj[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    return topo;\n}\n\nint main() {\n    vector<vector<int>> adj = {{}, {}, {3}, {1}, {0, 1}, {0, 2}};\n    auto res = topoSortKahn(6, adj);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 5 0 2 3 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Iterative linear BFS; swap `queue` for `priority_queue` when asked for lexicographically smallest topo order!",
+      "advantages": [
+        "Any `0`-indegree vertex has all prerequisites already satisfied."
+      ],
+      "limitations": [
+        "Fails to emit all V vertices automatically if cycle exists (`#341`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p339-a2-d1",
+          "title": "Kahn BFS on same DAG",
+          "headers": [
+            "indegree==0 Queue",
+            "Popped",
+            "Decremented to 0"
+          ],
+          "rows": [
+            [
+              "[4, 5]",
+              "4, 5",
+              "0, 2 (from 4, 5)"
+            ],
+            [
+              "[0, 2]",
+              "0, 2",
+              "3 (from 2) -> 1 (from 3)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[4, 5]",
+              "variables": {
+                "indegree==0 Queue": "[4, 5]",
+                "Popped": "4, 5",
+                "Decremented to 0": "0, 2 (from 4, 5)"
+              },
+              "dataStructureState": "indegree==0 Queue: [4, 5] | Popped: 4, 5 | Decremented to 0: 0, 2 (from 4, 5)",
+              "action": "4, 5",
+              "explanation": "0, 2 (from 4, 5)",
+              "currentResult": "0, 2 (from 4, 5)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[0, 2]",
+              "variables": {
+                "indegree==0 Queue": "[0, 2]",
+                "Popped": "0, 2",
+                "Decremented to 0": "3 (from 2) -> 1 (from 3)"
+              },
+              "dataStructureState": "indegree==0 Queue: [0, 2] | Popped: 0, 2 | Decremented to 0: 3 (from 2) -> 1 (from 3)",
+              "action": "0, 2",
+              "explanation": "3 (from 2) -> 1 (from 3)",
+              "currentResult": "3 (from 2) -> 1 (from 3)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 5 0 2 3 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "DFS Postorder Finishing Stack (`O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V)",
+      "advantage": "Finishing time of `u` strictly exceeds every reachable `v`, so reversing postorder puts every `u` before `v`",
+      "limitation": "Unlike Kahn's BFS, raw DFS topo-sort does NOT warn you if input unexpectedly contains a cycle unless paired with `pathVis`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Kahn's Indegree-0 Queue BFS (`O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V)",
+      "advantage": "Any `0`-indegree vertex has all prerequisites already satisfied",
+      "limitation": "Fails to emit all V vertices automatically if cycle exists (`#341`)"
+    }
+  ],
+  "keyTakeaway": "DFS: `st.push(node)` AFTER exploring all `adj[node]`, then pop stack! Or Kahn's BFS: peel `indegree == 0` nodes.",
+  "patternClues": "Topological ordering of a DAG.",
+  "edgeCases": [
+    "Disconnected DAG components still appear completely in output",
+    "Cyclic graph cannot be topologically sorted"
+  ],
+  "commonMistakes": [
+    "Assuming topological sort is unique — a DAG often admits multiple valid orderings (both `5 4 2 3 1 0` and `4 5 0 2 3 1` pass!).",
+    "Pushing `node` onto `st` BEFORE recursing on neighbors (yields wrong preorder instead of reversed postorder!)."
+  ],
+  "interviewTips": [
+    "Always check whether problem asks for **lexicographically smallest** topo order -> swap `queue` for Min-Heap `priority_queue` in Kahn's!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "DFS Postorder Finishing Stack, Kahn's Indegree-0 Queue BFS",
+    "oneLineStatement": "Given a **Directed Acyclic Graph (DAG)** with `V` vertices (`0..V-1`), return any valid **Topological Sort** — a linear ordering where for every directed edge `u -> v`, `u` appears before `v`.",
+    "keyObservation": "DFS: `st.push(node)` AFTER exploring all `adj[node]`, then pop stack! Or Kahn's BFS: peel `indegree == 0` nodes.",
+    "bestApproach": "Kahn's Indegree-0 Queue BFS (`O(V + E)`)",
+    "shortAlgorithm": "Count `indegree[v]++` for all edges `u -> v`. -> Enqueue `indegree == 0` vertices. -> Pop `node` into `topo`; `--indegree[nbr] == 0 -> push`.",
+    "importantCode": "vector<int> topoSortKahn(int V, const vector<vector<int>>& adj) {\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) indegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    vector<int> topo;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        topo.push_back(node);\n        for (int it : adj[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    return topo;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "Disconnected DAG components still appear completely in output",
+      "Cyclic graph cannot be topologically sorted"
+    ],
+    "commonMistake": "Assuming topological sort is unique — a DAG often admits multiple valid orderings (both `5 4 2 3 1 0` and `4 5 0 2 3 1` pass!).",
+    "oneLineTakeaway": "Postorder `st.push(node)` reversed (DFS) OR `indegree==0` peeling (Kahn BFS) in `O(V + E)`."
+  },
+  "relatedProblems": [
+    340,
+    341,
+    342
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLAs `vector<int> adj[V]` with `std::vector<vector<int>>` and fixed trailing space."
+  ]
+}

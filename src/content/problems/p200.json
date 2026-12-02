@@ -1,0 +1,205 @@
+{
+  "id": 200,
+  "sourceNo": "6",
+  "slug": "implement-queue-using-linked-list",
+  "title": "Implement Queue using Linked List",
+  "originalTitle": "6. Implement Queue using Linked List",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Stack & Queue Foundations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Front/Rear Linked Queue"
+  ],
+  "sourcePageStart": 721,
+  "sourcePageEnd": 723,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 721–723",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement a dynamically-sized FIFO Queue using a singly linked list with `start` (front) and `end` (rear) pointers.",
+  "whatToCalculate": "`peek`, `pop`, `isEmpty` results.",
+  "inputFormat": "Queue operations.",
+  "outputFormat": "`peek`, `pop`, `isEmpty` results.",
+  "constraints": [
+    "Maintain `start` (pop head) and `end` (push tail)",
+    "Reset `end = nullptr` whenever `pop()` empties the queue (`if (!start) end = nullptr`)!"
+  ],
+  "observations": [
+    "Enqueue at `end`, dequeue from `start`, and reset `end = nullptr` when `start` becomes null."
+  ],
+  "examples": [
+    {
+      "input": "Queue operations.",
+      "output": "`push(3), push(7), peek()=3, pop()=3, pop()=7`.",
+      "explanation": "`push(3), push(7), peek()=3, pop()=3, pop()=7`."
+    }
+  ],
+  "intuition": [
+    "Enqueue at `end->next` and dequeue from `start` so both ends operate in strictly `O(1)` without size limits."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Dual-Pointer (`start`, `end`) Linked Queue",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Enqueue at `end` and dequeue at `start`, syncing both pointers on empty transitions.",
+      "correctnessExplanation": "`start` serves front FIFO removals in O(1); `end` serves rear insertions in O(1).",
+      "algorithmSteps": [
+        "`push`: if `!start`, set `start = end = node`; else `end->next = node; end = node;`.",
+        "`pop`: save `start->val`, move `start = start->next`, reset `end = nullptr` if `!start`, delete old node."
+      ],
+      "cppCode": "struct QNode {\n    int val;\n    QNode* next;\n    QNode(int x) : val(x), next(nullptr) {}\n};\n\nclass LinkedListQueue {\n    QNode *start = nullptr, *end = nullptr;\n    int sz = 0;\npublic:\n    ~LinkedListQueue() { while (start) { QNode* t = start; start = start->next; delete t; } }\n    void push(int x) {\n        QNode* node = new QNode(x);\n        if (!start) start = end = node;\n        else { end->next = node; end = node; }\n        sz++;\n    }\n    int pop() {\n        if (!start) return -1;\n        int val = start->val;\n        QNode* tmp = start;\n        start = start->next;\n        if (!start) end = nullptr;\n        delete tmp;\n        sz--;\n        return val;\n    }\n    int peek() const { return start ? start->val : -1; }\n    bool isEmpty() const { return sz == 0; }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct QNode {\n    int val;\n    QNode* next;\n    QNode(int x) : val(x), next(nullptr) {}\n};\n\nclass LinkedListQueue {\n    QNode *start = nullptr, *end = nullptr;\n    int sz = 0;\npublic:\n    ~LinkedListQueue() { while (start) { QNode* t = start; start = start->next; delete t; } }\n    void push(int x) {\n        QNode* node = new QNode(x);\n        if (!start) start = end = node;\n        else { end->next = node; end = node; }\n        sz++;\n    }\n    int pop() {\n        if (!start) return -1;\n        int val = start->val;\n        QNode* tmp = start;\n        start = start->next;\n        if (!start) end = nullptr;\n        delete tmp;\n        sz--;\n        return val;\n    }\n    int peek() const { return start ? start->val : -1; }\n    bool isEmpty() const { return sz == 0; }\n};\n\nint main() {\n    LinkedListQueue q;\n    q.push(3); q.push(7);\n    cout << q.peek() << \" \" << q.pop() << \" \" << (q.isEmpty() ? \"true\" : \"false\") << \"\\n\";\n    cout << q.pop() << \" \" << (q.isEmpty() ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3 3 false\n7 true",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(1) per op",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1) per op"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Constant pointer updates.",
+      "advantages": [
+        "`start` serves front FIFO removals in O(1); `end` serves rear insertions in O(1)."
+      ],
+      "limitations": [
+        "Pointer overhead per element vs contiguous circular array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p200-d1",
+          "title": "push 3, push 7, pop, pop",
+          "headers": [
+            "Op",
+            "start..end",
+            "Out"
+          ],
+          "rows": [
+            [
+              "push(3), push(7)",
+              "3 -> 7",
+              "-"
+            ],
+            [
+              "pop() -> 3",
+              "7",
+              "3"
+            ],
+            [
+              "pop() -> 7",
+              "null (both start & end null)",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "push(3), push(7)",
+              "variables": {
+                "Op": "push(3), push(7)",
+                "start..end": "3 -> 7",
+                "Out": "-"
+              },
+              "dataStructureState": "Op: push(3), push(7) | start..end: 3 -> 7 | Out: -",
+              "action": "3 -> 7",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "pop() -> 3",
+              "variables": {
+                "Op": "pop() -> 3",
+                "start..end": "7",
+                "Out": "3"
+              },
+              "dataStructureState": "Op: pop() -> 3 | start..end: 7 | Out: 3",
+              "action": "7",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "pop() -> 7",
+              "variables": {
+                "Op": "pop() -> 7",
+                "start..end": "null (both start & end null)",
+                "Out": "7"
+              },
+              "dataStructureState": "Op: pop() -> 7 | start..end: null (both start & end null) | Out: 7",
+              "action": "null (both start & end null)",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3 3 false\n7 true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Dual-Pointer (`start`, `end`) Linked Queue",
+      "time": "O(1) per op",
+      "space": "O(N)",
+      "advantage": "`start` serves front FIFO removals in O(1); `end` serves rear insertions in O(1)",
+      "limitation": "Pointer overhead per element vs contiguous circular array"
+    }
+  ],
+  "keyTakeaway": "Enqueue at `end`, dequeue from `start`, and reset `end = nullptr` when `start` becomes null.",
+  "patternClues": "Dynamic unbounded FIFO queue via linked list.",
+  "edgeCases": [
+    "Enqueue after popping queue empty"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (!start) end = nullptr;` when popping the last element (leaves `end` as a dangling pointer to freed memory!)."
+  ],
+  "interviewTips": [
+    "Explicitly highlight the dangling-`end` invariant on emptying the queue."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Front/Rear Linked Queue",
+    "oneLineStatement": "Implement a dynamically-sized FIFO Queue using a singly linked list with `start` (front) and `end` (rear) pointers.",
+    "keyObservation": "Enqueue at `end`, dequeue from `start`, and reset `end = nullptr` when `start` becomes null.",
+    "bestApproach": "Dual-Pointer (`start`, `end`) Linked Queue",
+    "shortAlgorithm": "`push`: if `!start`, set `start = end = node`; else `end->next = node; end = node;`. -> `pop`: save `start->val`, move `start = start->next`, reset `end = nullptr` if `!start`, delete old node.",
+    "importantCode": "struct QNode {\n    int val;\n    QNode* next;\n    QNode(int x) : val(x), next(nullptr) {}\n};\n\nclass LinkedListQueue {\n    QNode *start = nullptr, *end = nullptr;\n    int sz = 0;\npublic:\n    ~LinkedListQueue() { while (start) { QNode* t = start; start = start->next; delete t; } }\n    void push(int x) {\n        QNode* node = new QNode(x);\n        if (!start) start = end = node;\n        else { end->next = node; end = node; }\n        sz++;\n    }\n    int pop() {\n        if (!start) return -1;\n        int val = start->val;\n        QNode* tmp = start;\n        start = start->next;\n        if (!start) end = nullptr;\n        delete tmp;\n        sz--;\n        return val;\n    }\n    int peek() const { return start ? start->val : -1; }\n    bool isEmpty() const { return sz == 0; }\n};",
+    "timeComplexity": "O(1) per op",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Enqueue after popping queue empty"
+    ],
+    "commonMistake": "Forgetting `if (!start) end = nullptr;` when popping the last element (leaves `end` as a dangling pointer to freed memory!).",
+    "oneLineTakeaway": "Keep `start` + `end` pointers; reset `end = nullptr` when popping last node."
+  },
+  "relatedProblems": [
+    196,
+    199
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed dangling `end` pointer when queue empties on `pop()` (`if (!start) end = nullptr;`) and added RAII destructor."
+  ]
+}

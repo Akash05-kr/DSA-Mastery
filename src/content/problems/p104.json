@@ -1,0 +1,297 @@
+{
+  "id": 104,
+  "sourceNo": "6",
+  "slug": "check-if-one-string-is-rotation-of-another",
+  "title": "Check if One String is Rotation of Another",
+  "originalTitle": "6. Check if One String is Rotation of Another",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Substring & Rotation Tricks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "String Doubling (`s + s`)"
+  ],
+  "sourcePageStart": 348,
+  "sourcePageEnd": 352,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 348–352",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given strings `s` and `goal`, determine if `s` can become `goal` after some number of left rotations.",
+  "whatToCalculate": "`true` if `goal` is a rotation of `s`, else `false`.",
+  "inputFormat": "Two strings `s` and `goal`.",
+  "outputFormat": "`true` if `goal` is a rotation of `s`, else `false`.",
+  "constraints": [
+    "Lengths must be equal",
+    "Every rotation of `s` is a length-`N` window inside `s + s`"
+  ],
+  "observations": [
+    "`goal` is a rotation of `s` iff `s.size() == goal.size()` and `goal` is a substring of `s + s`."
+  ],
+  "examples": [
+    {
+      "input": "Two strings `s` and `goal`.",
+      "output": "`s = \"rotation\"`, `goal = \"tionrota\"` -> `true`.",
+      "explanation": "`s = \"rotation\"`, `goal = \"tionrota\"` -> `true`."
+    }
+  ],
+  "intuition": [
+    "Concatenating `s + s` places every cyclic shift of `s` as a contiguous substring of length `N`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Try All N Rotations",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Construct each rotation `s.substr(i) + s.substr(0, i)` and compare with `goal`.",
+      "correctnessExplanation": "Exhaustively checks all cyclic shifts.",
+      "algorithmSteps": [
+        "Check equal length.",
+        "Loop `i = 0..n-1`, build rotated string, compare."
+      ],
+      "cppCode": "bool rotateStringBrute(const string& s, const string& goal) {\n    if (s.size() != goal.size()) return false;\n    if (s.empty()) return true;\n    for (size_t i = 0; i < s.size(); i++) {\n        if (s.substr(i) + s.substr(0, i) == goal) return true;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool rotateStringBrute(const string& s, const string& goal) {\n    if (s.size() != goal.size()) return false;\n    if (s.empty()) return true;\n    for (size_t i = 0; i < s.size(); i++) {\n        if (s.substr(i) + s.substr(0, i) == goal) return true;\n    }\n    return false;\n}\n\nint main() {\n    cout << rotateStringBrute(\"rotation\", \"tionrota\") << \"\\n\";\n    cout << rotateStringBrute(\"hello\", \"lohelx\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "N rotations of cost O(N) each.",
+      "advantages": [
+        "Exhaustively checks all cyclic shifts."
+      ],
+      "limitations": [
+        "Quadratic time."
+      ],
+      "dryRuns": [
+        {
+          "id": "p104-a1-d1",
+          "title": "s=\"abc\", goal=\"cab\"",
+          "headers": [
+            "i",
+            "Rotated",
+            "Matches goal?"
+          ],
+          "rows": [
+            [
+              "0",
+              "abc",
+              "no"
+            ],
+            [
+              "1",
+              "bca",
+              "no"
+            ],
+            [
+              "2",
+              "cab",
+              "yes -> return true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Rotated": "abc",
+                "Matches goal?": "no"
+              },
+              "dataStructureState": "i: 0 | Rotated: abc | Matches goal?: no",
+              "action": "abc",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Rotated": "bca",
+                "Matches goal?": "no"
+              },
+              "dataStructureState": "i: 1 | Rotated: bca | Matches goal?: no",
+              "action": "bca",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Rotated": "cab",
+                "Matches goal?": "yes -> return true"
+              },
+              "dataStructureState": "i: 2 | Rotated: cab | Matches goal?: yes -> return true",
+              "action": "cab",
+              "explanation": "yes -> return true",
+              "currentResult": "yes -> return true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Substring Search in `s + s`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Check `s.size() == goal.size()` and whether `goal` appears in `s + s`.",
+      "correctnessExplanation": "`s + s` contains all cyclic shifts of length `N`.",
+      "algorithmSteps": [
+        "If lengths differ return false.",
+        "Return `(s + s).find(goal) != string::npos`."
+      ],
+      "cppCode": "bool rotateString(const string& s, const string& goal) {\n    if (s.size() != goal.size()) return false;\n    return (s + s).find(goal) != string::npos;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool rotateString(const string& s, const string& goal) {\n    if (s.size() != goal.size()) return false;\n    return (s + s).find(goal) != string::npos;\n}\n\nint main() {\n    cout << rotateString(\"rotation\", \"tionrota\") << \"\\n\";\n    cout << rotateString(\"hello\", \"lohelx\") << \"\\n\";\n    cout << rotateString(\"\", \"\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n0\n1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N) average (O(N) guaranteed with KMP)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) average (O(N) guaranteed with KMP)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Doubled string has length 2N.",
+      "advantages": [
+        "`s + s` contains all cyclic shifts of length `N`."
+      ],
+      "limitations": [
+        "`std::string::find` can be O(N^2) worst-case; use KMP for strict worst-case O(N)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p104-a2-d1",
+          "title": "s=\"rotation\", goal=\"tionrota\"",
+          "headers": [
+            "Step",
+            "Value",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "doubled = \"rotationrotation\"",
+              "contains \"tionrota\" at index 4 -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Value": "doubled = \"rotationrotation\"",
+                "Result": "contains \"tionrota\" at index 4 -> true"
+              },
+              "dataStructureState": "Step: 1 | Value: doubled = \"rotationrotation\" | Result: contains \"tionrota\" at index 4 -> true",
+              "action": "doubled = \"rotationrotation\"",
+              "explanation": "contains \"tionrota\" at index 4 -> true",
+              "currentResult": "contains \"tionrota\" at index 4 -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n0\n1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Try All N Rotations",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Exhaustively checks all cyclic shifts",
+      "limitation": "Quadratic time"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Substring Search in `s + s`",
+      "time": "O(N) average (O(N) guaranteed with KMP)",
+      "space": "O(N)",
+      "advantage": "`s + s` contains all cyclic shifts of length `N`",
+      "limitation": "`std::string::find` can be O(N^2) worst-case; use KMP for strict worst-case O(N)"
+    }
+  ],
+  "keyTakeaway": "`goal` is a rotation of `s` iff `s.size() == goal.size()` and `goal` is a substring of `s + s`.",
+  "patternClues": "Cyclic shift / string rotation.",
+  "edgeCases": [
+    "Empty strings \"\", \"\"",
+    "Different lengths",
+    "Repeated characters"
+  ],
+  "commonMistakes": [
+    "Forgetting `s.size() == goal.size()` (e.g., `s=\"ab\", goal=\"ba\"` ok, but `s=\"ab\", goal=\"a\"` must be false!)."
+  ],
+  "interviewTips": [
+    "Mention KMP/Z-function if the interviewer asks for guaranteed O(N) worst-case substring search."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "String Doubling (`s + s`)",
+    "oneLineStatement": "Given strings `s` and `goal`, determine if `s` can become `goal` after some number of left rotations.",
+    "keyObservation": "`goal` is a rotation of `s` iff `s.size() == goal.size()` and `goal` is a substring of `s + s`.",
+    "bestApproach": "Substring Search in `s + s`",
+    "shortAlgorithm": "If lengths differ return false. -> Return `(s + s).find(goal) != string::npos`.",
+    "importantCode": "bool rotateString(const string& s, const string& goal) {\n    if (s.size() != goal.size()) return false;\n    return (s + s).find(goal) != string::npos;\n}",
+    "timeComplexity": "O(N) average (O(N) guaranteed with KMP)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty strings \"\", \"\"",
+      "Different lengths",
+      "Repeated characters"
+    ],
+    "commonMistake": "Forgetting `s.size() == goal.size()` (e.g., `s=\"ab\", goal=\"ba\"` ok, but `s=\"ab\", goal=\"a\"` must be false!).",
+    "oneLineTakeaway": "Equal length + `goal` inside `s + s`."
+  },
+  "relatedProblems": [
+    118,
+    119
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty-string handling in brute force (`if (s.empty()) return true`)."
+  ]
+}

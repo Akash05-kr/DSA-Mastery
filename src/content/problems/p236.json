@@ -1,0 +1,308 @@
+{
+  "id": 236,
+  "sourceNo": "11",
+  "slug": "smallest-window-in-a-string-containing-all-characters-of-another-string",
+  "title": "Smallest Window in a String Containing All Characters of Another String",
+  "originalTitle": "11. Smallest Window in a String Containing All Characters of Another String",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "Minimum-Length Window Matching",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Expand Until Valid, Shrink Left While Valid"
+  ],
+  "sourcePageStart": 915,
+  "sourcePageEnd": 924,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 915–924",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the smallest contiguous substring of `s` containing every character of `p` (with required multiplicity); return `\"\"` if none exists.",
+  "whatToCalculate": "Minimum window substring (ties broken by leftmost).",
+  "inputFormat": "Strings `s` and `p`.",
+  "outputFormat": "Minimum window substring (ties broken by leftmost).",
+  "constraints": [
+    "Track `matched` character count up to `p.size()`: only increment `matched` when `countS[c] <= countP[c]` so surplus copies don't over-credit!",
+    "Once `matched == m`, shrink `left` in a `while (matched == m)` loop, updating `minLen` on every valid contraction!"
+  ],
+  "observations": [
+    "Expand `right` until `matched == p.size()`, then `while (matched == p.size())` update `minLen` & shrink `left`; extract `substr` once at end."
+  ],
+  "examples": [
+    {
+      "input": "Strings `s` and `p`.",
+      "output": "`\"timetopractice\", \"toc\" -> \"toprac\"`; `\"zoomlazapzo\", \"oza\" -> \"apzo\"`.",
+      "explanation": "`\"timetopractice\", \"toc\" -> \"toprac\"`; `\"zoomlazapzo\", \"oza\" -> \"apzo\"`."
+    }
+  ],
+  "intuition": [
+    "Unlike fixed-width windows, finding a *minimum* window requires a `while (matched == m)` inner loop: expand `right` until all required characters of `p` are covered, then contract `left` as tightly as possible before invalidating `matched == m`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Incremental Needed-Count",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try each start `i`, scanning `j` forward decrementing `need` until `missing == 0`.",
+      "correctnessExplanation": "First `j` hitting `missing == 0` is minimal for start `i`.",
+      "algorithmSteps": [
+        "Break on `missing == 0`."
+      ],
+      "cppCode": "string minWindowBrute(const string& s, const string& p) {\n    if (p.empty() || s.size() < p.size()) return \"\";\n    int n = (int)s.size(), minLen = INT_MAX, startIdx = -1;\n    for (int i = 0; i < n; i++) {\n        int need[256] = {0}, missing = 0;\n        for (unsigned char c : p) if (need[c]++ == 0) missing++;\n        for (int j = i; j < n; j++) {\n            unsigned char c = (unsigned char)s[j];\n            if (--need[c] == 0) missing--;\n            if (missing == 0) {\n                if (j - i + 1 < minLen) { minLen = j - i + 1; startIdx = i; }\n                break;\n            }\n        }\n    }\n    return startIdx == -1 ? \"\" : s.substr(startIdx, minLen);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring minWindowBrute(const string& s, const string& p) {\n    if (p.empty() || s.size() < p.size()) return \"\";\n    int n = (int)s.size(), minLen = INT_MAX, startIdx = -1;\n    for (int i = 0; i < n; i++) {\n        int need[256] = {0}, missing = 0;\n        for (unsigned char c : p) if (need[c]++ == 0) missing++;\n        for (int j = i; j < n; j++) {\n            unsigned char c = (unsigned char)s[j];\n            if (--need[c] == 0) missing--;\n            if (missing == 0) {\n                if (j - i + 1 < minLen) { minLen = j - i + 1; startIdx = i; }\n                break;\n            }\n        }\n    }\n    return startIdx == -1 ? \"\" : s.substr(startIdx, minLen);\n}\n\nint main() {\n    cout << minWindowBrute(\"timetopractice\", \"toc\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "toprac",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic starts.",
+      "advantages": [
+        "First `j` hitting `missing == 0` is minimal for start `i`."
+      ],
+      "limitations": [
+        "TLE for `N = 10^5`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p236-a1-d1",
+          "title": "timetopractice, p=toc",
+          "headers": [
+            "i",
+            "First valid window"
+          ],
+          "rows": [
+            [
+              "4",
+              "toprac (len 6)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "First valid window": "toprac (len 6)"
+              },
+              "dataStructureState": "i: 4 | First valid window: toprac (len 6)",
+              "action": "4",
+              "explanation": "toprac (len 6)",
+              "currentResult": "toprac (len 6)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "toprac",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two-Pointer Expand/Shrink (`matched == m`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Count required chars in `countP`; expand `right` until `matched == m`, then shrink `left` while `matched == m` updating minimum span.",
+      "correctnessExplanation": "Storing `(startIdx, minLen)` and calling `substr` ONCE at the end avoids `O(N^2)` string copies!",
+      "algorithmSteps": [
+        "Guard empty `p` or `n < m`.",
+        "Expand `right`: increment `matched` iff `countS[rc] <= countP[rc]`.",
+        "While `matched == m`: update best `(startIdx, minLen)`, advance `left`, drop `matched` iff `countS[lc] < countP[lc]`."
+      ],
+      "cppCode": "string smallestWindow(const string& s, const string& p) {\n    int n = (int)s.size(), m = (int)p.size();\n    if (m == 0 || n < m) return \"\";\n    int countP[256] = {0}, countS[256] = {0};\n    for (unsigned char c : p) countP[c]++;\n    int left = 0, startIdx = -1, minLen = INT_MAX, matched = 0;\n    for (int right = 0; right < n; right++) {\n        unsigned char rc = (unsigned char)s[right];\n        countS[rc]++;\n        if (countP[rc] > 0 && countS[rc] <= countP[rc]) matched++;\n        while (matched == m) {\n            if (right - left + 1 < minLen) {\n                minLen = right - left + 1;\n                startIdx = left;\n            }\n            unsigned char lc = (unsigned char)s[left];\n            countS[lc]--;\n            if (countP[lc] > 0 && countS[lc] < countP[lc]) matched--;\n            left++;\n        }\n    }\n    return startIdx == -1 ? \"\" : s.substr(startIdx, minLen);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring smallestWindow(const string& s, const string& p) {\n    int n = (int)s.size(), m = (int)p.size();\n    if (m == 0 || n < m) return \"\";\n    int countP[256] = {0}, countS[256] = {0};\n    for (unsigned char c : p) countP[c]++;\n    int left = 0, startIdx = -1, minLen = INT_MAX, matched = 0;\n    for (int right = 0; right < n; right++) {\n        unsigned char rc = (unsigned char)s[right];\n        countS[rc]++;\n        if (countP[rc] > 0 && countS[rc] <= countP[rc]) matched++;\n        while (matched == m) {\n            if (right - left + 1 < minLen) {\n                minLen = right - left + 1;\n                startIdx = left;\n            }\n            unsigned char lc = (unsigned char)s[left];\n            countS[lc]--;\n            if (countP[lc] > 0 && countS[lc] < countP[lc]) matched--;\n            left++;\n        }\n    }\n    return startIdx == -1 ? \"\" : s.substr(startIdx, minLen);\n}\n\nint main() {\n    cout << smallestWindow(\"timetopractice\", \"toc\") << \"\\n\";\n    cout << smallestWindow(\"zoomlazapzo\", \"oza\") << \"\\n\";\n    cout << \"[\" << smallestWindow(\"abc\", \"z\") << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "toprac\napzo\n[]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N + M) = O(N + M)",
+      "spaceComplexity": "O(1) (256 buckets)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N + M) = O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (256 buckets)"
+        }
+      ],
+      "complexityExplanation": "Each char enters and exits window at most once.",
+      "advantages": [
+        "Storing `(startIdx, minLen)` and calling `substr` ONCE at the end avoids `O(N^2)` string copies!"
+      ],
+      "limitations": [
+        "Also cast `(unsigned char)` cleanly for array indexing."
+      ],
+      "dryRuns": [
+        {
+          "id": "p236-a2-d1",
+          "title": "s=\"timetopractice\", p=\"toc\"",
+          "headers": [
+            "right",
+            "left",
+            "Window",
+            "matched",
+            "best"
+          ],
+          "rows": [
+            [
+              "9",
+              "0",
+              "\"timetoprac\"",
+              "3/3",
+              "\"timetoprac\" (10)"
+            ],
+            [
+              "9",
+              "4",
+              "\"toprac\" (dropped 'time')",
+              "3/3",
+              "\"toprac\" (6!)"
+            ],
+            [
+              "13",
+              "5",
+              "shrinks fail/longer",
+              "...",
+              "\"toprac\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "9",
+              "variables": {
+                "right": "9",
+                "left": "0",
+                "Window": "\"timetoprac\"",
+                "matched": "3/3",
+                "best": "\"timetoprac\" (10)"
+              },
+              "dataStructureState": "right: 9 | left: 0 | Window: \"timetoprac\" | matched: 3/3 | best: \"timetoprac\" (10)",
+              "action": "3/3",
+              "explanation": "\"timetoprac\" (10)",
+              "currentResult": "\"timetoprac\" (10)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "9",
+              "variables": {
+                "right": "9",
+                "left": "4",
+                "Window": "\"toprac\" (dropped 'time')",
+                "matched": "3/3",
+                "best": "\"toprac\" (6!)"
+              },
+              "dataStructureState": "right: 9 | left: 4 | Window: \"toprac\" (dropped 'time') | matched: 3/3 | best: \"toprac\" (6!)",
+              "action": "3/3",
+              "explanation": "\"toprac\" (6!)",
+              "currentResult": "\"toprac\" (6!)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "13",
+              "variables": {
+                "right": "13",
+                "left": "5",
+                "Window": "shrinks fail/longer",
+                "matched": "...",
+                "best": "\"toprac\""
+              },
+              "dataStructureState": "right: 13 | left: 5 | Window: shrinks fail/longer | matched: ... | best: \"toprac\"",
+              "action": "...",
+              "explanation": "\"toprac\"",
+              "currentResult": "\"toprac\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "toprac\napzo\n[]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested Incremental Needed-Count",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "First `j` hitting `missing == 0` is minimal for start `i`",
+      "limitation": "TLE for `N = 10^5`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two-Pointer Expand/Shrink (`matched == m`)",
+      "time": "O(2N + M) = O(N + M)",
+      "space": "O(1) (256 buckets)",
+      "advantage": "Storing `(startIdx, minLen)` and calling `substr` ONCE at the end avoids `O(N^2)` string copies!",
+      "limitation": "Also cast `(unsigned char)` cleanly for array indexing"
+    }
+  ],
+  "keyTakeaway": "Expand `right` until `matched == p.size()`, then `while (matched == p.size())` update `minLen` & shrink `left`; extract `substr` once at end.",
+  "patternClues": "Minimum Window Substring covering all chars + multiplicities of P.",
+  "edgeCases": [
+    "p.empty() or s.size() < p.size() -> \"\"",
+    "Duplicate chars in p (`p = \"aa\"`)",
+    "No match -> \"\""
+  ],
+  "commonMistakes": [
+    "Updating `minLen` *outside* the shrink loop cleanly misses tighter shrink steps, or calling `s.substr(...)` inside the loop turns `O(N)` into `O(N^2)`!"
+  ],
+  "interviewTips": [
+    "Always check WHY storing `(startIdx, minLen)` instead of updating `ans = s.substr(...)` inside the loop keeps time `O(N)` instead of `O(N^2)`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Expand Until Valid, Shrink Left While Valid",
+    "oneLineStatement": "Find the smallest contiguous substring of `s` containing every character of `p` (with required multiplicity); return `\"\"` if none exists.",
+    "keyObservation": "Expand `right` until `matched == p.size()`, then `while (matched == p.size())` update `minLen` & shrink `left`; extract `substr` once at end.",
+    "bestApproach": "Two-Pointer Expand/Shrink (`matched == m`)",
+    "shortAlgorithm": "Guard empty `p` or `n < m`. -> Expand `right`: increment `matched` iff `countS[rc] <= countP[rc]`. -> While `matched == m`: update best `(startIdx, minLen)`, advance `left`, drop `matched` iff `countS[lc] < countP[lc]`.",
+    "importantCode": "string smallestWindow(const string& s, const string& p) {\n    int n = (int)s.size(), m = (int)p.size();\n    if (m == 0 || n < m) return \"\";\n    int countP[256] = {0}, countS[256] = {0};\n    for (unsigned char c : p) countP[c]++;\n    int left = 0, startIdx = -1, minLen = INT_MAX, matched = 0;\n    for (int right = 0; right < n; right++) {\n        unsigned char rc = (unsigned char)s[right];\n        countS[rc]++;\n        if (countP[rc] > 0 && countS[rc] <= countP[rc]) matched++;\n        while (matched == m) {\n            if (right - left + 1 < minLen) {\n                minLen = right - left + 1;\n                startIdx = left;\n            }\n            unsigned char lc = (unsigned char)s[left];\n            countS[lc]--;\n            if (countP[lc] > 0 && countS[lc] < countP[lc]) matched--;\n            left++;\n        }\n    }\n    return startIdx == -1 ? \"\" : s.substr(startIdx, minLen);\n}",
+    "timeComplexity": "O(2N + M) = O(N + M)",
+    "spaceComplexity": "O(1) (256 buckets)",
+    "edgeCases": [
+      "p.empty() or s.size() < p.size() -> \"\"",
+      "Duplicate chars in p (`p = \"aa\"`)",
+      "No match -> \"\""
+    ],
+    "commonMistake": "Updating `minLen` *outside* the shrink loop cleanly misses tighter shrink steps, or calling `s.substr(...)` inside the loop turns `O(N)` into `O(N^2)`!",
+    "oneLineTakeaway": "Expand to cover P (`matched == m`), then `while (matched == m)` tighten `left` and track `(startIdx, minLen)`."
+  },
+  "relatedProblems": [
+    232,
+    237
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Unified `while (matched == m)` shrink loop, guarded empty `p`, and used `(unsigned char)` indexing cleanly."
+  ]
+}

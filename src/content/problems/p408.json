@@ -1,0 +1,508 @@
+{
+  "id": 408,
+  "sourceNo": "38",
+  "slug": "buy-and-sell-stocks-with-cooldown-dp-39",
+  "title": "Buy and Sell Stocks With Cooldown | (DP - 39)",
+  "originalTitle": "Buy and Sell Stocks With Cooldown | (DP - 39)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2-Day Skip Cooldown Constraint",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Buy/Sell State Machine",
+    "2-Step Lookahead",
+    "O(1) Space"
+  ],
+  "sourcePageStart": 1831,
+  "sourcePageEnd": 1837,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1831–1837",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given stock prices `Arr[]`, perform unlimited transactions except **after selling on day `ind`, you cannot buy on day `ind + 1`** (1-day cooldown). Return maximum profit.",
+  "whatToCalculate": "Maximum profit respecting cooldown.",
+  "inputFormat": "Price vector `Arr`.",
+  "outputFormat": "Maximum profit respecting cooldown.",
+  "constraints": [
+    "`1 <= n <= 5000`; `0 <= Arr[i] <= 1000`."
+  ],
+  "observations": [
+    "Sell jumps to `ind + 2` (`front2[0]`): allocate `n + 2` in tabulation or roll `(cur, front1, front2)` for `O(1)` space."
+  ],
+  "examples": [
+    {
+      "input": "Price vector `Arr`.",
+      "output": "**Input**: `prices = [4, 9, 0, 4, 10]`\n**Output**: `11` (`(9 - 4) + (10 - 4) = 5 + 6 = 11`, skipping day 2 buy).",
+      "explanation": "**Input**: `prices = [4, 9, 0, 4, 10]`\n**Output**: `11` (`(9 - 4) + (10 - 4) = 5 + 6 = 11`, skipping day 2 buy)."
+    }
+  ],
+  "intuition": [
+    "Selling on day `ind` skips day `ind + 1` and lands directly on day **`ind + 2`** (`Arr[ind] + f(ind + 2, 0)`). Because transitions only read `ind + 1` and `ind + 2`, keeping **three 2-element arrays** (`cur`, `front1`, `front2`) reduces space to `O(1)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Memoization with ind + 2 Sell Jump",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse forward from `(0, 0)`, advancing `ind + 2` after selling and checking `ind >= n` as base case.",
+      "correctnessExplanation": "Captures cooldown constraint cleanly with no extra boolean flag needed.",
+      "algorithmSteps": [
+        "Base case: `if (ind >= n) return 0;` (crucial because `ind + 2` can reach `n + 1`!).",
+        "Buy (`0`): `max(f(ind+1, 0), -Arr[ind] + f(ind+1, 1))`.",
+        "Sell (`1`): `max(f(ind+1, 1), Arr[ind] + f(ind+2, 0))`."
+      ],
+      "cppCode": "class Solution {\n    int getAns(const vector<int>& Arr, int ind, int buy, int n, vector<vector<int>>& dp) {\n        if (ind >= n) return 0;\n        if (dp[ind][buy] != -1) return dp[ind][buy];\n        if (buy == 0) return dp[ind][buy] = max(getAns(Arr, ind + 1, 0, n, dp), -Arr[ind] + getAns(Arr, ind + 1, 1, n, dp));\n        return dp[ind][buy] = max(getAns(Arr, ind + 1, 1, n, dp), Arr[ind] + getAns(Arr, ind + 2, 0, n, dp));\n    }\npublic:\n    int stockProfit(const vector<int>& Arr) {\n        int n = Arr.size();\n        vector<vector<int>> dp(n, vector<int>(2, -1));\n        return getAns(Arr, 0, 0, n, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int getAns(const vector<int>& Arr, int ind, int buy, int n, vector<vector<int>>& dp) {\n        if (ind >= n) return 0;\n        if (dp[ind][buy] != -1) return dp[ind][buy];\n        if (buy == 0) return dp[ind][buy] = max(getAns(Arr, ind + 1, 0, n, dp), -Arr[ind] + getAns(Arr, ind + 1, 1, n, dp));\n        return dp[ind][buy] = max(getAns(Arr, ind + 1, 1, n, dp), Arr[ind] + getAns(Arr, ind + 2, 0, n, dp));\n    }\npublic:\n    int stockProfit(const vector<int>& Arr) {\n        int n = Arr.size();\n        vector<vector<int>> dp(n, vector<int>(2, -1));\n        return getAns(Arr, 0, 0, n, dp);\n    }\n};\n\nint main() {\n    Solution obj;\n    cout << obj.stockProfit({4, 9, 0, 4, 10}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "11",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N * 2) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * 2) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Two states evaluated once per day.",
+      "advantages": [
+        "Captures cooldown constraint cleanly with no extra boolean flag needed."
+      ],
+      "limitations": [
+        "Must test `ind >= n` (not `ind == n`) because `ind + 2` jumps over `n` on the last day!"
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Cooldown Decisions on [4, 9, 0, 4, 10]",
+          "headers": [
+            "Day",
+            "Price",
+            "Choice",
+            "Next Index"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "Buy",
+              "1"
+            ],
+            [
+              "1",
+              "9",
+              "Sell (+5)",
+              "3 (cooldown skips day 2!)"
+            ],
+            [
+              "3",
+              "4",
+              "Buy",
+              "4"
+            ],
+            [
+              "4",
+              "10",
+              "Sell (+6)",
+              "6 -> 0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Day": "0",
+                "Price": "4",
+                "Choice": "Buy",
+                "Next Index": "1"
+              },
+              "dataStructureState": "Day: 0 | Price: 4 | Choice: Buy | Next Index: 1",
+              "action": "Buy",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Day": "1",
+                "Price": "9",
+                "Choice": "Sell (+5)",
+                "Next Index": "3 (cooldown skips day 2!)"
+              },
+              "dataStructureState": "Day: 1 | Price: 9 | Choice: Sell (+5) | Next Index: 3 (cooldown skips day 2!)",
+              "action": "Sell (+5)",
+              "explanation": "3 (cooldown skips day 2!)",
+              "currentResult": "3 (cooldown skips day 2!)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Day": "3",
+                "Price": "4",
+                "Choice": "Buy",
+                "Next Index": "4"
+              },
+              "dataStructureState": "Day: 3 | Price: 4 | Choice: Buy | Next Index: 4",
+              "action": "Buy",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Day": "4",
+                "Price": "10",
+                "Choice": "Sell (+6)",
+                "Next Index": "6 -> 0"
+              },
+              "dataStructureState": "Day: 4 | Price: 10 | Choice: Sell (+6) | Next Index: 6 -> 0",
+              "action": "Sell (+6)",
+              "explanation": "6 -> 0",
+              "currentResult": "6 -> 0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation (Size n + 2)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Allocate `dp[n + 2][2]` initialized to `0` so `dp[ind + 2][0]` stays safely in bounds even on `ind == n - 1`.",
+      "correctnessExplanation": "Eliminates recursion overhead cleanly.",
+      "algorithmSteps": [
+        "Allocate `vector<vector<int>> dp(n + 2, vector<int>(2, 0))`.",
+        "Sweep `ind = n - 1..0` reading `dp[ind + 1]` and `dp[ind + 2][0]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int stockProfit(const vector<int>& Arr) {\n        int n = Arr.size();\n        vector<vector<int>> dp(n + 2, vector<int>(2, 0));\n        for (int ind = n - 1; ind >= 0; ind--) {\n            dp[ind][0] = max(dp[ind + 1][0], -Arr[ind] + dp[ind + 1][1]);\n            dp[ind][1] = max(dp[ind + 1][1], Arr[ind] + dp[ind + 2][0]);\n        }\n        return dp[0][0];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int stockProfit(const vector<int>& Arr) {\n        int n = Arr.size();\n        vector<vector<int>> dp(n + 2, vector<int>(2, 0));\n        for (int ind = n - 1; ind >= 0; ind--) {\n            dp[ind][0] = max(dp[ind + 1][0], -Arr[ind] + dp[ind + 1][1]);\n            dp[ind][1] = max(dp[ind + 1][1], Arr[ind] + dp[ind + 2][0]);\n        }\n        return dp[0][0];\n    }\n};\n\nint main() {\n    Solution obj;\n    cout << obj.stockProfit({4, 9, 0, 4, 10}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "11",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Linear pass from `n - 1` down to `0`.",
+      "advantages": [
+        "Eliminates recursion overhead cleanly."
+      ],
+      "limitations": [
+        "Stores `n + 2` pairs."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation dp[ind][0..1]",
+          "headers": [
+            "Day ind",
+            "dp[ind][0]",
+            "dp[ind][1]"
+          ],
+          "rows": [
+            [
+              "4 (10)",
+              "0",
+              "10"
+            ],
+            [
+              "3 (4)",
+              "6",
+              "10"
+            ],
+            [
+              "1 (9)",
+              "6",
+              "15"
+            ],
+            [
+              "0 (4)",
+              "11",
+              "15"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4 (10)",
+              "variables": {
+                "Day ind": "4 (10)",
+                "dp[ind][0]": "0",
+                "dp[ind][1]": "10"
+              },
+              "dataStructureState": "Day ind: 4 (10) | dp[ind][0]: 0 | dp[ind][1]: 10",
+              "action": "0",
+              "explanation": "10",
+              "currentResult": "10"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 (4)",
+              "variables": {
+                "Day ind": "3 (4)",
+                "dp[ind][0]": "6",
+                "dp[ind][1]": "10"
+              },
+              "dataStructureState": "Day ind: 3 (4) | dp[ind][0]: 6 | dp[ind][1]: 10",
+              "action": "6",
+              "explanation": "10",
+              "currentResult": "10"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1 (9)",
+              "variables": {
+                "Day ind": "1 (9)",
+                "dp[ind][0]": "6",
+                "dp[ind][1]": "15"
+              },
+              "dataStructureState": "Day ind: 1 (9) | dp[ind][0]: 6 | dp[ind][1]: 15",
+              "action": "6",
+              "explanation": "15",
+              "currentResult": "15"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0 (4)",
+              "variables": {
+                "Day ind": "0 (4)",
+                "dp[ind][0]": "11",
+                "dp[ind][1]": "15"
+              },
+              "dataStructureState": "Day ind: 0 (4) | dp[ind][0]: 11 | dp[ind][1]: 15",
+              "action": "11",
+              "explanation": "15",
+              "currentResult": "15"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(1) Three-Array Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Roll three 2-element vectors `cur`, `front1` (`dp[ind + 1]`), and `front2` (`dp[ind + 2]`).",
+      "correctnessExplanation": "Optimal `O(N)` time and `O(1)` memory.",
+      "algorithmSteps": [
+        "Initialize `cur(2, 0), front1(2, 0), front2(2, 0)`.",
+        "On each day: `cur[0] = max(front1[0], -Arr[ind] + front1[1])`, `cur[1] = max(front1[1], Arr[ind] + front2[0])`.",
+        "Shift `front2 = front1; front1 = cur;`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int stockProfit(const vector<int>& Arr) {\n        int n = Arr.size();\n        vector<int> cur(2, 0), front1(2, 0), front2(2, 0);\n        for (int ind = n - 1; ind >= 0; ind--) {\n            cur[0] = max(front1[0], -Arr[ind] + front1[1]);\n            cur[1] = max(front1[1], Arr[ind] + front2[0]);\n            front2 = front1;\n            front1 = cur;\n        }\n        return front1[0];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int stockProfit(const vector<int>& Arr) {\n        int n = Arr.size();\n        vector<int> cur(2, 0), front1(2, 0), front2(2, 0);\n        for (int ind = n - 1; ind >= 0; ind--) {\n            cur[0] = max(front1[0], -Arr[ind] + front1[1]);\n            cur[1] = max(front1[1], Arr[ind] + front2[0]);\n            front2 = front1;\n            front1 = cur;\n        }\n        return front1[0];\n    }\n};\n\nint main() {\n    Solution obj;\n    cout << obj.stockProfit({4, 9, 0, 4, 10}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "11",
+      "codeExplanation": [
+        "Returning `front1[0]` safely handles empty array `n == 0` too."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Uses only 6 scalars.",
+      "advantages": [
+        "Optimal `O(N)` time and `O(1)` memory."
+      ],
+      "limitations": [
+        "Remember `front1[0]` / `cur[0]` are equal after final iteration (unless `n == 0` where initialized `0` covers it!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling 3-Tuple States",
+          "headers": [
+            "Day",
+            "front2[0]",
+            "front1",
+            "cur"
+          ],
+          "rows": [
+            [
+              "4 (10)",
+              "0",
+              "[0,0]",
+              "[0, 10]"
+            ],
+            [
+              "3 (4)",
+              "0",
+              "[0,10]",
+              "[6, 10]"
+            ],
+            [
+              "0 (4)",
+              "6",
+              "[6,15]",
+              "[11, 15]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4 (10)",
+              "variables": {
+                "Day": "4 (10)",
+                "front2[0]": "0",
+                "front1": "[0,0]",
+                "cur": "[0, 10]"
+              },
+              "dataStructureState": "Day: 4 (10) | front2[0]: 0 | front1: [0,0] | cur: [0, 10]",
+              "action": "[0,0]",
+              "explanation": "[0, 10]",
+              "currentResult": "[0, 10]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 (4)",
+              "variables": {
+                "Day": "3 (4)",
+                "front2[0]": "0",
+                "front1": "[0,10]",
+                "cur": "[6, 10]"
+              },
+              "dataStructureState": "Day: 3 (4) | front2[0]: 0 | front1: [0,10] | cur: [6, 10]",
+              "action": "[0,10]",
+              "explanation": "[6, 10]",
+              "currentResult": "[6, 10]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0 (4)",
+              "variables": {
+                "Day": "0 (4)",
+                "front2[0]": "6",
+                "front1": "[6,15]",
+                "cur": "[11, 15]"
+              },
+              "dataStructureState": "Day: 0 (4) | front2[0]: 6 | front1: [6,15] | cur: [11, 15]",
+              "action": "[6,15]",
+              "explanation": "[11, 15]",
+              "currentResult": "[11, 15]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Memoization with ind + 2 Sell Jump",
+      "time": "O(N)",
+      "space": "O(N * 2) + O(N) stack",
+      "advantage": "Captures cooldown constraint cleanly with no extra boolean flag needed",
+      "limitation": "Must test `ind >= n` (not `ind == n`) because `ind + 2` jumps over `n` on the last day!"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation (Size n + 2)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Eliminates recursion overhead cleanly",
+      "limitation": "Stores `n + 2` pairs"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(1) Three-Array Space Optimization",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Optimal `O(N)` time and `O(1)` memory",
+      "limitation": "Remember `front1[0]` / `cur[0]` are equal after final iteration (unless `n == 0` where initialized `0` covers it!)"
+    }
+  ],
+  "keyTakeaway": "Sell jumps to `ind + 2` (`front2[0]`): allocate `n + 2` in tabulation or roll `(cur, front1, front2)` for `O(1)` space.",
+  "patternClues": "1-day cooldown after selling; Unlimited transactions with skip day",
+  "edgeCases": [
+    "Empty array `n == 0` -> `0`",
+    "Cooldown misses a big immediate dip cleanly when skipped"
+  ],
+  "commonMistakes": [
+    "Writing `if (ind == n)` instead of `if (ind >= n)` (crashes at `n + 1`!)",
+    "Allocating `n + 1` instead of `n + 2` in tabulation"
+  ],
+  "interviewTips": [
+    "Note PDF wrote `Space: O(N2)` typo in Memoization text for `O(N * 2) + O(N)`—exact size is `2 * N`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Buy/Sell State Machine, 2-Step Lookahead, O(1) Space",
+    "oneLineStatement": "Given stock prices `Arr[]`, perform unlimited transactions except **after selling on day `ind`, you cannot buy on day `ind + 1`** (1-day cooldown). Return maximum profit.",
+    "keyObservation": "Sell jumps to `ind + 2` (`front2[0]`): allocate `n + 2` in tabulation or roll `(cur, front1, front2)` for `O(1)` space.",
+    "bestApproach": "O(1) Three-Array Space Optimization",
+    "shortAlgorithm": "Initialize `cur(2, 0), front1(2, 0), front2(2, 0)`. -> On each day: `cur[0] = max(front1[0], -Arr[ind] + front1[1])`, `cur[1] = max(front1[1], Arr[ind] + front2[0])`. -> Shift `front2 = front1; front1 = cur;`.",
+    "importantCode": "class Solution {\npublic:\n    int stockProfit(const vector<int>& Arr) {\n        int n = Arr.size();\n        vector<int> cur(2, 0), front1(2, 0), front2(2, 0);\n        for (int ind = n - 1; ind >= 0; ind--) {\n            cur[0] = max(front1[0], -Arr[ind] + front1[1]);\n            cur[1] = max(front1[1], Arr[ind] + front2[0]);\n            front2 = front1;\n            front1 = cur;\n        }\n        return front1[0];\n    }\n};",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty array `n == 0` -> `0`",
+      "Cooldown misses a big immediate dip cleanly when skipped"
+    ],
+    "commonMistake": "Writing `if (ind == n)` instead of `if (ind >= n)` (crashes at `n + 1`!)",
+    "oneLineTakeaway": "Transition sell to `ind + 2` (`front2[0]`) using 3 rolling size-2 states in `O(1)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

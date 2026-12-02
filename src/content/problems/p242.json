@@ -1,0 +1,325 @@
+{
+  "id": 242,
+  "sourceNo": "5",
+  "slug": "kth-largest-smallest-element-in-an-array",
+  "title": "Kth Largest / Smallest Element in an Array",
+  "originalTitle": "5. Kth Largest / Smallest Element in an Array",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Top-K & Selection",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Fixed-Size Min-Heap (`O(N log K)`)",
+    "QuickSelect (`O(N)` avg)"
+  ],
+  "sourcePageStart": 962,
+  "sourcePageEnd": 965,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 962–965",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the `k`-th largest element in an unsorted integer array `nums` (by sorted order, not strictly distinct).",
+  "whatToCalculate": "`k`-th largest integer.",
+  "inputFormat": "Array `nums` and integer `k` (`1 <= k <= n`).",
+  "outputFormat": "`k`-th largest integer.",
+  "constraints": [
+    "Min-Heap of size `k` retains the `k` largest elements so its top is the `k`-th largest (`O(N log K)` worst-case, works on streams!)",
+    "QuickSelect achieves `O(N)` expected time in-place (`O(N^2)` worst case without median-of-medians or 3-way partition on duplicates)"
+  ],
+  "observations": [
+    "Min-Heap of size `k` gives guaranteed `O(N log K)` (and handles streams); QuickSelect gives `O(N)` expected in-place."
+  ],
+  "examples": [
+    {
+      "input": "Array `nums` and integer `k` (`1 <= k <= n`).",
+      "output": "`[3, 2, 1, 5, 6, 4], k=2 -> 5`; `[-5, 4, 1, 2, -3], k=5 -> -5`.",
+      "explanation": "`[3, 2, 1, 5, 6, 4], k=2 -> 5`; `[-5, 4, 1, 2, -3], k=5 -> -5`."
+    }
+  ],
+  "intuition": [
+    "To find the `k`-th largest using a heap, maintain a Min-Heap capped at size `k` (popping the smallest whenever size exceeds `k`) — after scanning `N` items, `pq.top()` is exact.",
+    "Alternatively, Hoare/Lomuto QuickSelect partitions around a pivot and narrows to only the side containing index `k - 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Min-Heap of Size `k` (`O(N log K)` Guaranteed)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Push items into Min-Heap, popping root whenever `size > k`.",
+      "correctnessExplanation": "Keeps strictly the top `k` largest elements; its minimum (`pq.top()`) is the `k`-th largest overall.",
+      "algorithmSteps": [
+        "Init Min-Heap `priority_queue<int, vector<int>, greater<int>>`.",
+        "For each `x`: push `x`, `if (pq.size() > k) pq.pop()`.",
+        "Return `pq.top()`."
+      ],
+      "cppCode": "int kthLargestMinHeap(const vector<int>& nums, int k) {\n    priority_queue<int, vector<int>, greater<int>> pq;\n    for (int x : nums) {\n        pq.push(x);\n        if ((int)pq.size() > k) pq.pop();\n    }\n    return pq.empty() ? -1 : pq.top();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint kthLargestMinHeap(const vector<int>& nums, int k) {\n    priority_queue<int, vector<int>, greater<int>> pq;\n    for (int x : nums) {\n        pq.push(x);\n        if ((int)pq.size() > k) pq.pop();\n    }\n    return pq.empty() ? -1 : pq.top();\n}\n\nint main() {\n    cout << kthLargestMinHeap({3, 2, 1, 5, 6, 4}, 2) << \"\\n\";\n    cout << kthLargestMinHeap({-5, 4, 1, 2, -3}, 5) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5\n-5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N log K) guaranteed",
+      "spaceComplexity": "O(K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log K) guaranteed"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K)"
+        }
+      ],
+      "complexityExplanation": "Never degrades to O(N^2); works cleanly on streaming inputs (#250).",
+      "advantages": [
+        "Keeps strictly the top `k` largest elements; its minimum (`pq.top()`) is the `k`-th largest overall."
+      ],
+      "limitations": [
+        "Log-K factor vs O(N) average QuickSelect."
+      ],
+      "dryRuns": [
+        {
+          "id": "p242-a1-d1",
+          "title": "[3,2,1,5,6,4], k=2",
+          "headers": [
+            "x",
+            "Heap (k=2)",
+            "Top"
+          ],
+          "rows": [
+            [
+              "5",
+              "[5,3] -> cap2",
+              "3"
+            ],
+            [
+              "6",
+              "[6,5]",
+              "5"
+            ],
+            [
+              "4",
+              "[6,5]",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "x": "5",
+                "Heap (k=2)": "[5,3] -> cap2",
+                "Top": "3"
+              },
+              "dataStructureState": "x: 5 | Heap (k=2): [5,3] -> cap2 | Top: 3",
+              "action": "[5,3] -> cap2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "6",
+              "variables": {
+                "x": "6",
+                "Heap (k=2)": "[6,5]",
+                "Top": "5"
+              },
+              "dataStructureState": "x: 6 | Heap (k=2): [6,5] | Top: 5",
+              "action": "[6,5]",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "x": "4",
+                "Heap (k=2)": "[6,5]",
+                "Top": "5"
+              },
+              "dataStructureState": "x: 4 | Heap (k=2): [6,5] | Top: 5",
+              "action": "[6,5]",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5\n-5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "QuickSelect Descending Partition (`O(N)` Avg)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Partition descending around pivot; recurse iteratively only onto side containing `k - 1`.",
+      "correctnessExplanation": "Halving search range gives geometric sum `N + N/2 + N/4 + ... = 2N = O(N)` expected time.",
+      "algorithmSteps": [
+        "Guard `1 <= k <= n`.",
+        "Partition so `> pivot` is left of `p`.",
+        "If `p == k - 1` return `nums[p]`, else narrow `left`/`right`."
+      ],
+      "cppCode": "int partitionDesc(vector<int>& nums, int left, int right) {\n    int pivotIdx = left + (right - left) / 2;\n    int pivot = nums[pivotIdx];\n    swap(nums[left], nums[pivotIdx]);\n    int ind = left + 1;\n    for (int i = left + 1; i <= right; i++) {\n        if (nums[i] > pivot) swap(nums[i], nums[ind++]);\n    }\n    swap(nums[left], nums[ind - 1]);\n    return ind - 1;\n}\n\nint kthLargestQuickSelect(vector<int> nums, int k) {\n    int n = (int)nums.size();\n    if (k <= 0 || k > n) return -1;\n    int left = 0, right = n - 1;\n    while (left <= right) {\n        int p = partitionDesc(nums, left, right);\n        if (p == k - 1) return nums[p];\n        if (p > k - 1) right = p - 1;\n        else left = p + 1;\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint partitionDesc(vector<int>& nums, int left, int right) {\n    int pivotIdx = left + (right - left) / 2;\n    int pivot = nums[pivotIdx];\n    swap(nums[left], nums[pivotIdx]);\n    int ind = left + 1;\n    for (int i = left + 1; i <= right; i++) {\n        if (nums[i] > pivot) swap(nums[i], nums[ind++]);\n    }\n    swap(nums[left], nums[ind - 1]);\n    return ind - 1;\n}\n\nint kthLargestQuickSelect(vector<int> nums, int k) {\n    int n = (int)nums.size();\n    if (k <= 0 || k > n) return -1;\n    int left = 0, right = n - 1;\n    while (left <= right) {\n        int p = partitionDesc(nums, left, right);\n        if (p == k - 1) return nums[p];\n        if (p > k - 1) right = p - 1;\n        else left = p + 1;\n    }\n    return -1;\n}\n\nint main() {\n    cout << kthLargestQuickSelect({3, 2, 1, 5, 6, 4}, 2) << \"\\n\";\n    cout << kthLargestQuickSelect({-5, 4, 1, 2, -3}, 5) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5\n-5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N) average, O(N^2) worst",
+      "spaceComplexity": "O(1) iterative",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) average, O(N^2) worst"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) iterative"
+        }
+      ],
+      "complexityExplanation": "In-place average linear time.",
+      "advantages": [
+        "Halving search range gives geometric sum `N + N/2 + N/4 + ... = 2N = O(N)` expected time."
+      ],
+      "limitations": [
+        "Degrades to `O(N^2)` on all-equal arrays unless 3-way Dutch Flag partition or `std::nth_element` is used."
+      ],
+      "dryRuns": [
+        {
+          "id": "p242-a2-d1",
+          "title": "[3,2,1,5,6,4], k=2 (target idx 1)",
+          "headers": [
+            "[L..R]",
+            "pivot",
+            "Placed idx p",
+            "Next"
+          ],
+          "rows": [
+            [
+              "[0..5]",
+              "1",
+              "5",
+              "5 > 1 -> left [0..4]"
+            ],
+            [
+              "[0..4]",
+              "5",
+              "1",
+              "p == k-1 -> return 5!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[0..5]",
+              "variables": {
+                "[L..R]": "[0..5]",
+                "pivot": "1",
+                "Placed idx p": "5",
+                "Next": "5 > 1 -> left [0..4]"
+              },
+              "dataStructureState": "[L..R]: [0..5] | pivot: 1 | Placed idx p: 5 | Next: 5 > 1 -> left [0..4]",
+              "action": "5",
+              "explanation": "5 > 1 -> left [0..4]",
+              "currentResult": "5 > 1 -> left [0..4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[0..4]",
+              "variables": {
+                "[L..R]": "[0..4]",
+                "pivot": "5",
+                "Placed idx p": "1",
+                "Next": "p == k-1 -> return 5!"
+              },
+              "dataStructureState": "[L..R]: [0..4] | pivot: 5 | Placed idx p: 1 | Next: p == k-1 -> return 5!",
+              "action": "1",
+              "explanation": "p == k-1 -> return 5!",
+              "currentResult": "p == k-1 -> return 5!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5\n-5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Min-Heap of Size `k` (`O(N log K)` Guaranteed)",
+      "time": "O(N log K) guaranteed",
+      "space": "O(K)",
+      "advantage": "Keeps strictly the top `k` largest elements; its minimum (`pq",
+      "limitation": "Log-K factor vs O(N) average QuickSelect"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "QuickSelect Descending Partition (`O(N)` Avg)",
+      "time": "O(N) average, O(N^2) worst",
+      "space": "O(1) iterative",
+      "advantage": "Halving search range gives geometric sum `N + N/2 + N/4 + ",
+      "limitation": "Degrades to `O(N^2)` on all-equal arrays unless 3-way Dutch Flag partition or `std::nth_element` is used"
+    }
+  ],
+  "keyTakeaway": "Min-Heap of size `k` gives guaranteed `O(N log K)` (and handles streams); QuickSelect gives `O(N)` expected in-place.",
+  "patternClues": "K-th largest / smallest element selection.",
+  "edgeCases": [
+    "k == 1 or k == n",
+    "All duplicate elements (QuickSelect 3-way vs 2-way)"
+  ],
+  "commonMistakes": [
+    "Using a *Max*-Heap for `k`-th *largest* (`O(N log N)` space/time or popping K times after `O(N)` heapify) instead of keeping a size-`k` **Min-Heap**!"
+  ],
+  "interviewTips": [
+    "Know BOTH `O(N log K)` Min-Heap (stream-safe, worst-case safe) and `std::nth_element` (`Introselect`, worst-case `O(N log N)`, avg `O(N)`!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Fixed-Size Min-Heap (`O(N log K)`), QuickSelect (`O(N)` avg)",
+    "oneLineStatement": "Find the `k`-th largest element in an unsorted integer array `nums` (by sorted order, not strictly distinct).",
+    "keyObservation": "Min-Heap of size `k` gives guaranteed `O(N log K)` (and handles streams); QuickSelect gives `O(N)` expected in-place.",
+    "bestApproach": "QuickSelect Descending Partition (`O(N)` Avg)",
+    "shortAlgorithm": "Guard `1 <= k <= n`. -> Partition so `> pivot` is left of `p`. -> If `p == k - 1` return `nums[p]`, else narrow `left`/`right`.",
+    "importantCode": "int partitionDesc(vector<int>& nums, int left, int right) {\n    int pivotIdx = left + (right - left) / 2;\n    int pivot = nums[pivotIdx];\n    swap(nums[left], nums[pivotIdx]);\n    int ind = left + 1;\n    for (int i = left + 1; i <= right; i++) {\n        if (nums[i] > pivot) swap(nums[i], nums[ind++]);\n    }\n    swap(nums[left], nums[ind - 1]);\n    return ind - 1;\n}\n\nint kthLargestQuickSelect(vector<int> nums, int k) {\n    int n = (int)nums.size();\n    if (k <= 0 || k > n) return -1;\n    int left = 0, right = n - 1;\n    while (left <= right) {\n        int p = partitionDesc(nums, left, right);\n        if (p == k - 1) return nums[p];\n        if (p > k - 1) right = p - 1;\n        else left = p + 1;\n    }\n    return -1;\n}",
+    "timeComplexity": "O(N) average, O(N^2) worst",
+    "spaceComplexity": "O(1) iterative",
+    "edgeCases": [
+      "k == 1 or k == n",
+      "All duplicate elements (QuickSelect 3-way vs 2-way)"
+    ],
+    "commonMistake": "Using a *Max*-Heap for `k`-th *largest* (`O(N log N)` space/time or popping K times after `O(N)` heapify) instead of keeping a size-`k` **Min-Heap**!",
+    "oneLineTakeaway": "Size-k Min-Heap (`O(N log K)`) or QuickSelect (`O(N)` avg, `nth_element` in STL)."
+  },
+  "relatedProblems": [
+    250
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `k <= 0 || k > n` bounds guard and used `(int)` cast cleanly."
+  ]
+}

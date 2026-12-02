@@ -1,0 +1,715 @@
+{
+  "id": 39,
+  "sourceNo": "12",
+  "slug": "find-the-number-that-appears-once-and-the-other-numbers-twice",
+  "title": "Find the Number That Appears Once, and the Other Numbers Twice",
+  "originalTitle": "12. Find the number that appears once, and the other numbers twice",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "XOR cancels pairs"
+  ],
+  "sourcePageStart": 71,
+  "sourcePageEnd": 75,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 71–75; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Every element of the array appears exactly twice except one, which appears once. Find that single element.",
+  "whatToCalculate": "the value that appears once",
+  "inputFormat": "array where every value appears twice except one",
+  "outputFormat": "the value that appears once",
+  "constraints": [
+    "The guarantee \"all others appear exactly twice\" is what makes the XOR trick work.",
+    "The source's hash-array approach indexes by value, so it needs **non-negative** values (negative indexes are out of bounds) and memory proportional to the largest value.",
+    "The source calls its third approach `unordered_map` but the code uses `map` (ordered, O(log M) per operation)."
+  ],
+  "observations": [
+    "XOR the whole array: equal pairs cancel, the unique value remains."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[4, 1, 2, 1, 2]` -> **4**.",
+      "explanation": "`[4, 1, 2, 1, 2]` -> **4**."
+    }
+  ],
+  "intuition": [
+    "Brute force counts every element with a nested loop: O(N^2).",
+    "Hashing records a count per value (array, `map` or `unordered_map`) and returns the value with count 1: O(N) time but O(N) space.",
+    "XOR: `a ^ a = 0` and `a ^ 0 = a`, and XOR is commutative and associative. XOR-ing the whole array cancels every pair, so only the single value survives: O(N) time, O(1) space, works for negatives."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Count every element with a nested loop",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each element count its occurrences by scanning the array; return the first with count 1.",
+      "correctnessExplanation": "For each element count its occurrences by scanning the array; return the first with count 1.",
+      "algorithmSteps": [
+        "For each `i`: `cnt` = number of `j` with `a[j] == a[i]`.",
+        "If `cnt == 1`, return `a[i]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleBrute(const vector<int>& a) {\n    int n = (int)a.size();\n    for (int i = 0; i < n; i++) {\n        int cnt = 0;\n        for (int j = 0; j < n; j++)\n            if (a[j] == a[i]) cnt++;  // count a[i] by linear search\n        if (cnt == 1) return a[i];\n    }\n    return -1;  // not reached for valid input\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleBrute(const vector<int>& a) {\n    int n = (int)a.size();\n    for (int i = 0; i < n; i++) {\n        int cnt = 0;\n        for (int j = 0; j < n; j++)\n            if (a[j] == a[i]) cnt++;  // count a[i] by linear search\n        if (cnt == 1) return a[i];\n    }\n    return -1;  // not reached for valid input\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 1, 2, 1, 2}, {7}, {2, 2, 1}, {0, 3, 0}, {1, 1, 2, 3, 3}, {-3, 5, -3}, {-1, -1, -2}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << singleBrute(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 1, 2, 1, 2] -> 4\n[7] -> 7\n[2, 2, 1] -> 1\n[0, 3, 0] -> 3\n[1, 1, 2, 3, 3] -> 2\n[-3, 5, -3] -> 5\n[-1, -1, -2] -> -2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each of the N elements triggers a full scan of N elements in the worst case.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p39-a1-dry1",
+          "title": "a = [4, 1, 2, 1, 2]",
+          "headers": [
+            "i",
+            "a[i]",
+            "count of a[i]",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "1",
+              "count == 1: return 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "4",
+                "count of a[i]": "1",
+                "Decision": "count == 1: return 4"
+              },
+              "dataStructureState": "i: 0 | a[i]: 4 | count of a[i]: 1 | Decision: count == 1: return 4",
+              "action": "1",
+              "explanation": "count == 1: return 4",
+              "currentResult": "count == 1: return 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-39-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 1, 2, 1, 2] -> 4\n[7] -> 7\n[2, 2, 1] -> 1\n[0, 3, 0] -> 3\n[1, 1, 2, 3, 3] -> 2\n[-3, 5, -3] -> 5\n[-1, -1, -2] -> -2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Hash array indexed by value",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Allocate a count array of size `max + 1`, count every value, then return the element whose count is 1.",
+      "correctnessExplanation": "Allocate a count array of size `max + 1`, count every value, then return the element whose count is 1.",
+      "algorithmSteps": [
+        "Find `maxi` = largest element.",
+        "Create `hash[0..maxi]` and count each value.",
+        "Return the first element with `hash[x] == 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// requires a non-empty array of NON-NEGATIVE values\nint singleHashArray(const vector<int>& a) {\n    int maxi = *max_element(a.begin(), a.end());\n    vector<int> hash(maxi + 1, 0);  // memory proportional to the largest value\n    for (int x : a) hash[x]++;\n    for (int x : a)\n        if (hash[x] == 1) return x;\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// requires a non-empty array of NON-NEGATIVE values\nint singleHashArray(const vector<int>& a) {\n    int maxi = *max_element(a.begin(), a.end());\n    vector<int> hash(maxi + 1, 0);  // memory proportional to the largest value\n    for (int x : a) hash[x]++;\n    for (int x : a)\n        if (hash[x] == 1) return x;\n    return -1;\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 1, 2, 1, 2}, {7}, {2, 2, 1}, {0, 3, 0}, {1, 1, 2, 3, 3}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << singleHashArray(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 1, 2, 1, 2] -> 4\n[7] -> 7\n[2, 2, 1] -> 1\n[0, 3, 0] -> 3\n[1, 1, 2, 3, 3] -> 2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + max)",
+      "spaceComplexity": "O(max)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + max)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(max)"
+        }
+      ],
+      "complexityExplanation": "Finding the maximum, counting and scanning are three passes of N steps; the `hash` vector has max + 1 entries (allocating and zero-filling it costs O(max)).",
+      "advantages": [],
+      "limitations": [
+        "Breaks for negative values and for huge values (a single element 10^9 would need a gigabyte of memory)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p39-a2-dry1",
+          "title": "a = [4, 1, 2, 1, 2]",
+          "headers": [
+            "Step",
+            "hash (non-zero entries, value:count)"
+          ],
+          "rows": [
+            [
+              "count 4",
+              "4:1"
+            ],
+            [
+              "count 1",
+              "1:1 4:1"
+            ],
+            [
+              "count 2",
+              "1:1 2:1 4:1"
+            ],
+            [
+              "count 1",
+              "1:2 2:1 4:1"
+            ],
+            [
+              "count 2",
+              "1:2 2:2 4:1"
+            ],
+            [
+              "scan 4",
+              "hash[4] == 1: return 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "count 4",
+              "variables": {
+                "Step": "count 4",
+                "hash (non-zero entries, value:count)": "4:1"
+              },
+              "dataStructureState": "Step: count 4 | hash (non-zero entries, value:count): 4:1",
+              "action": "count 4",
+              "explanation": "4:1",
+              "currentResult": "4:1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "count 1",
+              "variables": {
+                "Step": "count 1",
+                "hash (non-zero entries, value:count)": "1:1 4:1"
+              },
+              "dataStructureState": "Step: count 1 | hash (non-zero entries, value:count): 1:1 4:1",
+              "action": "count 1",
+              "explanation": "1:1 4:1",
+              "currentResult": "1:1 4:1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "count 2",
+              "variables": {
+                "Step": "count 2",
+                "hash (non-zero entries, value:count)": "1:1 2:1 4:1"
+              },
+              "dataStructureState": "Step: count 2 | hash (non-zero entries, value:count): 1:1 2:1 4:1",
+              "action": "count 2",
+              "explanation": "1:1 2:1 4:1",
+              "currentResult": "1:1 2:1 4:1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "count 1",
+              "variables": {
+                "Step": "count 1",
+                "hash (non-zero entries, value:count)": "1:2 2:1 4:1"
+              },
+              "dataStructureState": "Step: count 1 | hash (non-zero entries, value:count): 1:2 2:1 4:1",
+              "action": "count 1",
+              "explanation": "1:2 2:1 4:1",
+              "currentResult": "1:2 2:1 4:1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "count 2",
+              "variables": {
+                "Step": "count 2",
+                "hash (non-zero entries, value:count)": "1:2 2:2 4:1"
+              },
+              "dataStructureState": "Step: count 2 | hash (non-zero entries, value:count): 1:2 2:2 4:1",
+              "action": "count 2",
+              "explanation": "1:2 2:2 4:1",
+              "currentResult": "1:2 2:2 4:1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "scan 4",
+              "variables": {
+                "Step": "scan 4",
+                "hash (non-zero entries, value:count)": "hash[4] == 1: return 4"
+              },
+              "dataStructureState": "Step: scan 4 | hash (non-zero entries, value:count): hash[4] == 1: return 4",
+              "action": "scan 4",
+              "explanation": "hash[4] == 1: return 4",
+              "currentResult": "hash[4] == 1: return 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-39-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 1, 2, 1, 2] -> 4\n[7] -> 7\n[2, 2, 1] -> 1\n[0, 3, 0] -> 3\n[1, 1, 2, 3, 3] -> 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested",
+      "note": "Tested: with the input `[-3, 5, -3]` the source version writes `hash[-3]` (AddressSanitizer: heap-buffer-overflow). This approach is therefore only run on non-negative tests here."
+    },
+    {
+      "id": "a3",
+      "name": "Ordered map of counts",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Count occurrences in a `map<int,int>` and return the key whose count is 1. (The source calls this the unordered_map approach but the code uses `map`; an `unordered_map` gives O(N) on average.)",
+      "correctnessExplanation": "Count occurrences in a `map<int,int>` and return the key whose count is 1. (The source calls this the unordered_map approach but the code uses `map`; an `unordered_map` gives O(N) on average.)",
+      "algorithmSteps": [
+        "Create `map<int,int> counts`.",
+        "For each element: `counts[x]++`.",
+        "Return the key with count 1."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleMap(const vector<int>& a) {\n    map<int, int> counts;\n    for (int x : a) counts[x]++;  // O(log M) per insertion, M = number of distinct values\n    for (const auto& entry : counts)\n        if (entry.second == 1) return entry.first;\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleMap(const vector<int>& a) {\n    map<int, int> counts;\n    for (int x : a) counts[x]++;  // O(log M) per insertion, M = number of distinct values\n    for (const auto& entry : counts)\n        if (entry.second == 1) return entry.first;\n    return -1;\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 1, 2, 1, 2}, {7}, {2, 2, 1}, {0, 3, 0}, {1, 1, 2, 3, 3}, {-3, 5, -3}, {-1, -1, -2}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << singleMap(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 1, 2, 1, 2] -> 4\n[7] -> 7\n[2, 2, 1] -> 1\n[0, 3, 0] -> 3\n[1, 1, 2, 3, 3] -> 2\n[-3, 5, -3] -> 5\n[-1, -1, -2] -> -2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N log M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log M) (O(N) average with unordered_map)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M), M = N/2 + 1"
+        }
+      ],
+      "complexityExplanation": "N insertions into an ordered map of at most M = N/2 + 1 keys cost O(log M) each; the final scan is O(M). With `unordered_map` it is O(N) on average.",
+      "advantages": [],
+      "limitations": [
+        "Extra memory and a logarithmic factor compared with XOR."
+      ],
+      "dryRuns": [
+        {
+          "id": "p39-a3-dry1",
+          "title": "a = [4, 1, 2, 1, 2]",
+          "headers": [
+            "Step",
+            "map after"
+          ],
+          "rows": [
+            [
+              "insert 4",
+              "{4:1}"
+            ],
+            [
+              "insert 1",
+              "{1:1, 4:1}"
+            ],
+            [
+              "insert 2",
+              "{1:1, 2:1, 4:1}"
+            ],
+            [
+              "insert 1",
+              "{1:2, 2:1, 4:1}"
+            ],
+            [
+              "insert 2",
+              "{1:2, 2:2, 4:1}"
+            ],
+            [
+              "scan",
+              "1 has count 2, skip"
+            ],
+            [
+              "scan",
+              "2 has count 2, skip"
+            ],
+            [
+              "scan",
+              "4 has count 1: return 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "insert 4",
+              "variables": {
+                "Step": "insert 4",
+                "map after": "{4:1}"
+              },
+              "dataStructureState": "Step: insert 4 | map after: {4:1}",
+              "action": "insert 4",
+              "explanation": "{4:1}",
+              "currentResult": "{4:1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "insert 1",
+              "variables": {
+                "Step": "insert 1",
+                "map after": "{1:1, 4:1}"
+              },
+              "dataStructureState": "Step: insert 1 | map after: {1:1, 4:1}",
+              "action": "insert 1",
+              "explanation": "{1:1, 4:1}",
+              "currentResult": "{1:1, 4:1}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "insert 2",
+              "variables": {
+                "Step": "insert 2",
+                "map after": "{1:1, 2:1, 4:1}"
+              },
+              "dataStructureState": "Step: insert 2 | map after: {1:1, 2:1, 4:1}",
+              "action": "insert 2",
+              "explanation": "{1:1, 2:1, 4:1}",
+              "currentResult": "{1:1, 2:1, 4:1}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "insert 1",
+              "variables": {
+                "Step": "insert 1",
+                "map after": "{1:2, 2:1, 4:1}"
+              },
+              "dataStructureState": "Step: insert 1 | map after: {1:2, 2:1, 4:1}",
+              "action": "insert 1",
+              "explanation": "{1:2, 2:1, 4:1}",
+              "currentResult": "{1:2, 2:1, 4:1}"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "insert 2",
+              "variables": {
+                "Step": "insert 2",
+                "map after": "{1:2, 2:2, 4:1}"
+              },
+              "dataStructureState": "Step: insert 2 | map after: {1:2, 2:2, 4:1}",
+              "action": "insert 2",
+              "explanation": "{1:2, 2:2, 4:1}",
+              "currentResult": "{1:2, 2:2, 4:1}"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "scan",
+              "variables": {
+                "Step": "scan",
+                "map after": "1 has count 2, skip"
+              },
+              "dataStructureState": "Step: scan | map after: 1 has count 2, skip",
+              "action": "scan",
+              "explanation": "1 has count 2, skip",
+              "currentResult": "1 has count 2, skip"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "scan",
+              "variables": {
+                "Step": "scan",
+                "map after": "2 has count 2, skip"
+              },
+              "dataStructureState": "Step: scan | map after: 2 has count 2, skip",
+              "action": "scan",
+              "explanation": "2 has count 2, skip",
+              "currentResult": "2 has count 2, skip"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "scan",
+              "variables": {
+                "Step": "scan",
+                "map after": "4 has count 1: return 4"
+              },
+              "dataStructureState": "Step: scan | map after: 4 has count 1: return 4",
+              "action": "scan",
+              "explanation": "4 has count 1: return 4",
+              "currentResult": "4 has count 1: return 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-39-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 1, 2, 1, 2] -> 4\n[7] -> 7\n[2, 2, 1] -> 1\n[0, 3, 0] -> 3\n[1, 1, 2, 3, 3] -> 2\n[-3, 5, -3] -> 5\n[-1, -1, -2] -> -2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a4",
+      "name": "XOR of all elements",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "XOR every element; equal pairs cancel to 0, leaving the single value.",
+      "correctnessExplanation": "XOR is commutative and associative, so the elements can be regrouped as pairs of equal values (each XORing to 0) plus the single value; 0 ^ v = v.",
+      "algorithmSteps": [
+        "Set `xorr = 0`.",
+        "For each element `x`: `xorr ^= x`.",
+        "Return `xorr`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleXor(const vector<int>& a) {\n    int xorr = 0;\n    for (int x : a) xorr ^= x;  // a ^ a = 0, a ^ 0 = a: pairs vanish\n    return xorr;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleXor(const vector<int>& a) {\n    int xorr = 0;\n    for (int x : a) xorr ^= x;  // a ^ a = 0, a ^ 0 = a: pairs vanish\n    return xorr;\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 1, 2, 1, 2}, {7}, {2, 2, 1}, {0, 3, 0}, {1, 1, 2, 3, 3}, {-3, 5, -3}, {-1, -1, -2}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << singleXor(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 1, 2, 1, 2] -> 4\n[7] -> 7\n[2, 2, 1] -> 1\n[0, 3, 0] -> 3\n[1, 1, 2, 3, 3] -> 2\n[-3, 5, -3] -> 5\n[-1, -1, -2] -> -2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass, one integer variable. XOR cannot overflow.",
+      "advantages": [
+        "XOR is commutative and associative, so the elements can be regrouped as pairs of equal values (each XORing to 0) plus the single value; 0 ^ v = v."
+      ],
+      "limitations": [
+        "Relies on the guarantee that every other value appears exactly twice."
+      ],
+      "dryRuns": [
+        {
+          "id": "p39-a4-dry1",
+          "title": "a = [4, 1, 2, 1, 2]  (3-bit binary)",
+          "headers": [
+            "x",
+            "binary",
+            "xorr before",
+            "xorr after"
+          ],
+          "rows": [
+            [
+              "4",
+              "100",
+              "000",
+              "100 = 4"
+            ],
+            [
+              "1",
+              "001",
+              "100",
+              "101 = 5"
+            ],
+            [
+              "2",
+              "010",
+              "101",
+              "111 = 7"
+            ],
+            [
+              "1",
+              "001",
+              "111",
+              "110 = 6"
+            ],
+            [
+              "2",
+              "010",
+              "110",
+              "100 = 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "x": "4",
+                "binary": "100",
+                "xorr before": "000",
+                "xorr after": "100 = 4"
+              },
+              "dataStructureState": "x: 4 | binary: 100 | xorr before: 000 | xorr after: 100 = 4",
+              "action": "000",
+              "explanation": "100 = 4",
+              "currentResult": "100 = 4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "x": "1",
+                "binary": "001",
+                "xorr before": "100",
+                "xorr after": "101 = 5"
+              },
+              "dataStructureState": "x: 1 | binary: 001 | xorr before: 100 | xorr after: 101 = 5",
+              "action": "100",
+              "explanation": "101 = 5",
+              "currentResult": "101 = 5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "x": "2",
+                "binary": "010",
+                "xorr before": "101",
+                "xorr after": "111 = 7"
+              },
+              "dataStructureState": "x: 2 | binary: 010 | xorr before: 101 | xorr after: 111 = 7",
+              "action": "101",
+              "explanation": "111 = 7",
+              "currentResult": "111 = 7"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "x": "1",
+                "binary": "001",
+                "xorr before": "111",
+                "xorr after": "110 = 6"
+              },
+              "dataStructureState": "x: 1 | binary: 001 | xorr before: 111 | xorr after: 110 = 6",
+              "action": "111",
+              "explanation": "110 = 6",
+              "currentResult": "110 = 6"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "2",
+              "variables": {
+                "x": "2",
+                "binary": "010",
+                "xorr before": "110",
+                "xorr after": "100 = 4"
+              },
+              "dataStructureState": "x: 2 | binary: 010 | xorr before: 110 | xorr after: 100 = 4",
+              "action": "110",
+              "explanation": "100 = 4",
+              "currentResult": "100 = 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-39-4-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 1, 2, 1, 2] -> 4\n[7] -> 7\n[2, 2, 1] -> 1\n[0, 3, 0] -> 3\n[1, 1, 2, 3, 3] -> 2\n[-3, 5, -3] -> 5\n[-1, -1, -2] -> -2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Count every element with a nested loop",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "For each element count its occurrences by scanning the array; return the first with count 1",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Better",
+      "technique": "Hash array indexed by value",
+      "time": "O(N + max)",
+      "space": "O(max)",
+      "advantage": "Allocate a count array of size `max + 1`, count every value, then return the element whose count is 1",
+      "limitation": "Breaks for negative values and for huge values (a single element 10^9 would need a gigabyte of memory)"
+    },
+    {
+      "approach": "Better",
+      "technique": "Ordered map of counts",
+      "time": "O(N log M)",
+      "space": "O(M)",
+      "advantage": "Count occurrences in a `map<int,int>` and return the key whose count is 1",
+      "limitation": "Extra memory and a logarithmic factor compared with XOR"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "XOR of all elements",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "XOR is commutative and associative, so the elements can be regrouped as pairs of equal values (each XORing to 0) plus the single value; 0 ^ v = v",
+      "limitation": "Relies on the guarantee that every other value appears exactly twice"
+    }
+  ],
+  "keyTakeaway": "XOR the whole array: equal pairs cancel, the unique value remains.",
+  "patternClues": "\"Every element appears twice except one\", \"find the odd one\", parity / cancellation tricks.",
+  "edgeCases": [
+    "single element",
+    "negative values",
+    "the single value is 0",
+    "very large values"
+  ],
+  "commonMistakes": [
+    "Using a value-indexed array with negative or huge numbers.",
+    "Applying XOR when other values appear 3 times (needs bit counting) or in unknown multiplicities.",
+    "Assuming `unordered_map` when the code uses `map` (complexity differs)."
+  ],
+  "interviewTips": [
+    "Offer brute -> hashing -> XOR, and say why XOR needs the \"exactly twice\" guarantee."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "XOR cancels pairs",
+    "oneLineStatement": "Every element of the array appears exactly twice except one, which appears once. Find that single element.",
+    "keyObservation": "XOR the whole array: equal pairs cancel, the unique value remains.",
+    "bestApproach": "XOR of all elements",
+    "shortAlgorithm": "Set `xorr = 0`. -> For each element `x`: `xorr ^= x`. -> Return `xorr`.",
+    "importantCode": "int singleXor(const vector<int>& a) {\n    int xorr = 0;\n    for (int x : a) xorr ^= x;\n    return xorr;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "single element",
+      "negative values",
+      "the single value is 0",
+      "very large values"
+    ],
+    "commonMistake": "Using a value-indexed array with negative or huge numbers.",
+    "oneLineTakeaway": "xorr ^= x for all x; the pairs cancel."
+  },
+  "relatedProblems": [
+    38
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** source Approach 2 (hash array) with `[-3, 5, -3]` reads/writes `hash[-3]`: AddressSanitizer reports a heap-buffer-overflow. The approach needs non-negative values (documented, and only non-negative tests are run for it here).",
+    "Source Approach 3 is titled \"Using unordered_map\" but the code uses `map<int,int>`, so the complexity is O(N log M), not O(N) average. Both the code and the claim are stated correctly here.",
+    "The source's \"this line will never execute\" comments apply only to valid input."
+  ]
+}

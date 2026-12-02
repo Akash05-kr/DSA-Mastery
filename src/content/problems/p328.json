@@ -1,0 +1,206 @@
+{
+  "id": 328,
+  "sourceNo": "9",
+  "slug": "flood-fill-algorithm-graphs",
+  "title": "Flood Fill Algorithm - Graphs",
+  "originalTitle": "9. Flood Fill Algorithm - Graphs",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Connected Components & Flood Fill",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "4-Directional Grid Component Recolor"
+  ],
+  "sourcePageStart": 1398,
+  "sourcePageEnd": 1401,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1398–1401",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `n x m` pixel color grid, start cell `(sr, sc)`, and `newColor`, flood-fill all 4-directionally connected cells sharing `image[sr][sc]`'s initial color with `newColor`.",
+  "whatToCalculate": "Recolored `image` copy.",
+  "inputFormat": "Matrix `image`, coordinates `(sr, sc)`, and integer `newColor`.",
+  "outputFormat": "Recolored `image` copy.",
+  "constraints": [
+    "Early exit `if (iniColor == newColor) return ans;` avoids wasted DFS (and prevents infinite loops when mutating in-place without checking `ans != newColor`)!"
+  ],
+  "observations": [
+    "ALWAYS guard `if (iniColor == newColor) return ans;` first, paint BEFORE recursing, and check `ans[nr][nc] != newColor`!"
+  ],
+  "examples": [
+    {
+      "input": "Matrix `image`, coordinates `(sr, sc)`, and integer `newColor`.",
+      "output": "`[[1,1,1],[1,1,0],[1,0,1]]` from `(1,1)` with `newColor=2` -> `[[2,2,2],[2,2,0],[2,0,1]]` (`(2,2)` untouched!).",
+      "explanation": "`[[1,1,1],[1,1,0],[1,0,1]]` from `(1,1)` with `newColor=2` -> `[[2,2,2],[2,2,0],[2,0,1]]` (`(2,2)` untouched!)."
+    }
+  ],
+  "intuition": [
+    "Start at `(sr, sc)` saving `iniColor = image[sr][sc]`. Paint `ans[row][col] = newColor` before recursing so `ans[nrow][ncol] != newColor` doubles as our `visited` check!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive 4-Way Grid DFS (`O(N * M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Guard `iniColor == newColor`, copy `image` to `ans`, paint `ans[r][c] = newColor`, and recurse into 4-neighbors matching `iniColor` & uncolored.",
+      "correctnessExplanation": "Setting color on entry prevents revisiting and isolates the exact connected region.",
+      "algorithmSteps": [
+        "Record `iniColor = image[sr][sc]`; return immediately if equal to `newColor`.",
+        "Copy `ans = image`; DFS from `(sr, sc)` setting `newColor` and checking `image[nr][nc] == iniColor && ans[nr][nc] != newColor`."
+      ],
+      "cppCode": "void dfs(int row, int col, vector<vector<int>>& ans, const vector<vector<int>>& image,\n         int newColor, const int delRow[], const int delCol[], int iniColor) {\n    ans[row][col] = newColor;\n    int n = (int)image.size(), m = (int)image[0].size();\n    for (int i = 0; i < 4; i++) {\n        int nrow = row + delRow[i], ncol = col + delCol[i];\n        if (nrow >= 0 && nrow < n && ncol >= 0 && ncol < m &&\n            image[nrow][ncol] == iniColor && ans[nrow][ncol] != newColor) {\n            dfs(nrow, ncol, ans, image, newColor, delRow, delCol, iniColor);\n        }\n    }\n}\n\nvector<vector<int>> floodFill(const vector<vector<int>>& image, int sr, int sc, int newColor) {\n    int iniColor = image[sr][sc];\n    vector<vector<int>> ans = image;\n    if (iniColor == newColor) return ans;\n    int delRow[4] = {-1, 0, 1, 0}, delCol[4] = {0, 1, 0, -1};\n    dfs(sr, sc, ans, image, newColor, delRow, delCol, iniColor);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfs(int row, int col, vector<vector<int>>& ans, const vector<vector<int>>& image,\n         int newColor, const int delRow[], const int delCol[], int iniColor) {\n    ans[row][col] = newColor;\n    int n = (int)image.size(), m = (int)image[0].size();\n    for (int i = 0; i < 4; i++) {\n        int nrow = row + delRow[i], ncol = col + delCol[i];\n        if (nrow >= 0 && nrow < n && ncol >= 0 && ncol < m &&\n            image[nrow][ncol] == iniColor && ans[nrow][ncol] != newColor) {\n            dfs(nrow, ncol, ans, image, newColor, delRow, delCol, iniColor);\n        }\n    }\n}\n\nvector<vector<int>> floodFill(const vector<vector<int>>& image, int sr, int sc, int newColor) {\n    int iniColor = image[sr][sc];\n    vector<vector<int>> ans = image;\n    if (iniColor == newColor) return ans;\n    int delRow[4] = {-1, 0, 1, 0}, delCol[4] = {0, 1, 0, -1};\n    dfs(sr, sc, ans, image, newColor, delRow, delCol, iniColor);\n    return ans;\n}\n\nint main() {\n    auto res = floodFill({{1,1,1},{1,1,0},{1,0,1}}, 1, 1, 2);\n    for (const auto& row : res) {\n        for (size_t j = 0; j < row.size(); j++) cout << (j ? \" \" : \"\") << row[j];\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "2 2 2\n2 2 0\n2 0 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Each pixel painted at most once; recursion stack depth up to `N * M`.",
+      "advantages": [
+        "Setting color on entry prevents revisiting and isolates the exact connected region."
+      ],
+      "limitations": [
+        "For huge 1000x1000 grids, iterative BFS queue avoids call stack overflow cleanly."
+      ],
+      "dryRuns": [
+        {
+          "id": "p328-d1",
+          "title": "(1,1), iniColor=1, newColor=2",
+          "headers": [
+            "Cell (r,c)",
+            "Valid 1 Neighbors",
+            "Painted?"
+          ],
+          "rows": [
+            [
+              "(1,1)",
+              "(0,1), (1,0)",
+              "2"
+            ],
+            [
+              "(0,1)->(0,0),(0,2)",
+              "connected 1s",
+              "2"
+            ],
+            [
+              "(1,0)->(2,0)",
+              "corner (2,2) blocked by 0s",
+              "Final bottom row: 2 0 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1,1)",
+              "variables": {
+                "Cell (r,c)": "(1,1)",
+                "Valid 1 Neighbors": "(0,1), (1,0)",
+                "Painted?": "2"
+              },
+              "dataStructureState": "Cell (r,c): (1,1) | Valid 1 Neighbors: (0,1), (1,0) | Painted?: 2",
+              "action": "(0,1), (1,0)",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(0,1)->(0,0),(0,2)",
+              "variables": {
+                "Cell (r,c)": "(0,1)->(0,0),(0,2)",
+                "Valid 1 Neighbors": "connected 1s",
+                "Painted?": "2"
+              },
+              "dataStructureState": "Cell (r,c): (0,1)->(0,0),(0,2) | Valid 1 Neighbors: connected 1s | Painted?: 2",
+              "action": "connected 1s",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(1,0)->(2,0)",
+              "variables": {
+                "Cell (r,c)": "(1,0)->(2,0)",
+                "Valid 1 Neighbors": "corner (2,2) blocked by 0s",
+                "Painted?": "Final bottom row: 2 0 1"
+              },
+              "dataStructureState": "Cell (r,c): (1,0)->(2,0) | Valid 1 Neighbors: corner (2,2) blocked by 0s | Painted?: Final bottom row: 2 0 1",
+              "action": "corner (2,2) blocked by 0s",
+              "explanation": "Final bottom row: 2 0 1",
+              "currentResult": "Final bottom row: 2 0 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 2 2\n2 2 0\n2 0 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Recursive 4-Way Grid DFS (`O(N * M)`)",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Setting color on entry prevents revisiting and isolates the exact connected region",
+      "limitation": "For huge 1000x1000 grids, iterative BFS queue avoids call stack overflow cleanly"
+    }
+  ],
+  "keyTakeaway": "ALWAYS guard `if (iniColor == newColor) return ans;` first, paint BEFORE recursing, and check `ans[nr][nc] != newColor`!",
+  "patternClues": "Flood fill / paint bucket connected region recolor.",
+  "edgeCases": [
+    "`newColor == iniColor` -> return immediately",
+    "Disconnected same-color corner `(2,2)` remains `1`"
+  ],
+  "commonMistakes": [
+    "Omitting `iniColor == newColor` check while omitting `ans != newColor` -> infinite recursion Stack Overflow!"
+  ],
+  "interviewTips": [
+    "Mention why copying `image` avoids mutating caller state vs in-place optimization."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "4-Directional Grid Component Recolor",
+    "oneLineStatement": "Given an `n x m` pixel color grid, start cell `(sr, sc)`, and `newColor`, flood-fill all 4-directionally connected cells sharing `image[sr][sc]`'s initial color with `newColor`.",
+    "keyObservation": "ALWAYS guard `if (iniColor == newColor) return ans;` first, paint BEFORE recursing, and check `ans[nr][nc] != newColor`!",
+    "bestApproach": "Recursive 4-Way Grid DFS (`O(N * M)`)",
+    "shortAlgorithm": "Record `iniColor = image[sr][sc]`; return immediately if equal to `newColor`. -> Copy `ans = image`; DFS from `(sr, sc)` setting `newColor` and checking `image[nr][nc] == iniColor && ans[nr][nc] != newColor`.",
+    "importantCode": "void dfs(int row, int col, vector<vector<int>>& ans, const vector<vector<int>>& image,\n         int newColor, const int delRow[], const int delCol[], int iniColor) {\n    ans[row][col] = newColor;\n    int n = (int)image.size(), m = (int)image[0].size();\n    for (int i = 0; i < 4; i++) {\n        int nrow = row + delRow[i], ncol = col + delCol[i];\n        if (nrow >= 0 && nrow < n && ncol >= 0 && ncol < m &&\n            image[nrow][ncol] == iniColor && ans[nrow][ncol] != newColor) {\n            dfs(nrow, ncol, ans, image, newColor, delRow, delCol, iniColor);\n        }\n    }\n}\n\nvector<vector<int>> floodFill(const vector<vector<int>>& image, int sr, int sc, int newColor) {\n    int iniColor = image[sr][sc];\n    vector<vector<int>> ans = image;\n    if (iniColor == newColor) return ans;\n    int delRow[4] = {-1, 0, 1, 0}, delCol[4] = {0, 1, 0, -1};\n    dfs(sr, sc, ans, image, newColor, delRow, delCol, iniColor);\n    return ans;\n}",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "`newColor == iniColor` -> return immediately",
+      "Disconnected same-color corner `(2,2)` remains `1`"
+    ],
+    "commonMistake": "Omitting `iniColor == newColor` check while omitting `ans != newColor` -> infinite recursion Stack Overflow!",
+    "oneLineTakeaway": "Guard `iniColor==newColor`, paint `ans[r][c]=newColor`, 4-way DFS on matching uncolored neighbors in `O(NM)`."
+  },
+  "relatedProblems": [
+    327,
+    332
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `if (iniColor == newColor) return ans;` short-circuit and removed trailing spaces."
+  ]
+}

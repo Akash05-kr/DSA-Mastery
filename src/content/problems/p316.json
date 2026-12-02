@@ -1,0 +1,292 @@
+{
+  "id": 316,
+  "sourceNo": "13",
+  "slug": "merge-2-bsts",
+  "title": "Merge 2 BSTs",
+  "originalTitle": "13. Merge 2 BSTs",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Construction & Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Dual Inorder Sorted Two-Pointer Merge"
+  ],
+  "sourcePageStart": 1336,
+  "sourcePageEnd": 1340,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1336–1340",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two Binary Search Trees `root1` and `root2`, return all elements from both BSTs combined in ascending sorted order (retaining duplicates).",
+  "whatToCalculate": "Sorted merged integer vector.",
+  "inputFormat": "Two BST roots `root1` and `root2`.",
+  "outputFormat": "Sorted merged integer vector.",
+  "constraints": [
+    "Inorder traversal yields already-sorted lists `arr1`, `arr2` — merging two sorted arrays runs in linear `O(N + M)` time without sorting!"
+  ],
+  "observations": [
+    "Inorder(BST1) + Inorder(BST2) -> linear two-pointer merge in `O(N + M)` (and rebuild balanced BST via `mid` if returning a tree!)."
+  ],
+  "examples": [
+    {
+      "input": "Two BST roots `root1` and `root2`.",
+      "output": "BST1 `[1, 3, 5]`, BST2 `[2, 4, 6]` -> `1 2 3 4 5 6`.",
+      "explanation": "BST1 `[1, 3, 5]`, BST2 `[2, 4, 6]` -> `1 2 3 4 5 6`."
+    }
+  ],
+  "intuition": [
+    "Brute collects both trees and sorts in `O((N+M) log(N+M))`.",
+    "Because each BST's Inorder is ALREADY sorted, extracting `arr1` (`O(N)`) and `arr2` (`O(M)`) and merging with two pointers drops total time to strictly linear `O(N + M)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Collect All + `std::sort` (`O((N+M) log(N+M))`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect both trees into one array and call `std::sort`.",
+      "correctnessExplanation": "Correct on arbitrary trees, ignores BST sortedness.",
+      "algorithmSteps": [
+        "Traverse both trees, `sort` combined list."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid collectAll(const Node* root, vector<int>& arr) {\n    if (!root) return;\n    collectAll(root->left, arr);\n    arr.push_back(root->data);\n    collectAll(root->right, arr);\n}\n\nvector<int> mergeBSTsBrute(const Node* r1, const Node* r2) {\n    vector<int> arr;\n    collectAll(r1, arr);\n    collectAll(r2, arr);\n    sort(arr.begin(), arr.end());\n    return arr;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid collectAll(const Node* root, vector<int>& arr) {\n    if (!root) return;\n    collectAll(root->left, arr);\n    arr.push_back(root->data);\n    collectAll(root->right, arr);\n}\n\nvector<int> mergeBSTsBrute(const Node* r1, const Node* r2) {\n    vector<int> arr;\n    collectAll(r1, arr);\n    collectAll(r2, arr);\n    sort(arr.begin(), arr.end());\n    return arr;\n}\n\nint main() {\n    Node a2(2), a1(1), a4(4); a2.left = &a1; a2.right = &a4;\n    Node b3(3), b0(0), b5(5); b3.left = &b0; b3.right = &b5;\n    auto res = mergeBSTsBrute(&a2, &b3);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 2 3 4 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O((N+M) log(N+M))",
+      "spaceComplexity": "O(N + M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O((N+M) log(N+M))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + M)"
+        }
+      ],
+      "complexityExplanation": "Sorting wastes `log(N+M)` factor.",
+      "advantages": [
+        "Correct on arbitrary trees, ignores BST sortedness."
+      ],
+      "limitations": [
+        "Slower than `O(N + M)` two-pointer merge."
+      ],
+      "dryRuns": [
+        {
+          "id": "p316-a1-d1",
+          "title": "[2,1,4] + [3,0,5]",
+          "headers": [
+            "Combined",
+            "Sorted"
+          ],
+          "rows": [
+            [
+              "[1,2,4,0,3,5]",
+              "0 1 2 3 4 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1,2,4,0,3,5]",
+              "variables": {
+                "Combined": "[1,2,4,0,3,5]",
+                "Sorted": "0 1 2 3 4 5"
+              },
+              "dataStructureState": "Combined: [1,2,4,0,3,5] | Sorted: 0 1 2 3 4 5",
+              "action": "[1,2,4,0,3,5]",
+              "explanation": "0 1 2 3 4 5",
+              "currentResult": "0 1 2 3 4 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 2 3 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two Inorder Traversals + Linear Two-Pointer Merge (`O(N + M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Extract sorted Inorder vectors `a`, `b` and merge linearly with indices `i`, `j`.",
+      "correctnessExplanation": "Merging two pre-sorted lists preserves duplicates and avoids comparison sorting completely.",
+      "algorithmSteps": [
+        "Collect `a = inorder(root1)`, `b = inorder(root2)`.",
+        "Two-pointer `while (i < a.size() && j < b.size())` append smaller element, then drain remainder."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid inorder(const Node* root, vector<int>& arr) {\n    if (!root) return;\n    inorder(root->left, arr);\n    arr.push_back(root->data);\n    inorder(root->right, arr);\n}\n\nvector<int> mergeArrays(const vector<int>& a, const vector<int>& b) {\n    vector<int> res;\n    res.reserve(a.size() + b.size());\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] < b[j]) res.push_back(a[i++]);\n        else res.push_back(b[j++]);\n    }\n    while (i < a.size()) res.push_back(a[i++]);\n    while (j < b.size()) res.push_back(b[j++]);\n    return res;\n}\n\nvector<int> mergeBSTs(const Node* r1, const Node* r2) {\n    vector<int> a, b;\n    inorder(r1, a);\n    inorder(r2, b);\n    return mergeArrays(a, b);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid inorder(const Node* root, vector<int>& arr) {\n    if (!root) return;\n    inorder(root->left, arr);\n    arr.push_back(root->data);\n    inorder(root->right, arr);\n}\n\nvector<int> mergeArrays(const vector<int>& a, const vector<int>& b) {\n    vector<int> res;\n    res.reserve(a.size() + b.size());\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] < b[j]) res.push_back(a[i++]);\n        else res.push_back(b[j++]);\n    }\n    while (i < a.size()) res.push_back(a[i++]);\n    while (j < b.size()) res.push_back(b[j++]);\n    return res;\n}\n\nvector<int> mergeBSTs(const Node* r1, const Node* r2) {\n    vector<int> a, b;\n    inorder(r1, a);\n    inorder(r2, b);\n    return mergeArrays(a, b);\n}\n\nint main() {\n    Node a3(3), a1(1), a5(5); a3.left = &a1; a3.right = &a5;\n    Node b4(4), b2(2), b6(6); b4.left = &b2; b4.right = &b6;\n    auto res = mergeBSTs(&a3, &b4);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 4 5 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(N + M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + M)"
+        }
+      ],
+      "complexityExplanation": "Visits every node once and scans each element once during merge.",
+      "advantages": [
+        "Merging two pre-sorted lists preserves duplicates and avoids comparison sorting completely."
+      ],
+      "limitations": [
+        "If asked to merge in `O(H1 + H2)` auxiliary space (not counting output) or build a balanced BST: iterate with two explicit BST stacks (#317) or build balanced BST from `res[mid]` recursively!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p316-a2-d1",
+          "title": "a=[1,3,5], b=[2,4,6]",
+          "headers": [
+            "i / j",
+            "Compare",
+            "Appended"
+          ],
+          "rows": [
+            [
+              "0 / 0",
+              "1 < 2",
+              "1"
+            ],
+            [
+              "1 / 0",
+              "3 > 2",
+              "2"
+            ],
+            [
+              "1 / 1",
+              "3 < 4",
+              "3 -> 4 -> 5 -> 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 / 0",
+              "variables": {
+                "i / j": "0 / 0",
+                "Compare": "1 < 2",
+                "Appended": "1"
+              },
+              "dataStructureState": "i / j: 0 / 0 | Compare: 1 < 2 | Appended: 1",
+              "action": "1 < 2",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 / 0",
+              "variables": {
+                "i / j": "1 / 0",
+                "Compare": "3 > 2",
+                "Appended": "2"
+              },
+              "dataStructureState": "i / j: 1 / 0 | Compare: 3 > 2 | Appended: 2",
+              "action": "3 > 2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1 / 1",
+              "variables": {
+                "i / j": "1 / 1",
+                "Compare": "3 < 4",
+                "Appended": "3 -> 4 -> 5 -> 6"
+              },
+              "dataStructureState": "i / j: 1 / 1 | Compare: 3 < 4 | Appended: 3 -> 4 -> 5 -> 6",
+              "action": "3 < 4",
+              "explanation": "3 -> 4 -> 5 -> 6",
+              "currentResult": "3 -> 4 -> 5 -> 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 4 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Collect All + `std::sort` (`O((N+M) log(N+M))`)",
+      "time": "O((N+M) log(N+M))",
+      "space": "O(N + M)",
+      "advantage": "Correct on arbitrary trees, ignores BST sortedness",
+      "limitation": "Slower than `O(N + M)` two-pointer merge"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two Inorder Traversals + Linear Two-Pointer Merge (`O(N + M)`)",
+      "time": "O(N + M)",
+      "space": "O(N + M)",
+      "advantage": "Merging two pre-sorted lists preserves duplicates and avoids comparison sorting completely",
+      "limitation": "If asked to merge in `O(H1 + H2)` auxiliary space (not counting output) or build a balanced BST: iterate with two explicit BST stacks (#317) or build balanced BST from `res[mid]` recursively!"
+    }
+  ],
+  "keyTakeaway": "Inorder(BST1) + Inorder(BST2) -> linear two-pointer merge in `O(N + M)` (and rebuild balanced BST via `mid` if returning a tree!).",
+  "patternClues": "Merge elements of two BSTs in sorted order.",
+  "edgeCases": [
+    "One or both trees empty",
+    "Duplicate values across both trees kept via `<` / `else`"
+  ],
+  "commonMistakes": [
+    "Using `set` instead of `vector` — accidentally removes duplicate elements across the two BSTs!"
+  ],
+  "interviewTips": [
+    "Mention the `O(H1 + H2)` explicit-stack iterator extension if interviewer asks to optimize auxiliary space beyond the output list!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Dual Inorder Sorted Two-Pointer Merge",
+    "oneLineStatement": "Given two Binary Search Trees `root1` and `root2`, return all elements from both BSTs combined in ascending sorted order (retaining duplicates).",
+    "keyObservation": "Inorder(BST1) + Inorder(BST2) -> linear two-pointer merge in `O(N + M)` (and rebuild balanced BST via `mid` if returning a tree!).",
+    "bestApproach": "Two Inorder Traversals + Linear Two-Pointer Merge (`O(N + M)`)",
+    "shortAlgorithm": "Collect `a = inorder(root1)`, `b = inorder(root2)`. -> Two-pointer `while (i < a.size() && j < b.size())` append smaller element, then drain remainder.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid inorder(const Node* root, vector<int>& arr) {\n    if (!root) return;\n    inorder(root->left, arr);\n    arr.push_back(root->data);\n    inorder(root->right, arr);\n}\n\nvector<int> mergeArrays(const vector<int>& a, const vector<int>& b) {\n    vector<int> res;\n    res.reserve(a.size() + b.size());\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] < b[j]) res.push_back(a[i++]);\n        else res.push_back(b[j++]);\n    }\n    while (i < a.size()) res.push_back(a[i++]);\n    while (j < b.size()) res.push_back(b[j++]);\n    return res;\n}\n\nvector<int> mergeBSTs(const Node* r1, const Node* r2) {\n    vector<int> a, b;\n    inorder(r1, a);\n    inorder(r2, b);\n    return mergeArrays(a, b);\n}",
+    "timeComplexity": "O(N + M)",
+    "spaceComplexity": "O(N + M)",
+    "edgeCases": [
+      "One or both trees empty",
+      "Duplicate values across both trees kept via `<` / `else`"
+    ],
+    "commonMistake": "Using `set` instead of `vector` — accidentally removes duplicate elements across the two BSTs!",
+    "oneLineTakeaway": "Extract both sorted Inorders and two-pointer merge in linear `O(N + M)`."
+  },
+  "relatedProblems": [
+    317
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

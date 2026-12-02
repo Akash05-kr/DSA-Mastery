@@ -1,0 +1,917 @@
+{
+  "id": 60,
+  "sourceNo": "34",
+  "slug": "count-the-number-of-subarrays-with-given-xor-k",
+  "title": "Count the Number of Subarrays with Given XOR K",
+  "originalTitle": "34. Count the number of subarrays with given xor K",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 4: k-Sum, Prefix Maps, Intervals, Inversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Prefix XOR + frequency map"
+  ],
+  "sourcePageStart": 162,
+  "sourcePageEnd": 167,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 162–167; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the contiguous subarrays whose bitwise XOR equals `K`.",
+  "whatToCalculate": "number of subarrays with XOR K",
+  "inputFormat": "array of integers and K",
+  "outputFormat": "number of subarrays with XOR K",
+  "constraints": [
+    "XOR plays the role that the sum plays in \"count subarrays with sum K\": `xor(i..j) = prefix[j] ^ prefix[i-1]`.",
+    "Because `a ^ a = 0`, the needed earlier prefix is `prefix[j] ^ K` (XOR is its own inverse), the analogue of `prefix - K`.",
+    "The source's list of the four matching subarrays for `[4, 2, 2, 6, 4]`, K = 6 is wrong (it hesitates mid-sentence); the correct four are listed below."
+  ],
+  "observations": [
+    "Prefix XOR + frequency map: count += freq[pref ^ K]; start with freq[0] = 1."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[4, 2, 2, 6, 4]`, K = 6 -> **4**: `[4, 2]`, `[4, 2, 2, 6, 4]`, `[2, 2, 6]`, `[6]`.",
+      "explanation": "`[4, 2, 2, 6, 4]`, K = 6 -> **4**: `[4, 2]`, `[4, 2, 2, 6, 4]`, `[2, 2, 6]`, `[6]`."
+    }
+  ],
+  "intuition": [
+    "Brute force: three loops, recomputing each XOR: O(N^3). A running XOR for fixed `i` gives O(N^2).",
+    "Prefix XOR: let `pref[r] = a[0] ^ ... ^ a[r]`. Then `xor(l..r) = pref[r] ^ pref[l-1]`. We want that to equal K, i.e. `pref[l-1] = pref[r] ^ K`. So, at each `r`, add the number of **earlier** prefixes equal to `pref[r] ^ K` (a frequency map), and start with `freq[0] = 1` for the empty prefix.",
+    "Exactly the same shape as the sum version (#54): swap `-` for `^`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Three loops",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For every `(i, j)` recompute the XOR with a third loop.",
+      "correctnessExplanation": "For every `(i, j)` recompute the XOR with a third loop.",
+      "algorithmSteps": [
+        "For each `(i, j)`: `xorr = a[i] ^ ... ^ a[j]`.",
+        "If `xorr == k`, count it."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countXorThreeLoops(const vector<int>& a, int k) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) {\n            int xorr = 0;\n            for (int t = i; t <= j; t++) xorr ^= a[t];  // recompute the XOR of a[i..j]\n            if (xorr == k) cnt++;\n        }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countXorThreeLoops(const vector<int>& a, int k) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) {\n            int xorr = 0;\n            for (int t = i; t <= j; t++) xorr ^= a[t];  // recompute the XOR of a[i..j]\n            if (xorr == k) cnt++;\n        }\n    return cnt;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{4, 2, 2, 6, 4}, 6}, {{5, 6, 7, 8, 9}, 5}, {{}, 0}, {{0, 0, 0}, 0}, {{1, 2, 3}, 0},\n        {{5}, 5}, {{1, 1, 1, 1}, 0}, {{3, 3, 3}, 3}, {{7, 0, 7}, 7}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << countXorThreeLoops(a, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 2, 2, 6, 4], k = 6 -> 4\n[5, 6, 7, 8, 9], k = 5 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, 2, 3], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 1, 1, 1], k = 0 -> 4\n[3, 3, 3], k = 3 -> 4\n[7, 0, 7], k = 7 -> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "About N^3/6 XOR operations.",
+      "advantages": [],
+      "limitations": [
+        "Cubic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p60-a1-dry1",
+          "title": "a = [4, 2, 2, 6, 4], k = 6",
+          "headers": [
+            "i",
+            "j",
+            "Subarray",
+            "XOR",
+            "Equals K?",
+            "count"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "[4]",
+              "4",
+              "no",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "[4, 2]",
+              "6",
+              "yes",
+              "1"
+            ],
+            [
+              "0",
+              "2",
+              "[4, 2, 2]",
+              "4",
+              "no",
+              "1"
+            ],
+            [
+              "0",
+              "3",
+              "[4, 2, 2, 6]",
+              "2",
+              "no",
+              "1"
+            ],
+            [
+              "0",
+              "4",
+              "[4, 2, 2, 6, 4]",
+              "6",
+              "yes",
+              "2"
+            ],
+            [
+              "1",
+              "1",
+              "[2]",
+              "2",
+              "no",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "[2, 2]",
+              "0",
+              "no",
+              "2"
+            ],
+            [
+              "1",
+              "3",
+              "[2, 2, 6]",
+              "6",
+              "yes",
+              "3"
+            ],
+            [
+              "1",
+              "4",
+              "[2, 2, 6, 4]",
+              "2",
+              "no",
+              "3"
+            ],
+            [
+              "2",
+              "2",
+              "[2]",
+              "2",
+              "no",
+              "3"
+            ],
+            [
+              "2",
+              "3",
+              "[2, 6]",
+              "4",
+              "no",
+              "3"
+            ],
+            [
+              "2",
+              "4",
+              "[2, 6, 4]",
+              "0",
+              "no",
+              "3"
+            ],
+            [
+              "3",
+              "3",
+              "[6]",
+              "6",
+              "yes",
+              "4"
+            ],
+            [
+              "3",
+              "4",
+              "[6, 4]",
+              "2",
+              "no",
+              "4"
+            ],
+            [
+              "4",
+              "4",
+              "[4]",
+              "4",
+              "no",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "0",
+                "Subarray": "[4]",
+                "XOR": "4",
+                "Equals K?": "no",
+                "count": "0"
+              },
+              "dataStructureState": "i: 0 | j: 0 | Subarray: [4] | XOR: 4 | Equals K?: no | count: 0",
+              "action": "no",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "1",
+                "Subarray": "[4, 2]",
+                "XOR": "6",
+                "Equals K?": "yes",
+                "count": "1"
+              },
+              "dataStructureState": "i: 0 | j: 1 | Subarray: [4, 2] | XOR: 6 | Equals K?: yes | count: 1",
+              "action": "yes",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "2",
+                "Subarray": "[4, 2, 2]",
+                "XOR": "4",
+                "Equals K?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "i: 0 | j: 2 | Subarray: [4, 2, 2] | XOR: 4 | Equals K?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "3",
+                "Subarray": "[4, 2, 2, 6]",
+                "XOR": "2",
+                "Equals K?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "i: 0 | j: 3 | Subarray: [4, 2, 2, 6] | XOR: 2 | Equals K?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "4",
+                "Subarray": "[4, 2, 2, 6, 4]",
+                "XOR": "6",
+                "Equals K?": "yes",
+                "count": "2"
+              },
+              "dataStructureState": "i: 0 | j: 4 | Subarray: [4, 2, 2, 6, 4] | XOR: 6 | Equals K?: yes | count: 2",
+              "action": "yes",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "1",
+                "Subarray": "[2]",
+                "XOR": "2",
+                "Equals K?": "no",
+                "count": "2"
+              },
+              "dataStructureState": "i: 1 | j: 1 | Subarray: [2] | XOR: 2 | Equals K?: no | count: 2",
+              "action": "no",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "2",
+                "Subarray": "[2, 2]",
+                "XOR": "0",
+                "Equals K?": "no",
+                "count": "2"
+              },
+              "dataStructureState": "i: 1 | j: 2 | Subarray: [2, 2] | XOR: 0 | Equals K?: no | count: 2",
+              "action": "no",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "3",
+                "Subarray": "[2, 2, 6]",
+                "XOR": "6",
+                "Equals K?": "yes",
+                "count": "3"
+              },
+              "dataStructureState": "i: 1 | j: 3 | Subarray: [2, 2, 6] | XOR: 6 | Equals K?: yes | count: 3",
+              "action": "yes",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "4",
+                "Subarray": "[2, 2, 6, 4]",
+                "XOR": "2",
+                "Equals K?": "no",
+                "count": "3"
+              },
+              "dataStructureState": "i: 1 | j: 4 | Subarray: [2, 2, 6, 4] | XOR: 2 | Equals K?: no | count: 3",
+              "action": "no",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "2",
+                "Subarray": "[2]",
+                "XOR": "2",
+                "Equals K?": "no",
+                "count": "3"
+              },
+              "dataStructureState": "i: 2 | j: 2 | Subarray: [2] | XOR: 2 | Equals K?: no | count: 3",
+              "action": "no",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "3",
+                "Subarray": "[2, 6]",
+                "XOR": "4",
+                "Equals K?": "no",
+                "count": "3"
+              },
+              "dataStructureState": "i: 2 | j: 3 | Subarray: [2, 6] | XOR: 4 | Equals K?: no | count: 3",
+              "action": "no",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "4",
+                "Subarray": "[2, 6, 4]",
+                "XOR": "0",
+                "Equals K?": "no",
+                "count": "3"
+              },
+              "dataStructureState": "i: 2 | j: 4 | Subarray: [2, 6, 4] | XOR: 0 | Equals K?: no | count: 3",
+              "action": "no",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 13,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "j": "3",
+                "Subarray": "[6]",
+                "XOR": "6",
+                "Equals K?": "yes",
+                "count": "4"
+              },
+              "dataStructureState": "i: 3 | j: 3 | Subarray: [6] | XOR: 6 | Equals K?: yes | count: 4",
+              "action": "yes",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 14,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "j": "4",
+                "Subarray": "[6, 4]",
+                "XOR": "2",
+                "Equals K?": "no",
+                "count": "4"
+              },
+              "dataStructureState": "i: 3 | j: 4 | Subarray: [6, 4] | XOR: 2 | Equals K?: no | count: 4",
+              "action": "no",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 15,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "j": "4",
+                "Subarray": "[4]",
+                "XOR": "4",
+                "Equals K?": "no",
+                "count": "4"
+              },
+              "dataStructureState": "i: 4 | j: 4 | Subarray: [4] | XOR: 4 | Equals K?: no | count: 4",
+              "action": "no",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-60-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 2, 2, 6, 4], k = 6 -> 4\n[5, 6, 7, 8, 9], k = 5 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, 2, 3], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 1, 1, 1], k = 0 -> 4\n[3, 3, 3], k = 3 -> 4\n[7, 0, 7], k = 7 -> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two loops with a running XOR",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Fix the start, extend the end, keep a running XOR.",
+      "correctnessExplanation": "Fix the start, extend the end, keep a running XOR.",
+      "algorithmSteps": [
+        "For each `i`: `xorr = 0`.",
+        "For `j = i..n-1`: `xorr ^= a[j]`; if `xorr == k`, count it."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countXorTwoLoops(const vector<int>& a, int k) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++) {\n        int xorr = 0;\n        for (int j = i; j < n; j++) {\n            xorr ^= a[j];  // XOR of a[i..j], extended by one element\n            if (xorr == k) cnt++;\n        }\n    }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countXorTwoLoops(const vector<int>& a, int k) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++) {\n        int xorr = 0;\n        for (int j = i; j < n; j++) {\n            xorr ^= a[j];  // XOR of a[i..j], extended by one element\n            if (xorr == k) cnt++;\n        }\n    }\n    return cnt;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{4, 2, 2, 6, 4}, 6}, {{5, 6, 7, 8, 9}, 5}, {{}, 0}, {{0, 0, 0}, 0}, {{1, 2, 3}, 0},\n        {{5}, 5}, {{1, 1, 1, 1}, 0}, {{3, 3, 3}, 3}, {{7, 0, 7}, 7}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << countXorTwoLoops(a, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 2, 2, 6, 4], k = 6 -> 4\n[5, 6, 7, 8, 9], k = 5 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, 2, 3], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 1, 1, 1], k = 0 -> 4\n[3, 3, 3], k = 3 -> 4\n[7, 0, 7], k = 7 -> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N(N+1)/2 XOR operations.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p60-a2-dry1",
+          "title": "a = [4, 2, 2, 6, 4], k = 6  (* = XOR equals K)",
+          "headers": [
+            "i",
+            "Running XORs for j = i, i+1, ...",
+            "count"
+          ],
+          "rows": [
+            [
+              "0",
+              "4, 6*, 4, 2, 6*",
+              "2"
+            ],
+            [
+              "1",
+              "2, 0, 6*, 2",
+              "3"
+            ],
+            [
+              "2",
+              "2, 4, 0",
+              "3"
+            ],
+            [
+              "3",
+              "6*, 2",
+              "4"
+            ],
+            [
+              "4",
+              "4",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Running XORs for j = i, i+1, ...": "4, 6*, 4, 2, 6*",
+                "count": "2"
+              },
+              "dataStructureState": "i: 0 | Running XORs for j = i, i+1, ...: 4, 6*, 4, 2, 6* | count: 2",
+              "action": "4, 6*, 4, 2, 6*",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Running XORs for j = i, i+1, ...": "2, 0, 6*, 2",
+                "count": "3"
+              },
+              "dataStructureState": "i: 1 | Running XORs for j = i, i+1, ...: 2, 0, 6*, 2 | count: 3",
+              "action": "2, 0, 6*, 2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Running XORs for j = i, i+1, ...": "2, 4, 0",
+                "count": "3"
+              },
+              "dataStructureState": "i: 2 | Running XORs for j = i, i+1, ...: 2, 4, 0 | count: 3",
+              "action": "2, 4, 0",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Running XORs for j = i, i+1, ...": "6*, 2",
+                "count": "4"
+              },
+              "dataStructureState": "i: 3 | Running XORs for j = i, i+1, ...: 6*, 2 | count: 4",
+              "action": "6*, 2",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "Running XORs for j = i, i+1, ...": "4",
+                "count": "4"
+              },
+              "dataStructureState": "i: 4 | Running XORs for j = i, i+1, ...: 4 | count: 4",
+              "action": "4",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-60-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 2, 2, 6, 4], k = 6 -> 4\n[5, 6, 7, 8, 9], k = 5 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, 2, 3], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 1, 1, 1], k = 0 -> 4\n[3, 3, 3], k = 3 -> 4\n[7, 0, 7], k = 7 -> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Prefix XOR + frequency map",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "At each index add the number of earlier prefix XORs equal to `pref ^ K`, then record the current prefix XOR.",
+      "correctnessExplanation": "xor(l..r) = pref[r] ^ pref[l-1], so xor(l..r) = K exactly when pref[l-1] = pref[r] ^ K; summing the multiplicities of that value over all r counts every subarray once.",
+      "algorithmSteps": [
+        "`freq[0] = 1`, `xr = 0`, `cnt = 0`.",
+        "For each `x`: `xr ^= x`; `cnt += freq[xr ^ k]`; `freq[xr]++`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countXorPrefixMap(const vector<int>& a, int k) {\n    unordered_map<int, long long> freq;  // prefix XOR -> how many times seen\n    freq[0] = 1;  // the empty prefix\n    int xr = 0;\n    long long cnt = 0;\n    for (int x : a) {\n        xr ^= x;  // prefix XOR up to this element\n        auto it = freq.find(xr ^ k);  // earlier prefixes that leave exactly k\n        if (it != freq.end()) cnt += it->second;\n        freq[xr]++;  // record AFTER counting\n    }\n    return cnt;\n}\n\nlong long countXorTwoLoops(const vector<int>& a, int k) {  // reference for the cross-check\n    long long cnt = 0;\n    for (size_t i = 0; i < a.size(); i++) {\n        int xorr = 0;\n        for (size_t j = i; j < a.size(); j++) { xorr ^= a[j]; if (xorr == k) cnt++; }\n    }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countXorPrefixMap(const vector<int>& a, int k) {\n    unordered_map<int, long long> freq;  // prefix XOR -> how many times seen\n    freq[0] = 1;  // the empty prefix\n    int xr = 0;\n    long long cnt = 0;\n    for (int x : a) {\n        xr ^= x;  // prefix XOR up to this element\n        auto it = freq.find(xr ^ k);  // earlier prefixes that leave exactly k\n        if (it != freq.end()) cnt += it->second;\n        freq[xr]++;  // record AFTER counting\n    }\n    return cnt;\n}\n\nlong long countXorTwoLoops(const vector<int>& a, int k) {  // reference for the cross-check\n    long long cnt = 0;\n    for (size_t i = 0; i < a.size(); i++) {\n        int xorr = 0;\n        for (size_t j = i; j < a.size(); j++) { xorr ^= a[j]; if (xorr == k) cnt++; }\n    }\n    return cnt;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{4, 2, 2, 6, 4}, 6}, {{5, 6, 7, 8, 9}, 5}, {{}, 0}, {{0, 0, 0}, 0}, {{1, 2, 3}, 0},\n        {{5}, 5}, {{1, 1, 1, 1}, 0}, {{3, 3, 3}, 3}, {{7, 0, 7}, 7}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << countXorPrefixMap(a, k) << \"\\n\";\n    mt19937 rng(31);\n    bool ok = true;\n    for (int t = 0; t < 2000 && ok; t++) {\n        vector<int> a(rng() % 14);\n        for (int& x : a) x = rng() % 8;\n        int k = rng() % 8;\n        if (countXorPrefixMap(a, k) != countXorTwoLoops(a, k)) ok = false;\n    }\n    cout << \"random cross-check (2000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 2, 2, 6, 4], k = 6 -> 4\n[5, 6, 7, 8, 9], k = 5 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, 2, 3], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 1, 1, 1], k = 0 -> 4\n[3, 3, 3], k = 3 -> 4\n[7, 0, 7], k = 7 -> 4\nrandom cross-check (2000 arrays): all agree",
+      "codeExplanation": [
+        "`freq[0] = 1` counts subarrays that start at index 0 (their left prefix is the empty prefix, XOR 0)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2) with adversarial collisions (O(N log N) with `map`)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One pass with one lookup and one update per element: O(1) average with `unordered_map` (O(log N) with `map`, O(N) per operation under adversarial hashing). The map holds up to N + 1 prefix XORs.",
+      "advantages": [
+        "xor(l..r) = pref[r] ^ pref[l-1], so xor(l..r) = K exactly when pref[l-1] = pref[r] ^ K; summing the multiplicities of that value over all r counts every subarray once."
+      ],
+      "limitations": [
+        "O(N) extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p60-a3-dry1",
+          "title": "a = [4, 2, 2, 6, 4], k = 6",
+          "headers": [
+            "i",
+            "a[i]",
+            "prefix XOR",
+            "need = xr ^ k",
+            "freq[need]",
+            "count",
+            "freq after"
+          ],
+          "rows": [
+            [
+              "start",
+              "-",
+              "0",
+              "-",
+              "-",
+              "0",
+              "{0:1}"
+            ],
+            [
+              "0",
+              "4",
+              "4",
+              "4 ^ 6 = 2",
+              "0",
+              "0",
+              "{0:1, 4:1}"
+            ],
+            [
+              "1",
+              "2",
+              "6",
+              "6 ^ 6 = 0",
+              "1",
+              "1",
+              "{0:1, 4:1, 6:1}"
+            ],
+            [
+              "2",
+              "2",
+              "4",
+              "4 ^ 6 = 2",
+              "0",
+              "1",
+              "{0:1, 4:2, 6:1}"
+            ],
+            [
+              "3",
+              "6",
+              "2",
+              "2 ^ 6 = 4",
+              "2",
+              "3",
+              "{0:1, 4:2, 6:1, 2:1}"
+            ],
+            [
+              "4",
+              "4",
+              "6",
+              "6 ^ 6 = 0",
+              "1",
+              "4",
+              "{0:1, 4:2, 6:2, 2:1}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "i": "start",
+                "a[i]": "-",
+                "prefix XOR": "0",
+                "need = xr ^ k": "-",
+                "freq[need]": "-",
+                "count": "0",
+                "freq after": "{0:1}"
+              },
+              "dataStructureState": "i: start | a[i]: - | prefix XOR: 0 | need = xr ^ k: - | freq[need]: - | count: 0 | freq after: {0:1}",
+              "action": "0",
+              "explanation": "{0:1}",
+              "currentResult": "{0:1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "4",
+                "prefix XOR": "4",
+                "need = xr ^ k": "4 ^ 6 = 2",
+                "freq[need]": "0",
+                "count": "0",
+                "freq after": "{0:1, 4:1}"
+              },
+              "dataStructureState": "i: 0 | a[i]: 4 | prefix XOR: 4 | need = xr ^ k: 4 ^ 6 = 2 | freq[need]: 0 | count: 0 | freq after: {0:1, 4:1}",
+              "action": "0",
+              "explanation": "{0:1, 4:1}",
+              "currentResult": "{0:1, 4:1}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "2",
+                "prefix XOR": "6",
+                "need = xr ^ k": "6 ^ 6 = 0",
+                "freq[need]": "1",
+                "count": "1",
+                "freq after": "{0:1, 4:1, 6:1}"
+              },
+              "dataStructureState": "i: 1 | a[i]: 2 | prefix XOR: 6 | need = xr ^ k: 6 ^ 6 = 0 | freq[need]: 1 | count: 1 | freq after: {0:1, 4:1, 6:1}",
+              "action": "1",
+              "explanation": "{0:1, 4:1, 6:1}",
+              "currentResult": "{0:1, 4:1, 6:1}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "2",
+                "prefix XOR": "4",
+                "need = xr ^ k": "4 ^ 6 = 2",
+                "freq[need]": "0",
+                "count": "1",
+                "freq after": "{0:1, 4:2, 6:1}"
+              },
+              "dataStructureState": "i: 2 | a[i]: 2 | prefix XOR: 4 | need = xr ^ k: 4 ^ 6 = 2 | freq[need]: 0 | count: 1 | freq after: {0:1, 4:2, 6:1}",
+              "action": "1",
+              "explanation": "{0:1, 4:2, 6:1}",
+              "currentResult": "{0:1, 4:2, 6:1}"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "6",
+                "prefix XOR": "2",
+                "need = xr ^ k": "2 ^ 6 = 4",
+                "freq[need]": "2",
+                "count": "3",
+                "freq after": "{0:1, 4:2, 6:1, 2:1}"
+              },
+              "dataStructureState": "i: 3 | a[i]: 6 | prefix XOR: 2 | need = xr ^ k: 2 ^ 6 = 4 | freq[need]: 2 | count: 3 | freq after: {0:1, 4:2, 6:1, 2:1}",
+              "action": "3",
+              "explanation": "{0:1, 4:2, 6:1, 2:1}",
+              "currentResult": "{0:1, 4:2, 6:1, 2:1}"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "4",
+                "prefix XOR": "6",
+                "need = xr ^ k": "6 ^ 6 = 0",
+                "freq[need]": "1",
+                "count": "4",
+                "freq after": "{0:1, 4:2, 6:2, 2:1}"
+              },
+              "dataStructureState": "i: 4 | a[i]: 4 | prefix XOR: 6 | need = xr ^ k: 6 ^ 6 = 0 | freq[need]: 1 | count: 4 | freq after: {0:1, 4:2, 6:2, 2:1}",
+              "action": "4",
+              "explanation": "{0:1, 4:2, 6:2, 2:1}",
+              "currentResult": "{0:1, 4:2, 6:2, 2:1}"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-60-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 2, 2, 6, 4], k = 6 -> 4\n[5, 6, 7, 8, 9], k = 5 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, 2, 3], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 1, 1, 1], k = 0 -> 4\n[3, 3, 3], k = 3 -> 4\n[7, 0, 7], k = 7 -> 4\nrandom cross-check (2000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Three loops",
+      "time": "O(N^3)",
+      "space": "O(1)",
+      "advantage": "For every `(i, j)` recompute the XOR with a third loop",
+      "limitation": "Cubic"
+    },
+    {
+      "approach": "Better",
+      "technique": "Two loops with a running XOR",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Fix the start, extend the end, keep a running XOR",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Prefix XOR + frequency map",
+      "time": "O(N) average",
+      "space": "O(N)",
+      "advantage": "xor(l..r) = pref[r] ^ pref[l-1], so xor(l..r) = K exactly when pref[l-1] = pref[r] ^ K; summing the multiplicities of that value over all r counts every subarray once",
+      "limitation": "O(N) extra memory"
+    }
+  ],
+  "keyTakeaway": "Prefix XOR + frequency map: count += freq[pref ^ K]; start with freq[0] = 1.",
+  "patternClues": "\"Subarrays with XOR K\", any \"prefix operation that is invertible\" (sum, XOR).",
+  "edgeCases": [
+    "empty array",
+    "K = 0",
+    "zeros",
+    "single element equal to K"
+  ],
+  "commonMistakes": [
+    "Forgetting `freq[0] = 1`.",
+    "Updating the map before counting.",
+    "Using `-` instead of `^` for the needed prefix."
+  ],
+  "interviewTips": [
+    "Say \"same as subarray-sum-K with XOR as the invertible operation\"."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Prefix XOR + frequency map",
+    "oneLineStatement": "Count the contiguous subarrays whose bitwise XOR equals `K`.",
+    "keyObservation": "Prefix XOR + frequency map: count += freq[pref ^ K]; start with freq[0] = 1.",
+    "bestApproach": "Prefix XOR + frequency map",
+    "shortAlgorithm": "`freq[0] = 1`, `xr = 0`, `cnt = 0`. -> For each `x`: `xr ^= x`; `cnt += freq[xr ^ k]`; `freq[xr]++`.",
+    "importantCode": "long long countXorPrefixMap(const vector<int>& a, int k) {\n    unordered_map<int, long long> freq;\n    freq[0] = 1;\n    int xr = 0;\n    long long cnt = 0;\n    for (int x : a) {\n        xr ^= x;\n        auto it = freq.find(xr ^ k);\n        if (it != freq.end()) cnt += it->second;\n        freq[xr]++;\n    }\n    return cnt;\n}",
+    "timeComplexity": "O(N) average",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "empty array",
+      "K = 0",
+      "zeros",
+      "single element equal to K"
+    ],
+    "commonMistake": "Forgetting `freq[0] = 1`.",
+    "oneLineTakeaway": "cnt += freq[xr ^ k]; freq[xr]++; freq[0] = 1."
+  },
+  "relatedProblems": [
+    59
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Computed:** the source lists the four subarrays for `[4, 2, 2, 6, 4]`, K = 6 as `[4,2]`, `[2,2,6]`, `[6]` and `[2,6,4]` (while remarking \"actually correct 4 are\"). `[2, 6, 4]` has XOR 2^6^4 = 0, not 6. The correct four are `[4,2]`, `[4,2,2,6,4]` (the whole array), `[2,2,6]` and `[6]`. The count 4 and the code are right.",
+    "The source passes the vector by value and counts with `int`; `const&` and `long long` are used here. Hinglish text translated."
+  ]
+}

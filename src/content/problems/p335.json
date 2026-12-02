@@ -1,0 +1,213 @@
+{
+  "id": 335,
+  "sourceNo": "16",
+  "slug": "g-30-word-ladder-ii",
+  "title": "G-30 : Word Ladder-II",
+  "originalTitle": "16. G-30 : Word Ladder-II",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Word Transformations (Implicit Graph BFS)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Level-Deferred Erasure BFS"
+  ],
+  "sourcePageStart": 1425,
+  "sourcePageEnd": 1430,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1425–1430",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `beginWord`, `endWord`, and `wordList`, return **ALL shortest transformation sequences** from `beginWord` to `endWord`.",
+  "whatToCalculate": "All shortest transformation sequences.",
+  "inputFormat": "`beginWord`, `endWord`, and `wordList`.",
+  "outputFormat": "All shortest transformation sequences.",
+  "constraints": [
+    "CRITICAL: Do NOT erase a word from `st` mid-level (`usedOnLevel` batch-erases ONLY when moving to `level + 1`) — otherwise the second path sharing the same next word gets blocked!"
+  ],
+  "observations": [
+    "Defer `st.erase(...)` into `usedOnLevel` until `vec.size() > level` so all shortest paths reaching a word at depth `d+1` succeed!"
+  ],
+  "examples": [
+    {
+      "input": "`beginWord`, `endWord`, and `wordList`.",
+      "output": "`der -> dfs`: outputs BOTH `der des dfs` and `der dfr dfs`.",
+      "explanation": "`der -> dfs`: outputs BOTH `der des dfs` and `der dfr dfs`."
+    }
+  ],
+  "intuition": [
+    "In Word Ladder I (#334), erasing a neighbor on push was safe because only ONE shortest path length was needed. Here MULTIPLE paths at depth `d` may share the SAME word `\"dfs\"` at depth `d + 1`!",
+    "Wait until the queue transitions past the entire current BFS depth (`(int)vec.size() > level`) before erasing all words in `usedOnLevel`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Level-Batched Erasure Path-Queue BFS",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Buffer newly reached words in `usedOnLevel` and erase them from `st` only when advancing to the next depth `level`.",
+      "correctnessExplanation": "Allows distinct valid shortest prefixes at depth `d` to converge onto the same vertex at depth `d + 1` without admitting longer paths at depth `d + 2`.",
+      "algorithmSteps": [
+        "Push `{beginWord}` into `q`, `usedOnLevel = {beginWord}`.",
+        "On pop: if `(int)vec.size() > level`, flush & erase `usedOnLevel` from `st`.",
+        "If `vec.back() == endWord`, record if empty or same shortest length; else mutate chars pushing to `usedOnLevel` (don't erase from `st` immediately!)."
+      ],
+      "cppCode": "vector<vector<string>> findSequences(const string& beginWord, const string& endWord, const vector<string>& wordList) {\n    unordered_set<string> st(wordList.begin(), wordList.end());\n    vector<vector<string>> ans;\n    if (!st.count(endWord)) return ans;\n    queue<vector<string>> q;\n    q.push({beginWord});\n    vector<string> usedOnLevel = {beginWord};\n    int level = 0;\n    while (!q.empty()) {\n        vector<string> vec = q.front();\n        q.pop();\n        if ((int)vec.size() > level) {\n            level++;\n            for (const string& w : usedOnLevel) st.erase(w);\n            usedOnLevel.clear();\n        }\n        string word = vec.back();\n        if (word == endWord) {\n            if (ans.empty() || ans[0].size() == vec.size()) ans.push_back(vec);\n            continue;\n        }\n        for (int i = 0; i < (int)word.size(); i++) {\n            char original = word[i];\n            for (char c = 'a'; c <= 'z'; c++) {\n                word[i] = c;\n                if (st.count(word)) {\n                    vec.push_back(word);\n                    q.push(vec);\n                    usedOnLevel.push_back(word);\n                    vec.pop_back();\n                }\n            }\n            word[i] = original;\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<vector<string>> findSequences(const string& beginWord, const string& endWord, const vector<string>& wordList) {\n    unordered_set<string> st(wordList.begin(), wordList.end());\n    vector<vector<string>> ans;\n    if (!st.count(endWord)) return ans;\n    queue<vector<string>> q;\n    q.push({beginWord});\n    vector<string> usedOnLevel = {beginWord};\n    int level = 0;\n    while (!q.empty()) {\n        vector<string> vec = q.front();\n        q.pop();\n        if ((int)vec.size() > level) {\n            level++;\n            for (const string& w : usedOnLevel) st.erase(w);\n            usedOnLevel.clear();\n        }\n        string word = vec.back();\n        if (word == endWord) {\n            if (ans.empty() || ans[0].size() == vec.size()) ans.push_back(vec);\n            continue;\n        }\n        for (int i = 0; i < (int)word.size(); i++) {\n            char original = word[i];\n            for (char c = 'a'; c <= 'z'; c++) {\n                word[i] = c;\n                if (st.count(word)) {\n                    vec.push_back(word);\n                    q.push(vec);\n                    usedOnLevel.push_back(word);\n                    vec.pop_back();\n                }\n            }\n            word[i] = original;\n        }\n    }\n    return ans;\n}\n\nint main() {\n    auto ans = findSequences(\"der\", \"dfs\", {\"des\",\"der\",\"dfr\",\"dgt\",\"dfs\"});\n    sort(ans.begin(), ans.end());\n    for (const auto& seq : ans) {\n        for (size_t i = 0; i < seq.size(); i++) cout << (i ? \" \" : \"\") << seq[i];\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "der des dfs\nder dfr dfs",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_set",
+        "queue"
+      ],
+      "timeComplexity": "O(N * L * 26 + S * L)",
+      "spaceComplexity": "O(N * L + S * L)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * L * 26 + S * L)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * L + S * L)"
+        }
+      ],
+      "complexityExplanation": "Interview-friendly BFS; for strict LeetCode 126 memory limits, run BFS recording only `{word -> minStep}` then DFS backward from `endWord`!",
+      "advantages": [
+        "Allows distinct valid shortest prefixes at depth `d` to converge onto the same vertex at depth `d + 1` without admitting longer paths at depth `d + 2`."
+      ],
+      "limitations": [
+        "Storing full paths in BFS queue uses more memory than reverse-DAG backtracking on huge exponential diamond dictionaries."
+      ],
+      "dryRuns": [
+        {
+          "id": "p335-d1",
+          "title": "der -> dfs",
+          "headers": [
+            "Level",
+            "Paths in Queue",
+            "Erased at level transition"
+          ],
+          "rows": [
+            [
+              "1",
+              "[der]",
+              "erase der"
+            ],
+            [
+              "2",
+              "[der,des], [der,dfr] -> both find dfs!",
+              "dfs stays in st for BOTH paths!"
+            ],
+            [
+              "3",
+              "[der,des,dfs], [der,dfr,dfs]",
+              "erase dfs, collect both answers!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Level": "1",
+                "Paths in Queue": "[der]",
+                "Erased at level transition": "erase der"
+              },
+              "dataStructureState": "Level: 1 | Paths in Queue: [der] | Erased at level transition: erase der",
+              "action": "[der]",
+              "explanation": "erase der",
+              "currentResult": "erase der"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Level": "2",
+                "Paths in Queue": "[der,des], [der,dfr] -> both find dfs!",
+                "Erased at level transition": "dfs stays in st for BOTH paths!"
+              },
+              "dataStructureState": "Level: 2 | Paths in Queue: [der,des], [der,dfr] -> both find dfs! | Erased at level transition: dfs stays in st for BOTH paths!",
+              "action": "[der,des], [der,dfr] -> both find dfs!",
+              "explanation": "dfs stays in st for BOTH paths!",
+              "currentResult": "dfs stays in st for BOTH paths!"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Level": "3",
+                "Paths in Queue": "[der,des,dfs], [der,dfr,dfs]",
+                "Erased at level transition": "erase dfs, collect both answers!"
+              },
+              "dataStructureState": "Level: 3 | Paths in Queue: [der,des,dfs], [der,dfr,dfs] | Erased at level transition: erase dfs, collect both answers!",
+              "action": "[der,des,dfs], [der,dfr,dfs]",
+              "explanation": "erase dfs, collect both answers!",
+              "currentResult": "erase dfs, collect both answers!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "der des dfs\nder dfr dfs",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Level-Batched Erasure Path-Queue BFS",
+      "time": "O(N * L * 26 + S * L)",
+      "space": "O(N * L + S * L)",
+      "advantage": "Allows distinct valid shortest prefixes at depth `d` to converge onto the same vertex at depth `d + 1` without admitting longer paths at depth `d + 2`",
+      "limitation": "Storing full paths in BFS queue uses more memory than reverse-DAG backtracking on huge exponential diamond dictionaries"
+    }
+  ],
+  "keyTakeaway": "Defer `st.erase(...)` into `usedOnLevel` until `vec.size() > level` so all shortest paths reaching a word at depth `d+1` succeed!",
+  "patternClues": "Find ALL shortest word ladder sequences.",
+  "edgeCases": [
+    "endWord absent -> `{}` cleanly",
+    "Once shortest `endWord` paths are found, `continue` skips expanding past `endWord` unnecessarily"
+  ],
+  "commonMistakes": [
+    "Deleting a matched word immediately inside the `'a'..'z'` loop -> drops alternative shortest paths reaching that same word on that level!"
+  ],
+  "interviewTips": [
+    "Mention the **Reverse DFS optimization** for LeetCode 126: store ONLY `distMap[word] = steps` during BFS, then backtrack from `endWord -> beginWord` (`steps - 1`) — zero path-vector copying in queue!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Level-Deferred Erasure BFS",
+    "oneLineStatement": "Given `beginWord`, `endWord`, and `wordList`, return **ALL shortest transformation sequences** from `beginWord` to `endWord`.",
+    "keyObservation": "Defer `st.erase(...)` into `usedOnLevel` until `vec.size() > level` so all shortest paths reaching a word at depth `d+1` succeed!",
+    "bestApproach": "Level-Batched Erasure Path-Queue BFS",
+    "shortAlgorithm": "Push `{beginWord}` into `q`, `usedOnLevel = {beginWord}`. -> On pop: if `(int)vec.size() > level`, flush & erase `usedOnLevel` from `st`. -> If `vec.back() == endWord`, record if empty or same shortest length; else mutate chars pushing to `usedOnLevel` (don't erase from `st` immediately!).",
+    "importantCode": "vector<vector<string>> findSequences(const string& beginWord, const string& endWord, const vector<string>& wordList) {\n    unordered_set<string> st(wordList.begin(), wordList.end());\n    vector<vector<string>> ans;\n    if (!st.count(endWord)) return ans;\n    queue<vector<string>> q;\n    q.push({beginWord});\n    vector<string> usedOnLevel = {beginWord};\n    int level = 0;\n    while (!q.empty()) {\n        vector<string> vec = q.front();\n        q.pop();\n        if ((int)vec.size() > level) {\n            level++;\n            for (const string& w : usedOnLevel) st.erase(w);\n            usedOnLevel.clear();\n        }\n        string word = vec.back();\n        if (word == endWord) {\n            if (ans.empty() || ans[0].size() == vec.size()) ans.push_back(vec);\n            continue;\n        }\n        for (int i = 0; i < (int)word.size(); i++) {\n            char original = word[i];\n            for (char c = 'a'; c <= 'z'; c++) {\n                word[i] = c;\n                if (st.count(word)) {\n                    vec.push_back(word);\n                    q.push(vec);\n                    usedOnLevel.push_back(word);\n                    vec.pop_back();\n                }\n            }\n            word[i] = original;\n        }\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N * L * 26 + S * L)",
+    "spaceComplexity": "O(N * L + S * L)",
+    "edgeCases": [
+      "endWord absent -> `{}` cleanly",
+      "Once shortest `endWord` paths are found, `continue` skips expanding past `endWord` unnecessarily"
+    ],
+    "commonMistake": "Deleting a matched word immediately inside the `'a'..'z'` loop -> drops alternative shortest paths reaching that same word on that level!",
+    "oneLineTakeaway": "Queue paths + `usedOnLevel` delayed set-erasure per depth transition -> all shortest sequences."
+  },
+  "relatedProblems": [
+    334
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `endWord` missing check, `continue` after finding `endWord`, removed Hinglish text & trailing spaces."
+  ]
+}

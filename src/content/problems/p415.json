@@ -1,0 +1,242 @@
+{
+  "id": 415,
+  "sourceNo": "45",
+  "slug": "longest-bitonic-subsequence-dp-46",
+  "title": "Longest Bitonic Subsequence | (DP - 46)",
+  "originalTitle": "Longest Bitonic Subsequence | (DP - 46)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Bidirectional Prefix + Suffix LIS",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Forward LIS + Backward LIS",
+    "Bitonic Peak Merge"
+  ],
+  "sourcePageStart": 1858,
+  "sourcePageEnd": 1861,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1858–1861",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given array `arr[]` of size `n`, return the length of the **Longest Bitonic Subsequence**—a subsequence that **strictly increases then strictly decreases** (purely increasing or purely decreasing subsequences are also allowed in Striver DP-46).",
+  "whatToCalculate": "Maximum bitonic subsequence length.",
+  "inputFormat": "Integer array `arr` of size `n`.",
+  "outputFormat": "Maximum bitonic subsequence length.",
+  "constraints": [
+    "`1 <= n <= 10^3`; `-10^4 <= arr[i] <= 10^4`."
+  ],
+  "observations": [
+    "Run LIS from left and LIS from right (`LDS`), then maximize `LIS[i] + LDS[i] - 1`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr` of size `n`.",
+      "output": "**Input**: `arr = [5, 1, 4, 2, 3, 6, 8, 7]`\n**Output**: `6` (`[1, 2, 3, 6, 8, 7]`).",
+      "explanation": "**Input**: `arr = [5, 1, 4, 2, 3, 6, 8, 7]`\n**Output**: `6` (`[1, 2, 3, 6, 8, 7]`)."
+    }
+  ],
+  "intuition": [
+    "Every bitonic subsequence peaks at some index `i`: a **strictly increasing subsequence ending at `i`** (`LIS_dp[i]`) followed by a **strictly decreasing subsequence starting at `i`** (`LDS_dp[i]`, computed as backward LIS from right to left!). Combine at every peak `i`: **`LIS_dp[i] + LDS_dp[i] - 1`** (subtracting `1` so peak `arr[i]` isn't counted twice!)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Forward LIS + Backward LIS Peak Merge",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute `LIS_dp[i]` forward (`0 -> n-1`) and `LDS_dp[i]` backward (`n-1 -> 0`), then maximize `LIS_dp[i] + LDS_dp[i] - 1`.",
+      "correctnessExplanation": "Symmetric two-pass `O(N^2)` DP captures every mountain shape cleanly in `O(N)` space.",
+      "algorithmSteps": [
+        "Compute `LIS_dp[i]` = longest increasing subsequence ending at `i`.",
+        "Compute `LDS_dp[i]` = longest increasing subsequence ending at `i` when scanning from `n - 1` down to `0` (`arr[next] < arr[i]`).",
+        "Maximize `LIS_dp[i] + LDS_dp[i] - 1` across `i = 0..n-1`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int LongestBitonicSequence(const vector<int>& arr) {\n        int n = arr.size();\n        vector<int> LIS_dp(n, 1), LDS_dp(n, 1);\n        for (int i = 0; i < n; i++) {\n            for (int prev = 0; prev < i; prev++) {\n                if (arr[prev] < arr[i] && LIS_dp[i] < LIS_dp[prev] + 1)\n                    LIS_dp[i] = LIS_dp[prev] + 1;\n            }\n        }\n        int maxLen = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            for (int next = n - 1; next > i; next--) {\n                if (arr[next] < arr[i] && LDS_dp[i] < LDS_dp[next] + 1)\n                    LDS_dp[i] = LDS_dp[next] + 1;\n            }\n            maxLen = max(maxLen, LIS_dp[i] + LDS_dp[i] - 1);\n        }\n        return maxLen;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int LongestBitonicSequence(const vector<int>& arr) {\n        int n = arr.size();\n        vector<int> LIS_dp(n, 1), LDS_dp(n, 1);\n        for (int i = 0; i < n; i++) {\n            for (int prev = 0; prev < i; prev++) {\n                if (arr[prev] < arr[i] && LIS_dp[i] < LIS_dp[prev] + 1)\n                    LIS_dp[i] = LIS_dp[prev] + 1;\n            }\n        }\n        int maxLen = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            for (int next = n - 1; next > i; next--) {\n                if (arr[next] < arr[i] && LDS_dp[i] < LDS_dp[next] + 1)\n                    LDS_dp[i] = LDS_dp[next] + 1;\n            }\n            maxLen = max(maxLen, LIS_dp[i] + LDS_dp[i] - 1);\n        }\n        return maxLen;\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.LongestBitonicSequence({5, 1, 4, 2, 3, 6, 8, 7}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "6",
+      "codeExplanation": [
+        "Subtract `- 1` at the peak `i` so `arr[i]` is counted only once between `LIS_dp[i]` and `LDS_dp[i]`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two independent quadratic passes over length-`N` arrays.",
+      "advantages": [
+        "Symmetric two-pass `O(N^2)` DP captures every mountain shape cleanly in `O(N)` space."
+      ],
+      "limitations": [
+        "If a variant strictly requires BOTH an increasing AND decreasing slope (e.g. GfG stricter variant), require `LIS_dp[i] > 1 && LDS_dp[i] > 1` before updating `maxLen`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Forward LIS & Backward LDS on [5, 1, 4, 2, 3, 6, 8, 7]",
+          "headers": [
+            "i",
+            "arr[i]",
+            "LIS_dp[i]",
+            "LDS_dp[i]",
+            "LIS + LDS - 1"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "5",
+              "6",
+              "4 (1,2,3,6)",
+              "1",
+              "4"
+            ],
+            [
+              "6",
+              "8",
+              "5 (1,2,3,6,8)",
+              "2 (8,7)",
+              "6 (peak!)"
+            ],
+            [
+              "7",
+              "7",
+              "5",
+              "1",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "1",
+                "LIS_dp[i]": "1",
+                "LDS_dp[i]": "1",
+                "LIS + LDS - 1": "1"
+              },
+              "dataStructureState": "i: 1 | arr[i]: 1 | LIS_dp[i]: 1 | LDS_dp[i]: 1 | LIS + LDS - 1: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "arr[i]": "6",
+                "LIS_dp[i]": "4 (1,2,3,6)",
+                "LDS_dp[i]": "1",
+                "LIS + LDS - 1": "4"
+              },
+              "dataStructureState": "i: 5 | arr[i]: 6 | LIS_dp[i]: 4 (1,2,3,6) | LDS_dp[i]: 1 | LIS + LDS - 1: 4",
+              "action": "1",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "arr[i]": "8",
+                "LIS_dp[i]": "5 (1,2,3,6,8)",
+                "LDS_dp[i]": "2 (8,7)",
+                "LIS + LDS - 1": "6 (peak!)"
+              },
+              "dataStructureState": "i: 6 | arr[i]: 8 | LIS_dp[i]: 5 (1,2,3,6,8) | LDS_dp[i]: 2 (8,7) | LIS + LDS - 1: 6 (peak!)",
+              "action": "2 (8,7)",
+              "explanation": "6 (peak!)",
+              "currentResult": "6 (peak!)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "7",
+              "variables": {
+                "i": "7",
+                "arr[i]": "7",
+                "LIS_dp[i]": "5",
+                "LDS_dp[i]": "1",
+                "LIS + LDS - 1": "5"
+              },
+              "dataStructureState": "i: 7 | arr[i]: 7 | LIS_dp[i]: 5 | LDS_dp[i]: 1 | LIS + LDS - 1: 5",
+              "action": "1",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Forward LIS + Backward LIS Peak Merge",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Symmetric two-pass `O(N^2)` DP captures every mountain shape cleanly in `O(N)` space",
+      "limitation": "If a variant strictly requires BOTH an increasing AND decreasing slope (e"
+    }
+  ],
+  "keyTakeaway": "Run LIS from left and LIS from right (`LDS`), then maximize `LIS[i] + LDS[i] - 1`.",
+  "patternClues": "First strictly increasing then strictly decreasing subsequence",
+  "edgeCases": [
+    "Purely increasing/decreasing array (`[10,20,30]`) -> `3` under Striver DP-46 definition (`0` under strict 2-slope variants)"
+  ],
+  "commonMistakes": [
+    "Forgetting `- 1` at peak `arr[i]`",
+    "Forgetting monotonic subsequences are valid here unless strictly 2-slope constrained (`> 1`)"
+  ],
+  "interviewTips": [
+    "For `arr = [10,20,30,40,50,40,30,20]`, `LIS_dp[4]=5` and `LDS_dp[4]=4`, giving `5 + 4 - 1 = 8` (correct!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Forward LIS + Backward LIS, Bitonic Peak Merge",
+    "oneLineStatement": "Given array `arr[]` of size `n`, return the length of the **Longest Bitonic Subsequence**—a subsequence that **strictly increases then strictly decreases** (purely increasing or purely decreasing subsequences are also allowed in Striver DP-46).",
+    "keyObservation": "Run LIS from left and LIS from right (`LDS`), then maximize `LIS[i] + LDS[i] - 1`.",
+    "bestApproach": "Forward LIS + Backward LIS Peak Merge",
+    "shortAlgorithm": "Compute `LIS_dp[i]` = longest increasing subsequence ending at `i`. -> Compute `LDS_dp[i]` = longest increasing subsequence ending at `i` when scanning from `n - 1` down to `0` (`arr[next] < arr[i]`). -> Maximize `LIS_dp[i] + LDS_dp[i] - 1` across `i = 0..n-1`.",
+    "importantCode": "class Solution {\npublic:\n    int LongestBitonicSequence(const vector<int>& arr) {\n        int n = arr.size();\n        vector<int> LIS_dp(n, 1), LDS_dp(n, 1);\n        for (int i = 0; i < n; i++) {\n            for (int prev = 0; prev < i; prev++) {\n                if (arr[prev] < arr[i] && LIS_dp[i] < LIS_dp[prev] + 1)\n                    LIS_dp[i] = LIS_dp[prev] + 1;\n            }\n        }\n        int maxLen = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            for (int next = n - 1; next > i; next--) {\n                if (arr[next] < arr[i] && LDS_dp[i] < LDS_dp[next] + 1)\n                    LDS_dp[i] = LDS_dp[next] + 1;\n            }\n            maxLen = max(maxLen, LIS_dp[i] + LDS_dp[i] - 1);\n        }\n        return maxLen;\n    }\n};",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Purely increasing/decreasing array (`[10,20,30]`) -> `3` under Striver DP-46 definition (`0` under strict 2-slope variants)"
+    ],
+    "commonMistake": "Forgetting `- 1` at peak `arr[i]`",
+    "oneLineTakeaway": "Combine forward `LIS[i]` and backward `LDS[i]` via `max(LIS[i] + LDS[i] - 1)` in `O(N^2)`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF dry run on `[10,20,30,40,50,40,30,20]` misprinted `LDS_dp = [1,2,3,4,5,4,3,2]` (`5+5-1=9?`); exact values are `LIS=[1,2,3,4,5,3,2,1]`, `LDS=[1,2,3,4,4,3,2,1]`, yielding `5 + 4 - 1 = 8`."
+  ]
+}

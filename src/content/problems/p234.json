@@ -1,0 +1,304 @@
+{
+  "id": 234,
+  "sourceNo": "9",
+  "slug": "longest-substring-with-at-most-k-distinct-characters",
+  "title": "Longest Substring with At Most K Distinct Characters",
+  "originalTitle": "9. Longest Substring with At Most K Distinct Characters",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "At-Most-K Distinct Window",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Frequency Map Sliding Window"
+  ],
+  "sourcePageStart": 903,
+  "sourcePageEnd": 908,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 903–908",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the length of the longest substring of `s` containing at most `k` distinct characters.",
+  "whatToCalculate": "Maximum substring length.",
+  "inputFormat": "String `s` and integer `k`.",
+  "outputFormat": "Maximum substring length.",
+  "constraints": [
+    "Erase keys from `freq` when their count hits `0` so `freq.size()` reflects actual distinct count inside the window!",
+    "Using `if ((int)freq.size() > k)` instead of `while` keeps window size monotonic in strict `O(N)`"
+  ],
+  "observations": [
+    "Erase zero-count keys (`if (freq[ch] == 0) freq.erase(ch)`) so `freq.size() <= k` tracks distinct count accurately."
+  ],
+  "examples": [
+    {
+      "input": "String `s` and integer `k`.",
+      "output": "`\"aababbcaacc\", k=2 -> 6` (`\"aababb\"`); `\"abcddefg\", k=3 -> 4`.",
+      "explanation": "`\"aababbcaacc\", k=2 -> 6` (`\"aababb\"`); `\"abcddefg\", k=3 -> 4`."
+    }
+  ],
+  "intuition": [
+    "Maintain a character frequency map on `[left..right]`. Expand `right`; whenever distinct key count exceeds `k`, decrement `s[left]` (erasing at `0`) and step `left`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Substring Map",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try every start `i` and stop extending once `freq.size() > k`.",
+      "correctnessExplanation": "Checks every start.",
+      "algorithmSteps": [
+        "Break when `freq.size() > k`."
+      ],
+      "cppCode": "int kDistinctBrute(const string& s, int k) {\n    int n = (int)s.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        unordered_map<char, int> freq;\n        for (int j = i; j < n; j++) {\n            freq[s[j]]++;\n            if ((int)freq.size() > k) break;\n            best = max(best, j - i + 1);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint kDistinctBrute(const string& s, int k) {\n    int n = (int)s.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        unordered_map<char, int> freq;\n        for (int j = i; j < n; j++) {\n            freq[s[j]]++;\n            if ((int)freq.size() > k) break;\n            best = max(best, j - i + 1);\n        }\n    }\n    return best;\n}\n\nint main() {\n    cout << kDistinctBrute(\"aababbcaacc\", 2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(k)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(k)"
+        }
+      ],
+      "complexityExplanation": "Quadratic loops.",
+      "advantages": [
+        "Checks every start."
+      ],
+      "limitations": [
+        "TLE for large strings."
+      ],
+      "dryRuns": [
+        {
+          "id": "p234-a1-d1",
+          "title": "aababbcaacc, k=2",
+          "headers": [
+            "Longest prefix",
+            "len"
+          ],
+          "rows": [
+            [
+              "\"aababb\"",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "\"aababb\"",
+              "variables": {
+                "Longest prefix": "\"aababb\"",
+                "len": "6"
+              },
+              "dataStructureState": "Longest prefix: \"aababb\" | len: 6",
+              "action": "\"aababb\"",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Sliding Window with Frequency Map (`erase` on 0)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Expand `right`; if `freq.size() > k` shrink `left` (erasing zero-count keys).",
+      "correctnessExplanation": "Distinct key count stays accurate only when zero counts are erased (or tracked via scalar `distinct` counter).",
+      "algorithmSteps": [
+        "Guard `k <= 0 || s.empty()`.",
+        "Increment `freq[s[right]]`.",
+        "If `(int)freq.size() > k`: decrement `s[left]`, erase if 0, `left++`.",
+        "Update `maxLen`."
+      ],
+      "cppCode": "int lengthOfLongestSubstringKDistinct(const string& s, int k) {\n    if (k <= 0 || s.empty()) return 0;\n    unordered_map<char, int> freq;\n    int left = 0, maxLen = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        freq[s[right]]++;\n        if ((int)freq.size() > k) {\n            freq[s[left]]--;\n            if (freq[s[left]] == 0) freq.erase(s[left]);\n            left++;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint lengthOfLongestSubstringKDistinct(const string& s, int k) {\n    if (k <= 0 || s.empty()) return 0;\n    unordered_map<char, int> freq;\n    int left = 0, maxLen = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        freq[s[right]]++;\n        if ((int)freq.size() > k) {\n            freq[s[left]]--;\n            if (freq[s[left]] == 0) freq.erase(s[left]);\n            left++;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}\n\nint main() {\n    cout << lengthOfLongestSubstringKDistinct(\"aababbcaacc\", 2) << \"\\n\";\n    cout << lengthOfLongestSubstringKDistinct(\"abcddefg\", 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6\n4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(k) (<= 256)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(k) (<= 256)"
+        }
+      ],
+      "complexityExplanation": "Each character enters once; `freq` holds at most `k + 1` keys.",
+      "advantages": [
+        "Distinct key count stays accurate only when zero counts are erased (or tracked via scalar `distinct` counter)."
+      ],
+      "limitations": [
+        "Fixed `int freq[256]` + `distinct` scalar avoids hash overhead completely."
+      ],
+      "dryRuns": [
+        {
+          "id": "p234-a2-d1",
+          "title": "aababbcaacc, k=2",
+          "headers": [
+            "right (ch)",
+            "freq keys",
+            "left",
+            "maxLen"
+          ],
+          "rows": [
+            [
+              "0..5 (aababb)",
+              "{a:3, b:3}",
+              "0",
+              "6"
+            ],
+            [
+              "6 (c)",
+              "{a:2, b:3, c:1} -> drop a",
+              "1",
+              "6"
+            ],
+            [
+              "7..10 (aacc)",
+              "...",
+              "...",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0..5 (aababb)",
+              "variables": {
+                "right (ch)": "0..5 (aababb)",
+                "freq keys": "{a:3, b:3}",
+                "left": "0",
+                "maxLen": "6"
+              },
+              "dataStructureState": "right (ch): 0..5 (aababb) | freq keys: {a:3, b:3} | left: 0 | maxLen: 6",
+              "action": "0",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "6 (c)",
+              "variables": {
+                "right (ch)": "6 (c)",
+                "freq keys": "{a:2, b:3, c:1} -> drop a",
+                "left": "1",
+                "maxLen": "6"
+              },
+              "dataStructureState": "right (ch): 6 (c) | freq keys: {a:2, b:3, c:1} -> drop a | left: 1 | maxLen: 6",
+              "action": "1",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "7..10 (aacc)",
+              "variables": {
+                "right (ch)": "7..10 (aacc)",
+                "freq keys": "...",
+                "left": "...",
+                "maxLen": "6"
+              },
+              "dataStructureState": "right (ch): 7..10 (aacc) | freq keys: ... | left: ... | maxLen: 6",
+              "action": "...",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested Substring Map",
+      "time": "O(N^2)",
+      "space": "O(k)",
+      "advantage": "Checks every start",
+      "limitation": "TLE for large strings"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Sliding Window with Frequency Map (`erase` on 0)",
+      "time": "O(N)",
+      "space": "O(k) (<= 256)",
+      "advantage": "Distinct key count stays accurate only when zero counts are erased (or tracked via scalar `distinct` counter)",
+      "limitation": "Fixed `int freq[256]` + `distinct` scalar avoids hash overhead completely"
+    }
+  ],
+  "keyTakeaway": "Erase zero-count keys (`if (freq[ch] == 0) freq.erase(ch)`) so `freq.size() <= k` tracks distinct count accurately.",
+  "patternClues": "Longest substring with at most K distinct chars.",
+  "edgeCases": [
+    "k == 0 -> 0",
+    "k >= unique chars -> N"
+  ],
+  "commonMistakes": [
+    "Decrementing `freq[s[left]]` without erasing `0`-count entries (leaves `freq.size()` stuck > `k` forever!)."
+  ],
+  "interviewTips": [
+    "Mention fixed `int freq[256]` + `int distinct` counter as an allocation-free speed optimization over `unordered_map`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "Frequency Map Sliding Window",
+    "oneLineStatement": "Find the length of the longest substring of `s` containing at most `k` distinct characters.",
+    "keyObservation": "Erase zero-count keys (`if (freq[ch] == 0) freq.erase(ch)`) so `freq.size() <= k` tracks distinct count accurately.",
+    "bestApproach": "Sliding Window with Frequency Map (`erase` on 0)",
+    "shortAlgorithm": "Guard `k <= 0 || s.empty()`. -> Increment `freq[s[right]]`. -> If `(int)freq.size() > k`: decrement `s[left]`, erase if 0, `left++`. -> Update `maxLen`.",
+    "importantCode": "int lengthOfLongestSubstringKDistinct(const string& s, int k) {\n    if (k <= 0 || s.empty()) return 0;\n    unordered_map<char, int> freq;\n    int left = 0, maxLen = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        freq[s[right]]++;\n        if ((int)freq.size() > k) {\n            freq[s[left]]--;\n            if (freq[s[left]] == 0) freq.erase(s[left]);\n            left++;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(k) (<= 256)",
+    "edgeCases": [
+      "k == 0 -> 0",
+      "k >= unique chars -> N"
+    ],
+    "commonMistake": "Decrementing `freq[s[left]]` without erasing `0`-count entries (leaves `freq.size()` stuck > `k` forever!).",
+    "oneLineTakeaway": "Track distinct count via erasing 0-count map keys in sliding window."
+  },
+  "relatedProblems": [
+    228,
+    235
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded `while` to non-shrinking `if` window and guarded `k < 0` cleanly."
+  ]
+}

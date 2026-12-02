@@ -1,0 +1,232 @@
+{
+  "id": 327,
+  "sourceNo": "8",
+  "slug": "rotten-oranges-min-time-to-rot-all-oranges-bfs",
+  "title": "Rotten Oranges : Min time to rot all oranges : BFS",
+  "originalTitle": "8. Rotten Oranges : Min time to rot all oranges : BFS",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Grid Multi-Source BFS",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Multi-Source Level-Synchronized Grid BFS"
+  ],
+  "sourcePageStart": 1393,
+  "sourcePageEnd": 1397,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1393–1397",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "In an `m x n` grid (`0` empty, `1` fresh, `2` rotten), every minute fresh oranges 4-directionally adjacent to a rotten orange rot simultaneously. Return minimum minutes until ZERO fresh oranges remain, or `-1` if impossible.",
+  "whatToCalculate": "Minimum minutes to rot all oranges, or `-1`.",
+  "inputFormat": "`m x n` integer grid.",
+  "outputFormat": "Minimum minutes to rot all oranges, or `-1`.",
+  "constraints": [
+    "Enque ALL initial `2`s together BEFORE starting BFS (multi-source simultaneously!)",
+    "Check `while (!q.empty() && fresh > 0)` so no trailing minute is counted after all fresh oranges have rotted (and `fresh == 0` grid initially returns `0` cleanly)!"
+  ],
+  "observations": [
+    "Multi-source BFS: push ALL initial `2`s at t=0, track `fresh`, loop `while (!q.empty() && fresh > 0)` incrementing `minutes` per level!"
+  ],
+  "examples": [
+    {
+      "input": "`m x n` integer grid.",
+      "output": "`[[2,1,1],[1,1,0],[0,1,1]] -> 4`; `[[2,1,1],[0,1,1],[1,0,1]] -> -1` (`(2,0)` unreachable).",
+      "explanation": "`[[2,1,1],[1,1,0],[0,1,1]] -> 4`; `[[2,1,1],[0,1,1],[1,0,1]] -> -1` (`(2,0)` unreachable)."
+    }
+  ],
+  "intuition": [
+    "All initially rotten oranges rot their neighbors **in parallel** each minute — so enqueue ALL `2`s at `t = 0` and process exact level batches (`k = q.size()`).",
+    "Mutating `grid[nx][ny] = 2` directly avoids an extra `vis` matrix, and looping `while (!q.empty() && fresh > 0)` prevents counting an extra empty minute at the end!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Multi-Source Level-Batched BFS (`O(M * N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Enqueue all `2`s and count `fresh` `1`s; expand `q.size()` waves while `fresh > 0`, returning `minutes` iff `fresh == 0`.",
+      "correctnessExplanation": "Level-synchronized BFS matches simultaneous 1-minute wave propagation and finds minimum time to every cell.",
+      "algorithmSteps": [
+        "Scan grid: push every `2` into `q`, count `fresh` (`grid == 1`).",
+        "While `!q.empty() && fresh > 0`: pop `q.size()` cells, rot valid `1` neighbors (`=2`, `fresh--`, push), increment `minutes`.",
+        "Return `fresh == 0 ? minutes : -1`."
+      ],
+      "cppCode": "int orangesRotting(vector<vector<int>> grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int m = (int)grid.size(), n = (int)grid[0].size();\n    int fresh = 0, minutes = 0;\n    queue<pair<int, int>> q;\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            if (grid[i][j] == 2) q.push({i, j});\n            else if (grid[i][j] == 1) fresh++;\n        }\n    }\n    int dx[4] = {-1, 0, 1, 0}, dy[4] = {0, 1, 0, -1};\n    while (!q.empty() && fresh > 0) {\n        int k = (int)q.size();\n        while (k--) {\n            auto [x, y] = q.front();\n            q.pop();\n            for (int d = 0; d < 4; d++) {\n                int nx = x + dx[d], ny = y + dy[d];\n                if (nx >= 0 && ny >= 0 && nx < m && ny < n && grid[nx][ny] == 1) {\n                    grid[nx][ny] = 2;\n                    fresh--;\n                    q.push({nx, ny});\n                }\n            }\n        }\n        minutes++;\n    }\n    return fresh == 0 ? minutes : -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint orangesRotting(vector<vector<int>> grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int m = (int)grid.size(), n = (int)grid[0].size();\n    int fresh = 0, minutes = 0;\n    queue<pair<int, int>> q;\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            if (grid[i][j] == 2) q.push({i, j});\n            else if (grid[i][j] == 1) fresh++;\n        }\n    }\n    int dx[4] = {-1, 0, 1, 0}, dy[4] = {0, 1, 0, -1};\n    while (!q.empty() && fresh > 0) {\n        int k = (int)q.size();\n        while (k--) {\n            auto [x, y] = q.front();\n            q.pop();\n            for (int d = 0; d < 4; d++) {\n                int nx = x + dx[d], ny = y + dy[d];\n                if (nx >= 0 && ny >= 0 && nx < m && ny < n && grid[nx][ny] == 1) {\n                    grid[nx][ny] = 2;\n                    fresh--;\n                    q.push({nx, ny});\n                }\n            }\n        }\n        minutes++;\n    }\n    return fresh == 0 ? minutes : -1;\n}\n\nint main() {\n    cout << orangesRotting({{2,1,1},{1,1,0},{0,1,1}}) << \"\\n\";\n    cout << orangesRotting({{2,1,1},{0,1,1},{1,0,1}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4\n-1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(M * N)",
+      "spaceComplexity": "O(M * N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(M * N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M * N)"
+        }
+      ],
+      "complexityExplanation": "Each cell enters queue at most once (`<= M*N`).",
+      "advantages": [
+        "Level-synchronized BFS matches simultaneous 1-minute wave propagation and finds minimum time to every cell."
+      ],
+      "limitations": [
+        "If grid input shouldn't be mutated, pass by value (copy) or allocate `vis`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p327-d1",
+          "title": "[[2,1,1],[1,1,0],[0,1,1]] (fresh=6)",
+          "headers": [
+            "Minute",
+            "Newly Rotted",
+            "fresh left"
+          ],
+          "rows": [
+            [
+              "1",
+              "(0,1), (1,0)",
+              "4"
+            ],
+            [
+              "2",
+              "(0,2), (1,1)",
+              "2"
+            ],
+            [
+              "3",
+              "(2,1)",
+              "1"
+            ],
+            [
+              "4",
+              "(2,2)",
+              "0 -> STOP (4)!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Minute": "1",
+                "Newly Rotted": "(0,1), (1,0)",
+                "fresh left": "4"
+              },
+              "dataStructureState": "Minute: 1 | Newly Rotted: (0,1), (1,0) | fresh left: 4",
+              "action": "(0,1), (1,0)",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Minute": "2",
+                "Newly Rotted": "(0,2), (1,1)",
+                "fresh left": "2"
+              },
+              "dataStructureState": "Minute: 2 | Newly Rotted: (0,2), (1,1) | fresh left: 2",
+              "action": "(0,2), (1,1)",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Minute": "3",
+                "Newly Rotted": "(2,1)",
+                "fresh left": "1"
+              },
+              "dataStructureState": "Minute: 3 | Newly Rotted: (2,1) | fresh left: 1",
+              "action": "(2,1)",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Minute": "4",
+                "Newly Rotted": "(2,2)",
+                "fresh left": "0 -> STOP (4)!"
+              },
+              "dataStructureState": "Minute: 4 | Newly Rotted: (2,2) | fresh left: 0 -> STOP (4)!",
+              "action": "(2,2)",
+              "explanation": "0 -> STOP (4)!",
+              "currentResult": "0 -> STOP (4)!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Multi-Source Level-Batched BFS (`O(M * N)`)",
+      "time": "O(M * N)",
+      "space": "O(M * N)",
+      "advantage": "Level-synchronized BFS matches simultaneous 1-minute wave propagation and finds minimum time to every cell",
+      "limitation": "If grid input shouldn't be mutated, pass by value (copy) or allocate `vis`"
+    }
+  ],
+  "keyTakeaway": "Multi-source BFS: push ALL initial `2`s at t=0, track `fresh`, loop `while (!q.empty() && fresh > 0)` incrementing `minutes` per level!",
+  "patternClues": "Simultaneous spread in grid (rotten oranges / fire / infection) finding min time.",
+  "edgeCases": [
+    "Zero fresh oranges initially (`[[0]]` or `[[2, 0]]`) -> `0` minutes",
+    "Unreachable fresh orange `(2, 0)` -> `-1`"
+  ],
+  "commonMistakes": [
+    "Running DFS instead of BFS (DFS measures single-source path length, not minimum simultaneous parallel spread!).",
+    "Incrementing `minutes` even on the last empty wave (`0` fresh rotted) — `&& fresh > 0` eliminates off-by-one bugs!"
+  ],
+  "interviewTips": [
+    "Always check empty/no-fresh grid -> `0`! Using `fresh` counter is cleaner and safer than `tot == cnt` + checking `!rotten.empty()`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Multi-Source Level-Synchronized Grid BFS",
+    "oneLineStatement": "In an `m x n` grid (`0` empty, `1` fresh, `2` rotten), every minute fresh oranges 4-directionally adjacent to a rotten orange rot simultaneously. Return minimum minutes until ZERO fresh oranges remain, or `-1` if impossible.",
+    "keyObservation": "Multi-source BFS: push ALL initial `2`s at t=0, track `fresh`, loop `while (!q.empty() && fresh > 0)` incrementing `minutes` per level!",
+    "bestApproach": "Multi-Source Level-Batched BFS (`O(M * N)`)",
+    "shortAlgorithm": "Scan grid: push every `2` into `q`, count `fresh` (`grid == 1`). -> While `!q.empty() && fresh > 0`: pop `q.size()` cells, rot valid `1` neighbors (`=2`, `fresh--`, push), increment `minutes`. -> Return `fresh == 0 ? minutes : -1`.",
+    "importantCode": "int orangesRotting(vector<vector<int>> grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int m = (int)grid.size(), n = (int)grid[0].size();\n    int fresh = 0, minutes = 0;\n    queue<pair<int, int>> q;\n    for (int i = 0; i < m; i++) {\n        for (int j = 0; j < n; j++) {\n            if (grid[i][j] == 2) q.push({i, j});\n            else if (grid[i][j] == 1) fresh++;\n        }\n    }\n    int dx[4] = {-1, 0, 1, 0}, dy[4] = {0, 1, 0, -1};\n    while (!q.empty() && fresh > 0) {\n        int k = (int)q.size();\n        while (k--) {\n            auto [x, y] = q.front();\n            q.pop();\n            for (int d = 0; d < 4; d++) {\n                int nx = x + dx[d], ny = y + dy[d];\n                if (nx >= 0 && ny >= 0 && nx < m && ny < n && grid[nx][ny] == 1) {\n                    grid[nx][ny] = 2;\n                    fresh--;\n                    q.push({nx, ny});\n                }\n            }\n        }\n        minutes++;\n    }\n    return fresh == 0 ? minutes : -1;\n}",
+    "timeComplexity": "O(M * N)",
+    "spaceComplexity": "O(M * N)",
+    "edgeCases": [
+      "Zero fresh oranges initially (`[[0]]` or `[[2, 0]]`) -> `0` minutes",
+      "Unreachable fresh orange `(2, 0)` -> `-1`"
+    ],
+    "commonMistake": "Running DFS instead of BFS (DFS measures single-source path length, not minimum simultaneous parallel spread!).",
+    "oneLineTakeaway": "Enqueue all initial `2`s; wave-BFS `while (!q.empty() && fresh > 0)` mutating `1->2` -> `fresh == 0 ? minutes : -1`."
+  },
+  "relatedProblems": [
+    331,
+    328
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added unreachable `-1` test case and guarded `fresh > 0` cleanly in loop condition."
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "id": 307,
+  "sourceNo": "4",
+  "slug": "ceil-in-a-binary-search-tree",
+  "title": "Ceil in a Binary Search Tree",
+  "originalTitle": "4. Ceil in a Binary Search Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Queries & Updates",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Iterative Candidate-Recording Descent"
+  ],
+  "sourcePageStart": 1287,
+  "sourcePageEnd": 1290,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1287–1290",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the **Ceil** of a `key` in a Binary Search Tree: the smallest node value in the BST that is **greater than or equal to** `key` (return `-1` if no such node exists).",
+  "whatToCalculate": "Smallest value `>= key`, or `-1`.",
+  "inputFormat": "Root pointer `TreeNode* root` and integer `key`.",
+  "outputFormat": "Smallest value `>= key`, or `-1`.",
+  "constraints": [
+    "Save `ceilVal = root->val` BEFORE going `left` whenever `root->val > key`"
+  ],
+  "observations": [
+    "Equal -> return; `key > val` -> go right; `key < val` -> **record `ceil = val`** and go left (`O(H), O(1)`)."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and integer `key`.",
+      "output": "BST `[10, 5, 15, 2, 6]`: `ceil(7) = 10`, `ceil(16) = -1`.",
+      "explanation": "BST `[10, 5, 15, 2, 6]`: `ceil(7) = 10`, `ceil(16) = -1`."
+    }
+  ],
+  "intuition": [
+    "Whenever `root->val == key`, return immediately. When `root->val < key`, `root` is too small so step `right` without updating `ceilVal`. Whenever `root->val > key`, `root` IS a valid `>= key` candidate — save it as the tightest `ceilVal` so far and step `left` to see if an even closer valid value exists!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Iterative Ceil Descent (`O(H)`, `O(1)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Return `key` if equal; move `right` if `root->val < key`; save `ceil = root->val` and move `left` if `root->val > key`.",
+      "correctnessExplanation": "Every left step strictly decreases stored candidate values while preserving `> key`, finding the minimum such value.",
+      "algorithmSteps": [
+        "Init `ceilVal = -1`.",
+        "While `root`: equal -> return `key`; `key > root->val` -> `root = root->right`; else `ceilVal = root->val; root = root->left;`.",
+        "Return `ceilVal`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint findCeil(const TreeNode* root, int key) {\n    int ceilVal = -1;\n    while (root != nullptr) {\n        if (root->val == key) return root->val;\n        if (key > root->val) {\n            root = root->right;\n        } else {\n            ceilVal = root->val; // Valid candidate (>= key); try finding smaller on left\n            root = root->left;\n        }\n    }\n    return ceilVal;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint findCeil(const TreeNode* root, int key) {\n    int ceilVal = -1;\n    while (root != nullptr) {\n        if (root->val == key) return root->val;\n        if (key > root->val) {\n            root = root->right;\n        } else {\n            ceilVal = root->val; // Valid candidate (>= key); try finding smaller on left\n            root = root->left;\n        }\n    }\n    return ceilVal;\n}\n\nint main() {\n    TreeNode n10(10), n5(5), n15(15), n2(2), n6(6);\n    n10.left = &n5; n10.right = &n15; n5.left = &n2; n5.right = &n6;\n    cout << findCeil(&n10, 7) << \"\\n\";\n    cout << findCeil(&n10, 16) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "10\n-1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Follows a single downward path of length `<= H`.",
+      "advantages": [
+        "Every left step strictly decreases stored candidate values while preserving `> key`, finding the minimum such value."
+      ],
+      "limitations": [
+        "Notice `-1` sentinel assumes valid BST node values are non-negative or returns `TreeNode*` in general."
+      ],
+      "dryRuns": [
+        {
+          "id": "p307-d1",
+          "title": "BST [10,5,15,2,6], key=7",
+          "headers": [
+            "Node",
+            "Comparison",
+            "ceilVal",
+            "Move"
+          ],
+          "rows": [
+            [
+              "10",
+              "7 < 10 (candidate!)",
+              "10",
+              "left -> 5"
+            ],
+            [
+              "5",
+              "7 > 5 (too small)",
+              "10",
+              "right -> 6"
+            ],
+            [
+              "6",
+              "7 > 6 (too small)",
+              "10",
+              "right -> null => return 10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "Node": "10",
+                "Comparison": "7 < 10 (candidate!)",
+                "ceilVal": "10",
+                "Move": "left -> 5"
+              },
+              "dataStructureState": "Node: 10 | Comparison: 7 < 10 (candidate!) | ceilVal: 10 | Move: left -> 5",
+              "action": "10",
+              "explanation": "left -> 5",
+              "currentResult": "left -> 5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "Node": "5",
+                "Comparison": "7 > 5 (too small)",
+                "ceilVal": "10",
+                "Move": "right -> 6"
+              },
+              "dataStructureState": "Node: 5 | Comparison: 7 > 5 (too small) | ceilVal: 10 | Move: right -> 6",
+              "action": "10",
+              "explanation": "right -> 6",
+              "currentResult": "right -> 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "Node": "6",
+                "Comparison": "7 > 6 (too small)",
+                "ceilVal": "10",
+                "Move": "right -> null => return 10"
+              },
+              "dataStructureState": "Node: 6 | Comparison: 7 > 6 (too small) | ceilVal: 10 | Move: right -> null => return 10",
+              "action": "10",
+              "explanation": "right -> null => return 10",
+              "currentResult": "right -> null => return 10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "10\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Ceil Descent (`O(H)`, `O(1)`)",
+      "time": "O(H)",
+      "space": "O(1)",
+      "advantage": "Every left step strictly decreases stored candidate values while preserving `> key`, finding the minimum such value",
+      "limitation": "Notice `-1` sentinel assumes valid BST node values are non-negative or returns `TreeNode*` in general"
+    }
+  ],
+  "keyTakeaway": "Equal -> return; `key > val` -> go right; `key < val` -> **record `ceil = val`** and go left (`O(H), O(1)`).",
+  "patternClues": "Smallest value >= target key in a BST.",
+  "edgeCases": [
+    "key greater than max element -> returns `-1`",
+    "Exact key match -> returns `key` immediately"
+  ],
+  "commonMistakes": [
+    "Updating `ceilVal` when moving `right` (that picks Floor #308 instead of Ceil!) or forgetting to check `root->val == key`."
+  ],
+  "interviewTips": [
+    "Contrast Ceil (#307: record on left move) vs Floor (#308: record on right move) cleanly!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Iterative Candidate-Recording Descent",
+    "oneLineStatement": "Find the **Ceil** of a `key` in a Binary Search Tree: the smallest node value in the BST that is **greater than or equal to** `key` (return `-1` if no such node exists).",
+    "keyObservation": "Equal -> return; `key > val` -> go right; `key < val` -> **record `ceil = val`** and go left (`O(H), O(1)`).",
+    "bestApproach": "Iterative Ceil Descent (`O(H)`, `O(1)`)",
+    "shortAlgorithm": "Init `ceilVal = -1`. -> While `root`: equal -> return `key`; `key > root->val` -> `root = root->right`; else `ceilVal = root->val; root = root->left;`. -> Return `ceilVal`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint findCeil(const TreeNode* root, int key) {\n    int ceilVal = -1;\n    while (root != nullptr) {\n        if (root->val == key) return root->val;\n        if (key > root->val) {\n            root = root->right;\n        } else {\n            ceilVal = root->val; // Valid candidate (>= key); try finding smaller on left\n            root = root->left;\n        }\n    }\n    return ceilVal;\n}",
+    "timeComplexity": "O(H)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "key greater than max element -> returns `-1`",
+      "Exact key match -> returns `key` immediately"
+    ],
+    "commonMistake": "Updating `ceilVal` when moving `right` (that picks Floor #308 instead of Ceil!) or forgetting to check `root->val == key`.",
+    "oneLineTakeaway": "Record `ceil = root->val` only when moving `left` (`val > key`), returning on exact hit in `O(H), O(1)`."
+  },
+  "relatedProblems": [
+    308,
+    305,
+    315
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

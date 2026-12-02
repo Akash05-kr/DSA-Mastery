@@ -1,0 +1,231 @@
+{
+  "id": 193,
+  "sourceNo": "17",
+  "slug": "find-prime-factorisation-of-a-number-using-sieve",
+  "title": "Find Prime Factorisation of a Number using Sieve",
+  "originalTitle": "17. Find Prime Factorisation of a Number using Sieve",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "Bit-Math & Number Theory",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Smallest Prime Factor (SPF) Sieve"
+  ],
+  "sourcePageStart": 695,
+  "sourcePageEnd": 698,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 695–698",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `Q` query integers, compute each integer's sorted prime factorization fast using a Smallest Prime Factor (SPF) sieve.",
+  "whatToCalculate": "Sorted prime factor lists for each query.",
+  "inputFormat": "List of query integers.",
+  "outputFormat": "Sorted prime factor lists for each query.",
+  "constraints": [
+    "Initialize `spf[i] = i`; when `i` is prime, mark `spf[j] = i` for unmarked multiples `j = i * i, ...`",
+    "Factorizing `x` takes only `O(log x)` divisions (`x /= spf[x]`) instead of `O(sqrt(x))`!"
+  ],
+  "observations": [
+    "Sieve `spf[x]` once in `O(M log log M)`; divide `x /= spf[x]` (`while (x > 1)`) for `O(log x)` factorization."
+  ],
+  "examples": [
+    {
+      "input": "List of query integers.",
+      "output": "`{2, 3, 4, 5, 6, 36}` -> `[2]`, `[3]`, `[2, 2]`, `[5]`, `[2, 3]`, `[2, 2, 3, 3]`.",
+      "explanation": "`{2, 3, 4, 5, 6, 36}` -> `[2]`, `[3]`, `[2, 2]`, `[5]`, `[2, 3]`, `[2, 2, 3, 3]`."
+    }
+  ],
+  "intuition": [
+    "Precompute `spf[x]` (the smallest prime dividing `x`) in `O(M log log M)` time once, then factorize every query in `O(log x)` divisions by repeatedly dividing by `spf[x]`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Smallest Prime Factor (SPF) Precomputation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sieve `spf[j] = i` on first hit (`spf[j] == j`), then divide each query `x` repeatedly by `spf[x]`.",
+      "correctnessExplanation": "Because `spf[x] >= 2`, `x` halves at least every step -> `<= log2(x)` steps per query.",
+      "algorithmSteps": [
+        "Init `spf[i] = i` via `iota`.",
+        "For prime `i` (`spf[i] == i`), assign `spf[j] = i` for `j >= i * i` where `spf[j] == j`.",
+        "Factorize: `while (x > 1) { push spf[x]; x /= spf[x]; }`."
+      ],
+      "cppCode": "vector<int> buildSPF(int maxN) {\n    vector<int> spf(maxN + 1);\n    iota(spf.begin(), spf.end(), 0); // spf[i] = i initially\n    for (long long i = 2; i * i <= maxN; i++) {\n        if (spf[(size_t)i] == (int)i) {\n            for (long long j = i * i; j <= maxN; j += i) {\n                if (spf[(size_t)j] == (int)j) spf[(size_t)j] = (int)i;\n            }\n        }\n    }\n    return spf;\n}\n\nvector<vector<int>> factorizeQueries(const vector<int>& queries) {\n    int maxN = 1;\n    for (int x : queries) maxN = max(maxN, x);\n    vector<int> spf = buildSPF(maxN);\n    vector<vector<int>> ans;\n    for (int x : queries) {\n        vector<int> factors;\n        while (x > 1) {\n            factors.push_back(spf[x]);\n            x /= spf[x];\n        }\n        ans.push_back(move(factors));\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> buildSPF(int maxN) {\n    vector<int> spf(maxN + 1);\n    iota(spf.begin(), spf.end(), 0); // spf[i] = i initially\n    for (long long i = 2; i * i <= maxN; i++) {\n        if (spf[(size_t)i] == (int)i) {\n            for (long long j = i * i; j <= maxN; j += i) {\n                if (spf[(size_t)j] == (int)j) spf[(size_t)j] = (int)i;\n            }\n        }\n    }\n    return spf;\n}\n\nvector<vector<int>> factorizeQueries(const vector<int>& queries) {\n    int maxN = 1;\n    for (int x : queries) maxN = max(maxN, x);\n    vector<int> spf = buildSPF(maxN);\n    vector<vector<int>> ans;\n    for (int x : queries) {\n        vector<int> factors;\n        while (x > 1) {\n            factors.push_back(spf[x]);\n            x /= spf[x];\n        }\n        ans.push_back(move(factors));\n    }\n    return ans;\n}\n\nint main() {\n    auto res = factorizeQueries({2, 3, 4, 5, 6, 36});\n    for (const auto& v : res) {\n        for (size_t i = 0; i < v.size(); i++) cout << (i ? \" \" : \"\") << v[i];\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "2\n3\n2 2\n5\n2 3\n2 2 3 3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "iota"
+      ],
+      "timeComplexity": "O(M log log M + Q log M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(M log log M + Q log M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "SPF table answers each query in logarithmic time.",
+      "advantages": [
+        "Because `spf[x] >= 2`, `x` halves at least every step -> `<= log2(x)` steps per query."
+      ],
+      "limitations": [
+        "Memory O(M) limits `M` typically to ~10^7."
+      ],
+      "dryRuns": [
+        {
+          "id": "p193-d1",
+          "title": "x = 36",
+          "headers": [
+            "x",
+            "spf[x]",
+            "Remaining x"
+          ],
+          "rows": [
+            [
+              "36",
+              "2",
+              "18"
+            ],
+            [
+              "18",
+              "2",
+              "9"
+            ],
+            [
+              "9",
+              "3",
+              "3"
+            ],
+            [
+              "3",
+              "3",
+              "1 -> [2, 2, 3, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "36",
+              "variables": {
+                "x": "36",
+                "spf[x]": "2",
+                "Remaining x": "18"
+              },
+              "dataStructureState": "x: 36 | spf[x]: 2 | Remaining x: 18",
+              "action": "2",
+              "explanation": "18",
+              "currentResult": "18"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "18",
+              "variables": {
+                "x": "18",
+                "spf[x]": "2",
+                "Remaining x": "9"
+              },
+              "dataStructureState": "x: 18 | spf[x]: 2 | Remaining x: 9",
+              "action": "2",
+              "explanation": "9",
+              "currentResult": "9"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "9",
+              "variables": {
+                "x": "9",
+                "spf[x]": "3",
+                "Remaining x": "3"
+              },
+              "dataStructureState": "x: 9 | spf[x]: 3 | Remaining x: 3",
+              "action": "3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "x": "3",
+                "spf[x]": "3",
+                "Remaining x": "1 -> [2, 2, 3, 3]"
+              },
+              "dataStructureState": "x: 3 | spf[x]: 3 | Remaining x: 1 -> [2, 2, 3, 3]",
+              "action": "3",
+              "explanation": "1 -> [2, 2, 3, 3]",
+              "currentResult": "1 -> [2, 2, 3, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n3\n2 2\n5\n2 3\n2 2 3 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Smallest Prime Factor (SPF) Precomputation",
+      "time": "O(M log log M + Q log M)",
+      "space": "O(M)",
+      "advantage": "Because `spf[x] >= 2`, `x` halves at least every step -> `<= log2(x)` steps per query",
+      "limitation": "Memory O(M) limits `M` typically to ~10^7"
+    }
+  ],
+  "keyTakeaway": "Sieve `spf[x]` once in `O(M log log M)`; divide `x /= spf[x]` (`while (x > 1)`) for `O(log x)` factorization.",
+  "patternClues": "Fast repeated prime factorization across many queries.",
+  "edgeCases": [
+    "x == 1 or x <= 0",
+    "Large `x` if queries exceed sieve limit"
+  ],
+  "commonMistakes": [
+    "Writing `while (n != 1)` instead of `while (n > 1)` — infinite loop if query contains `0` or `1`!",
+    "Starting inner loop at `j = i` with global `#define MAX_N` instead of dynamic `maxN`."
+  ],
+  "interviewTips": [
+    "Explain how `iota` + `j = i * i` makes SPF cleaner and faster than `MAX_N = 100000` static arrays."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "iota"
+  ],
+  "quickRevision": {
+    "pattern": "Smallest Prime Factor (SPF) Sieve",
+    "oneLineStatement": "Given `Q` query integers, compute each integer's sorted prime factorization fast using a Smallest Prime Factor (SPF) sieve.",
+    "keyObservation": "Sieve `spf[x]` once in `O(M log log M)`; divide `x /= spf[x]` (`while (x > 1)`) for `O(log x)` factorization.",
+    "bestApproach": "Smallest Prime Factor (SPF) Precomputation",
+    "shortAlgorithm": "Init `spf[i] = i` via `iota`. -> For prime `i` (`spf[i] == i`), assign `spf[j] = i` for `j >= i * i` where `spf[j] == j`. -> Factorize: `while (x > 1) { push spf[x]; x /= spf[x]; }`.",
+    "importantCode": "vector<int> buildSPF(int maxN) {\n    vector<int> spf(maxN + 1);\n    iota(spf.begin(), spf.end(), 0); // spf[i] = i initially\n    for (long long i = 2; i * i <= maxN; i++) {\n        if (spf[(size_t)i] == (int)i) {\n            for (long long j = i * i; j <= maxN; j += i) {\n                if (spf[(size_t)j] == (int)j) spf[(size_t)j] = (int)i;\n            }\n        }\n    }\n    return spf;\n}\n\nvector<vector<int>> factorizeQueries(const vector<int>& queries) {\n    int maxN = 1;\n    for (int x : queries) maxN = max(maxN, x);\n    vector<int> spf = buildSPF(maxN);\n    vector<vector<int>> ans;\n    for (int x : queries) {\n        vector<int> factors;\n        while (x > 1) {\n            factors.push_back(spf[x]);\n            x /= spf[x];\n        }\n        ans.push_back(move(factors));\n    }\n    return ans;\n}",
+    "timeComplexity": "O(M log log M + Q log M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "x == 1 or x <= 0",
+      "Large `x` if queries exceed sieve limit"
+    ],
+    "commonMistake": "Writing `while (n != 1)` instead of `while (n > 1)` — infinite loop if query contains `0` or `1`!",
+    "oneLineTakeaway": "Build `spf[j] = i` sieve, then peel `spf[x]` until `x == 1` in O(log x) per query."
+  },
+  "relatedProblems": [
+    190,
+    192
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced `while (n != 1)` with `while (x > 1)` (prevents infinite loop on `0`) and started inner loop at `i * i` cleanly."
+  ]
+}

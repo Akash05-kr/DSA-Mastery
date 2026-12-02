@@ -1,0 +1,230 @@
+{
+  "id": 263,
+  "sourceNo": "10",
+  "slug": "job-sequencing-problem",
+  "title": "Job Sequencing Problem",
+  "originalTitle": "10. Job Sequencing Problem",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Deadline Scheduling Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Profit-Descending + Latest Free Slot"
+  ],
+  "sourcePageStart": 1073,
+  "sourcePageEnd": 1075,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1073–1075",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `N` unit-time jobs `(id, deadline, profit)`, schedule a subset of jobs (1 per time slot `1..deadline`) to maximize total profit; return `(jobsDone, maxProfit)`.",
+  "whatToCalculate": "Pair `(countJobs, totalProfit)`.",
+  "inputFormat": "List of `Job(id, dead, profit)`.",
+  "outputFormat": "Pair `(countJobs, totalProfit)`.",
+  "constraints": [
+    "Take highest-profit jobs first, placing each in the **latest** free slot `<= deadline` so earlier slots `[1..t-1]` remain available for tighter-deadline jobs!",
+    "Bonus DSU optimization: path-compressed Disjoint Set (`parent[t] = find(t - 1)`) eliminates the inner slot search for `O(N log N + N * alpha(D))`!"
+  ],
+  "observations": [
+    "Sort descending by `profit` and assign each job to the **latest** empty slot `<= deadline` (DSU optimizes slot lookup!)."
+  ],
+  "examples": [
+    {
+      "input": "List of `Job(id, dead, profit)`.",
+      "output": "`{(1,4,20),(2,1,10),(3,1,40),(4,1,30)} -> 2 60`; `{(1,4,20),(2,1,10),(3,2,40),(4,2,30)} -> 3 90`.",
+      "explanation": "`{(1,4,20),(2,1,10),(3,1,40),(4,1,30)} -> 2 60`; `{(1,4,20),(2,1,10),(3,2,40),(4,2,30)} -> 3 90`."
+    }
+  ],
+  "intuition": [
+    "Every unit job takes 1 slot. Greedily sort descending by `profit` and place each job as late as possible before its deadline (`t = dead` down to `1`), maximizing profit via matroid greedy."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort by Profit Descending + Latest-Available Slot",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort jobs by decreasing profit and place each in the largest free slot `t` in `[1..dead]`.",
+      "correctnessExplanation": "Deferring each chosen job as late as possible strictly preserves flexibility for subsequent tight-deadline jobs.",
+      "algorithmSteps": [
+        "Sort descending by `profit`.",
+        "Allocate `slot(maxDead + 1, -1)`.",
+        "For each job, walk `t = dead` down to `1`; occupy first `-1` slot and add profit."
+      ],
+      "cppCode": "struct Job {\n    int id, dead, profit;\n};\n\npair<int, int> jobScheduling(vector<Job> jobs) {\n    if (jobs.empty()) return {0, 0};\n    sort(jobs.begin(), jobs.end(), [](const Job& a, const Job& b) {\n        return a.profit > b.profit;\n    });\n    int maxDead = 0;\n    for (const auto& j : jobs) maxDead = max(maxDead, j.dead);\n    vector<int> slot(maxDead + 1, -1);\n    int cnt = 0, profit = 0;\n    for (const auto& jb : jobs) {\n        for (int t = jb.dead; t >= 1; t--) {\n            if (slot[t] == -1) {\n                slot[t] = jb.id;\n                cnt++;\n                profit += jb.profit;\n                break;\n            }\n        }\n    }\n    return {cnt, profit};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Job {\n    int id, dead, profit;\n};\n\npair<int, int> jobScheduling(vector<Job> jobs) {\n    if (jobs.empty()) return {0, 0};\n    sort(jobs.begin(), jobs.end(), [](const Job& a, const Job& b) {\n        return a.profit > b.profit;\n    });\n    int maxDead = 0;\n    for (const auto& j : jobs) maxDead = max(maxDead, j.dead);\n    vector<int> slot(maxDead + 1, -1);\n    int cnt = 0, profit = 0;\n    for (const auto& jb : jobs) {\n        for (int t = jb.dead; t >= 1; t--) {\n            if (slot[t] == -1) {\n                slot[t] = jb.id;\n                cnt++;\n                profit += jb.profit;\n                break;\n            }\n        }\n    }\n    return {cnt, profit};\n}\n\nint main() {\n    auto r1 = jobScheduling({{1, 4, 20}, {2, 1, 10}, {3, 1, 40}, {4, 1, 30}});\n    cout << r1.first << \" \" << r1.second << \"\\n\";\n    auto r2 = jobScheduling({{1, 4, 20}, {2, 1, 10}, {3, 2, 40}, {4, 2, 30}});\n    cout << r2.first << \" \" << r2.second << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2 60\n3 90",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N + N * maxDead)",
+      "spaceComplexity": "O(maxDead)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N + N * maxDead)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(maxDead)"
+        }
+      ],
+      "complexityExplanation": "Linear slot scan per job; Disjoint Set Union upgrades lookup to `O(alpha(D))`.",
+      "advantages": [
+        "Deferring each chosen job as late as possible strictly preserves flexibility for subsequent tight-deadline jobs."
+      ],
+      "limitations": [
+        "Avoid non-standard VLAs `int slot[maxi + 1]` by using `vector<int>`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p263-d1",
+          "title": "Sorted {(3,2,40), (4,2,30), (1,4,20), (2,1,10)}",
+          "headers": [
+            "Job",
+            "Latest Free Slot",
+            "Profit"
+          ],
+          "rows": [
+            [
+              "(3, dead=2, 40)",
+              "slot 2",
+              "40"
+            ],
+            [
+              "(4, dead=2, 30)",
+              "slot 1",
+              "70"
+            ],
+            [
+              "(1, dead=4, 20)",
+              "slot 4",
+              "90 (total 3 jobs)"
+            ],
+            [
+              "(2, dead=1, 10)",
+              "none",
+              "90"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(3, dead=2, 40)",
+              "variables": {
+                "Job": "(3, dead=2, 40)",
+                "Latest Free Slot": "slot 2",
+                "Profit": "40"
+              },
+              "dataStructureState": "Job: (3, dead=2, 40) | Latest Free Slot: slot 2 | Profit: 40",
+              "action": "slot 2",
+              "explanation": "40",
+              "currentResult": "40"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(4, dead=2, 30)",
+              "variables": {
+                "Job": "(4, dead=2, 30)",
+                "Latest Free Slot": "slot 1",
+                "Profit": "70"
+              },
+              "dataStructureState": "Job: (4, dead=2, 30) | Latest Free Slot: slot 1 | Profit: 70",
+              "action": "slot 1",
+              "explanation": "70",
+              "currentResult": "70"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(1, dead=4, 20)",
+              "variables": {
+                "Job": "(1, dead=4, 20)",
+                "Latest Free Slot": "slot 4",
+                "Profit": "90 (total 3 jobs)"
+              },
+              "dataStructureState": "Job: (1, dead=4, 20) | Latest Free Slot: slot 4 | Profit: 90 (total 3 jobs)",
+              "action": "slot 4",
+              "explanation": "90 (total 3 jobs)",
+              "currentResult": "90 (total 3 jobs)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(2, dead=1, 10)",
+              "variables": {
+                "Job": "(2, dead=1, 10)",
+                "Latest Free Slot": "none",
+                "Profit": "90"
+              },
+              "dataStructureState": "Job: (2, dead=1, 10) | Latest Free Slot: none | Profit: 90",
+              "action": "none",
+              "explanation": "90",
+              "currentResult": "90"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 60\n3 90",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Sort by Profit Descending + Latest-Available Slot",
+      "time": "O(N log N + N * maxDead)",
+      "space": "O(maxDead)",
+      "advantage": "Deferring each chosen job as late as possible strictly preserves flexibility for subsequent tight-deadline jobs",
+      "limitation": "Avoid non-standard VLAs `int slot[maxi + 1]` by using `vector<int>`"
+    }
+  ],
+  "keyTakeaway": "Sort descending by `profit` and assign each job to the **latest** empty slot `<= deadline` (DSU optimizes slot lookup!).",
+  "patternClues": "Maximize profit of unit-time jobs with deadlines.",
+  "edgeCases": [
+    "Empty jobs -> (0, 0)",
+    "Large maxDead -> DSU slot compression"
+  ],
+  "commonMistakes": [
+    "Placing jobs in the *earliest* slot `t = 1` first (blocks a deadline-1 job that arrives later!).",
+    "Using GCC VLAs `int slot[maxi+1]; Job arr[n];` (fails `-pedantic`!)."
+  ],
+  "interviewTips": [
+    "Mention Disjoint Set Union (`parent[slot] = find(slot - 1)`) — drops `O(N * maxDead)` to `O(N log N)` for `N = 10^5`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Profit-Descending + Latest Free Slot",
+    "oneLineStatement": "Given `N` unit-time jobs `(id, deadline, profit)`, schedule a subset of jobs (1 per time slot `1..deadline`) to maximize total profit; return `(jobsDone, maxProfit)`.",
+    "keyObservation": "Sort descending by `profit` and assign each job to the **latest** empty slot `<= deadline` (DSU optimizes slot lookup!).",
+    "bestApproach": "Sort by Profit Descending + Latest-Available Slot",
+    "shortAlgorithm": "Sort descending by `profit`. -> Allocate `slot(maxDead + 1, -1)`. -> For each job, walk `t = dead` down to `1`; occupy first `-1` slot and add profit.",
+    "importantCode": "struct Job {\n    int id, dead, profit;\n};\n\npair<int, int> jobScheduling(vector<Job> jobs) {\n    if (jobs.empty()) return {0, 0};\n    sort(jobs.begin(), jobs.end(), [](const Job& a, const Job& b) {\n        return a.profit > b.profit;\n    });\n    int maxDead = 0;\n    for (const auto& j : jobs) maxDead = max(maxDead, j.dead);\n    vector<int> slot(maxDead + 1, -1);\n    int cnt = 0, profit = 0;\n    for (const auto& jb : jobs) {\n        for (int t = jb.dead; t >= 1; t--) {\n            if (slot[t] == -1) {\n                slot[t] = jb.id;\n                cnt++;\n                profit += jb.profit;\n                break;\n            }\n        }\n    }\n    return {cnt, profit};\n}",
+    "timeComplexity": "O(N log N + N * maxDead)",
+    "spaceComplexity": "O(maxDead)",
+    "edgeCases": [
+      "Empty jobs -> (0, 0)",
+      "Large maxDead -> DSU slot compression"
+    ],
+    "commonMistake": "Placing jobs in the *earliest* slot `t = 1` first (blocks a deadline-1 job that arrives later!).",
+    "oneLineTakeaway": "Sort profit descending; schedule each job in its latest available slot `<= deadline`."
+  },
+  "relatedProblems": [
+    259
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced both source C99 VLAs (`int slot[maxi+1]` and `Job arr[n]`) with `std::vector` cleanly."
+  ]
+}

@@ -1,0 +1,851 @@
+{
+  "id": 62,
+  "sourceNo": "36",
+  "slug": "merge-two-sorted-arrays-without-extra-space",
+  "title": "Merge Two Sorted Arrays Without Extra Space",
+  "originalTitle": "36. Merge two Sorted Arrays Without Extra Space",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 4: k-Sum, Prefix Maps, Intervals, Inversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Merge from the back (three pointers); gap method when there are no spare slots"
+  ],
+  "sourcePageStart": 172,
+  "sourcePageEnd": 172,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 172–172; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Merge two sorted arrays so that the result is sorted without allocating a second array of size N + M. The source solves the common form: `nums1` has `m` valid elements followed by `n` spare slots, `nums2` has `n` elements; the merged result must end up in `nums1`.",
+  "whatToCalculate": "nums1 holding all m + n values in sorted order",
+  "inputFormat": "sorted nums1 (m values + n spare slots), sorted nums2 (n values)",
+  "outputFormat": "nums1 holding all m + n values in sorted order",
+  "constraints": [
+    "Merging from the **front** would overwrite unread elements of `nums1`. Merging from the **back** puts the largest elements into the free slots first, so nothing unread is ever overwritten.",
+    "When `nums2` runs out, the remaining `nums1` elements are already in place. When `nums1` runs out, copy what is left of `nums2`.",
+    "The other classic form of this problem (two arrays of exact sizes, where the smaller N values must end up in the first array and the rest in the second) is **not** in the source; it is added here as a supplementary approach (gap method)."
+  ],
+  "observations": [
+    "Fill from the back so unread data is never overwritten: O(M + N) time, O(1) space. No spare room: gap method."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`nums1 = [1, 3, 5, 0, 0, 0]`, `nums2 = [2, 4, 6]` -> `[1, 2, 3, 4, 5, 6]`.",
+      "explanation": "`nums1 = [1, 3, 5, 0, 0, 0]`, `nums2 = [2, 4, 6]` -> `[1, 2, 3, 4, 5, 6]`."
+    }
+  ],
+  "intuition": [
+    "The obvious solution merges into a temporary array and copies back: O(M + N) time and space.",
+    "The spare slots give room: fill `nums1` from its **last index** backwards with the larger of the two current candidates (`nums1[i]`, `nums2[j]`). The write index `k` is always at or after the read index `i`, so unread data is never overwritten.",
+    "If the arrays have no spare slots, the **gap method** (a Shell-sort-like pass with a shrinking gap) merges two sorted arrays in place in O((N + M) log (N + M)) time and O(1) space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Merge into a temporary array and copy back",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Standard two-pointer merge into `temp`, then copy `temp` into `nums1`.",
+      "correctnessExplanation": "Standard two-pointer merge into `temp`, then copy `temp` into `nums1`.",
+      "algorithmSteps": [
+        "Merge `nums1[0..m-1]` and `nums2` into `temp`.",
+        "Copy `temp` into `nums1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid mergeExtra(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n    vector<int> temp;\n    temp.reserve(m + n);\n    int i = 0, j = 0;\n    while (i < m && j < n) temp.push_back(nums1[i] <= nums2[j] ? nums1[i++] : nums2[j++]);\n    while (i < m) temp.push_back(nums1[i++]);\n    while (j < n) temp.push_back(nums2[j++]);\n    for (int k = 0; k < m + n; k++) nums1[k] = temp[k];  // copy back\n}\n\nstruct Case { vector<int> nums1; int m; vector<int> nums2; };",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid mergeExtra(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n    vector<int> temp;\n    temp.reserve(m + n);\n    int i = 0, j = 0;\n    while (i < m && j < n) temp.push_back(nums1[i] <= nums2[j] ? nums1[i++] : nums2[j++]);\n    while (i < m) temp.push_back(nums1[i++]);\n    while (j < n) temp.push_back(nums2[j++]);\n    for (int k = 0; k < m + n; k++) nums1[k] = temp[k];  // copy back\n}\n\nstruct Case { vector<int> nums1; int m; vector<int> nums2; };\n\nint main() {\n    vector<Case> tests = {\n        {{1, 3, 5, 0, 0, 0}, 3, {2, 4, 6}}, {{1}, 1, {}}, {{0}, 0, {1}}, {{2, 0}, 1, {1}}, {{4, 5, 6, 0, 0, 0}, 3, {1, 2, 3}},\n        {{1, 2, 3, 0, 0, 0}, 3, {4, 5, 6}}, {{-1, 0, 0, 3, 3, 3, 0, 0, 0}, 6, {1, 2, 2}}, {{}, 0, {}}};\n    for (auto c : tests) {\n        string before = show(c.nums1);\n        mergeExtra(c.nums1, c.m, c.nums2, (int)c.nums2.size());\n        cout << \"nums1 = \" << before << \", m = \" << c.m << \", nums2 = \" << show(c.nums2) << \" -> \" << show(c.nums1) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "nums1 = [1, 3, 5, 0, 0, 0], m = 3, nums2 = [2, 4, 6] -> [1, 2, 3, 4, 5, 6]\nnums1 = [1], m = 1, nums2 = [] -> [1]\nnums1 = [0], m = 0, nums2 = [1] -> [1]\nnums1 = [2, 0], m = 1, nums2 = [1] -> [1, 2]\nnums1 = [4, 5, 6, 0, 0, 0], m = 3, nums2 = [1, 2, 3] -> [1, 2, 3, 4, 5, 6]\nnums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [4, 5, 6] -> [1, 2, 3, 4, 5, 6]\nnums1 = [-1, 0, 0, 3, 3, 3, 0, 0, 0], m = 6, nums2 = [1, 2, 2] -> [-1, 0, 0, 1, 2, 2, 3, 3, 3]\nnums1 = [], m = 0, nums2 = [] -> []",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(M + N)",
+      "spaceComplexity": "O(M + N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(M + N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M + N)"
+        }
+      ],
+      "complexityExplanation": "Every element is written to `temp` once and copied back once: 2(M + N) operations; `temp` holds M + N values.",
+      "advantages": [],
+      "limitations": [
+        "Uses O(M + N) extra memory, which the problem wants to avoid."
+      ],
+      "dryRuns": [
+        {
+          "id": "p62-a1-dry1",
+          "title": "nums1 = [1, 3, 5, 0, 0, 0], m = 3, nums2 = [2, 4, 6]",
+          "headers": [
+            "Pointers",
+            "Action",
+            "temp"
+          ],
+          "rows": [
+            [
+              "i=0, j=0",
+              "1 <= 2: take from nums1",
+              "[1]"
+            ],
+            [
+              "i=1, j=0",
+              "3 <= 2? no: take from nums2",
+              "[1, 2]"
+            ],
+            [
+              "i=1, j=1",
+              "3 <= 4: take from nums1",
+              "[1, 2, 3]"
+            ],
+            [
+              "i=2, j=1",
+              "5 <= 4? no: take from nums2",
+              "[1, 2, 3, 4]"
+            ],
+            [
+              "i=2, j=2",
+              "5 <= 6: take from nums1",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "j=2",
+              "nums1 exhausted: take rest of nums2",
+              "[1, 2, 3, 4, 5, 6]"
+            ],
+            [
+              "copy back",
+              "nums1 = temp",
+              "[1, 2, 3, 4, 5, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "i=0, j=0",
+              "variables": {
+                "Pointers": "i=0, j=0",
+                "Action": "1 <= 2: take from nums1",
+                "temp": "[1]"
+              },
+              "dataStructureState": "Pointers: i=0, j=0 | Action: 1 <= 2: take from nums1 | temp: [1]",
+              "action": "1 <= 2: take from nums1",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "i=1, j=0",
+              "variables": {
+                "Pointers": "i=1, j=0",
+                "Action": "3 <= 2? no: take from nums2",
+                "temp": "[1, 2]"
+              },
+              "dataStructureState": "Pointers: i=1, j=0 | Action: 3 <= 2? no: take from nums2 | temp: [1, 2]",
+              "action": "3 <= 2? no: take from nums2",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "i=1, j=1",
+              "variables": {
+                "Pointers": "i=1, j=1",
+                "Action": "3 <= 4: take from nums1",
+                "temp": "[1, 2, 3]"
+              },
+              "dataStructureState": "Pointers: i=1, j=1 | Action: 3 <= 4: take from nums1 | temp: [1, 2, 3]",
+              "action": "3 <= 4: take from nums1",
+              "explanation": "[1, 2, 3]",
+              "currentResult": "[1, 2, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "i=2, j=1",
+              "variables": {
+                "Pointers": "i=2, j=1",
+                "Action": "5 <= 4? no: take from nums2",
+                "temp": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "Pointers: i=2, j=1 | Action: 5 <= 4? no: take from nums2 | temp: [1, 2, 3, 4]",
+              "action": "5 <= 4? no: take from nums2",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "i=2, j=2",
+              "variables": {
+                "Pointers": "i=2, j=2",
+                "Action": "5 <= 6: take from nums1",
+                "temp": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Pointers: i=2, j=2 | Action: 5 <= 6: take from nums1 | temp: [1, 2, 3, 4, 5]",
+              "action": "5 <= 6: take from nums1",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "j=2",
+              "variables": {
+                "Pointers": "j=2",
+                "Action": "nums1 exhausted: take rest of nums2",
+                "temp": "[1, 2, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Pointers: j=2 | Action: nums1 exhausted: take rest of nums2 | temp: [1, 2, 3, 4, 5, 6]",
+              "action": "nums1 exhausted: take rest of nums2",
+              "explanation": "[1, 2, 3, 4, 5, 6]",
+              "currentResult": "[1, 2, 3, 4, 5, 6]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "copy back",
+              "variables": {
+                "Pointers": "copy back",
+                "Action": "nums1 = temp",
+                "temp": "[1, 2, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Pointers: copy back | Action: nums1 = temp | temp: [1, 2, 3, 4, 5, 6]",
+              "action": "nums1 = temp",
+              "explanation": "[1, 2, 3, 4, 5, 6]",
+              "currentResult": "[1, 2, 3, 4, 5, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-62-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "nums1 = [1, 3, 5, 0, 0, 0], m = 3, nums2 = [2, 4, 6] -> [1, 2, 3, 4, 5, 6]\nnums1 = [1], m = 1, nums2 = [] -> [1]\nnums1 = [0], m = 0, nums2 = [1] -> [1]\nnums1 = [2, 0], m = 1, nums2 = [1] -> [1, 2]\nnums1 = [4, 5, 6, 0, 0, 0], m = 3, nums2 = [1, 2, 3] -> [1, 2, 3, 4, 5, 6]\nnums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [4, 5, 6] -> [1, 2, 3, 4, 5, 6]\nnums1 = [-1, 0, 0, 3, 3, 3, 0, 0, 0], m = 6, nums2 = [1, 2, 2] -> [-1, 0, 0, 1, 2, 2, 3, 3, 3]\nnums1 = [], m = 0, nums2 = [] -> []",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Three pointers from the back",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Fill `nums1` from index `m + n - 1` downwards with the larger of `nums1[i]`, `nums2[j]`.",
+      "correctnessExplanation": "The write position k never falls below the read position i (k = i + j + 1 >= i), so an element of nums1 is always read before its slot is overwritten.",
+      "algorithmSteps": [
+        "`i = m - 1`, `j = n - 1`, `k = m + n - 1`.",
+        "While `i >= 0` and `j >= 0`: write the larger of `nums1[i]`, `nums2[j]` at `k` and move that pointer; `k--`.",
+        "Copy any remaining `nums2` elements. (Remaining `nums1` elements are already in place.)"
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid mergeBack(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n    int i = m - 1;  // last real element of nums1\n    int j = n - 1;  // last element of nums2\n    int k = m + n - 1;  // last slot of nums1 (including the spare slots)\n    while (i >= 0 && j >= 0) {\n        if (nums1[i] > nums2[j]) nums1[k--] = nums1[i--];  // the larger one goes to the back\n        else                     nums1[k--] = nums2[j--];\n    }\n    // leftovers of nums2; leftovers of nums1 are already in place\n    while (j >= 0) nums1[k--] = nums2[j--];\n}\n\nstruct Case { vector<int> nums1; int m; vector<int> nums2; };",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid mergeBack(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n    int i = m - 1;  // last real element of nums1\n    int j = n - 1;  // last element of nums2\n    int k = m + n - 1;  // last slot of nums1 (including the spare slots)\n    while (i >= 0 && j >= 0) {\n        if (nums1[i] > nums2[j]) nums1[k--] = nums1[i--];  // the larger one goes to the back\n        else                     nums1[k--] = nums2[j--];\n    }\n    // leftovers of nums2; leftovers of nums1 are already in place\n    while (j >= 0) nums1[k--] = nums2[j--];\n}\n\nstruct Case { vector<int> nums1; int m; vector<int> nums2; };\n\nint main() {\n    vector<Case> tests = {\n        {{1, 3, 5, 0, 0, 0}, 3, {2, 4, 6}}, {{1}, 1, {}}, {{0}, 0, {1}}, {{2, 0}, 1, {1}}, {{4, 5, 6, 0, 0, 0}, 3, {1, 2, 3}},\n        {{1, 2, 3, 0, 0, 0}, 3, {4, 5, 6}}, {{-1, 0, 0, 3, 3, 3, 0, 0, 0}, 6, {1, 2, 2}}, {{}, 0, {}}};\n    for (auto c : tests) {\n        string before = show(c.nums1);\n        mergeBack(c.nums1, c.m, c.nums2, (int)c.nums2.size());\n        cout << \"nums1 = \" << before << \", m = \" << c.m << \", nums2 = \" << show(c.nums2) << \" -> \" << show(c.nums1) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "nums1 = [1, 3, 5, 0, 0, 0], m = 3, nums2 = [2, 4, 6] -> [1, 2, 3, 4, 5, 6]\nnums1 = [1], m = 1, nums2 = [] -> [1]\nnums1 = [0], m = 0, nums2 = [1] -> [1]\nnums1 = [2, 0], m = 1, nums2 = [1] -> [1, 2]\nnums1 = [4, 5, 6, 0, 0, 0], m = 3, nums2 = [1, 2, 3] -> [1, 2, 3, 4, 5, 6]\nnums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [4, 5, 6] -> [1, 2, 3, 4, 5, 6]\nnums1 = [-1, 0, 0, 3, 3, 3, 0, 0, 0], m = 6, nums2 = [1, 2, 2] -> [-1, 0, 0, 1, 2, 2, 3, 3, 3]\nnums1 = [], m = 0, nums2 = [] -> []",
+      "codeExplanation": [
+        "The source's `if (nums1[i] > nums2[j])` takes from `nums2` on ties, which is fine here (values, not objects).",
+        "`m = 0` or `n = 0` need no special case: the first loop does not run and the second copies everything."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(M + N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(M + N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each loop iteration places one element and moves one of `i`, `j`: at most M + N iterations. Only three integers are extra.",
+      "advantages": [
+        "The write position k never falls below the read position i (k = i + j + 1 >= i), so an element of nums1 is always read before its slot is overwritten."
+      ],
+      "limitations": [
+        "Needs spare room at the end of `nums1`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p62-a2-dry1",
+          "title": "nums1 = [1, 3, 5, 0, 0, 0], m = 3, nums2 = [2, 4, 6]",
+          "headers": [
+            "Step",
+            "Pointers after",
+            "Action",
+            "nums1"
+          ],
+          "rows": [
+            [
+              "start",
+              "i=2, j=2, k=5",
+              "-",
+              "[1, 3, 5, 0, 0, 0]"
+            ],
+            [
+              "compare",
+              "i=2, j=1, k=4",
+              "5 > 6? no: nums1[5] = nums2[2] = 6",
+              "[1, 3, 5, 0, 0, 6]"
+            ],
+            [
+              "compare",
+              "i=1, j=1, k=3",
+              "5 > 4: nums1[4] = nums1[2] = 5",
+              "[1, 3, 5, 0, 5, 6]"
+            ],
+            [
+              "compare",
+              "i=1, j=0, k=2",
+              "3 > 4? no: nums1[3] = nums2[1] = 4",
+              "[1, 3, 5, 4, 5, 6]"
+            ],
+            [
+              "compare",
+              "i=0, j=0, k=1",
+              "3 > 2: nums1[2] = nums1[1] = 3",
+              "[1, 3, 3, 4, 5, 6]"
+            ],
+            [
+              "compare",
+              "i=0, j=-1, k=0",
+              "1 > 2? no: nums1[1] = nums2[0] = 2",
+              "[1, 2, 3, 4, 5, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "Step": "start",
+                "Pointers after": "i=2, j=2, k=5",
+                "Action": "-",
+                "nums1": "[1, 3, 5, 0, 0, 0]"
+              },
+              "dataStructureState": "Step: start | Pointers after: i=2, j=2, k=5 | Action: - | nums1: [1, 3, 5, 0, 0, 0]",
+              "action": "-",
+              "explanation": "[1, 3, 5, 0, 0, 0]",
+              "currentResult": "[1, 3, 5, 0, 0, 0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=2, j=1, k=4",
+                "Action": "5 > 6? no: nums1[5] = nums2[2] = 6",
+                "nums1": "[1, 3, 5, 0, 0, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=2, j=1, k=4 | Action: 5 > 6? no: nums1[5] = nums2[2] = 6 | nums1: [1, 3, 5, 0, 0, 6]",
+              "action": "5 > 6? no: nums1[5] = nums2[2] = 6",
+              "explanation": "[1, 3, 5, 0, 0, 6]",
+              "currentResult": "[1, 3, 5, 0, 0, 6]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=1, j=1, k=3",
+                "Action": "5 > 4: nums1[4] = nums1[2] = 5",
+                "nums1": "[1, 3, 5, 0, 5, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=1, j=1, k=3 | Action: 5 > 4: nums1[4] = nums1[2] = 5 | nums1: [1, 3, 5, 0, 5, 6]",
+              "action": "5 > 4: nums1[4] = nums1[2] = 5",
+              "explanation": "[1, 3, 5, 0, 5, 6]",
+              "currentResult": "[1, 3, 5, 0, 5, 6]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=1, j=0, k=2",
+                "Action": "3 > 4? no: nums1[3] = nums2[1] = 4",
+                "nums1": "[1, 3, 5, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=1, j=0, k=2 | Action: 3 > 4? no: nums1[3] = nums2[1] = 4 | nums1: [1, 3, 5, 4, 5, 6]",
+              "action": "3 > 4? no: nums1[3] = nums2[1] = 4",
+              "explanation": "[1, 3, 5, 4, 5, 6]",
+              "currentResult": "[1, 3, 5, 4, 5, 6]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=0, j=0, k=1",
+                "Action": "3 > 2: nums1[2] = nums1[1] = 3",
+                "nums1": "[1, 3, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=0, j=0, k=1 | Action: 3 > 2: nums1[2] = nums1[1] = 3 | nums1: [1, 3, 3, 4, 5, 6]",
+              "action": "3 > 2: nums1[2] = nums1[1] = 3",
+              "explanation": "[1, 3, 3, 4, 5, 6]",
+              "currentResult": "[1, 3, 3, 4, 5, 6]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=0, j=-1, k=0",
+                "Action": "1 > 2? no: nums1[1] = nums2[0] = 2",
+                "nums1": "[1, 2, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=0, j=-1, k=0 | Action: 1 > 2? no: nums1[1] = nums2[0] = 2 | nums1: [1, 2, 3, 4, 5, 6]",
+              "action": "1 > 2? no: nums1[1] = nums2[0] = 2",
+              "explanation": "[1, 2, 3, 4, 5, 6]",
+              "currentResult": "[1, 2, 3, 4, 5, 6]"
+            }
+          ]
+        },
+        {
+          "id": "p62-a2-dry2-1",
+          "title": "`nums2` entirely larger / smaller",
+          "headers": [
+            "Step",
+            "Pointers after",
+            "Action",
+            "nums1"
+          ],
+          "rows": [
+            [
+              "start",
+              "i=2, j=2, k=5",
+              "-",
+              "[1, 2, 3, 0, 0, 0]"
+            ],
+            [
+              "compare",
+              "i=2, j=1, k=4",
+              "3 > 6? no: nums1[5] = nums2[2] = 6",
+              "[1, 2, 3, 0, 0, 6]"
+            ],
+            [
+              "compare",
+              "i=2, j=0, k=3",
+              "3 > 5? no: nums1[4] = nums2[1] = 5",
+              "[1, 2, 3, 0, 5, 6]"
+            ],
+            [
+              "compare",
+              "i=2, j=-1, k=2",
+              "3 > 4? no: nums1[3] = nums2[0] = 4",
+              "[1, 2, 3, 4, 5, 6]"
+            ],
+            [
+              "start",
+              "i=2, j=2, k=5",
+              "-",
+              "[4, 5, 6, 0, 0, 0]"
+            ],
+            [
+              "compare",
+              "i=1, j=2, k=4",
+              "6 > 3: nums1[5] = nums1[2] = 6",
+              "[4, 5, 6, 0, 0, 6]"
+            ],
+            [
+              "compare",
+              "i=0, j=2, k=3",
+              "5 > 3: nums1[4] = nums1[1] = 5",
+              "[4, 5, 6, 0, 5, 6]"
+            ],
+            [
+              "compare",
+              "i=-1, j=2, k=2",
+              "4 > 3: nums1[3] = nums1[0] = 4",
+              "[4, 5, 6, 4, 5, 6]"
+            ],
+            [
+              "copy rest of nums2",
+              "i=-1, j=1, k=1",
+              "nums1[2] = nums2[2] = 3",
+              "[4, 5, 3, 4, 5, 6]"
+            ],
+            [
+              "copy rest of nums2",
+              "i=-1, j=0, k=0",
+              "nums1[1] = nums2[1] = 2",
+              "[4, 2, 3, 4, 5, 6]"
+            ],
+            [
+              "copy rest of nums2",
+              "i=-1, j=-1, k=-1",
+              "nums1[0] = nums2[0] = 1",
+              "[1, 2, 3, 4, 5, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "Step": "start",
+                "Pointers after": "i=2, j=2, k=5",
+                "Action": "-",
+                "nums1": "[1, 2, 3, 0, 0, 0]"
+              },
+              "dataStructureState": "Step: start | Pointers after: i=2, j=2, k=5 | Action: - | nums1: [1, 2, 3, 0, 0, 0]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 0, 0, 0]",
+              "currentResult": "[1, 2, 3, 0, 0, 0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=2, j=1, k=4",
+                "Action": "3 > 6? no: nums1[5] = nums2[2] = 6",
+                "nums1": "[1, 2, 3, 0, 0, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=2, j=1, k=4 | Action: 3 > 6? no: nums1[5] = nums2[2] = 6 | nums1: [1, 2, 3, 0, 0, 6]",
+              "action": "3 > 6? no: nums1[5] = nums2[2] = 6",
+              "explanation": "[1, 2, 3, 0, 0, 6]",
+              "currentResult": "[1, 2, 3, 0, 0, 6]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=2, j=0, k=3",
+                "Action": "3 > 5? no: nums1[4] = nums2[1] = 5",
+                "nums1": "[1, 2, 3, 0, 5, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=2, j=0, k=3 | Action: 3 > 5? no: nums1[4] = nums2[1] = 5 | nums1: [1, 2, 3, 0, 5, 6]",
+              "action": "3 > 5? no: nums1[4] = nums2[1] = 5",
+              "explanation": "[1, 2, 3, 0, 5, 6]",
+              "currentResult": "[1, 2, 3, 0, 5, 6]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=2, j=-1, k=2",
+                "Action": "3 > 4? no: nums1[3] = nums2[0] = 4",
+                "nums1": "[1, 2, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=2, j=-1, k=2 | Action: 3 > 4? no: nums1[3] = nums2[0] = 4 | nums1: [1, 2, 3, 4, 5, 6]",
+              "action": "3 > 4? no: nums1[3] = nums2[0] = 4",
+              "explanation": "[1, 2, 3, 4, 5, 6]",
+              "currentResult": "[1, 2, 3, 4, 5, 6]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "start",
+              "variables": {
+                "Step": "start",
+                "Pointers after": "i=2, j=2, k=5",
+                "Action": "-",
+                "nums1": "[4, 5, 6, 0, 0, 0]"
+              },
+              "dataStructureState": "Step: start | Pointers after: i=2, j=2, k=5 | Action: - | nums1: [4, 5, 6, 0, 0, 0]",
+              "action": "-",
+              "explanation": "[4, 5, 6, 0, 0, 0]",
+              "currentResult": "[4, 5, 6, 0, 0, 0]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=1, j=2, k=4",
+                "Action": "6 > 3: nums1[5] = nums1[2] = 6",
+                "nums1": "[4, 5, 6, 0, 0, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=1, j=2, k=4 | Action: 6 > 3: nums1[5] = nums1[2] = 6 | nums1: [4, 5, 6, 0, 0, 6]",
+              "action": "6 > 3: nums1[5] = nums1[2] = 6",
+              "explanation": "[4, 5, 6, 0, 0, 6]",
+              "currentResult": "[4, 5, 6, 0, 0, 6]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=0, j=2, k=3",
+                "Action": "5 > 3: nums1[4] = nums1[1] = 5",
+                "nums1": "[4, 5, 6, 0, 5, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=0, j=2, k=3 | Action: 5 > 3: nums1[4] = nums1[1] = 5 | nums1: [4, 5, 6, 0, 5, 6]",
+              "action": "5 > 3: nums1[4] = nums1[1] = 5",
+              "explanation": "[4, 5, 6, 0, 5, 6]",
+              "currentResult": "[4, 5, 6, 0, 5, 6]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "compare",
+              "variables": {
+                "Step": "compare",
+                "Pointers after": "i=-1, j=2, k=2",
+                "Action": "4 > 3: nums1[3] = nums1[0] = 4",
+                "nums1": "[4, 5, 6, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: compare | Pointers after: i=-1, j=2, k=2 | Action: 4 > 3: nums1[3] = nums1[0] = 4 | nums1: [4, 5, 6, 4, 5, 6]",
+              "action": "4 > 3: nums1[3] = nums1[0] = 4",
+              "explanation": "[4, 5, 6, 4, 5, 6]",
+              "currentResult": "[4, 5, 6, 4, 5, 6]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "copy rest of nums2",
+              "variables": {
+                "Step": "copy rest of nums2",
+                "Pointers after": "i=-1, j=1, k=1",
+                "Action": "nums1[2] = nums2[2] = 3",
+                "nums1": "[4, 5, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: copy rest of nums2 | Pointers after: i=-1, j=1, k=1 | Action: nums1[2] = nums2[2] = 3 | nums1: [4, 5, 3, 4, 5, 6]",
+              "action": "nums1[2] = nums2[2] = 3",
+              "explanation": "[4, 5, 3, 4, 5, 6]",
+              "currentResult": "[4, 5, 3, 4, 5, 6]"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "copy rest of nums2",
+              "variables": {
+                "Step": "copy rest of nums2",
+                "Pointers after": "i=-1, j=0, k=0",
+                "Action": "nums1[1] = nums2[1] = 2",
+                "nums1": "[4, 2, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: copy rest of nums2 | Pointers after: i=-1, j=0, k=0 | Action: nums1[1] = nums2[1] = 2 | nums1: [4, 2, 3, 4, 5, 6]",
+              "action": "nums1[1] = nums2[1] = 2",
+              "explanation": "[4, 2, 3, 4, 5, 6]",
+              "currentResult": "[4, 2, 3, 4, 5, 6]"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "copy rest of nums2",
+              "variables": {
+                "Step": "copy rest of nums2",
+                "Pointers after": "i=-1, j=-1, k=-1",
+                "Action": "nums1[0] = nums2[0] = 1",
+                "nums1": "[1, 2, 3, 4, 5, 6]"
+              },
+              "dataStructureState": "Step: copy rest of nums2 | Pointers after: i=-1, j=-1, k=-1 | Action: nums1[0] = nums2[0] = 1 | nums1: [1, 2, 3, 4, 5, 6]",
+              "action": "nums1[0] = nums2[0] = 1",
+              "explanation": "[1, 2, 3, 4, 5, 6]",
+              "currentResult": "[1, 2, 3, 4, 5, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-62-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "nums1 = [1, 3, 5, 0, 0, 0], m = 3, nums2 = [2, 4, 6] -> [1, 2, 3, 4, 5, 6]\nnums1 = [1], m = 1, nums2 = [] -> [1]\nnums1 = [0], m = 0, nums2 = [1] -> [1]\nnums1 = [2, 0], m = 1, nums2 = [1] -> [1, 2]\nnums1 = [4, 5, 6, 0, 0, 0], m = 3, nums2 = [1, 2, 3] -> [1, 2, 3, 4, 5, 6]\nnums1 = [1, 2, 3, 0, 0, 0], m = 3, nums2 = [4, 5, 6] -> [1, 2, 3, 4, 5, 6]\nnums1 = [-1, 0, 0, 3, 3, 3, 0, 0, 0], m = 6, nums2 = [1, 2, 2] -> [-1, 0, 0, 1, 2, 2, 3, 3, 3]\nnums1 = [], m = 0, nums2 = [] -> []",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Gap method for two exact-size arrays (no spare room)",
+      "classification": "better",
+      "sourceType": "supplementary",
+      "intuition": "Treat `a` and `b` as one virtual array of length N + M and run a Shell-sort style pass with gap `ceil(total / 2)`, halving the gap until it is 1. Both arrays stay sorted at the end and `a` holds the smallest N values.",
+      "correctnessExplanation": "Each pass with gap g leaves the virtual array g-sorted; ending with gap 1 makes it fully sorted. Since both inputs are sorted to begin with, the same argument as Shell sort applies and the result is the sorted concatenation, split back at length N.",
+      "algorithmSteps": [
+        "`gap = ceil((n + m) / 2)`.",
+        "While `gap > 0`: compare elements `i` and `i + gap` of the virtual concatenation and swap if out of order, for `i = 0 ..`.",
+        "Stop after the pass with `gap = 1`; otherwise `gap = ceil(gap / 2)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// Rearranges sorted a (size n) and sorted b (size m) so that a holds the n smallest values and b the m largest, both sorted.\nvoid mergeGap(vector<int>& a, vector<int>& b) {\n    int n = (int)a.size(), m = (int)b.size(), total = n + m;\n    // element idx of the virtual array a + b\n    auto at = [&](int idx) -> int& { return idx < n ? a[idx] : b[idx - n]; };\n    int gap = (total + 1) / 2;\n    while (gap > 0) {\n        for (int i = 0, j = gap; j < total; i++, j++)\n            // fix every out-of-order pair that is `gap` apart\n            if (at(i) > at(j)) swap(at(i), at(j));\n        if (gap == 1) break;\n        gap = (gap + 1) / 2;  // ceil(gap / 2)\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// Rearranges sorted a (size n) and sorted b (size m) so that a holds the n smallest values and b the m largest, both sorted.\nvoid mergeGap(vector<int>& a, vector<int>& b) {\n    int n = (int)a.size(), m = (int)b.size(), total = n + m;\n    // element idx of the virtual array a + b\n    auto at = [&](int idx) -> int& { return idx < n ? a[idx] : b[idx - n]; };\n    int gap = (total + 1) / 2;\n    while (gap > 0) {\n        for (int i = 0, j = gap; j < total; i++, j++)\n            // fix every out-of-order pair that is `gap` apart\n            if (at(i) > at(j)) swap(at(i), at(j));\n        if (gap == 1) break;\n        gap = (gap + 1) / 2;  // ceil(gap / 2)\n    }\n}\n\nint main() {\n    vector<pair<vector<int>, vector<int>>> tests = {{{1, 3, 5}, {2, 4, 6}}, {{1, 4, 8, 10}, {2, 3, 9}}, {{}, {1, 2}}, {{1, 2}, {}},\n                                                    {{5, 6}, {1, 2}}, {{1, 1}, {1, 1}}, {{-3}, {-5, -1}}, {{}, {}}};\n    for (auto [a, b] : tests) {\n        string before = \"a = \" + show(a) + \", b = \" + show(b);\n        mergeGap(a, b);\n        cout << before << \" -> a = \" << show(a) << \", b = \" << show(b) << \"\\n\";\n    }\n    mt19937 rng(41);  // randomised cross-check against std::sort of the concatenation\n    bool ok = true;\n    for (int t = 0; t < 2000 && ok; t++) {\n        vector<int> a(rng() % 8), b(rng() % 8);\n        for (int& x : a) x = (int)(rng() % 15) - 7;\n        for (int& x : b) x = (int)(rng() % 15) - 7;\n        sort(a.begin(), a.end());\n        sort(b.begin(), b.end());\n        vector<int> all = a;\n        all.insert(all.end(), b.begin(), b.end());\n        sort(all.begin(), all.end());\n        mergeGap(a, b);\n        vector<int> expectA(all.begin(), all.begin() + a.size()), expectB(all.begin() + a.size(), all.end());\n        if (a != expectA || b != expectB) ok = false;\n    }\n    cout << \"random cross-check (2000 pairs): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "a = [1, 3, 5], b = [2, 4, 6] -> a = [1, 2, 3], b = [4, 5, 6]\na = [1, 4, 8, 10], b = [2, 3, 9] -> a = [1, 2, 3, 4], b = [8, 9, 10]\na = [], b = [1, 2] -> a = [], b = [1, 2]\na = [1, 2], b = [] -> a = [1, 2], b = []\na = [5, 6], b = [1, 2] -> a = [1, 2], b = [5, 6]\na = [1, 1], b = [1, 1] -> a = [1, 1], b = [1, 1]\na = [-3], b = [-5, -1] -> a = [-5], b = [-3, -1]\na = [], b = [] -> a = [], b = []\nrandom cross-check (2000 pairs): all agree",
+      "codeExplanation": [
+        "`ceil(gap / 2)` is written `(gap + 1) / 2` in integer arithmetic; with plain `gap / 2` the sequence would skip the needed gap of 1 for odd gaps.",
+        "The lambda `at(idx)` returns a reference into `a` or `b` so that `swap(at(i), at(j))` works across the two arrays."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O((N + M) log (N + M))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O((N + M) log (N + M))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The gap takes about log2(N + M) distinct values (it halves each time); each pass compares about N + M pairs. Only the gap and two indices are extra.",
+      "advantages": [
+        "Each pass with gap g leaves the virtual array g-sorted; ending with gap 1 makes it fully sorted. Since both inputs are sorted to begin with, the same argument as Shell sort applies and the result is the sorted concatenation, split back at length N."
+      ],
+      "limitations": [
+        "Slower than the O(N + M) merge, but needs no spare room and no extra array. (This variant is the one usually meant by \"without extra space\" when arrays have exact sizes; it is not in the source notes.)"
+      ],
+      "dryRuns": [
+        {
+          "id": "p62-a3-dry1",
+          "title": "a = [1, 4, 8, 10], b = [2, 3, 9]  (total 7: gaps 4, 2, 1)",
+          "headers": [
+            "gap",
+            "Swaps in this pass",
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              "4",
+              "swap idx 1 and 5",
+              "[1, 3, 8, 10]",
+              "[2, 4, 9]"
+            ],
+            [
+              "2",
+              "swap idx 2 and 4; swap idx 3 and 5",
+              "[1, 3, 2, 4]",
+              "[8, 10, 9]"
+            ],
+            [
+              "1",
+              "swap idx 1 and 2; swap idx 5 and 6",
+              "[1, 2, 3, 4]",
+              "[8, 9, 10]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "gap": "4",
+                "Swaps in this pass": "swap idx 1 and 5",
+                "a": "[1, 3, 8, 10]",
+                "b": "[2, 4, 9]"
+              },
+              "dataStructureState": "gap: 4 | Swaps in this pass: swap idx 1 and 5 | a: [1, 3, 8, 10] | b: [2, 4, 9]",
+              "action": "[1, 3, 8, 10]",
+              "explanation": "[2, 4, 9]",
+              "currentResult": "[2, 4, 9]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "gap": "2",
+                "Swaps in this pass": "swap idx 2 and 4; swap idx 3 and 5",
+                "a": "[1, 3, 2, 4]",
+                "b": "[8, 10, 9]"
+              },
+              "dataStructureState": "gap: 2 | Swaps in this pass: swap idx 2 and 4; swap idx 3 and 5 | a: [1, 3, 2, 4] | b: [8, 10, 9]",
+              "action": "[1, 3, 2, 4]",
+              "explanation": "[8, 10, 9]",
+              "currentResult": "[8, 10, 9]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "gap": "1",
+                "Swaps in this pass": "swap idx 1 and 2; swap idx 5 and 6",
+                "a": "[1, 2, 3, 4]",
+                "b": "[8, 9, 10]"
+              },
+              "dataStructureState": "gap: 1 | Swaps in this pass: swap idx 1 and 2; swap idx 5 and 6 | a: [1, 2, 3, 4] | b: [8, 9, 10]",
+              "action": "[1, 2, 3, 4]",
+              "explanation": "[8, 9, 10]",
+              "currentResult": "[8, 9, 10]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-62-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "a = [1, 3, 5], b = [2, 4, 6] -> a = [1, 2, 3], b = [4, 5, 6]\na = [1, 4, 8, 10], b = [2, 3, 9] -> a = [1, 2, 3, 4], b = [8, 9, 10]\na = [], b = [1, 2] -> a = [], b = [1, 2]\na = [1, 2], b = [] -> a = [1, 2], b = []\na = [5, 6], b = [1, 2] -> a = [1, 2], b = [5, 6]\na = [1, 1], b = [1, 1] -> a = [1, 1], b = [1, 1]\na = [-3], b = [-5, -1] -> a = [-5], b = [-3, -1]\na = [], b = [] -> a = [], b = []\nrandom cross-check (2000 pairs): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Merge into a temporary array and copy back",
+      "time": "O(M + N)",
+      "space": "O(M + N)",
+      "advantage": "Standard two-pointer merge into `temp`, then copy `temp` into `nums1`",
+      "limitation": "Uses O(M + N) extra memory, which the problem wants to avoid"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Three pointers from the back",
+      "time": "O(M + N)",
+      "space": "O(1)",
+      "advantage": "The write position k never falls below the read position i (k = i + j + 1 >= i), so an element of nums1 is always read before its slot is overwritten",
+      "limitation": "Needs spare room at the end of `nums1`"
+    },
+    {
+      "approach": "Better (Supp.)",
+      "technique": "Gap method for two exact-size arrays (no spare room)",
+      "time": "O((N + M) log (N + M))",
+      "space": "O(1)",
+      "advantage": "Each pass with gap g leaves the virtual array g-sorted; ending with gap 1 makes it fully sorted",
+      "limitation": "Slower than the O(N + M) merge, but needs no spare room and no extra array"
+    }
+  ],
+  "keyTakeaway": "Fill from the back so unread data is never overwritten: O(M + N) time, O(1) space. No spare room: gap method.",
+  "patternClues": "\"Merge sorted arrays in place\", \"nums1 has trailing zeros / extra capacity\", LeetCode 88.",
+  "edgeCases": [
+    "m = 0",
+    "n = 0",
+    "all of nums2 larger / smaller",
+    "duplicates",
+    "both empty"
+  ],
+  "commonMistakes": [
+    "Merging from the front (overwrites data).",
+    "Copying leftovers of `nums1` (unnecessary) or forgetting leftovers of `nums2`.",
+    "Using `gap / 2` instead of `ceil(gap / 2)` in the gap method."
+  ],
+  "interviewTips": [
+    "State why the back is safe (`k >= i`). Mention the gap method for arrays without spare capacity."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Merge from the back (three pointers); gap method when there are no spare slots",
+    "oneLineStatement": "Merge two sorted arrays so that the result is sorted without allocating a second array of size N + M. The source solves the common form: `nums1` has `m` valid elements followed by `n` spare slots, `nums2` has `n` elements; the merged result must end up in `nums1`.",
+    "keyObservation": "Fill from the back so unread data is never overwritten: O(M + N) time, O(1) space. No spare room: gap method.",
+    "bestApproach": "Three pointers from the back",
+    "shortAlgorithm": "`i = m - 1`, `j = n - 1`, `k = m + n - 1`. -> While `i >= 0` and `j >= 0`: write the larger of `nums1[i]`, `nums2[j]` at `k` and move that pointer; `k--`. -> Copy any remaining `nums2` elements. (Remaining `nums1` elements are already in place.)",
+    "importantCode": "void mergeBack(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n    int i = m - 1, j = n - 1, k = m + n - 1;\n    while (i >= 0 && j >= 0) {\n        if (nums1[i] > nums2[j]) nums1[k--] = nums1[i--];\n        else                     nums1[k--] = nums2[j--];\n    }\n    while (j >= 0) nums1[k--] = nums2[j--];\n}",
+    "timeComplexity": "O(M + N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "m = 0",
+      "n = 0",
+      "all of nums2 larger / smaller",
+      "duplicates"
+    ],
+    "commonMistake": "Merging from the front (overwrites data).",
+    "oneLineTakeaway": "i = m-1, j = n-1, k = m+n-1: write the larger of nums1[i], nums2[j] at k."
+  },
+  "relatedProblems": [
+    61
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source heading says \"Without Extra Space\" but implements only the variant where `nums1` already has `n` spare slots (LeetCode 88). The classic two-array variant (no spare slots) is covered by the supplementary gap method.",
+    "The source wraps the function in `class Solution` with a method named `merge` (which clashes in spirit with `std::merge`); a free function `mergeBack` is used. No logic errors found in the back-to-front merge."
+  ]
+}

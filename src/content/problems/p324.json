@@ -1,0 +1,329 @@
+{
+  "id": 324,
+  "sourceNo": "5",
+  "slug": "depth-first-search-dfs",
+  "title": "Depth First Search (DFS)",
+  "originalTitle": "5. Depth First Search (DFS)",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "BFS & DFS Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Recursive Graph DFS",
+    "Disconnected Component DFS"
+  ],
+  "sourcePageStart": 1383,
+  "sourcePageEnd": 1386,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1383–1386",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Perform **Depth First Search (DFS)** on an undirected graph represented by an adjacency list, exploring each branch completely before backtracking.",
+  "whatToCalculate": "DFS preorder sequence of visited nodes.",
+  "inputFormat": "Vertex count `V` and adjacency list `adj`.",
+  "outputFormat": "DFS preorder sequence of visited nodes.",
+  "constraints": [
+    "Mark `visited[v] = 1` IMMEDIATELY on entering `dfs(v)` before recursing on neighbors to break cycles"
+  ],
+  "observations": [
+    "Mark `visited[v] = 1` on function entry; wrap in `for (i=0..V-1) if (!visited[i])` when disconnected!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and adjacency list `adj`.",
+      "output": "`adj = [[1,2], [0,3], [0,4], [1], [2]]` from `0` -> `0 1 3 2 4`.",
+      "explanation": "`adj = [[1,2], [0,3], [0,4], [1], [2]]` from `0` -> `0 1 3 2 4`."
+    }
+  ],
+  "intuition": [
+    "Recursion plunges down the first unvisited neighbor all the way until dead end, then backtracks to take remaining branches. Marking `visited[v] = 1` on entry prevents infinite loops around undirected edges `u <-> v`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Connected DFS from Node `0` (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Mark `visited[v] = 1`, record `v`, recursively DFS each unvisited neighbor in `adj[v]`.",
+      "correctnessExplanation": "Recursion stack performs depth-first backtracking cleanly.",
+      "algorithmSteps": [
+        "Set `visited[v] = 1; result.push_back(v);`.",
+        "For `u` in `adj[v]`: if `!visited[u]`, call `dfs(u)`."
+      ],
+      "cppCode": "void dfs(int v, const vector<vector<int>>& adj, vector<int>& visited, vector<int>& result) {\n    visited[v] = 1;\n    result.push_back(v);\n    for (int u : adj[v]) {\n        if (!visited[u]) dfs(u, adj, visited, result);\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfs(int v, const vector<vector<int>>& adj, vector<int>& visited, vector<int>& result) {\n    visited[v] = 1;\n    result.push_back(v);\n    for (int u : adj[v]) {\n        if (!visited[u]) dfs(u, adj, visited, result);\n    }\n}\n\nint main() {\n    int V = 5;\n    vector<vector<int>> adj = {{1, 2}, {0, 3}, {0, 4}, {1}, {2}};\n    vector<int> visited(V, 0), result;\n    dfs(0, adj, visited, result);\n    for (size_t i = 0; i < result.size(); i++) cout << (i ? \" \" : \"\") << result[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 3 2 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + 2E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + 2E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Visits each vertex once and traverses every adjacency edge; stack depth `<= V`.",
+      "advantages": [
+        "Recursion stack performs depth-first backtracking cleanly."
+      ],
+      "limitations": [
+        "Deep path graphs `V = 10^5` can hit recursion stack limit -> convert to iterative `stack<int>` if needed."
+      ],
+      "dryRuns": [
+        {
+          "id": "p324-a1-d1",
+          "title": "adj=[[1,2],[0,3],[0,4],[1],[2]]",
+          "headers": [
+            "Call",
+            "Action",
+            "result"
+          ],
+          "rows": [
+            [
+              "dfs(0)",
+              "mark 0, enter first nbr 1",
+              "[0]"
+            ],
+            [
+              "dfs(1)->dfs(3)",
+              "mark 1,3; 3 dead-end backtrack",
+              "[0, 1, 3]"
+            ],
+            [
+              "dfs(2)->dfs(4)",
+              "back at 0 enter 2->4, done",
+              "[0, 1, 3, 2, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "dfs(0)",
+              "variables": {
+                "Call": "dfs(0)",
+                "Action": "mark 0, enter first nbr 1",
+                "result": "[0]"
+              },
+              "dataStructureState": "Call: dfs(0) | Action: mark 0, enter first nbr 1 | result: [0]",
+              "action": "mark 0, enter first nbr 1",
+              "explanation": "[0]",
+              "currentResult": "[0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "dfs(1)->dfs(3)",
+              "variables": {
+                "Call": "dfs(1)->dfs(3)",
+                "Action": "mark 1,3; 3 dead-end backtrack",
+                "result": "[0, 1, 3]"
+              },
+              "dataStructureState": "Call: dfs(1)->dfs(3) | Action: mark 1,3; 3 dead-end backtrack | result: [0, 1, 3]",
+              "action": "mark 1,3; 3 dead-end backtrack",
+              "explanation": "[0, 1, 3]",
+              "currentResult": "[0, 1, 3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "dfs(2)->dfs(4)",
+              "variables": {
+                "Call": "dfs(2)->dfs(4)",
+                "Action": "back at 0 enter 2->4, done",
+                "result": "[0, 1, 3, 2, 4]"
+              },
+              "dataStructureState": "Call: dfs(2)->dfs(4) | Action: back at 0 enter 2->4, done | result: [0, 1, 3, 2, 4]",
+              "action": "back at 0 enter 2->4, done",
+              "explanation": "[0, 1, 3, 2, 4]",
+              "currentResult": "[0, 1, 3, 2, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 3 2 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "All-Components Disconnected Graph DFS",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run DFS from every unvisited node `0..V-1`.",
+      "correctnessExplanation": "Explores disconnected islands and isolated nodes cleanly in linear time.",
+      "algorithmSteps": [
+        "Loop `i = 0..V-1`: if `!visited[i]`, call `dfs(i, ...)`."
+      ],
+      "cppCode": "void dfs(int v, const vector<vector<int>>& adj, vector<int>& visited, vector<int>& result) {\n    visited[v] = 1;\n    result.push_back(v);\n    for (int u : adj[v]) {\n        if (!visited[u]) dfs(u, adj, visited, result);\n    }\n}\n\nvector<int> dfsOfGraph(int V, const vector<vector<int>>& adj) {\n    vector<int> visited(V, 0), result;\n    for (int i = 0; i < V; i++) {\n        if (!visited[i]) dfs(i, adj, visited, result);\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfs(int v, const vector<vector<int>>& adj, vector<int>& visited, vector<int>& result) {\n    visited[v] = 1;\n    result.push_back(v);\n    for (int u : adj[v]) {\n        if (!visited[u]) dfs(u, adj, visited, result);\n    }\n}\n\nvector<int> dfsOfGraph(int V, const vector<vector<int>>& adj) {\n    vector<int> visited(V, 0), result;\n    for (int i = 0; i < V; i++) {\n        if (!visited[i]) dfs(i, adj, visited, result);\n    }\n    return result;\n}\n\nint main() {\n    int V = 6;\n    vector<vector<int>> adj = {{1, 2}, {0}, {0}, {4}, {3}, {}};\n    auto ans = dfsOfGraph(V, adj);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 2 3 4 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + 2E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + 2E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Every vertex visited exactly once.",
+      "advantages": [
+        "Explores disconnected islands and isolated nodes cleanly in linear time."
+      ],
+      "limitations": [
+        "Handles isolated components automatically."
+      ],
+      "dryRuns": [
+        {
+          "id": "p324-a2-d1",
+          "title": "Components {0,1,2}, {3,4}, {5}",
+          "headers": [
+            "Start i",
+            "Visited",
+            "result"
+          ],
+          "rows": [
+            [
+              "0",
+              "0,1,2",
+              "[0,1,2]"
+            ],
+            [
+              "3",
+              "3,4",
+              "[0,1,2,3,4]"
+            ],
+            [
+              "5",
+              "5",
+              "[0,1,2,3,4,5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Start i": "0",
+                "Visited": "0,1,2",
+                "result": "[0,1,2]"
+              },
+              "dataStructureState": "Start i: 0 | Visited: 0,1,2 | result: [0,1,2]",
+              "action": "0,1,2",
+              "explanation": "[0,1,2]",
+              "currentResult": "[0,1,2]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Start i": "3",
+                "Visited": "3,4",
+                "result": "[0,1,2,3,4]"
+              },
+              "dataStructureState": "Start i: 3 | Visited: 3,4 | result: [0,1,2,3,4]",
+              "action": "3,4",
+              "explanation": "[0,1,2,3,4]",
+              "currentResult": "[0,1,2,3,4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "Start i": "5",
+                "Visited": "5",
+                "result": "[0,1,2,3,4,5]"
+              },
+              "dataStructureState": "Start i: 5 | Visited: 5 | result: [0,1,2,3,4,5]",
+              "action": "5",
+              "explanation": "[0,1,2,3,4,5]",
+              "currentResult": "[0,1,2,3,4,5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 2 3 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Connected DFS from Node `0` (`O(V + E)`)",
+      "time": "O(V + 2E)",
+      "space": "O(V)",
+      "advantage": "Recursion stack performs depth-first backtracking cleanly",
+      "limitation": "Deep path graphs `V = 10^5` can hit recursion stack limit -> convert to iterative `stack<int>` if needed"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "All-Components Disconnected Graph DFS",
+      "time": "O(V + 2E)",
+      "space": "O(V)",
+      "advantage": "Explores disconnected islands and isolated nodes cleanly in linear time",
+      "limitation": "Handles isolated components automatically"
+    }
+  ],
+  "keyTakeaway": "Mark `visited[v] = 1` on function entry; wrap in `for (i=0..V-1) if (!visited[i])` when disconnected!",
+  "patternClues": "Depth First Search traversal of a graph.",
+  "edgeCases": [
+    "Self-loop or cycle handled safely because `visited[v] = 1` is set BEFORE the neighbor loop"
+  ],
+  "commonMistakes": [
+    "Using VLA `vector<int> adj[V]` -> replaced with portable `vector<vector<int>>`."
+  ],
+  "interviewTips": [
+    "Mention when to pick DFS vs BFS: DFS for cycle detection (pathVis), SCC/bridges, topo-sort, connected components; BFS for unweighted shortest paths!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Recursive Graph DFS, Disconnected Component DFS",
+    "oneLineStatement": "Perform **Depth First Search (DFS)** on an undirected graph represented by an adjacency list, exploring each branch completely before backtracking.",
+    "keyObservation": "Mark `visited[v] = 1` on function entry; wrap in `for (i=0..V-1) if (!visited[i])` when disconnected!",
+    "bestApproach": "All-Components Disconnected Graph DFS",
+    "shortAlgorithm": "Loop `i = 0..V-1`: if `!visited[i]`, call `dfs(i, ...)`.",
+    "importantCode": "void dfs(int v, const vector<vector<int>>& adj, vector<int>& visited, vector<int>& result) {\n    visited[v] = 1;\n    result.push_back(v);\n    for (int u : adj[v]) {\n        if (!visited[u]) dfs(u, adj, visited, result);\n    }\n}\n\nvector<int> dfsOfGraph(int V, const vector<vector<int>>& adj) {\n    vector<int> visited(V, 0), result;\n    for (int i = 0; i < V; i++) {\n        if (!visited[i]) dfs(i, adj, visited, result);\n    }\n    return result;\n}",
+    "timeComplexity": "O(V + 2E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "Self-loop or cycle handled safely because `visited[v] = 1` is set BEFORE the neighbor loop"
+    ],
+    "commonMistake": "Using VLA `vector<int> adj[V]` -> replaced with portable `vector<vector<int>>`.",
+    "oneLineTakeaway": "Mark `visited[v]=1` on entry and recurse on `!visited[u]` in `O(V + E)`."
+  },
+  "relatedProblems": [
+    322,
+    323,
+    325
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `vector<int> adj[V]` with `std::vector<vector<int>>` and fixed trailing space in output."
+  ]
+}

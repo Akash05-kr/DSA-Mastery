@@ -1,0 +1,487 @@
+{
+  "id": 384,
+  "sourceNo": "14",
+  "slug": "subset-sum-equal-to-target-dp-14",
+  "title": "Subset Sum Equal to Target (DP-14)",
+  "originalTitle": "Subset Sum Equal to Target (DP-14)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Subset / Pick-Not-Pick Target DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "0/1 Knapsack Decision",
+    "Pick / Not Pick",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1683,
+  "sourcePageEnd": 1688,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1683–1688",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array `arr` of `N` positive integers and an integer `K`, determine whether there exists a **subset** of `arr` whose sum equals `K`.",
+  "whatToCalculate": "`1` (`true`) if achievable, `0` (`false`) otherwise.",
+  "inputFormat": "Vector `arr` of size `N` and target integer `K`.",
+  "outputFormat": "`1` (`true`) if achievable, `0` (`false`) otherwise.",
+  "constraints": [
+    "`1 <= N <= 10^3`; `1 <= arr[i], K <= 10^3`."
+  ],
+  "observations": [
+    "Subset Sum template: base `(t==0 -> true, i==0 -> arr[0]==t)` and transition `notTaken || taken`."
+  ],
+  "examples": [
+    {
+      "input": "Vector `arr` of size `N` and target integer `K`.",
+      "output": "**Input**: `arr = [1, 2, 3, 4], K = 4`\n**Output**: `1` (`true`).",
+      "explanation": "**Input**: `arr = [1, 2, 3, 4], K = 4`\n**Output**: `1` (`true`)."
+    }
+  ],
+  "intuition": [
+    "This is the foundational 0/1 Subset DP template. At `(ind, target)`, decide whether to exclude `arr[ind]` (`f(ind - 1, target)`) or include it when `arr[ind] <= target` (`f(ind - 1, target - arr[ind])`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse backward from `(n - 1, K)` testing skip vs pick while memoizing `dp[ind][target]`.",
+      "correctnessExplanation": "Computes each `(ind, target)` pair at most once.",
+      "algorithmSteps": [
+        "Base cases: `if (target == 0) return true; if (ind == 0) return arr[0] == target;`.",
+        "Recurse `notTaken = f(ind - 1, target)` and conditionally `taken = f(ind - 1, target - arr[ind])`.",
+        "Memoize `notTaken || taken`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    bool subsetSumUtil(int ind, int target, const vector<int>& arr, vector<vector<int>>& dp) {\n        if (target == 0) return true;\n        if (ind == 0) return arr[0] == target;\n        if (dp[ind][target] != -1) return dp[ind][target];\n        bool notTaken = subsetSumUtil(ind - 1, target, arr, dp);\n        bool taken = false;\n        if (arr[ind] <= target) taken = subsetSumUtil(ind - 1, target - arr[ind], arr, dp);\n        dp[ind][target] = (notTaken || taken);\n        return dp[ind][target];\n    }\n\n    bool subsetSumToK(int n, int k, const vector<int>& arr) {\n        vector<vector<int>> dp(n, vector<int>(k + 1, -1));\n        return subsetSumUtil(n - 1, k, arr, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool subsetSumUtil(int ind, int target, const vector<int>& arr, vector<vector<int>>& dp) {\n        if (target == 0) return true;\n        if (ind == 0) return arr[0] == target;\n        if (dp[ind][target] != -1) return dp[ind][target];\n        bool notTaken = subsetSumUtil(ind - 1, target, arr, dp);\n        bool taken = false;\n        if (arr[ind] <= target) taken = subsetSumUtil(ind - 1, target - arr[ind], arr, dp);\n        dp[ind][target] = (notTaken || taken);\n        return dp[ind][target];\n    }\n\n    bool subsetSumToK(int n, int k, const vector<int>& arr) {\n        vector<vector<int>> dp(n, vector<int>(k + 1, -1));\n        return subsetSumUtil(n - 1, k, arr, dp);\n    }\n};\n\nint main() {\n    vector<int> arr = {1, 2, 3, 4};\n    Solution sol;\n    cout << sol.subsetSumToK(arr.size(), 4, arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(N * K) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * K) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "State space size `N * K` with `O(1)` transition.",
+      "advantages": [
+        "Computes each `(ind, target)` pair at most once."
+      ],
+      "limitations": [
+        "Stack depth `O(N)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Subset DP on [1, 2, 3, 4], K = 4",
+          "headers": [
+            "Index i",
+            "t=0",
+            "t=1",
+            "t=2",
+            "t=3",
+            "t=4"
+          ],
+          "rows": [
+            [
+              "0 (val 1)",
+              "T",
+              "T",
+              "F",
+              "F",
+              "F"
+            ],
+            [
+              "1 (val 2)",
+              "T",
+              "T",
+              "T",
+              "T",
+              "F"
+            ],
+            [
+              "2 (val 3)",
+              "T",
+              "T",
+              "T",
+              "T",
+              "T"
+            ],
+            [
+              "3 (val 4)",
+              "T",
+              "T",
+              "T",
+              "T",
+              "T"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (val 1)",
+              "variables": {
+                "Index i": "0 (val 1)",
+                "t=0": "T",
+                "t=1": "T",
+                "t=2": "F",
+                "t=3": "F",
+                "t=4": "F"
+              },
+              "dataStructureState": "Index i: 0 (val 1) | t=0: T | t=1: T | t=2: F | t=3: F | t=4: F",
+              "action": "F",
+              "explanation": "F",
+              "currentResult": "F"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (val 2)",
+              "variables": {
+                "Index i": "1 (val 2)",
+                "t=0": "T",
+                "t=1": "T",
+                "t=2": "T",
+                "t=3": "T",
+                "t=4": "F"
+              },
+              "dataStructureState": "Index i: 1 (val 2) | t=0: T | t=1: T | t=2: T | t=3: T | t=4: F",
+              "action": "T",
+              "explanation": "F",
+              "currentResult": "F"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (val 3)",
+              "variables": {
+                "Index i": "2 (val 3)",
+                "t=0": "T",
+                "t=1": "T",
+                "t=2": "T",
+                "t=3": "T",
+                "t=4": "T"
+              },
+              "dataStructureState": "Index i: 2 (val 3) | t=0: T | t=1: T | t=2: T | t=3: T | t=4: T",
+              "action": "T",
+              "explanation": "T",
+              "currentResult": "T"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3 (val 4)",
+              "variables": {
+                "Index i": "3 (val 4)",
+                "t=0": "T",
+                "t=1": "T",
+                "t=2": "T",
+                "t=3": "T",
+                "t=4": "T"
+              },
+              "dataStructureState": "Index i: 3 (val 4) | t=0: T | t=1: T | t=2: T | t=3: T | t=4: T",
+              "action": "T",
+              "explanation": "T",
+              "currentResult": "T"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Initialize `dp[i][0] = true` and `dp[0][arr[0]] = true` (guarded `arr[0] <= k`), then fill forward.",
+      "correctnessExplanation": "Eliminates recursion overhead.",
+      "algorithmSteps": [
+        "Allocate `vector<vector<bool>> dp(n, vector<bool>(k + 1, false))`.",
+        "Set `dp[i][0] = true` for all `i` and `dp[0][arr[0]] = true` when `arr[0] <= k`.",
+        "Fill `i = 1..n-1, target = 1..k`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    bool subsetSumToK(int n, int k, const vector<int>& arr) {\n        vector<vector<bool>> dp(n, vector<bool>(k + 1, false));\n        for (int i = 0; i < n; i++) dp[i][0] = true;\n        if (arr[0] <= k) dp[0][arr[0]] = true;\n        for (int i = 1; i < n; i++) {\n            for (int target = 1; target <= k; target++) {\n                bool notTaken = dp[i - 1][target];\n                bool taken = (arr[i] <= target) ? dp[i - 1][target - arr[i]] : false;\n                dp[i][target] = notTaken || taken;\n            }\n        }\n        return dp[n - 1][k];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool subsetSumToK(int n, int k, const vector<int>& arr) {\n        vector<vector<bool>> dp(n, vector<bool>(k + 1, false));\n        for (int i = 0; i < n; i++) dp[i][0] = true;\n        if (arr[0] <= k) dp[0][arr[0]] = true;\n        for (int i = 1; i < n; i++) {\n            for (int target = 1; target <= k; target++) {\n                bool notTaken = dp[i - 1][target];\n                bool taken = (arr[i] <= target) ? dp[i - 1][target - arr[i]] : false;\n                dp[i][target] = notTaken || taken;\n            }\n        }\n        return dp[n - 1][k];\n    }\n};\n\nint main() {\n    vector<int> arr = {1, 2, 3, 4};\n    Solution sol;\n    cout << sol.subsetSumToK(arr.size(), 4, arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(N * K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * K)"
+        }
+      ],
+      "complexityExplanation": "Nested loops evaluate each `(i, target)` once.",
+      "advantages": [
+        "Eliminates recursion overhead."
+      ],
+      "limitations": [
+        "Stores `N` boolean rows."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Boolean Tabulation dp[i][t]",
+          "headers": [
+            "i",
+            "Reachable Sums <= 4"
+          ],
+          "rows": [
+            [
+              "0",
+              "{0, 1}"
+            ],
+            [
+              "1",
+              "{0, 1, 2, 3}"
+            ],
+            [
+              "2",
+              "{0, 1, 2, 3, 4}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Reachable Sums <= 4": "{0, 1}"
+              },
+              "dataStructureState": "i: 0 | Reachable Sums <= 4: {0, 1}",
+              "action": "0",
+              "explanation": "{0, 1}",
+              "currentResult": "{0, 1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Reachable Sums <= 4": "{0, 1, 2, 3}"
+              },
+              "dataStructureState": "i: 1 | Reachable Sums <= 4: {0, 1, 2, 3}",
+              "action": "1",
+              "explanation": "{0, 1, 2, 3}",
+              "currentResult": "{0, 1, 2, 3}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Reachable Sums <= 4": "{0, 1, 2, 3, 4}"
+              },
+              "dataStructureState": "i: 2 | Reachable Sums <= 4: {0, 1, 2, 3, 4}",
+              "action": "2",
+              "explanation": "{0, 1, 2, 3, 4}",
+              "currentResult": "{0, 1, 2, 3, 4}"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "1D Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Roll a `prev` boolean vector of size `K + 1` forward across items.",
+      "correctnessExplanation": "Compresses auxiliary memory from `O(N * K)` to `O(K)`.",
+      "algorithmSteps": [
+        "Initialize `prev(k + 1, false)` with `prev[0] = true` and `arr[0]` (if `<= k`).",
+        "For each item `i`, fill `cur[target] = prev[target] || prev[target - arr[i]]` and set `prev = cur`.",
+        "Return `prev[k]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    bool subsetSumToK(int n, int k, const vector<int>& arr) {\n        vector<bool> prev(k + 1, false);\n        prev[0] = true;\n        if (arr[0] <= k) prev[arr[0]] = true;\n        for (int i = 1; i < n; i++) {\n            vector<bool> cur(k + 1, false);\n            cur[0] = true;\n            for (int target = 1; target <= k; target++) {\n                bool notTaken = prev[target];\n                bool taken = (arr[i] <= target) ? prev[target - arr[i]] : false;\n                cur[target] = notTaken || taken;\n            }\n            prev = cur;\n        }\n        return prev[k];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool subsetSumToK(int n, int k, const vector<int>& arr) {\n        vector<bool> prev(k + 1, false);\n        prev[0] = true;\n        if (arr[0] <= k) prev[arr[0]] = true;\n        for (int i = 1; i < n; i++) {\n            vector<bool> cur(k + 1, false);\n            cur[0] = true;\n            for (int target = 1; target <= k; target++) {\n                bool notTaken = prev[target];\n                bool taken = (arr[i] <= target) ? prev[target - arr[i]] : false;\n                cur[target] = notTaken || taken;\n            }\n            prev = cur;\n        }\n        return prev[k];\n    }\n};\n\nint main() {\n    vector<int> arr = {1, 2, 3, 4};\n    Solution sol;\n    cout << sol.subsetSumToK(arr.size(), 4, arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [
+        "Without `if (arr[0] <= k)`, large `arr[0]` writes past the end of `dp[0]`!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K)"
+        }
+      ],
+      "complexityExplanation": "Only one row stored at any step (and updating backward `k -> arr[i]` needs just one vector!).",
+      "advantages": [
+        "Compresses auxiliary memory from `O(N * K)` to `O(K)`."
+      ],
+      "limitations": [
+        "Always guard `if (arr[0] <= k)` before writing `dp[0][arr[0]]` to avoid out-of-bounds."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling prev[] Row",
+          "headers": [
+            "After i",
+            "prev[0..4]"
+          ],
+          "rows": [
+            [
+              "0",
+              "[T,T,F,F,F]"
+            ],
+            [
+              "1",
+              "[T,T,T,T,F]"
+            ],
+            [
+              "3",
+              "[T,T,T,T,T]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "After i": "0",
+                "prev[0..4]": "[T,T,F,F,F]"
+              },
+              "dataStructureState": "After i: 0 | prev[0..4]: [T,T,F,F,F]",
+              "action": "0",
+              "explanation": "[T,T,F,F,F]",
+              "currentResult": "[T,T,F,F,F]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "After i": "1",
+                "prev[0..4]": "[T,T,T,T,F]"
+              },
+              "dataStructureState": "After i: 1 | prev[0..4]: [T,T,T,T,F]",
+              "action": "1",
+              "explanation": "[T,T,T,T,F]",
+              "currentResult": "[T,T,T,T,F]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "After i": "3",
+                "prev[0..4]": "[T,T,T,T,T]"
+              },
+              "dataStructureState": "After i: 3 | prev[0..4]: [T,T,T,T,T]",
+              "action": "3",
+              "explanation": "[T,T,T,T,T]",
+              "currentResult": "[T,T,T,T,T]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(N * K)",
+      "space": "O(N * K) + O(N) stack",
+      "advantage": "Computes each `(ind, target)` pair at most once",
+      "limitation": "Stack depth `O(N)`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N * K)",
+      "space": "O(N * K)",
+      "advantage": "Eliminates recursion overhead",
+      "limitation": "Stores `N` boolean rows"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "1D Space Optimization",
+      "time": "O(N * K)",
+      "space": "O(K)",
+      "advantage": "Compresses auxiliary memory from `O(N * K)` to `O(K)`",
+      "limitation": "Always guard `if (arr[0] <= k)` before writing `dp[0][arr[0]]` to avoid out-of-bounds"
+    }
+  ],
+  "keyTakeaway": "Subset Sum template: base `(t==0 -> true, i==0 -> arr[0]==t)` and transition `notTaken || taken`.",
+  "patternClues": "Does any subset sum to K?; 0/1 Knapsack decision",
+  "edgeCases": [
+    "`arr[0] > K`",
+    "`K == 0 -> true` (empty subset)"
+  ],
+  "commonMistakes": [
+    "Writing `dp[0][arr[0]] = true` without checking `arr[0] <= k`"
+  ],
+  "interviewTips": [
+    "Master this exact 3-step structure—Problems DP-15 through DP-18 all build directly on it!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "0/1 Knapsack Decision, Pick / Not Pick, Space Optimization",
+    "oneLineStatement": "Given an array `arr` of `N` positive integers and an integer `K`, determine whether there exists a **subset** of `arr` whose sum equals `K`.",
+    "keyObservation": "Subset Sum template: base `(t==0 -> true, i==0 -> arr[0]==t)` and transition `notTaken || taken`.",
+    "bestApproach": "1D Space Optimization",
+    "shortAlgorithm": "Initialize `prev(k + 1, false)` with `prev[0] = true` and `arr[0]` (if `<= k`). -> For each item `i`, fill `cur[target] = prev[target] || prev[target - arr[i]]` and set `prev = cur`. -> Return `prev[k]`.",
+    "importantCode": "class Solution {\npublic:\n    bool subsetSumToK(int n, int k, const vector<int>& arr) {\n        vector<bool> prev(k + 1, false);\n        prev[0] = true;\n        if (arr[0] <= k) prev[arr[0]] = true;\n        for (int i = 1; i < n; i++) {\n            vector<bool> cur(k + 1, false);\n            cur[0] = true;\n            for (int target = 1; target <= k; target++) {\n                bool notTaken = prev[target];\n                bool taken = (arr[i] <= target) ? prev[target - arr[i]] : false;\n                cur[target] = notTaken || taken;\n            }\n            prev = cur;\n        }\n        return prev[k];\n    }\n};",
+    "timeComplexity": "O(N * K)",
+    "spaceComplexity": "O(K)",
+    "edgeCases": [
+      "`arr[0] > K`",
+      "`K == 0 -> true` (empty subset)"
+    ],
+    "commonMistake": "Writing `dp[0][arr[0]] = true` without checking `arr[0] <= k`",
+    "oneLineTakeaway": "Decide pick vs not-pick per element across achievable sums `0..K` in `O(K)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

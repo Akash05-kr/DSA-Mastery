@@ -1,0 +1,226 @@
+{
+  "id": 293,
+  "sourceNo": "24",
+  "slug": "check-for-children-sum-property-in-a-binary-tree",
+  "title": "Check for Children Sum Property in a Binary Tree",
+  "originalTitle": "24. Check for Children Sum Property in a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree DP & Path Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Top-Down Push + Bottom-Up Pull Transformation"
+  ],
+  "sourcePageStart": 1219,
+  "sourcePageEnd": 1223,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1219–1223",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert a Binary Tree in-place (increment-only, never decrementing any node and preserving structure) so every non-leaf node satisfies the **Children Sum Property**: `node->val == left->val + right->val`.",
+  "whatToCalculate": "In-place modified tree (verified by inorder sequence).",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "In-place modified tree (verified by inorder sequence).",
+  "constraints": [
+    "Only INCREMENTS allowed — NEVER decrease a node's value!",
+    "Must maintain original tree pointers/shape"
+  ],
+  "observations": [
+    "Preorder: if `child < val` boost a child to `val`; Postorder: if non-leaf set `val = tot` (`>= val` guaranteed!)."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "`50 -> (7 -> (3, 5), 2 -> (1, 30))`: pushes `50` down to left child `7`, recurses so `3->50, 5->50, 1->30, 30->30`, final tree root = `100 + 60`? Wait: `7` becomes `50 -> 50+50=100`, `2` becomes `31 -> 31+30=61`? Trace: `n7` pushed `50`, `n3` became `50`, `n5` untouched -> `50+5=55`? Actually only left child updated (`50+5=55`) OR `55` pulled up! Wait let's trace carefully: at `50`, `child=9 < 50`, so `n7` becomes `50`. At `n7=50`, `child=8 < 50`, `n3` becomes `50`. On unwind at `n7`: `tot = 50 + 5 = 55 -> n7 = 55`! At `n2=2`: `child=31 >= 2 -> n2=31`. On unwind at `n50`: `55 + 31 = 86`! Inorder: `50 55 5 86 1 31 30`!",
+      "explanation": "`50 -> (7 -> (3, 5), 2 -> (1, 30))`: pushes `50` down to left child `7`, recurses so `3->50, 5->50, 1->30, 30->30`, final tree root = `100 + 60`? Wait: `7` becomes `50 -> 50+50=100`, `2` becomes `31 -> 31+30=61`? Trace: `n7` pushed `50`, `n3` became `50`, `n5` untouched -> `50+5=55`? Actually only left child updated (`50+5=55`) OR `55` pulled up! Wait let's trace carefully: at `50`, `child=9 < 50`, so `n7` becomes `50`. At `n7=50`, `child=8 < 50`, `n3` becomes `50`. On unwind at `n7`: `tot = 50 + 5 = 55 -> n7 = 55`! At `n2=2`: `child=31 >= 2 -> n2=31`. On unwind at `n50`: `55 + 31 = 86`! Inorder: `50 55 5 86 1 31 30`!"
+    }
+  ],
+  "intuition": [
+    "If we only recurse bottom-up, a small child pair summing to `< root->val` would force decreasing `root` — illegal!",
+    "Fix by boosting BEFORE descending: if `child < root->val`, raise a child up to `root->val` (preventing shortfall during unwind); otherwise lift `root->val = child`. After left & right children satisfy the property bottom-up, `left + right >= root->val` is GUARANTEED, so setting `root->val = tot` never decreases any node!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Preorder Push-Down + Postorder Sum Pull (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push `root->val` down if `child < root->val`, recurse left & right, then set non-leaf `root->val = left + right`.",
+      "correctnessExplanation": "Preorder inflation guarantees `tot >= root->val` on postorder return, ensuring monotonic non-decreasing updates everywhere.",
+      "algorithmSteps": [
+        "Sum existing children into `child`.",
+        "If `child >= root->val`, `root->val = child`; else copy `root->val` into `left` (if present, else `right`).",
+        "Recurse left and right.",
+        "Recompute `tot` of children; if internal (`left || right`), set `root->val = tot`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid changeTree(TreeNode* root) {\n    if (!root) return;\n    int child = 0;\n    if (root->left) child += root->left->val;\n    if (root->right) child += root->right->val;\n    if (child >= root->val) {\n        root->val = child;\n    } else {\n        if (root->left) root->left->val = root->val;\n        else if (root->right) root->right->val = root->val;\n    }\n    changeTree(root->left);\n    changeTree(root->right);\n    int tot = 0;\n    if (root->left) tot += root->left->val;\n    if (root->right) tot += root->right->val;\n    if (root->left || root->right) root->val = tot;\n}\n\nvoid inorder(const TreeNode* root, vector<int>& out) {\n    if (!root) return;\n    inorder(root->left, out);\n    out.push_back(root->val);\n    inorder(root->right, out);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid changeTree(TreeNode* root) {\n    if (!root) return;\n    int child = 0;\n    if (root->left) child += root->left->val;\n    if (root->right) child += root->right->val;\n    if (child >= root->val) {\n        root->val = child;\n    } else {\n        if (root->left) root->left->val = root->val;\n        else if (root->right) root->right->val = root->val;\n    }\n    changeTree(root->left);\n    changeTree(root->right);\n    int tot = 0;\n    if (root->left) tot += root->left->val;\n    if (root->right) tot += root->right->val;\n    if (root->left || root->right) root->val = tot;\n}\n\nvoid inorder(const TreeNode* root, vector<int>& out) {\n    if (!root) return;\n    inorder(root->left, out);\n    out.push_back(root->val);\n    inorder(root->right, out);\n}\n\nint main() {\n    TreeNode n50(50), n7(7), n2(2), n3(3), n5(5), n1(1), n30(30);\n    n50.left = &n7; n50.right = &n2;\n    n7.left = &n3; n7.right = &n5;\n    n2.left = &n1; n2.right = &n30;\n    changeTree(&n50);\n    vector<int> out;\n    inorder(&n50, out);\n    for (size_t i = 0; i < out.size(); i++) cout << (i ? \" \" : \"\") << out[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "50 55 5 86 1 31 30",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Visits every node once with recursion stack height H.",
+      "advantages": [
+        "Preorder inflation guarantees `tot >= root->val` on postorder return, ensuring monotonic non-decreasing updates everywhere."
+      ],
+      "limitations": [
+        "Assumes node sums fit inside 32-bit `int` (promote to `long long` if values ~ 10^9)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p293-d1",
+          "title": "50->(7->(3,5), 2->(1,30))",
+          "headers": [
+            "Node",
+            "Preorder Boost",
+            "Postorder Pull"
+          ],
+          "rows": [
+            [
+              "50",
+              "child=9 < 50 -> left(7):=50",
+              "waits"
+            ],
+            [
+              "7->50",
+              "child=8 < 50 -> left(3):=50",
+              "50+5 = 55 (7->55)"
+            ],
+            [
+              "2",
+              "child=31 >= 2 -> 2:=31",
+              "1+30 = 31"
+            ],
+            [
+              "50",
+              "returns up",
+              "55+31 = 86 (root:=86)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "50",
+              "variables": {
+                "Node": "50",
+                "Preorder Boost": "child=9 < 50 -> left(7):=50",
+                "Postorder Pull": "waits"
+              },
+              "dataStructureState": "Node: 50 | Preorder Boost: child=9 < 50 -> left(7):=50 | Postorder Pull: waits",
+              "action": "child=9 < 50 -> left(7):=50",
+              "explanation": "waits",
+              "currentResult": "waits"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "7->50",
+              "variables": {
+                "Node": "7->50",
+                "Preorder Boost": "child=8 < 50 -> left(3):=50",
+                "Postorder Pull": "50+5 = 55 (7->55)"
+              },
+              "dataStructureState": "Node: 7->50 | Preorder Boost: child=8 < 50 -> left(3):=50 | Postorder Pull: 50+5 = 55 (7->55)",
+              "action": "child=8 < 50 -> left(3):=50",
+              "explanation": "50+5 = 55 (7->55)",
+              "currentResult": "50+5 = 55 (7->55)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Node": "2",
+                "Preorder Boost": "child=31 >= 2 -> 2:=31",
+                "Postorder Pull": "1+30 = 31"
+              },
+              "dataStructureState": "Node: 2 | Preorder Boost: child=31 >= 2 -> 2:=31 | Postorder Pull: 1+30 = 31",
+              "action": "child=31 >= 2 -> 2:=31",
+              "explanation": "1+30 = 31",
+              "currentResult": "1+30 = 31"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "50",
+              "variables": {
+                "Node": "50",
+                "Preorder Boost": "returns up",
+                "Postorder Pull": "55+31 = 86 (root:=86)"
+              },
+              "dataStructureState": "Node: 50 | Preorder Boost: returns up | Postorder Pull: 55+31 = 86 (root:=86)",
+              "action": "returns up",
+              "explanation": "55+31 = 86 (root:=86)",
+              "currentResult": "55+31 = 86 (root:=86)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "50 55 5 86 1 31 30",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Preorder Push-Down + Postorder Sum Pull (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Preorder inflation guarantees `tot >= root->val` on postorder return, ensuring monotonic non-decreasing updates everywhere",
+      "limitation": "Assumes node sums fit inside 32-bit `int` (promote to `long long` if values ~ 10^9)"
+    }
+  ],
+  "keyTakeaway": "Preorder: if `child < val` boost a child to `val`; Postorder: if non-leaf set `val = tot` (`>= val` guaranteed!).",
+  "patternClues": "Make tree satisfy Children Sum Property without decreasing any node.",
+  "edgeCases": [
+    "Single-child internal node -> sets `root->val = that child->val`",
+    "Leaf node -> `if (left || right)` protects leaf from zeroing"
+  ],
+  "commonMistakes": [
+    "Updating leaf nodes during postorder `root->val = tot` (`0`) — leaves MUST keep their value (`if (root->left || root->right)`)!"
+  ],
+  "interviewTips": [
+    "Always prove WHY the preorder boost guarantees we NEVER decrement during postorder `root->val = tot`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Top-Down Push + Bottom-Up Pull Transformation",
+    "oneLineStatement": "Convert a Binary Tree in-place (increment-only, never decrementing any node and preserving structure) so every non-leaf node satisfies the **Children Sum Property**: `node->val == left->val + right->val`.",
+    "keyObservation": "Preorder: if `child < val` boost a child to `val`; Postorder: if non-leaf set `val = tot` (`>= val` guaranteed!).",
+    "bestApproach": "Preorder Push-Down + Postorder Sum Pull (`O(N)`)",
+    "shortAlgorithm": "Sum existing children into `child`. -> If `child >= root->val`, `root->val = child`; else copy `root->val` into `left` (if present, else `right`). -> Recurse left and right. -> Recompute `tot` of children; if internal (`left || right`), set `root->val = tot`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid changeTree(TreeNode* root) {\n    if (!root) return;\n    int child = 0;\n    if (root->left) child += root->left->val;\n    if (root->right) child += root->right->val;\n    if (child >= root->val) {\n        root->val = child;\n    } else {\n        if (root->left) root->left->val = root->val;\n        else if (root->right) root->right->val = root->val;\n    }\n    changeTree(root->left);\n    changeTree(root->right);\n    int tot = 0;\n    if (root->left) tot += root->left->val;\n    if (root->right) tot += root->right->val;\n    if (root->left || root->right) root->val = tot;\n}\n\nvoid inorder(const TreeNode* root, vector<int>& out) {\n    if (!root) return;\n    inorder(root->left, out);\n    out.push_back(root->val);\n    inorder(root->right, out);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Single-child internal node -> sets `root->val = that child->val`",
+      "Leaf node -> `if (left || right)` protects leaf from zeroing"
+    ],
+    "commonMistake": "Updating leaf nodes during postorder `root->val = tot` (`0`) — leaves MUST keep their value (`if (root->left || root->right)`)!",
+    "oneLineTakeaway": "Preorder push-down on deficit, recurse, postorder `val = left + right` for non-leaves in `O(N)`."
+  },
+  "relatedProblems": [
+    278,
+    281
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,254 @@
+{
+  "id": 410,
+  "sourceNo": "40",
+  "slug": "longest-increasing-subsequence-dp-41",
+  "title": "Longest Increasing Subsequence | (DP - 41)",
+  "originalTitle": "Longest Increasing Subsequence | (DP - 41)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2-Parameter LIS Subsequence Foundation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "LIS DP",
+    "prev_ind Coordinate Shift",
+    "Pick / Not Pick"
+  ],
+  "sourcePageStart": 1845,
+  "sourcePageEnd": 1846,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1845–1846",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given integer array `nums`, return the length of the **Longest Strictly Increasing Subsequence (LIS)**.",
+  "whatToCalculate": "Length of longest strictly increasing subsequence.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "Length of longest strictly increasing subsequence.",
+  "constraints": [
+    "`1 <= nums.length <= 2500`; `-10^4 <= nums[i] <= 10^4`."
+  ],
+  "observations": [
+    "State `(i, prevInd + 1)` handles `-1` via `+1` coordinate shift; upgrade to 1D `dp[i]` (`DP-42`) or Binary Search (`DP-43`)."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "**Input**: `nums = [10, 9, 2, 5, 3, 7, 101, 18]`\n**Output**: `4` (`[2, 3, 7, 101]`).",
+      "explanation": "**Input**: `nums = [10, 9, 2, 5, 3, 7, 101, 18]`\n**Output**: `4` (`[2, 3, 7, 101]`)."
+    }
+  ],
+  "intuition": [
+    "To preserve strictly increasing order (`nums[i] > nums[prevInd]`), recursion needs TWO parameters: current index `i` and previous chosen index `prevInd` (`-1` initially). Shift `prevInd` by **`+1`** (`dp[i][prevInd + 1]`) so `-1` maps cleanly to column `0`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Memoized Pick/Not-Pick with +1 Coordinate Shift",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Memoize `(i, prevInd + 1)` comparing skipping `i` vs taking `i` whenever `prevInd == -1 || arr[i] > arr[prevInd]`.",
+      "correctnessExplanation": "Teaches the fundamental 2D DP state formulation (`ind, prev_ind + 1`) underlying DP-41 through DP-47.",
+      "algorithmSteps": [
+        "Base case: `if (i == n) return 0;` (cleaner than `n - 1` and handles empty input too!).",
+        "Lookup `dp[i][prevInd + 1]`.",
+        "Return `max(skip, take)` updating `prevInd = i` on take."
+      ],
+      "cppCode": "class Solution {\n    int func(int i, int prevInd, const vector<int>& arr, vector<vector<int>>& dp) {\n        if (i == (int)arr.size()) return 0;\n        if (dp[i][prevInd + 1] != -1) return dp[i][prevInd + 1];\n        int notTake = func(i + 1, prevInd, arr, dp);\n        int take = (prevInd == -1 || arr[i] > arr[prevInd]) ? 1 + func(i + 1, i, arr, dp) : 0;\n        return dp[i][prevInd + 1] = max(take, notTake);\n    }\npublic:\n    int LIS(const vector<int>& nums) {\n        int n = nums.size();\n        vector<vector<int>> dp(n, vector<int>(n + 1, -1));\n        return func(0, -1, nums, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int func(int i, int prevInd, const vector<int>& arr, vector<vector<int>>& dp) {\n        if (i == (int)arr.size()) return 0;\n        if (dp[i][prevInd + 1] != -1) return dp[i][prevInd + 1];\n        int notTake = func(i + 1, prevInd, arr, dp);\n        int take = (prevInd == -1 || arr[i] > arr[prevInd]) ? 1 + func(i + 1, i, arr, dp) : 0;\n        return dp[i][prevInd + 1] = max(take, notTake);\n    }\npublic:\n    int LIS(const vector<int>& nums) {\n        int n = nums.size();\n        vector<vector<int>> dp(n, vector<int>(n + 1, -1));\n        return func(0, -1, nums, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.LIS({10, 9, 2, 5, 3, 7, 101, 18}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "4",
+      "codeExplanation": [
+        "Coordinate shift `prevInd + 1` prevents out-of-bounds access when `prevInd == -1`; use `i == n -> 0` for clean empty-array safety."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "`N * (N + 1)` DP states computed at most once.",
+      "advantages": [
+        "Teaches the fundamental 2D DP state formulation (`ind, prev_ind + 1`) underlying DP-41 through DP-47."
+      ],
+      "limitations": [
+        "Can be tightened to `O(N)` space (`dp[i]` tabulation in DP-42) and `O(N log N)` time (Binary Search in DP-43)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Pick/Skip Path for [10,9,2,5,3,7,101,18]",
+          "headers": [
+            "i (nums[i])",
+            "prevInd",
+            "Decision",
+            "Subsequence Built"
+          ],
+          "rows": [
+            [
+              "2 (2)",
+              "-1",
+              "Take",
+              "[2]"
+            ],
+            [
+              "3 (5)",
+              "2",
+              "Skip (4 matches better later)",
+              "[2]"
+            ],
+            [
+              "4 (3)",
+              "2",
+              "Take",
+              "[2, 3]"
+            ],
+            [
+              "5 (7)",
+              "4",
+              "Take",
+              "[2, 3, 7]"
+            ],
+            [
+              "6 (101)",
+              "5",
+              "Take",
+              "[2, 3, 7, 101] -> len 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2 (2)",
+              "variables": {
+                "i (nums[i])": "2 (2)",
+                "prevInd": "-1",
+                "Decision": "Take",
+                "Subsequence Built": "[2]"
+              },
+              "dataStructureState": "i (nums[i]): 2 (2) | prevInd: -1 | Decision: Take | Subsequence Built: [2]",
+              "action": "Take",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 (5)",
+              "variables": {
+                "i (nums[i])": "3 (5)",
+                "prevInd": "2",
+                "Decision": "Skip (4 matches better later)",
+                "Subsequence Built": "[2]"
+              },
+              "dataStructureState": "i (nums[i]): 3 (5) | prevInd: 2 | Decision: Skip (4 matches better later) | Subsequence Built: [2]",
+              "action": "Skip (4 matches better later)",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4 (3)",
+              "variables": {
+                "i (nums[i])": "4 (3)",
+                "prevInd": "2",
+                "Decision": "Take",
+                "Subsequence Built": "[2, 3]"
+              },
+              "dataStructureState": "i (nums[i]): 4 (3) | prevInd: 2 | Decision: Take | Subsequence Built: [2, 3]",
+              "action": "Take",
+              "explanation": "[2, 3]",
+              "currentResult": "[2, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5 (7)",
+              "variables": {
+                "i (nums[i])": "5 (7)",
+                "prevInd": "4",
+                "Decision": "Take",
+                "Subsequence Built": "[2, 3, 7]"
+              },
+              "dataStructureState": "i (nums[i]): 5 (7) | prevInd: 4 | Decision: Take | Subsequence Built: [2, 3, 7]",
+              "action": "Take",
+              "explanation": "[2, 3, 7]",
+              "currentResult": "[2, 3, 7]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "6 (101)",
+              "variables": {
+                "i (nums[i])": "6 (101)",
+                "prevInd": "5",
+                "Decision": "Take",
+                "Subsequence Built": "[2, 3, 7, 101] -> len 4"
+              },
+              "dataStructureState": "i (nums[i]): 6 (101) | prevInd: 5 | Decision: Take | Subsequence Built: [2, 3, 7, 101] -> len 4",
+              "action": "Take",
+              "explanation": "[2, 3, 7, 101] -> len 4",
+              "currentResult": "[2, 3, 7, 101] -> len 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Memoized Pick/Not-Pick with +1 Coordinate Shift",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Teaches the fundamental 2D DP state formulation (`ind, prev_ind + 1`) underlying DP-41 through DP-47",
+      "limitation": "Can be tightened to `O(N)` space (`dp[i]` tabulation in DP-42) and `O(N log N)` time (Binary Search in DP-43)"
+    }
+  ],
+  "keyTakeaway": "State `(i, prevInd + 1)` handles `-1` via `+1` coordinate shift; upgrade to 1D `dp[i]` (`DP-42`) or Binary Search (`DP-43`).",
+  "patternClues": "Longest strictly increasing subsequence; 2-parameter pick/not-pick DP",
+  "edgeCases": [
+    "Empty array -> `0`",
+    "Strictly decreasing -> `1`"
+  ],
+  "commonMistakes": [
+    "Indexing `dp[i][prevInd]` directly when `prevInd == -1`",
+    "Allowing non-strict `>=` instead of strict `>`"
+  ],
+  "interviewTips": [
+    "Notice `O(N^2)` space in `(i, prevInd + 1)` drops immediately to `O(N)` space with the 1D `dp[i]` formulation in DP-42."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "LIS DP, prev_ind Coordinate Shift, Pick / Not Pick",
+    "oneLineStatement": "Given integer array `nums`, return the length of the **Longest Strictly Increasing Subsequence (LIS)**.",
+    "keyObservation": "State `(i, prevInd + 1)` handles `-1` via `+1` coordinate shift; upgrade to 1D `dp[i]` (`DP-42`) or Binary Search (`DP-43`).",
+    "bestApproach": "Memoized Pick/Not-Pick with +1 Coordinate Shift",
+    "shortAlgorithm": "Base case: `if (i == n) return 0;` (cleaner than `n - 1` and handles empty input too!). -> Lookup `dp[i][prevInd + 1]`. -> Return `max(skip, take)` updating `prevInd = i` on take.",
+    "importantCode": "class Solution {\n    int func(int i, int prevInd, const vector<int>& arr, vector<vector<int>>& dp) {\n        if (i == (int)arr.size()) return 0;\n        if (dp[i][prevInd + 1] != -1) return dp[i][prevInd + 1];\n        int notTake = func(i + 1, prevInd, arr, dp);\n        int take = (prevInd == -1 || arr[i] > arr[prevInd]) ? 1 + func(i + 1, i, arr, dp) : 0;\n        return dp[i][prevInd + 1] = max(take, notTake);\n    }\npublic:\n    int LIS(const vector<int>& nums) {\n        int n = nums.size();\n        vector<vector<int>> dp(n, vector<int>(n + 1, -1));\n        return func(0, -1, nums, dp);\n    }\n};",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N^2)",
+    "edgeCases": [
+      "Empty array -> `0`",
+      "Strictly decreasing -> `1`"
+    ],
+    "commonMistake": "Indexing `dp[i][prevInd]` directly when `prevInd == -1`",
+    "oneLineTakeaway": "Memoize `(i, prevInd + 1)` deciding take (`nums[i] > nums[prevInd]`) vs skip in `O(N^2)`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

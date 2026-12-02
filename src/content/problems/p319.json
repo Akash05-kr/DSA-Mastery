@@ -1,0 +1,334 @@
+{
+  "id": 319,
+  "sourceNo": "16",
+  "slug": "largest-bst-in-binary-tree",
+  "title": "Largest BST in Binary Tree",
+  "originalTitle": "16. Largest BST in Binary Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "Inorder-Driven BST Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Top-Down Validate Brute",
+    "Postorder Bottom-Up `{min, max, maxSize}` DP"
+  ],
+  "sourcePageStart": 1353,
+  "sourcePageEnd": 1358,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1353–1358",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given the root of a general Binary Tree, find the node count (**size**) of the largest subtree within it that is a valid **Binary Search Tree**.",
+  "whatToCalculate": "Integer size of largest BST subtree.",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "Integer size of largest BST subtree.",
+  "constraints": [
+    "Bottom-up Postorder merges subtree validity and size in ONE pass via `{minNode, maxNode, maxSize}`",
+    "On INVALID node, return `{LLONG_MIN, LLONG_MAX, max(L.maxSize, R.maxSize)}` — guarantees NO ancestor above it can satisfy `left.maxNode < val < right.minNode`!"
+  ],
+  "observations": [
+    "Postorder `{min, max, maxSize}`: null = `{+inf, -inf, 0}`; valid -> merge & sum+1; invalid -> `{LLONG_MIN, LLONG_MAX, max(L, R)}`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "Tree rooted at `20` where `14 -> right 17` breaks `15`'s left subtree while `18 -> (16, 19)` (`3`) and `40 -> (30, 60 -> left 50)` (`4`) are valid BSTs -> largest BST size = `4`.",
+      "explanation": "Tree rooted at `20` where `14 -> right 17` breaks `15`'s left subtree while `18 -> (16, 19)` (`3`) and `40 -> (30, 60 -> left 50)` (`4`) are valid BSTs -> largest BST size = `4`."
+    }
+  ],
+  "intuition": [
+    "Every node `x` forms a valid BST iff BOTH children are valid BSTs AND `left.maxNode < x->data < right.minNode`.",
+    "By propagating `{LLONG_MAX, LLONG_MIN, 0}` on `nullptr` (neutral identity for `min`/`max`!) and `{LLONG_MIN, LLONG_MAX, max(...)}` on failure (poison sentinel!), we never even need an explicit `bool isBST` flag and compute the exact answer in single-pass `O(N)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Check `isBst` at Each Node (`O(N^2)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "If `isBst(root)` return `countNodes(root)`; otherwise recurse `max(left, right)`.",
+      "correctnessExplanation": "Validates every subtree top-down.",
+      "algorithmSteps": [
+        "Call `isBst(node)` and `countNodes(node)` at each node."
+      ],
+      "cppCode": "struct TreeNode {\n    int data;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int val) : data(val) {}\n};\n\nbool isBst(const TreeNode* r, long long mn, long long mx) {\n    if (!r) return true;\n    if (r->data <= mn || r->data >= mx) return false;\n    return isBst(r->left, mn, r->data) && isBst(r->right, r->data, mx);\n}\n\nint countNodes(const TreeNode* r) {\n    return r ? 1 + countNodes(r->left) + countNodes(r->right) : 0;\n}\n\nint largestBstBrute(const TreeNode* root) {\n    if (!root) return 0;\n    if (isBst(root, LLONG_MIN, LLONG_MAX)) return countNodes(root);\n    return max(largestBstBrute(root->left), largestBstBrute(root->right));\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int data;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int val) : data(val) {}\n};\n\nbool isBst(const TreeNode* r, long long mn, long long mx) {\n    if (!r) return true;\n    if (r->data <= mn || r->data >= mx) return false;\n    return isBst(r->left, mn, r->data) && isBst(r->right, r->data, mx);\n}\n\nint countNodes(const TreeNode* r) {\n    return r ? 1 + countNodes(r->left) + countNodes(r->right) : 0;\n}\n\nint largestBstBrute(const TreeNode* root) {\n    if (!root) return 0;\n    if (isBst(root, LLONG_MIN, LLONG_MAX)) return countNodes(root);\n    return max(largestBstBrute(root->left), largestBstBrute(root->right));\n}\n\nint main() {\n    TreeNode n20(20), n15(15), n40(40), n14(14), n18(18), n30(30), n60(60), n17(17), n16(16), n19(19), n50(50);\n    n20.left = &n15; n20.right = &n40;\n    n15.left = &n14; n15.right = &n18; n14.right = &n17;\n    n18.left = &n16; n18.right = &n19;\n    n40.left = &n30; n40.right = &n60; n60.left = &n50;\n    cout << largestBstBrute(&n20) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Re-scans child subtrees at every ancestor.",
+      "advantages": [
+        "Validates every subtree top-down."
+      ],
+      "limitations": [
+        "Quadratic in skewed non-BSTs (Note: PDF Brute code actually already used the `O(N)` bottom-up struct!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p319-a1-d1",
+          "title": "Root 20",
+          "headers": [
+            "Subtree",
+            "isBST?",
+            "Size"
+          ],
+          "rows": [
+            [
+              "20",
+              "No (17 > 15)",
+              "check L & R"
+            ],
+            [
+              "40",
+              "Yes (30 < 40 < 50 < 60)",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "20",
+              "variables": {
+                "Subtree": "20",
+                "isBST?": "No (17 > 15)",
+                "Size": "check L & R"
+              },
+              "dataStructureState": "Subtree: 20 | isBST?: No (17 > 15) | Size: check L & R",
+              "action": "No (17 > 15)",
+              "explanation": "check L & R",
+              "currentResult": "check L & R"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "40",
+              "variables": {
+                "Subtree": "40",
+                "isBST?": "Yes (30 < 40 < 50 < 60)",
+                "Size": "4"
+              },
+              "dataStructureState": "Subtree: 40 | isBST?: Yes (30 < 40 < 50 < 60) | Size: 4",
+              "action": "Yes (30 < 40 < 50 < 60)",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Postorder Tuple `{minNode, maxNode, maxSize}` (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Return `{LLONG_MAX, LLONG_MIN, 0}` for null; if `left.max < val < right.min`, return `{min(val, L.min), max(val, R.max), L.size + R.size + 1}`, else poison `{LLONG_MIN, LLONG_MAX, max(L.size, R.size)}`.",
+      "correctnessExplanation": "Sentinel bounds `(LLONG_MIN, LLONG_MAX)` cleanly disqualify all strict ancestors while bubbling up `maxSize` intact.",
+      "algorithmSteps": [
+        "Base `!node`: return `{LLONG_MAX, LLONG_MIN, 0}`.",
+        "Compute `left = helper(node->left)` and `right = helper(node->right)`.",
+        "If `left.maxNode < node->data && node->data < right.minNode`: return merged valid tuple.",
+        "Else return `{LLONG_MIN, LLONG_MAX, max(left.maxSize, right.maxSize)}`."
+      ],
+      "cppCode": "struct TreeNode {\n    int data;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int val) : data(val) {}\n};\n\nstruct NodeValue {\n    long long minNode, maxNode;\n    int maxSize;\n};\n\nNodeValue helper(const TreeNode* node) {\n    if (!node) return {LLONG_MAX, LLONG_MIN, 0};\n    NodeValue left = helper(node->left);\n    NodeValue right = helper(node->right);\n    if (left.maxNode < node->data && node->data < right.minNode) {\n        return {\n            min((long long)node->data, left.minNode),\n            max((long long)node->data, right.maxNode),\n            left.maxSize + right.maxSize + 1\n        };\n    }\n    return {LLONG_MIN, LLONG_MAX, max(left.maxSize, right.maxSize)};\n}\n\nint largestBST(const TreeNode* root) {\n    return helper(root).maxSize;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int data;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int val) : data(val) {}\n};\n\nstruct NodeValue {\n    long long minNode, maxNode;\n    int maxSize;\n};\n\nNodeValue helper(const TreeNode* node) {\n    if (!node) return {LLONG_MAX, LLONG_MIN, 0};\n    NodeValue left = helper(node->left);\n    NodeValue right = helper(node->right);\n    if (left.maxNode < node->data && node->data < right.minNode) {\n        return {\n            min((long long)node->data, left.minNode),\n            max((long long)node->data, right.maxNode),\n            left.maxSize + right.maxSize + 1\n        };\n    }\n    return {LLONG_MIN, LLONG_MAX, max(left.maxSize, right.maxSize)};\n}\n\nint largestBST(const TreeNode* root) {\n    return helper(root).maxSize;\n}\n\nint main() {\n    TreeNode n20(20), n15(15), n40(40), n14(14), n18(18), n30(30), n60(60), n17(17), n16(16), n19(19), n50(50);\n    n20.left = &n15; n20.right = &n40;\n    n15.left = &n14; n15.right = &n18; n14.right = &n17;\n    n18.left = &n16; n18.right = &n19;\n    n40.left = &n30; n40.right = &n60; n60.left = &n50;\n    cout << largestBST(&n20) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Every node visited once in bottom-up postorder.",
+      "advantages": [
+        "Sentinel bounds `(LLONG_MIN, LLONG_MAX)` cleanly disqualify all strict ancestors while bubbling up `maxSize` intact."
+      ],
+      "limitations": [
+        "Using `LLONG_MIN`/`LLONG_MAX` avoids edge failure if node values equal `INT_MIN` or `INT_MAX`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p319-a2-d1",
+          "title": "20->(15->(14->R17, 18->(16,19)), 40->(30, 60->L50))",
+          "headers": [
+            "Node",
+            "left.max < val < right.min?",
+            "Returned {min, max, maxSize}"
+          ],
+          "rows": [
+            [
+              "17 / 14",
+              "true",
+              "{14, 17, 2}"
+            ],
+            [
+              "15",
+              "17 < 15? FALSE!",
+              "{LLONG_MIN, LLONG_MAX, 3} (from node 18)"
+            ],
+            [
+              "40",
+              "30 < 40 < 50 TRUE!",
+              "{30, 60, 4}"
+            ],
+            [
+              "20",
+              "LLONG_MAX < 20? FALSE!",
+              "{LLONG_MIN, LLONG_MAX, max(3,4)=4}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "17 / 14",
+              "variables": {
+                "Node": "17 / 14",
+                "left.max < val < right.min?": "true",
+                "Returned {min, max, maxSize}": "{14, 17, 2}"
+              },
+              "dataStructureState": "Node: 17 / 14 | left.max < val < right.min?: true | Returned {min, max, maxSize}: {14, 17, 2}",
+              "action": "true",
+              "explanation": "{14, 17, 2}",
+              "currentResult": "{14, 17, 2}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "15",
+              "variables": {
+                "Node": "15",
+                "left.max < val < right.min?": "17 < 15? FALSE!",
+                "Returned {min, max, maxSize}": "{LLONG_MIN, LLONG_MAX, 3} (from node 18)"
+              },
+              "dataStructureState": "Node: 15 | left.max < val < right.min?: 17 < 15? FALSE! | Returned {min, max, maxSize}: {LLONG_MIN, LLONG_MAX, 3} (from node 18)",
+              "action": "17 < 15? FALSE!",
+              "explanation": "{LLONG_MIN, LLONG_MAX, 3} (from node 18)",
+              "currentResult": "{LLONG_MIN, LLONG_MAX, 3} (from node 18)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "40",
+              "variables": {
+                "Node": "40",
+                "left.max < val < right.min?": "30 < 40 < 50 TRUE!",
+                "Returned {min, max, maxSize}": "{30, 60, 4}"
+              },
+              "dataStructureState": "Node: 40 | left.max < val < right.min?: 30 < 40 < 50 TRUE! | Returned {min, max, maxSize}: {30, 60, 4}",
+              "action": "30 < 40 < 50 TRUE!",
+              "explanation": "{30, 60, 4}",
+              "currentResult": "{30, 60, 4}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "20",
+              "variables": {
+                "Node": "20",
+                "left.max < val < right.min?": "LLONG_MAX < 20? FALSE!",
+                "Returned {min, max, maxSize}": "{LLONG_MIN, LLONG_MAX, max(3,4)=4}"
+              },
+              "dataStructureState": "Node: 20 | left.max < val < right.min?: LLONG_MAX < 20? FALSE! | Returned {min, max, maxSize}: {LLONG_MIN, LLONG_MAX, max(3,4)=4}",
+              "action": "LLONG_MAX < 20? FALSE!",
+              "explanation": "{LLONG_MIN, LLONG_MAX, max(3,4)=4}",
+              "currentResult": "{LLONG_MIN, LLONG_MAX, max(3,4)=4}"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Check `isBst` at Each Node (`O(N^2)`)",
+      "time": "O(N^2)",
+      "space": "O(H)",
+      "advantage": "Validates every subtree top-down",
+      "limitation": "Quadratic in skewed non-BSTs (Note: PDF Brute code actually already used the `O(N)` bottom-up struct!)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Postorder Tuple `{minNode, maxNode, maxSize}` (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Sentinel bounds `(LLONG_MIN, LLONG_MAX)` cleanly disqualify all strict ancestors while bubbling up `maxSize` intact",
+      "limitation": "Using `LLONG_MIN`/`LLONG_MAX` avoids edge failure if node values equal `INT_MIN` or `INT_MAX`!"
+    }
+  ],
+  "keyTakeaway": "Postorder `{min, max, maxSize}`: null = `{+inf, -inf, 0}`; valid -> merge & sum+1; invalid -> `{LLONG_MIN, LLONG_MAX, max(L, R)}`!",
+  "patternClues": "Find size of the largest BST subtree inside a Binary Tree.",
+  "edgeCases": [
+    "Empty tree -> `0`",
+    "Leaf node / `INT_MIN` or `INT_MAX` value handled safely via `long long`"
+  ],
+  "commonMistakes": [
+    "Initializing `nullptr` to `{INT_MIN, INT_MAX, 0}` instead of `{+inf, -inf, 0}` — flips valid vs poison sentinels completely backwards!",
+    "Using `INT_MIN`/`INT_MAX` with `int` fails if tree node values actually equal `INT_MIN` or `INT_MAX` (`left.maxNode < INT_MAX` works, wait: poison `{INT_MIN, INT_MAX}` would STILL succeed if `node->data == INT_MAX` wasn't caught unless 64-bit `LLONG_MIN`/`LLONG_MAX` is used!)."
+  ],
+  "interviewTips": [
+    "Always highlight how `null` uses `{+inf, -inf}` while invalid uses `{-inf, +inf}` — crystal-clear contrast!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Top-Down Validate Brute, Postorder Bottom-Up `{min, max, maxSize}` DP",
+    "oneLineStatement": "Given the root of a general Binary Tree, find the node count (**size**) of the largest subtree within it that is a valid **Binary Search Tree**.",
+    "keyObservation": "Postorder `{min, max, maxSize}`: null = `{+inf, -inf, 0}`; valid -> merge & sum+1; invalid -> `{LLONG_MIN, LLONG_MAX, max(L, R)}`!",
+    "bestApproach": "Bottom-Up Postorder Tuple `{minNode, maxNode, maxSize}` (`O(N)`)",
+    "shortAlgorithm": "Base `!node`: return `{LLONG_MAX, LLONG_MIN, 0}`. -> Compute `left = helper(node->left)` and `right = helper(node->right)`. -> If `left.maxNode < node->data && node->data < right.minNode`: return merged valid tuple. -> Else return `{LLONG_MIN, LLONG_MAX, max(left.maxSize, right.maxSize)}`.",
+    "importantCode": "struct TreeNode {\n    int data;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int val) : data(val) {}\n};\n\nstruct NodeValue {\n    long long minNode, maxNode;\n    int maxSize;\n};\n\nNodeValue helper(const TreeNode* node) {\n    if (!node) return {LLONG_MAX, LLONG_MIN, 0};\n    NodeValue left = helper(node->left);\n    NodeValue right = helper(node->right);\n    if (left.maxNode < node->data && node->data < right.minNode) {\n        return {\n            min((long long)node->data, left.minNode),\n            max((long long)node->data, right.maxNode),\n            left.maxSize + right.maxSize + 1\n        };\n    }\n    return {LLONG_MIN, LLONG_MAX, max(left.maxSize, right.maxSize)};\n}\n\nint largestBST(const TreeNode* root) {\n    return helper(root).maxSize;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Empty tree -> `0`",
+      "Leaf node / `INT_MIN` or `INT_MAX` value handled safely via `long long`"
+    ],
+    "commonMistake": "Initializing `nullptr` to `{INT_MIN, INT_MAX, 0}` instead of `{+inf, -inf, 0}` — flips valid vs poison sentinels completely backwards!",
+    "oneLineTakeaway": "Postorder `{min, max, maxSize}` (`+inf,-inf,0` on null; `-inf,+inf,max` on fail) solves Largest BST in `O(N)`."
+  },
+  "relatedProblems": [
+    312
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Implemented true `O(N^2)` Top-Down Brute in Approach 1 (PDF's Brute code already used bottom-up `O(N)` `Info`), promoted sentinel bounds to `long long`, and added runnable `main()` drivers (missing in PDF)."
+  ]
+}

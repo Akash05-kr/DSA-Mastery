@@ -1,0 +1,444 @@
+{
+  "id": 390,
+  "sourceNo": "20",
+  "slug": "minimum-coins-dp-20",
+  "title": "Minimum Coins (DP-20)",
+  "originalTitle": "Minimum Coins (DP-20)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Unbounded Knapsack Min-Count",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Unbounded DP",
+    "Greedy Counterexample",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1720,
+  "sourcePageEnd": 1726,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1720–1726",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given distinct coin denominations `coins[]` with **infinite supply** of each coin and a target `amount`, return the **minimum number of coins** needed to form `amount`, or `-1` if impossible.",
+  "whatToCalculate": "Minimum coin count or `-1`.",
+  "inputFormat": "Integer array `coins` and integer `amount`.",
+  "outputFormat": "Minimum coin count or `-1`.",
+  "constraints": [
+    "`1 <= coins.length <= 12`; `1 <= coins[i] <= 2^31 - 1`; `0 <= amount <= 10^4`."
+  ],
+  "observations": [
+    "Unbounded Min-Coins: iterate `t` forward (`coin..T`) so the current coin can be reused multiple times; return `-1` when >= `1e9`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `coins` and integer `amount`.",
+      "output": "**Input**: `coins = [1, 2, 5], amount = 11`\n**Output**: `3` (`5 + 5 + 1`).",
+      "explanation": "**Input**: `coins = [1, 2, 5], amount = 11`\n**Output**: `3` (`5 + 5 + 1`)."
+    }
+  ],
+  "intuition": [
+    "Greedy fails because `[1, 5, 6, 9], amount = 11` picks `9 + 1 + 1` (3 coins) while `5 + 6` uses only `2` coins! Instead, define `dp[x]` as minimum coins to reach amount `x`, trying every coin (`dp[x] = min(1 + dp[x - coin])`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse on remaining `amount` using sentinel `-2` (uncomputed) and `-1` (impossible), trying each coin once per call.",
+      "correctnessExplanation": "Computes each sub-amount `0..amount` at most once.",
+      "algorithmSteps": [
+        "Base case: `rem == 0 -> 0`, `rem < 0 -> -1`.",
+        "Try all `coin` in `coins`: if `solve(rem - coin) >= 0`, update `mini = min(mini, 1 + res)`.",
+        "Store `-1` if unreachable (`mini == INT_MAX`), else `mini`."
+      ],
+      "cppCode": "class Solution {\n    int solve(const vector<int>& coins, int rem, vector<int>& dp) {\n        if (rem == 0) return 0;\n        if (rem < 0) return -1;\n        if (dp[rem] != -2) return dp[rem];\n        int mini = INT_MAX;\n        for (int coin : coins) {\n            int res = solve(coins, rem - coin, dp);\n            if (res >= 0) mini = min(mini, 1 + res);\n        }\n        return dp[rem] = (mini == INT_MAX) ? -1 : mini;\n    }\npublic:\n    int coinChange(const vector<int>& coins, int amount) {\n        vector<int> dp(amount + 1, -2);\n        return solve(coins, amount, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int solve(const vector<int>& coins, int rem, vector<int>& dp) {\n        if (rem == 0) return 0;\n        if (rem < 0) return -1;\n        if (dp[rem] != -2) return dp[rem];\n        int mini = INT_MAX;\n        for (int coin : coins) {\n            int res = solve(coins, rem - coin, dp);\n            if (res >= 0) mini = min(mini, 1 + res);\n        }\n        return dp[rem] = (mini == INT_MAX) ? -1 : mini;\n    }\npublic:\n    int coinChange(const vector<int>& coins, int amount) {\n        vector<int> dp(amount + 1, -2);\n        return solve(coins, amount, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.coinChange({1, 2, 5}, 11) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * amount)",
+      "spaceComplexity": "O(amount) + O(amount) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * amount)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(amount) + O(amount) stack"
+        }
+      ],
+      "complexityExplanation": "Loops over `N` coins for each unique remainder.",
+      "advantages": [
+        "Computes each sub-amount `0..amount` at most once."
+      ],
+      "limitations": [
+        "Recursion stack depth can reach `amount`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Memoized Coin Sums [1, 2, 5]",
+          "headers": [
+            "rem",
+            "Choices Tried",
+            "dp[rem]"
+          ],
+          "rows": [
+            [
+              "1",
+              "1-1=0",
+              "1"
+            ],
+            [
+              "5",
+              "5-5=0",
+              "1"
+            ],
+            [
+              "6",
+              "6-5=1, 6-1=5",
+              "2"
+            ],
+            [
+              "11",
+              "11-5=6",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "rem": "1",
+                "Choices Tried": "1-1=0",
+                "dp[rem]": "1"
+              },
+              "dataStructureState": "rem: 1 | Choices Tried: 1-1=0 | dp[rem]: 1",
+              "action": "1-1=0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "rem": "5",
+                "Choices Tried": "5-5=0",
+                "dp[rem]": "1"
+              },
+              "dataStructureState": "rem: 5 | Choices Tried: 5-5=0 | dp[rem]: 1",
+              "action": "5-5=0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "rem": "6",
+                "Choices Tried": "6-5=1, 6-1=5",
+                "dp[rem]": "2"
+              },
+              "dataStructureState": "rem: 6 | Choices Tried: 6-5=1, 6-1=5 | dp[rem]: 2",
+              "action": "6-5=1, 6-1=5",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "11",
+              "variables": {
+                "rem": "11",
+                "Choices Tried": "11-5=6",
+                "dp[rem]": "3"
+              },
+              "dataStructureState": "rem: 11 | Choices Tried: 11-5=6 | dp[rem]: 3",
+              "action": "11-5=6",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Fill `dp[1..amount]` ascending across all denominations, guarding `dp[i - coin] != INT_MAX` before adding `1`.",
+      "correctnessExplanation": "Eliminates recursion while computing exact minimum coin counts bottom-up.",
+      "algorithmSteps": [
+        "Initialize `dp(amount + 1, INT_MAX)` with `dp[0] = 0`.",
+        "For `i = 1..amount` and each `coin`: if `coin <= i && dp[i - coin] != INT_MAX`, minimize `dp[i]`.",
+        "Return `dp[amount] == INT_MAX ? -1 : dp[amount]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int coinChange(const vector<int>& coins, int amount) {\n        vector<int> dp(amount + 1, INT_MAX);\n        dp[0] = 0;\n        for (int i = 1; i <= amount; i++) {\n            for (int coin : coins) {\n                if (coin <= i && dp[i - coin] != INT_MAX) {\n                    dp[i] = min(dp[i], 1 + dp[i - coin]);\n                }\n            }\n        }\n        return dp[amount] == INT_MAX ? -1 : dp[amount];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int coinChange(const vector<int>& coins, int amount) {\n        vector<int> dp(amount + 1, INT_MAX);\n        dp[0] = 0;\n        for (int i = 1; i <= amount; i++) {\n            for (int coin : coins) {\n                if (coin <= i && dp[i - coin] != INT_MAX) {\n                    dp[i] = min(dp[i], 1 + dp[i - coin]);\n                }\n            }\n        }\n        return dp[amount] == INT_MAX ? -1 : dp[amount];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.coinChange({1, 2, 5}, 11) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * amount)",
+      "spaceComplexity": "O(amount)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * amount)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(amount)"
+        }
+      ],
+      "complexityExplanation": "Nested loop processes each amount state once.",
+      "advantages": [
+        "Eliminates recursion while computing exact minimum coin counts bottom-up."
+      ],
+      "limitations": [
+        "Uses `INT_MAX` guard to avoid signed overflow (`INT_MAX + 1`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Table (amount = 5, [1,2,5])",
+          "headers": [
+            "Amount",
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "rows": [
+            [
+              "dp",
+              "0",
+              "1",
+              "1",
+              "2",
+              "2",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "dp",
+              "variables": {
+                "Amount": "dp",
+                "0": "0",
+                "1": "1",
+                "2": "1",
+                "3": "2",
+                "4": "2",
+                "5": "1"
+              },
+              "dataStructureState": "Amount: dp | 0: 0 | 1: 1 | 2: 1 | 3: 2 | 4: 2 | 5: 1",
+              "action": "2",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "1D Unbounded Knapsack Loop",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Iterate **coin outside, target forward (`t = coin..T`)**, reusing the same 1D array without overflow via `1e9` sentinel.",
+      "correctnessExplanation": "Best cache locality across denominations and already compressed to `O(T)` 1D memory.",
+      "algorithmSteps": [
+        "Initialize `dp(T + 1, 1e9)` with `dp[0] = 0`.",
+        "For each `coin`: iterate `t = coin..T` forward setting `dp[t] = min(dp[t], 1 + dp[t - coin])`.",
+        "Return `dp[T] >= 1e9 ? -1 : dp[T]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minimumElements(const vector<int>& coins, int T) {\n        vector<int> dp(T + 1, 1e9);\n        dp[0] = 0;\n        for (int coin : coins) {\n            for (int t = coin; t <= T; t++) {\n                dp[t] = min(dp[t], 1 + dp[t - coin]);\n            }\n        }\n        return dp[T] >= 1e9 ? -1 : dp[T];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minimumElements(const vector<int>& coins, int T) {\n        vector<int> dp(T + 1, 1e9);\n        dp[0] = 0;\n        for (int coin : coins) {\n            for (int t = coin; t <= T; t++) {\n                dp[t] = min(dp[t], 1 + dp[t - coin]);\n            }\n        }\n        return dp[T] >= 1e9 ? -1 : dp[T];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.minimumElements({1, 2, 5}, 11) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [
+        "Greedy fails cleanly on `[1, 5, 6, 9], amount = 11`: Greedy gives `3`, DP gives `2` (`5 + 6`)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * T)",
+      "spaceComplexity": "O(T)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * T)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(T)"
+        }
+      ],
+      "complexityExplanation": "Forward loop `t = coin..T` naturally allows reusing a coin unlimited times in one row.",
+      "advantages": [
+        "Best cache locality across denominations and already compressed to `O(T)` 1D memory."
+      ],
+      "limitations": [
+        "Always check `dp[i - coin] != INT_MAX` or use `1e9` (`10^9 + 1` won't overflow `int`) to avoid signed UB."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Coin-Outer Forward Unbounded Sweep",
+          "headers": [
+            "After Coin",
+            "dp[0,1,2,5,6,11]"
+          ],
+          "rows": [
+            [
+              "coin=1",
+              "[0,1,2,5,6,11]"
+            ],
+            [
+              "coin=2",
+              "[0,1,1,3,3,6]"
+            ],
+            [
+              "coin=5",
+              "[0,1,1,1,2,3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "coin=1",
+              "variables": {
+                "After Coin": "coin=1",
+                "dp[0,1,2,5,6,11]": "[0,1,2,5,6,11]"
+              },
+              "dataStructureState": "After Coin: coin=1 | dp[0,1,2,5,6,11]: [0,1,2,5,6,11]",
+              "action": "coin=1",
+              "explanation": "[0,1,2,5,6,11]",
+              "currentResult": "[0,1,2,5,6,11]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "coin=2",
+              "variables": {
+                "After Coin": "coin=2",
+                "dp[0,1,2,5,6,11]": "[0,1,1,3,3,6]"
+              },
+              "dataStructureState": "After Coin: coin=2 | dp[0,1,2,5,6,11]: [0,1,1,3,3,6]",
+              "action": "coin=2",
+              "explanation": "[0,1,1,3,3,6]",
+              "currentResult": "[0,1,1,3,3,6]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "coin=5",
+              "variables": {
+                "After Coin": "coin=5",
+                "dp[0,1,2,5,6,11]": "[0,1,1,1,2,3]"
+              },
+              "dataStructureState": "After Coin: coin=5 | dp[0,1,2,5,6,11]: [0,1,1,1,2,3]",
+              "action": "coin=5",
+              "explanation": "[0,1,1,1,2,3]",
+              "currentResult": "[0,1,1,1,2,3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(N * amount)",
+      "space": "O(amount) + O(amount) stack",
+      "advantage": "Computes each sub-amount `0",
+      "limitation": "Recursion stack depth can reach `amount`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N * amount)",
+      "space": "O(amount)",
+      "advantage": "Eliminates recursion while computing exact minimum coin counts bottom-up",
+      "limitation": "Uses `INT_MAX` guard to avoid signed overflow (`INT_MAX + 1`)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "1D Unbounded Knapsack Loop",
+      "time": "O(N * T)",
+      "space": "O(T)",
+      "advantage": "Best cache locality across denominations and already compressed to `O(T)` 1D memory",
+      "limitation": "Always check `dp[i - coin] != INT_MAX` or use `1e9` (`10^9 + 1` won't overflow `int`) to avoid signed UB"
+    }
+  ],
+  "keyTakeaway": "Unbounded Min-Coins: iterate `t` forward (`coin..T`) so the current coin can be reused multiple times; return `-1` when >= `1e9`.",
+  "patternClues": "Minimum coins / elements to make amount; Infinite supply + Greedy counterexample",
+  "edgeCases": [
+    "`amount == 0 -> 0`",
+    "Unreachable sum (e.g. `coins=[2], amount=3`) -> `-1`"
+  ],
+  "commonMistakes": [
+    "Greedy largest-first choice",
+    "Evaluating `1 + INT_MAX` without sentinel guard"
+  ],
+  "interviewTips": [
+    "Remember: `0/1` Knapsack loops `t` BACKWARD in 1D DP; `Unbounded` Knapsack loops `t` FORWARD in 1D DP!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Unbounded DP, Greedy Counterexample, Space Optimization",
+    "oneLineStatement": "Given distinct coin denominations `coins[]` with **infinite supply** of each coin and a target `amount`, return the **minimum number of coins** needed to form `amount`, or `-1` if impossible.",
+    "keyObservation": "Unbounded Min-Coins: iterate `t` forward (`coin..T`) so the current coin can be reused multiple times; return `-1` when >= `1e9`.",
+    "bestApproach": "1D Unbounded Knapsack Loop",
+    "shortAlgorithm": "Initialize `dp(T + 1, 1e9)` with `dp[0] = 0`. -> For each `coin`: iterate `t = coin..T` forward setting `dp[t] = min(dp[t], 1 + dp[t - coin])`. -> Return `dp[T] >= 1e9 ? -1 : dp[T]`.",
+    "importantCode": "class Solution {\npublic:\n    int minimumElements(const vector<int>& coins, int T) {\n        vector<int> dp(T + 1, 1e9);\n        dp[0] = 0;\n        for (int coin : coins) {\n            for (int t = coin; t <= T; t++) {\n                dp[t] = min(dp[t], 1 + dp[t - coin]);\n            }\n        }\n        return dp[T] >= 1e9 ? -1 : dp[T];\n    }\n};",
+    "timeComplexity": "O(N * T)",
+    "spaceComplexity": "O(T)",
+    "edgeCases": [
+      "`amount == 0 -> 0`",
+      "Unreachable sum (e.g. `coins=[2], amount=3`) -> `-1`"
+    ],
+    "commonMistake": "Greedy largest-first choice",
+    "oneLineTakeaway": "Use 1D forward unbounded DP `dp[t] = min(dp[t], 1 + dp[t - coin])` with `1e9` infinity."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,412 @@
+{
+  "id": 86,
+  "sourceNo": "20",
+  "slug": "kth-missing-positive-number",
+  "title": "Kth Missing Positive Number",
+  "originalTitle": "20. Kth Missing Positive Number",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary search on the \"missing before index i\" count"
+  ],
+  "sourcePageStart": 263,
+  "sourcePageEnd": 264,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 263–264; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a **strictly increasing** array of positive integers and `k`, find the `k`-th positive integer that is missing from the array.",
+  "whatToCalculate": "the k-th missing positive integer",
+  "inputFormat": "strictly increasing array of positive integers, k",
+  "outputFormat": "the k-th missing positive integer",
+  "constraints": [
+    "For `vec = [4, 7, 9, 10]` the missing positives are 1, 2, 3, 5, 6, 8, 11, 12, ...",
+    "The number of missing positives **before** `vec[i]` is `vec[i] - (i + 1)` (if nothing were missing, `vec[i]` would equal `i + 1`). This count is non-decreasing in `i`, so it can be binary searched.",
+    "The answer can lie after the last element, and the array may be empty."
+  ],
+  "observations": [
+    "missing_before_i = vec[i] - (i + 1) is monotone; the answer is k + (number of elements below it) = k + high + 1."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[4, 7, 9, 10]`, k = 5 -> **6** (missing: 1, 2, 3, 5, 6).",
+      "explanation": "`[4, 7, 9, 10]`, k = 5 -> **6** (missing: 1, 2, 3, 5, 6)."
+    }
+  ],
+  "intuition": [
+    "Brute force: start with `ans = k` and bump it for every array element that is `<= ans` (each such element \"uses up\" one of the first positions): O(N).",
+    "Binary search: find the largest index `high` with `vec[high] - (high + 1) < k` (fewer than `k` numbers missing before it). Then the k-th missing number lies after `vec[high]`: it equals `k + high + 1` (`high = -1` gives `k`).",
+    "Equivalent view: the answer is `k` plus the number of array elements that are smaller than it, and `high + 1` is exactly that number of elements."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Increment k for every element not larger than it",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Walk the sorted array; each `x <= k` shifts the answer up by one.",
+      "correctnessExplanation": "Invariant: k always equals the k-th missing number computed so far when only the elements already processed (all <= current k) are considered.",
+      "algorithmSteps": [
+        "For each `x` in order: if `x <= k`, `k++`; else stop.",
+        "Return `k`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint kthMissingLinear(const vector<int>& vec, int k) {\n    for (int x : vec) {\n        if (x <= k) k++;  // x occupies a slot among the first k candidates: the answer moves up\n        else break;  // all later elements are larger than the answer\n    }\n    return k;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint kthMissingLinear(const vector<int>& vec, int k) {\n    for (int x : vec) {\n        if (x <= k) k++;  // x occupies a slot among the first k candidates: the answer moves up\n        else break;  // all later elements are larger than the answer\n    }\n    return k;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{4, 7, 9, 10}, 5}, {{2, 3, 4, 7, 11}, 5}, {{1, 2, 3, 4}, 2}, {{4, 7, 9, 10}, 1}, {{4, 7, 9, 10}, 4},\n                                            {{4, 7, 9, 10}, 7}, {{5, 6, 7, 8}, 3}, {{}, 3}, {{1}, 1}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << kthMissingLinear(a, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 7, 9, 10], k = 5 -> 6\n[2, 3, 4, 7, 11], k = 5 -> 9\n[1, 2, 3, 4], k = 2 -> 6\n[4, 7, 9, 10], k = 1 -> 1\n[4, 7, 9, 10], k = 4 -> 5\n[4, 7, 9, 10], k = 7 -> 11\n[5, 6, 7, 8], k = 3 -> 3\n[], k = 3 -> 3\n[1], k = 1 -> 2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass over the array at most.",
+      "advantages": [
+        "Invariant: k always equals the k-th missing number computed so far when only the elements already processed (all <= current k) are considered."
+      ],
+      "limitations": [
+        "Linear."
+      ],
+      "dryRuns": [
+        {
+          "id": "p86-a1-dry1",
+          "title": "vec = [4, 7, 9, 10], k = 5",
+          "headers": [
+            "x",
+            "Test",
+            "k after"
+          ],
+          "rows": [
+            [
+              "start",
+              "-",
+              "k = 5"
+            ],
+            [
+              "4",
+              "4 <= 5: x uses up one missing number",
+              "k = 6"
+            ],
+            [
+              "7",
+              "7 > 6: stop",
+              "k = 6"
+            ],
+            [
+              "result",
+              "-",
+              "answer = 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "x": "start",
+                "Test": "-",
+                "k after": "k = 5"
+              },
+              "dataStructureState": "x: start | Test: - | k after: k = 5",
+              "action": "-",
+              "explanation": "k = 5",
+              "currentResult": "k = 5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "x": "4",
+                "Test": "4 <= 5: x uses up one missing number",
+                "k after": "k = 6"
+              },
+              "dataStructureState": "x: 4 | Test: 4 <= 5: x uses up one missing number | k after: k = 6",
+              "action": "4 <= 5: x uses up one missing number",
+              "explanation": "k = 6",
+              "currentResult": "k = 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "7",
+              "variables": {
+                "x": "7",
+                "Test": "7 > 6: stop",
+                "k after": "k = 6"
+              },
+              "dataStructureState": "x: 7 | Test: 7 > 6: stop | k after: k = 6",
+              "action": "7 > 6: stop",
+              "explanation": "k = 6",
+              "currentResult": "k = 6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "result",
+              "variables": {
+                "x": "result",
+                "Test": "-",
+                "k after": "answer = 6"
+              },
+              "dataStructureState": "x: result | Test: - | k after: answer = 6",
+              "action": "-",
+              "explanation": "answer = 6",
+              "currentResult": "answer = 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-86-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 7, 9, 10], k = 5 -> 6\n[2, 3, 4, 7, 11], k = 5 -> 9\n[1, 2, 3, 4], k = 2 -> 6\n[4, 7, 9, 10], k = 1 -> 1\n[4, 7, 9, 10], k = 4 -> 5\n[4, 7, 9, 10], k = 7 -> 11\n[5, 6, 7, 8], k = 3 -> 3\n[], k = 3 -> 3\n[1], k = 1 -> 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search on missing counts",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Find the last index with fewer than `k` missing numbers before it; the answer is `k + (that index) + 1`.",
+      "correctnessExplanation": "At index high there are fewer than k missing numbers before vec[high], and at high + 1 there are at least k. Counting from vec[high] (or from 0 when high = -1) the k-th missing number is k + (high + 1): every array element up to high is smaller than the answer and shifts it by one.",
+      "algorithmSteps": [
+        "If the array is empty return `k`.",
+        "If `vec.back() - n < k` the answer is after the array: `vec.back() + (k - (vec.back() - n))`.",
+        "Binary search the largest `high` with `vec[high] - (high + 1) < k`; return `k + high + 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint kthMissing(const vector<int>& vec, int k) {\n    int n = (int)vec.size();\n    if (n == 0) return k;  // nothing is present: the k-th missing positive is k\n    int missingLast = vec.back() - n;  // missing numbers before the last element\n    // the answer lies beyond the array\n    if (missingLast < k) return vec.back() + (k - missingLast);\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        int missingBeforeMid = vec[mid] - (mid + 1);  // positives missing before vec[mid]\n        if (missingBeforeMid < k) low = mid + 1;  // the k-th missing is still to the right\n        else high = mid - 1;\n    }\n    return k + high + 1;  // high = last index with fewer than k missing before it\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint kthMissing(const vector<int>& vec, int k) {\n    int n = (int)vec.size();\n    if (n == 0) return k;  // nothing is present: the k-th missing positive is k\n    int missingLast = vec.back() - n;  // missing numbers before the last element\n    // the answer lies beyond the array\n    if (missingLast < k) return vec.back() + (k - missingLast);\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        int missingBeforeMid = vec[mid] - (mid + 1);  // positives missing before vec[mid]\n        if (missingBeforeMid < k) low = mid + 1;  // the k-th missing is still to the right\n        else high = mid - 1;\n    }\n    return k + high + 1;  // high = last index with fewer than k missing before it\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{4, 7, 9, 10}, 5}, {{2, 3, 4, 7, 11}, 5}, {{1, 2, 3, 4}, 2}, {{4, 7, 9, 10}, 1}, {{4, 7, 9, 10}, 4},\n                                            {{4, 7, 9, 10}, 7}, {{5, 6, 7, 8}, 3}, {{}, 3}, {{1}, 1}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << kthMissing(a, k) << \"\\n\";\n    mt19937 rng(39);  // randomised cross-check against the linear version\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        set<int> s;\n        int n = rng() % 10;\n        while ((int)s.size() < n) s.insert(1 + rng() % 30);\n        vector<int> vec(s.begin(), s.end());\n        int k = 1 + rng() % 25;\n        int expected = k;\n        for (int x : vec) { if (x <= expected) expected++; else break; }\n        if (kthMissing(vec, k) != expected) ok = false;\n    }\n    cout << \"random cross-check vs linear version (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 7, 9, 10], k = 5 -> 6\n[2, 3, 4, 7, 11], k = 5 -> 9\n[1, 2, 3, 4], k = 2 -> 6\n[4, 7, 9, 10], k = 1 -> 1\n[4, 7, 9, 10], k = 4 -> 5\n[4, 7, 9, 10], k = 7 -> 11\n[5, 6, 7, 8], k = 3 -> 3\n[], k = 3 -> 3\n[1], k = 1 -> 2\nrandom cross-check vs linear version (3000 arrays): all agree",
+      "codeExplanation": [
+        "After the loop `high` is the last index with `missing < k`; it can be -1, which gives answer `k`.",
+        "The \"answer beyond the array\" check (`missingLast < k`) is the shortcut for `high = n - 1`; the final formula `k + high + 1` gives the same value."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The \"missing before index i\" function is non-decreasing in i, so the search halves the range each time: O(log N) iterations; constant memory.",
+      "advantages": [
+        "At index high there are fewer than k missing numbers before vec[high], and at high + 1 there are at least k. Counting from vec[high] (or from 0 when high = -1) the k-th missing number is k + (high + 1): every array element up to high is smaller than the answer and shifts it by one."
+      ],
+      "limitations": [
+        "Needs a strictly increasing array of positive integers."
+      ],
+      "dryRuns": [
+        {
+          "id": "p86-a2-dry1",
+          "title": "vec = [4, 7, 9, 10], k = 5",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "vec[mid]",
+            "missing before mid",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "1",
+              "7",
+              "5",
+              "5 >= 5: high = 0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "4",
+              "3",
+              "3 < 5: low = 1"
+            ],
+            [
+              "1",
+              "0",
+              "-",
+              "-",
+              "-",
+              "answer = k + high + 1 = 5 + 0 + 1 = 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "3",
+                "mid": "1",
+                "vec[mid]": "7",
+                "missing before mid": "5",
+                "Decision": "5 >= 5: high = 0"
+              },
+              "dataStructureState": "low: 0 | high: 3 | mid: 1 | vec[mid]: 7 | missing before mid: 5 | Decision: 5 >= 5: high = 0",
+              "action": "5",
+              "explanation": "5 >= 5: high = 0",
+              "currentResult": "5 >= 5: high = 0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "0",
+                "mid": "0",
+                "vec[mid]": "4",
+                "missing before mid": "3",
+                "Decision": "3 < 5: low = 1"
+              },
+              "dataStructureState": "low: 0 | high: 0 | mid: 0 | vec[mid]: 4 | missing before mid: 3 | Decision: 3 < 5: low = 1",
+              "action": "3",
+              "explanation": "3 < 5: low = 1",
+              "currentResult": "3 < 5: low = 1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "0",
+                "mid": "-",
+                "vec[mid]": "-",
+                "missing before mid": "-",
+                "Decision": "answer = k + high + 1 = 5 + 0 + 1 = 6"
+              },
+              "dataStructureState": "low: 1 | high: 0 | mid: - | vec[mid]: - | missing before mid: - | Decision: answer = k + high + 1 = 5 + 0 + 1 = 6",
+              "action": "-",
+              "explanation": "answer = k + high + 1 = 5 + 0 + 1 = 6",
+              "currentResult": "answer = k + high + 1 = 5 + 0 + 1 = 6"
+            }
+          ]
+        },
+        {
+          "id": "p86-a2-dry2",
+          "title": "vec = [4, 7, 9, 10], k = 5",
+          "headers": [
+            "Step",
+            "Result"
+          ],
+          "rows": [
+            [
+              "check",
+              "missing before the last element = 10 - 4 = 6 < 7",
+              "answer after the array: 10 + (7 - 6) = 11"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "check",
+              "variables": {
+                "Step": "check",
+                "Result": "missing before the last element = 10 - 4 = 6 < 7"
+              },
+              "dataStructureState": "Step: check | Result: missing before the last element = 10 - 4 = 6 < 7",
+              "action": "missing before the last element = 10 - 4 = 6 < 7",
+              "explanation": "answer after the array: 10 + (7 - 6) = 11",
+              "currentResult": "answer after the array: 10 + (7 - 6) = 11"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-86-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 7, 9, 10], k = 5 -> 6\n[2, 3, 4, 7, 11], k = 5 -> 9\n[1, 2, 3, 4], k = 2 -> 6\n[4, 7, 9, 10], k = 1 -> 1\n[4, 7, 9, 10], k = 4 -> 5\n[4, 7, 9, 10], k = 7 -> 11\n[5, 6, 7, 8], k = 3 -> 3\n[], k = 3 -> 3\n[1], k = 1 -> 2\nrandom cross-check vs linear version (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Increment k for every element not larger than it",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: k always equals the k-th missing number computed so far when only the elements already processed (all <= current k) are considered",
+      "limitation": "Linear"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search on missing counts",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "At index high there are fewer than k missing numbers before vec[high], and at high + 1 there are at least k",
+      "limitation": "Needs a strictly increasing array of positive integers"
+    }
+  ],
+  "keyTakeaway": "missing_before_i = vec[i] - (i + 1) is monotone; the answer is k + (number of elements below it) = k + high + 1.",
+  "patternClues": "\"K-th missing positive number\", counting missing elements in a sorted array.",
+  "edgeCases": [
+    "empty array",
+    "k smaller than the first missing",
+    "k beyond the last element",
+    "array starting at 1"
+  ],
+  "commonMistakes": [
+    "Using `vec[i] - i` (off by one).",
+    "Forgetting the case where the answer is after the last element.",
+    "Reading `vec.back()` of an empty array."
+  ],
+  "interviewTips": [
+    "Derive `vec[i] - (i + 1)` first, then say it is monotone so binary search applies."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary search on the \"missing before index i\" count",
+    "oneLineStatement": "Given a **strictly increasing** array of positive integers and `k`, find the `k`-th positive integer that is missing from the array.",
+    "keyObservation": "missing_before_i = vec[i] - (i + 1) is monotone; the answer is k + (number of elements below it) = k + high + 1.",
+    "bestApproach": "Binary search on missing counts",
+    "shortAlgorithm": "If the array is empty return `k`. -> If `vec.back() - n < k` the answer is after the array: `vec.back() + (k - (vec.back() - n))`. -> Binary search the largest `high` with `vec[high] - (high + 1) < k`; return `k + high + 1`.",
+    "importantCode": "int kthMissing(const vector<int>& vec, int k) {\n    int n = (int)vec.size();\n    if (n == 0) return k;\n    int low = 0, high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (vec[mid] - (mid + 1) < k) low = mid + 1;\n        else high = mid - 1;\n    }\n    return k + high + 1;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "k smaller than the first missing",
+      "k beyond the last element",
+      "array starting at 1"
+    ],
+    "commonMistake": "Using `vec[i] - i` (off by one).",
+    "oneLineTakeaway": "while (low <= high) { if (vec[mid] - (mid + 1) < k) low = mid + 1; else high = mid - 1; } return k + high + 1;"
+  },
+  "relatedProblems": [
+    85
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source reads `vec.back()` for an empty array (undefined behaviour); an empty-array guard is added. Its formulas and both approaches are correct. Hinglish text translated.",
+    "The source \"answer after the array\" shortcut is redundant with the final formula (both give the same result) but is kept as an optimisation."
+  ]
+}

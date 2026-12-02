@@ -1,0 +1,879 @@
+{
+  "id": 54,
+  "sourceNo": "28",
+  "slug": "count-subarray-sum-equals-k",
+  "title": "Count Subarrays with Sum Equal to K",
+  "originalTitle": "28. Count Subarray sum Equals K",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Prefix sum + frequency map (count, not first index)"
+  ],
+  "sourcePageStart": 138,
+  "sourcePageEnd": 140,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 138–140; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the number of contiguous subarrays whose sum equals `K` (the array may contain negative numbers and zeros).",
+  "whatToCalculate": "number of subarrays with sum K",
+  "inputFormat": "array of integers and K",
+  "outputFormat": "number of subarrays with sum K",
+  "constraints": [
+    "Count **all** matching subarrays, not just the longest (compare with the earlier \"longest subarray with sum K\" entry).",
+    "Negative numbers rule out the sliding window; zeros can create several matches at the same position.",
+    "The count can reach N(N+1)/2, which exceeds `int` for N around 65,000; use `long long`."
+  ],
+  "observations": [
+    "Count = sum over positions of freq[prefix - K]; initialise freq[0] = 1."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[3, 1, 2, 4]`, K = 6 -> **2** (`[1, 2, 3]`... precisely `[3, 1, 2]` and `[2, 4]`).",
+      "explanation": "`[3, 1, 2, 4]`, K = 6 -> **2** (`[1, 2, 3]`... precisely `[3, 1, 2]` and `[2, 4]`)."
+    }
+  ],
+  "intuition": [
+    "Brute force enumerates all subarrays: O(N^3) with a recomputed sum, O(N^2) with a running sum.",
+    "Prefix sums: a subarray ending at `i` has sum K exactly when an earlier prefix equals `prefix[i] - K`. If that earlier prefix value occurred `c` times, there are `c` such subarrays. So keep a **frequency map** of prefix sums seen so far.",
+    "Start the map with `freq[0] = 1` (the empty prefix) so that subarrays starting at index 0 are counted."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Three loops",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Enumerate every subarray and add it up.",
+      "correctnessExplanation": "Enumerate every subarray and add it up.",
+      "algorithmSteps": [
+        "For every `(i, j)`: `sum = a[i] + ... + a[j]`.",
+        "If `sum == k`, increment the counter."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countThreeLoops(const vector<int>& a, long long k) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) {\n            long long sum = 0;\n            for (int t = i; t <= j; t++) sum += a[t];\n            if (sum == k) cnt++;\n        }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countThreeLoops(const vector<int>& a, long long k) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) {\n            long long sum = 0;\n            for (int t = i; t <= j; t++) sum += a[t];\n            if (sum == k) cnt++;\n        }\n    return cnt;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{3, 1, 2, 4}, 6}, {{1, 2, 3}, 3}, {{1, 1, 1}, 2}, {{}, 0}, {{0, 0, 0}, 0},\n        {{1, -1, 1, -1}, 0}, {{-1, -1, 1}, 0}, {{5}, 5}, {{1, 2, 3}, 7}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << countThreeLoops(a, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 1, 2, 4], k = 6 -> 2\n[1, 2, 3], k = 3 -> 2\n[1, 1, 1], k = 2 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, -1, 1, -1], k = 0 -> 4\n[-1, -1, 1], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 2, 3], k = 7 -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "About N^3/6 additions.",
+      "advantages": [],
+      "limitations": [
+        "Cubic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p54-a1-dry1",
+          "title": "a = [3, 1, 2, 4], k = 6",
+          "headers": [
+            "i",
+            "j",
+            "Subarray",
+            "Sum",
+            "Equals K?",
+            "count"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "[3]",
+              "3",
+              "no",
+              "0"
+            ],
+            [
+              "0",
+              "1",
+              "[3, 1]",
+              "4",
+              "no",
+              "0"
+            ],
+            [
+              "0",
+              "2",
+              "[3, 1, 2]",
+              "6",
+              "yes",
+              "1"
+            ],
+            [
+              "0",
+              "3",
+              "[3, 1, 2, 4]",
+              "10",
+              "no",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "[1]",
+              "1",
+              "no",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "[1, 2]",
+              "3",
+              "no",
+              "1"
+            ],
+            [
+              "1",
+              "3",
+              "[1, 2, 4]",
+              "7",
+              "no",
+              "1"
+            ],
+            [
+              "2",
+              "2",
+              "[2]",
+              "2",
+              "no",
+              "1"
+            ],
+            [
+              "2",
+              "3",
+              "[2, 4]",
+              "6",
+              "yes",
+              "2"
+            ],
+            [
+              "3",
+              "3",
+              "[4]",
+              "4",
+              "no",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "0",
+                "Subarray": "[3]",
+                "Sum": "3",
+                "Equals K?": "no",
+                "count": "0"
+              },
+              "dataStructureState": "i: 0 | j: 0 | Subarray: [3] | Sum: 3 | Equals K?: no | count: 0",
+              "action": "no",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "1",
+                "Subarray": "[3, 1]",
+                "Sum": "4",
+                "Equals K?": "no",
+                "count": "0"
+              },
+              "dataStructureState": "i: 0 | j: 1 | Subarray: [3, 1] | Sum: 4 | Equals K?: no | count: 0",
+              "action": "no",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "2",
+                "Subarray": "[3, 1, 2]",
+                "Sum": "6",
+                "Equals K?": "yes",
+                "count": "1"
+              },
+              "dataStructureState": "i: 0 | j: 2 | Subarray: [3, 1, 2] | Sum: 6 | Equals K?: yes | count: 1",
+              "action": "yes",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "3",
+                "Subarray": "[3, 1, 2, 4]",
+                "Sum": "10",
+                "Equals K?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "i: 0 | j: 3 | Subarray: [3, 1, 2, 4] | Sum: 10 | Equals K?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "1",
+                "Subarray": "[1]",
+                "Sum": "1",
+                "Equals K?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "i: 1 | j: 1 | Subarray: [1] | Sum: 1 | Equals K?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "2",
+                "Subarray": "[1, 2]",
+                "Sum": "3",
+                "Equals K?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "i: 1 | j: 2 | Subarray: [1, 2] | Sum: 3 | Equals K?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "3",
+                "Subarray": "[1, 2, 4]",
+                "Sum": "7",
+                "Equals K?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "i: 1 | j: 3 | Subarray: [1, 2, 4] | Sum: 7 | Equals K?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "2",
+                "Subarray": "[2]",
+                "Sum": "2",
+                "Equals K?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "i: 2 | j: 2 | Subarray: [2] | Sum: 2 | Equals K?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "3",
+                "Subarray": "[2, 4]",
+                "Sum": "6",
+                "Equals K?": "yes",
+                "count": "2"
+              },
+              "dataStructureState": "i: 2 | j: 3 | Subarray: [2, 4] | Sum: 6 | Equals K?: yes | count: 2",
+              "action": "yes",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "j": "3",
+                "Subarray": "[4]",
+                "Sum": "4",
+                "Equals K?": "no",
+                "count": "2"
+              },
+              "dataStructureState": "i: 3 | j: 3 | Subarray: [4] | Sum: 4 | Equals K?: no | count: 2",
+              "action": "no",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-54-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 1, 2, 4], k = 6 -> 2\n[1, 2, 3], k = 3 -> 2\n[1, 1, 1], k = 2 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, -1, 1, -1], k = 0 -> 4\n[-1, -1, 1], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 2, 3], k = 7 -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two loops with a running sum",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Fix the start and extend the end with a running sum.",
+      "correctnessExplanation": "Fix the start and extend the end with a running sum.",
+      "algorithmSteps": [
+        "For each `i`: `sum = 0`.",
+        "For `j = i..n-1`: `sum += a[j]`; if `sum == k`, increment the counter."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countTwoLoops(const vector<int>& a, long long k) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++) {\n        long long sum = 0;\n        for (int j = i; j < n; j++) {\n            sum += a[j];\n            if (sum == k) cnt++;\n        }\n    }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countTwoLoops(const vector<int>& a, long long k) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++) {\n        long long sum = 0;\n        for (int j = i; j < n; j++) {\n            sum += a[j];\n            if (sum == k) cnt++;\n        }\n    }\n    return cnt;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{3, 1, 2, 4}, 6}, {{1, 2, 3}, 3}, {{1, 1, 1}, 2}, {{}, 0}, {{0, 0, 0}, 0},\n        {{1, -1, 1, -1}, 0}, {{-1, -1, 1}, 0}, {{5}, 5}, {{1, 2, 3}, 7}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << countTwoLoops(a, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 1, 2, 4], k = 6 -> 2\n[1, 2, 3], k = 3 -> 2\n[1, 1, 1], k = 2 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, -1, 1, -1], k = 0 -> 4\n[-1, -1, 1], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 2, 3], k = 7 -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N(N+1)/2 additions.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p54-a2-dry1",
+          "title": "a = [3, 1, 2, 4], k = 6  (* = sum equals K)",
+          "headers": [
+            "i",
+            "Running sums for j = i, i+1, ...",
+            "count"
+          ],
+          "rows": [
+            [
+              "0",
+              "3, 4, 6*, 10",
+              "1"
+            ],
+            [
+              "1",
+              "1, 3, 7",
+              "1"
+            ],
+            [
+              "2",
+              "2, 6*",
+              "2"
+            ],
+            [
+              "3",
+              "4",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Running sums for j = i, i+1, ...": "3, 4, 6*, 10",
+                "count": "1"
+              },
+              "dataStructureState": "i: 0 | Running sums for j = i, i+1, ...: 3, 4, 6*, 10 | count: 1",
+              "action": "3, 4, 6*, 10",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Running sums for j = i, i+1, ...": "1, 3, 7",
+                "count": "1"
+              },
+              "dataStructureState": "i: 1 | Running sums for j = i, i+1, ...: 1, 3, 7 | count: 1",
+              "action": "1, 3, 7",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Running sums for j = i, i+1, ...": "2, 6*",
+                "count": "2"
+              },
+              "dataStructureState": "i: 2 | Running sums for j = i, i+1, ...: 2, 6* | count: 2",
+              "action": "2, 6*",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Running sums for j = i, i+1, ...": "4",
+                "count": "2"
+              },
+              "dataStructureState": "i: 3 | Running sums for j = i, i+1, ...: 4 | count: 2",
+              "action": "4",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-54-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 1, 2, 4], k = 6 -> 2\n[1, 2, 3], k = 3 -> 2\n[1, 1, 1], k = 2 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, -1, 1, -1], k = 0 -> 4\n[-1, -1, 1], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 2, 3], k = 7 -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Prefix sum + frequency map",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "At each index add the number of earlier prefixes equal to `prefix - K`, then record the current prefix.",
+      "correctnessExplanation": "sum(i+1..j) = prefix[j] - prefix[i]; for a fixed j the number of valid i equals the number of earlier prefixes equal to prefix[j] - K.",
+      "algorithmSteps": [
+        "Set `freq[0] = 1`, `prefix = 0`, `cnt = 0`.",
+        "For each `x`: `prefix += x`; `cnt += freq[prefix - k]` (0 if absent).",
+        "`freq[prefix]++`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countPrefixMap(const vector<int>& a, long long k) {\n    // prefix sum -> how many times it occurred so far\n    unordered_map<long long, long long> freq;\n    freq[0] = 1;  // the empty prefix: lets subarrays starting at index 0 count\n    long long prefix = 0, cnt = 0;\n    for (int x : a) {\n        prefix += x;\n        auto it = freq.find(prefix - k);  // earlier prefixes that leave exactly k\n        if (it != freq.end()) cnt += it->second;\n        freq[prefix]++;  // record AFTER counting (a subarray must be non-empty)\n    }\n    return cnt;\n}\n\nlong long countTwoLoops(const vector<int>& a, long long k) {  // reference for the cross-check\n    long long cnt = 0;\n    for (size_t i = 0; i < a.size(); i++) {\n        long long s = 0;\n        for (size_t j = i; j < a.size(); j++) { s += a[j]; if (s == k) cnt++; }\n    }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long countPrefixMap(const vector<int>& a, long long k) {\n    // prefix sum -> how many times it occurred so far\n    unordered_map<long long, long long> freq;\n    freq[0] = 1;  // the empty prefix: lets subarrays starting at index 0 count\n    long long prefix = 0, cnt = 0;\n    for (int x : a) {\n        prefix += x;\n        auto it = freq.find(prefix - k);  // earlier prefixes that leave exactly k\n        if (it != freq.end()) cnt += it->second;\n        freq[prefix]++;  // record AFTER counting (a subarray must be non-empty)\n    }\n    return cnt;\n}\n\nlong long countTwoLoops(const vector<int>& a, long long k) {  // reference for the cross-check\n    long long cnt = 0;\n    for (size_t i = 0; i < a.size(); i++) {\n        long long s = 0;\n        for (size_t j = i; j < a.size(); j++) { s += a[j]; if (s == k) cnt++; }\n    }\n    return cnt;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{3, 1, 2, 4}, 6}, {{1, 2, 3}, 3}, {{1, 1, 1}, 2}, {{}, 0}, {{0, 0, 0}, 0},\n        {{1, -1, 1, -1}, 0}, {{-1, -1, 1}, 0}, {{5}, 5}, {{1, 2, 3}, 7}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << countPrefixMap(a, k) << \"\\n\";\n    mt19937 rng(21);\n    bool ok = true;\n    for (int t = 0; t < 2000 && ok; t++) {\n        vector<int> a(rng() % 14);\n        for (int& x : a) x = (int)(rng() % 7) - 3;\n        long long k = (int)(rng() % 9) - 4;\n        if (countPrefixMap(a, k) != countTwoLoops(a, k)) ok = false;\n    }\n    cout << \"random cross-check (2000 arrays, negatives allowed): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 1, 2, 4], k = 6 -> 2\n[1, 2, 3], k = 3 -> 2\n[1, 1, 1], k = 2 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, -1, 1, -1], k = 0 -> 4\n[-1, -1, 1], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 2, 3], k = 7 -> 0\nrandom cross-check (2000 arrays, negatives allowed): all agree",
+      "codeExplanation": [
+        "`freq[0] = 1` is essential: without it the subarray `[3, 1, 2]` (prefix 6, need 0) would not be counted.",
+        "The current prefix is added to the map only **after** counting, so a subarray is never empty."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2) with adversarial collisions (O(N log N) with `map`)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One pass; each step does a lookup and an update in the hash map (O(1) average, O(log N) with `map`, worst case O(N) per operation with adversarial hashing). The map holds up to N + 1 prefix sums.",
+      "advantages": [
+        "sum(i+1..j) = prefix[j] - prefix[i]; for a fixed j the number of valid i equals the number of earlier prefixes equal to prefix[j] - K."
+      ],
+      "limitations": [
+        "O(N) memory; the sliding window cannot be used because of negative numbers."
+      ],
+      "dryRuns": [
+        {
+          "id": "p54-a3-dry1",
+          "title": "a = [1, 2, 3], k = 3",
+          "headers": [
+            "i",
+            "x",
+            "prefix",
+            "need = prefix - k",
+            "freq[need]",
+            "count",
+            "freq after"
+          ],
+          "rows": [
+            [
+              "start",
+              "-",
+              "0",
+              "-",
+              "-",
+              "0",
+              "{0:1}"
+            ],
+            [
+              "0",
+              "1",
+              "1",
+              "-2",
+              "0",
+              "0",
+              "{0:1, 1:1}"
+            ],
+            [
+              "1",
+              "2",
+              "3",
+              "0",
+              "1",
+              "1",
+              "{0:1, 1:1, 3:1}"
+            ],
+            [
+              "2",
+              "3",
+              "6",
+              "3",
+              "1",
+              "2",
+              "{0:1, 1:1, 3:1, 6:1}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "i": "start",
+                "x": "-",
+                "prefix": "0",
+                "need = prefix - k": "-",
+                "freq[need]": "-",
+                "count": "0",
+                "freq after": "{0:1}"
+              },
+              "dataStructureState": "i: start | x: - | prefix: 0 | need = prefix - k: - | freq[need]: - | count: 0 | freq after: {0:1}",
+              "action": "0",
+              "explanation": "{0:1}",
+              "currentResult": "{0:1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "x": "1",
+                "prefix": "1",
+                "need = prefix - k": "-2",
+                "freq[need]": "0",
+                "count": "0",
+                "freq after": "{0:1, 1:1}"
+              },
+              "dataStructureState": "i: 0 | x: 1 | prefix: 1 | need = prefix - k: -2 | freq[need]: 0 | count: 0 | freq after: {0:1, 1:1}",
+              "action": "0",
+              "explanation": "{0:1, 1:1}",
+              "currentResult": "{0:1, 1:1}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "x": "2",
+                "prefix": "3",
+                "need = prefix - k": "0",
+                "freq[need]": "1",
+                "count": "1",
+                "freq after": "{0:1, 1:1, 3:1}"
+              },
+              "dataStructureState": "i: 1 | x: 2 | prefix: 3 | need = prefix - k: 0 | freq[need]: 1 | count: 1 | freq after: {0:1, 1:1, 3:1}",
+              "action": "1",
+              "explanation": "{0:1, 1:1, 3:1}",
+              "currentResult": "{0:1, 1:1, 3:1}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "x": "3",
+                "prefix": "6",
+                "need = prefix - k": "3",
+                "freq[need]": "1",
+                "count": "2",
+                "freq after": "{0:1, 1:1, 3:1, 6:1}"
+              },
+              "dataStructureState": "i: 2 | x: 3 | prefix: 6 | need = prefix - k: 3 | freq[need]: 1 | count: 2 | freq after: {0:1, 1:1, 3:1, 6:1}",
+              "action": "2",
+              "explanation": "{0:1, 1:1, 3:1, 6:1}",
+              "currentResult": "{0:1, 1:1, 3:1, 6:1}"
+            }
+          ]
+        },
+        {
+          "id": "p54-a3-dry2-1",
+          "title": "Source example [3, 1, 2, 4], K = 6",
+          "headers": [
+            "i",
+            "x",
+            "prefix",
+            "need = prefix - k",
+            "freq[need]",
+            "count",
+            "freq after"
+          ],
+          "rows": [
+            [
+              "start",
+              "-",
+              "0",
+              "-",
+              "-",
+              "0",
+              "{0:1}"
+            ],
+            [
+              "0",
+              "3",
+              "3",
+              "-3",
+              "0",
+              "0",
+              "{0:1, 3:1}"
+            ],
+            [
+              "1",
+              "1",
+              "4",
+              "-2",
+              "0",
+              "0",
+              "{0:1, 3:1, 4:1}"
+            ],
+            [
+              "2",
+              "2",
+              "6",
+              "0",
+              "1",
+              "1",
+              "{0:1, 3:1, 4:1, 6:1}"
+            ],
+            [
+              "3",
+              "4",
+              "10",
+              "4",
+              "1",
+              "2",
+              "{0:1, 3:1, 4:1, 6:1, 10:1}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "i": "start",
+                "x": "-",
+                "prefix": "0",
+                "need = prefix - k": "-",
+                "freq[need]": "-",
+                "count": "0",
+                "freq after": "{0:1}"
+              },
+              "dataStructureState": "i: start | x: - | prefix: 0 | need = prefix - k: - | freq[need]: - | count: 0 | freq after: {0:1}",
+              "action": "0",
+              "explanation": "{0:1}",
+              "currentResult": "{0:1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "x": "3",
+                "prefix": "3",
+                "need = prefix - k": "-3",
+                "freq[need]": "0",
+                "count": "0",
+                "freq after": "{0:1, 3:1}"
+              },
+              "dataStructureState": "i: 0 | x: 3 | prefix: 3 | need = prefix - k: -3 | freq[need]: 0 | count: 0 | freq after: {0:1, 3:1}",
+              "action": "0",
+              "explanation": "{0:1, 3:1}",
+              "currentResult": "{0:1, 3:1}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "x": "1",
+                "prefix": "4",
+                "need = prefix - k": "-2",
+                "freq[need]": "0",
+                "count": "0",
+                "freq after": "{0:1, 3:1, 4:1}"
+              },
+              "dataStructureState": "i: 1 | x: 1 | prefix: 4 | need = prefix - k: -2 | freq[need]: 0 | count: 0 | freq after: {0:1, 3:1, 4:1}",
+              "action": "0",
+              "explanation": "{0:1, 3:1, 4:1}",
+              "currentResult": "{0:1, 3:1, 4:1}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "x": "2",
+                "prefix": "6",
+                "need = prefix - k": "0",
+                "freq[need]": "1",
+                "count": "1",
+                "freq after": "{0:1, 3:1, 4:1, 6:1}"
+              },
+              "dataStructureState": "i: 2 | x: 2 | prefix: 6 | need = prefix - k: 0 | freq[need]: 1 | count: 1 | freq after: {0:1, 3:1, 4:1, 6:1}",
+              "action": "1",
+              "explanation": "{0:1, 3:1, 4:1, 6:1}",
+              "currentResult": "{0:1, 3:1, 4:1, 6:1}"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "x": "4",
+                "prefix": "10",
+                "need = prefix - k": "4",
+                "freq[need]": "1",
+                "count": "2",
+                "freq after": "{0:1, 3:1, 4:1, 6:1, 10:1}"
+              },
+              "dataStructureState": "i: 3 | x: 4 | prefix: 10 | need = prefix - k: 4 | freq[need]: 1 | count: 2 | freq after: {0:1, 3:1, 4:1, 6:1, 10:1}",
+              "action": "2",
+              "explanation": "{0:1, 3:1, 4:1, 6:1, 10:1}",
+              "currentResult": "{0:1, 3:1, 4:1, 6:1, 10:1}"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-54-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 1, 2, 4], k = 6 -> 2\n[1, 2, 3], k = 3 -> 2\n[1, 1, 1], k = 2 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 6\n[1, -1, 1, -1], k = 0 -> 4\n[-1, -1, 1], k = 0 -> 1\n[5], k = 5 -> 1\n[1, 2, 3], k = 7 -> 0\nrandom cross-check (2000 arrays, negatives allowed): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Three loops",
+      "time": "O(N^3)",
+      "space": "O(1)",
+      "advantage": "Enumerate every subarray and add it up",
+      "limitation": "Cubic"
+    },
+    {
+      "approach": "Better",
+      "technique": "Two loops with a running sum",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Fix the start and extend the end with a running sum",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Prefix sum + frequency map",
+      "time": "O(N) average",
+      "space": "O(N)",
+      "advantage": "sum(i+1..j) = prefix[j] - prefix[i]; for a fixed j the number of valid i equals the number of earlier prefixes equal to prefix[j] - K",
+      "limitation": "O(N) memory; the sliding window cannot be used because of negative numbers"
+    }
+  ],
+  "keyTakeaway": "Count = sum over positions of freq[prefix - K]; initialise freq[0] = 1.",
+  "patternClues": "\"Number of subarrays with sum K\" (negatives allowed): prefix sums with a frequency map.",
+  "edgeCases": [
+    "empty array",
+    "zeros (many matches)",
+    "negative values",
+    "K = 0",
+    "large counts (long long)"
+  ],
+  "commonMistakes": [
+    "Forgetting `freq[0] = 1`.",
+    "Updating the map before counting.",
+    "Using a sliding window with negative numbers.",
+    "`int` overflow of the count or the sum."
+  ],
+  "interviewTips": [
+    "Contrast with \"longest subarray with sum K\": there only the first index is stored, here the count of every prefix."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Prefix sum + frequency map (count, not first index)",
+    "oneLineStatement": "Count the number of contiguous subarrays whose sum equals `K` (the array may contain negative numbers and zeros).",
+    "keyObservation": "Count = sum over positions of freq[prefix - K]; initialise freq[0] = 1.",
+    "bestApproach": "Prefix sum + frequency map",
+    "shortAlgorithm": "Set `freq[0] = 1`, `prefix = 0`, `cnt = 0`. -> For each `x`: `prefix += x`; `cnt += freq[prefix - k]` (0 if absent). -> `freq[prefix]++`.",
+    "importantCode": "long long countPrefixMap(const vector<int>& a, long long k) {\n    unordered_map<long long, long long> freq;\n    freq[0] = 1;\n    long long prefix = 0, cnt = 0;\n    for (int x : a) {\n        prefix += x;\n        auto it = freq.find(prefix - k);\n        if (it != freq.end()) cnt += it->second;\n        freq[prefix]++;\n    }\n    return cnt;\n}",
+    "timeComplexity": "O(N) average",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "empty array",
+      "zeros (many matches)",
+      "negative values",
+      "K = 0"
+    ],
+    "commonMistake": "Forgetting `freq[0] = 1`.",
+    "oneLineTakeaway": "cnt += freq[prefix - k]; freq[prefix]++; freq[0] = 1 at the start."
+  },
+  "relatedProblems": [
+    53
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source brute-force and better versions use `int` for the sum and the count; `long long` is used here (the count itself reaches N(N+1)/2).",
+    "Source uses `vector arr = {...}` (class template argument deduction, valid in C++17) and prints without a newline in places; behaviour unchanged.",
+    "The source optimal version is correct (`freq[0] = 1`, `long long`). The statement \"the sliding window works only for positive numbers\" is also correct and is explained here."
+  ]
+}

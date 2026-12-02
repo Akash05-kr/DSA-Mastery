@@ -1,0 +1,220 @@
+{
+  "id": 103,
+  "sourceNo": "5",
+  "slug": "isomorphic-string",
+  "title": "Isomorphic String",
+  "originalTitle": "5. Isomorphic String",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Character Mapping & Hashing",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Hashing",
+    "Bijection Check"
+  ],
+  "sourcePageStart": 343,
+  "sourcePageEnd": 347,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 343–347",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Check if two strings `s` and `t` are isomorphic: characters in `s` can be one-to-one mapped to characters in `t` preserving order (no two chars map to the same char).",
+  "whatToCalculate": "`true` if isomorphic, else `false`.",
+  "inputFormat": "Two strings `s` and `t`.",
+  "outputFormat": "`true` if isomorphic, else `false`.",
+  "constraints": [
+    "Mapping must be a bijection (both `s -> t` and `t -> s` unique)",
+    "Lengths must match"
+  ],
+  "observations": [
+    "Store `i + 1` as last-seen index in two 256-arrays; any mismatch breaks bijection."
+  ],
+  "examples": [
+    {
+      "input": "Two strings `s` and `t`.",
+      "output": "`\"paper\"` and `\"title\"` -> `true`; `\"foo\"` and `\"bar\"` -> `false`.",
+      "explanation": "`\"paper\"` and `\"title\"` -> `true`; `\"foo\"` and `\"bar\"` -> `false`."
+    }
+  ],
+  "intuition": [
+    "Two strings are isomorphic iff at every position `i`, `s[i]` and `t[i]` were **last seen at the exact same previous index** (0 if unseen, or `i + 1` after seeing)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Last-Seen Index Pattern Arrays",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compare last-seen index+1 of `s[i]` and `t[i]` in two 256-entry arrays.",
+      "correctnessExplanation": "If both characters share identical last-seen position at every step, a valid bijection exists.",
+      "algorithmSteps": [
+        "Check `s.size() == t.size()`.",
+        "If `m1[s[i]] != m2[t[i]]` return false.",
+        "Set both to `i + 1`."
+      ],
+      "cppCode": "bool isIsomorphic(const string& s, const string& t) {\n    if (s.size() != t.size()) return false;\n    int m1[256] = {0}, m2[256] = {0};\n    for (size_t i = 0; i < s.size(); i++) {\n        unsigned char c1 = (unsigned char)s[i];\n        unsigned char c2 = (unsigned char)t[i];\n        if (m1[c1] != m2[c2]) return false;\n        m1[c1] = (int)i + 1;\n        m2[c2] = (int)i + 1;\n    }\n    return true;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isIsomorphic(const string& s, const string& t) {\n    if (s.size() != t.size()) return false;\n    int m1[256] = {0}, m2[256] = {0};\n    for (size_t i = 0; i < s.size(); i++) {\n        unsigned char c1 = (unsigned char)s[i];\n        unsigned char c2 = (unsigned char)t[i];\n        if (m1[c1] != m2[c2]) return false;\n        m1[c1] = (int)i + 1;\n        m2[c2] = (int)i + 1;\n    }\n    return true;\n}\n\nint main() {\n    cout << isIsomorphic(\"paper\", \"title\") << \"\\n\";\n    cout << isIsomorphic(\"foo\", \"bar\") << \"\\n\";\n    cout << isIsomorphic(\"ab\", \"aa\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n0\n0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) (2 x 256 ints)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (2 x 256 ints)"
+        }
+      ],
+      "complexityExplanation": "Single pass using fixed ASCII lookup arrays.",
+      "advantages": [
+        "If both characters share identical last-seen position at every step, a valid bijection exists."
+      ],
+      "limitations": [
+        "Assumes single-byte ASCII characters."
+      ],
+      "dryRuns": [
+        {
+          "id": "p103-d1",
+          "title": "s=\"foo\", t=\"bar\"",
+          "headers": [
+            "i",
+            "s[i], t[i]",
+            "m1, m2 before",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "f, b",
+              "0, 0",
+              "match -> set both = 1"
+            ],
+            [
+              "1",
+              "o, a",
+              "0, 0",
+              "match -> set both = 2"
+            ],
+            [
+              "2",
+              "o, r",
+              "2, 0",
+              "2 != 0 -> return false"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "s[i], t[i]": "f, b",
+                "m1, m2 before": "0, 0",
+                "Decision": "match -> set both = 1"
+              },
+              "dataStructureState": "i: 0 | s[i], t[i]: f, b | m1, m2 before: 0, 0 | Decision: match -> set both = 1",
+              "action": "0, 0",
+              "explanation": "match -> set both = 1",
+              "currentResult": "match -> set both = 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "s[i], t[i]": "o, a",
+                "m1, m2 before": "0, 0",
+                "Decision": "match -> set both = 2"
+              },
+              "dataStructureState": "i: 1 | s[i], t[i]: o, a | m1, m2 before: 0, 0 | Decision: match -> set both = 2",
+              "action": "0, 0",
+              "explanation": "match -> set both = 2",
+              "currentResult": "match -> set both = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "s[i], t[i]": "o, r",
+                "m1, m2 before": "2, 0",
+                "Decision": "2 != 0 -> return false"
+              },
+              "dataStructureState": "i: 2 | s[i], t[i]: o, r | m1, m2 before: 2, 0 | Decision: 2 != 0 -> return false",
+              "action": "2, 0",
+              "explanation": "2 != 0 -> return false",
+              "currentResult": "2 != 0 -> return false"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n0\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Last-Seen Index Pattern Arrays",
+      "time": "O(N)",
+      "space": "O(1) (2 x 256 ints)",
+      "advantage": "If both characters share identical last-seen position at every step, a valid bijection exists",
+      "limitation": "Assumes single-byte ASCII characters"
+    }
+  ],
+  "keyTakeaway": "Store `i + 1` as last-seen index in two 256-arrays; any mismatch breaks bijection.",
+  "patternClues": "One-to-one character mapping / isomorphic strings.",
+  "edgeCases": [
+    "\"ab\" vs \"aa\"",
+    "Different lengths",
+    "Empty strings",
+    "Non-lowercase ASCII"
+  ],
+  "commonMistakes": [
+    "Checking only `s -> t` without `t -> s` (fails on `\"ab\"` vs `\"aa\"`).",
+    "Storing `0`-based index so index 0 collides with uninitialized 0."
+  ],
+  "interviewTips": [
+    "Explain why `i + 1` avoids the sentinel collision at index 0."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Hashing, Bijection Check",
+    "oneLineStatement": "Check if two strings `s` and `t` are isomorphic: characters in `s` can be one-to-one mapped to characters in `t` preserving order (no two chars map to the same char).",
+    "keyObservation": "Store `i + 1` as last-seen index in two 256-arrays; any mismatch breaks bijection.",
+    "bestApproach": "Last-Seen Index Pattern Arrays",
+    "shortAlgorithm": "Check `s.size() == t.size()`. -> If `m1[s[i]] != m2[t[i]]` return false. -> Set both to `i + 1`.",
+    "importantCode": "bool isIsomorphic(const string& s, const string& t) {\n    if (s.size() != t.size()) return false;\n    int m1[256] = {0}, m2[256] = {0};\n    for (size_t i = 0; i < s.size(); i++) {\n        unsigned char c1 = (unsigned char)s[i];\n        unsigned char c2 = (unsigned char)t[i];\n        if (m1[c1] != m2[c2]) return false;\n        m1[c1] = (int)i + 1;\n        m2[c2] = (int)i + 1;\n    }\n    return true;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) (2 x 256 ints)",
+    "edgeCases": [
+      "\"ab\" vs \"aa\"",
+      "Different lengths",
+      "Empty strings",
+      "Non-lowercase ASCII"
+    ],
+    "commonMistake": "Checking only `s -> t` without `t -> s` (fails on `\"ab\"` vs `\"aa\"`).",
+    "oneLineTakeaway": "Compare last-seen positions (i+1) in two 256-element arrays."
+  },
+  "relatedProblems": [
+    105
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cast to `unsigned char` before array indexing to avoid negative-index UB."
+  ]
+}

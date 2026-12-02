@@ -1,0 +1,358 @@
+{
+  "id": 96,
+  "sourceNo": "30",
+  "slug": "search-in-a-row-and-column-wise-sorted-matrix",
+  "title": "Search in a Row and Column-wise Sorted Matrix",
+  "originalTitle": "30. Search in a Row and Column-wise Sorted Matrix",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on 2D Matrices",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Staircase Search",
+    "Binary Search"
+  ],
+  "sourcePageStart": 307,
+  "sourcePageEnd": 312,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 307–312",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `N x M` matrix where every row is sorted left-to-right and every column is sorted top-to-bottom (not globally sorted), determine whether `target` exists.",
+  "whatToCalculate": "Boolean indicating whether `target` exists in `mat`.",
+  "inputFormat": "Row- and column-sorted matrix `mat` and integer `target`.",
+  "outputFormat": "true or false.",
+  "constraints": [
+    "Rows and columns are sorted independently",
+    "Guard empty matrix before accessing `mat[0]`"
+  ],
+  "observations": [
+    "From top-right `(0, M-1)`: left is strictly smaller, down is strictly larger — eliminating a full row or column every step."
+  ],
+  "examples": [
+    {
+      "input": "target = 9 in [[1,4,7,11],[2,5,8,12],[3,6,9,16],[10,13,14,17]]",
+      "output": "true",
+      "explanation": "(0,3)=11>9 -> left to 7<9 -> down to 8<9 -> down to 9==9."
+    }
+  ],
+  "intuition": [
+    "Virtual 1D binary search fails here because `mat[i][0]` can be smaller than `mat[i-1][M-1]`.",
+    "Starting at the top-right (or bottom-left) corner gives one decreasing direction (left) and one increasing direction (down), turning every comparison into a strict row/col elimination."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Binary Search on Each Row",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Run binary search on every row.",
+      "correctnessExplanation": "Each row is individually sorted.",
+      "algorithmSteps": [
+        "For each row: run std::binary_search.",
+        "Return true if any row matches."
+      ],
+      "cppCode": "bool searchMatrixRowBS(const vector<vector<int>>& mat, int target) {\n    for (const auto& row : mat) {\n        if (binary_search(row.begin(), row.end(), target)) return true;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool searchMatrixRowBS(const vector<vector<int>>& mat, int target) {\n    for (const auto& row : mat) {\n        if (binary_search(row.begin(), row.end(), target)) return true;\n    }\n    return false;\n}\n\nint main() {\n    vector<vector<int>> m = {{1, 4, 7, 11}, {2, 5, 8, 12}, {3, 6, 9, 16}, {10, 13, 14, 17}};\n    cout << searchMatrixRowBS(m, 9) << \" \" << searchMatrixRowBS(m, 15) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 0",
+      "codeExplanation": [],
+      "stlUsed": [
+        "binary_search"
+      ],
+      "timeComplexity": "O(N log M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N binary searches of length M.",
+      "advantages": [
+        "Simple."
+      ],
+      "limitations": [
+        "Ignores column sortedness."
+      ],
+      "dryRuns": [
+        {
+          "id": "p96-a1-d1",
+          "title": "target=9",
+          "headers": [
+            "Row",
+            "Binary Search",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "not in [1,4,7,11]",
+              "next"
+            ],
+            [
+              "1",
+              "not in [2,5,8,12]",
+              "next"
+            ],
+            [
+              "2",
+              "found 9 at col 2",
+              "return true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "Binary Search": "not in [1,4,7,11]",
+                "Decision": "next"
+              },
+              "dataStructureState": "Row: 0 | Binary Search: not in [1,4,7,11] | Decision: next",
+              "action": "not in [1,4,7,11]",
+              "explanation": "next",
+              "currentResult": "next"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "Binary Search": "not in [2,5,8,12]",
+                "Decision": "next"
+              },
+              "dataStructureState": "Row: 1 | Binary Search: not in [2,5,8,12] | Decision: next",
+              "action": "not in [2,5,8,12]",
+              "explanation": "next",
+              "currentResult": "next"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row": "2",
+                "Binary Search": "found 9 at col 2",
+                "Decision": "return true"
+              },
+              "dataStructureState": "Row: 2 | Binary Search: found 9 at col 2 | Decision: return true",
+              "action": "found 9 at col 2",
+              "explanation": "return true",
+              "currentResult": "return true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-96-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "1 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Staircase Search from Top-Right",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Start at (0, M-1): move left if cell > target, down if cell < target.",
+      "correctnessExplanation": "Eliminates 1 row or 1 column per step.",
+      "algorithmSteps": [
+        "row = 0, col = m - 1.",
+        "While row < n && col >= 0: compare mat[row][col] with target; col-- or row++."
+      ],
+      "cppCode": "bool searchMatrixStaircase(const vector<vector<int>>& mat, int target) {\n    if (mat.empty() || mat[0].empty()) return false;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    int row = 0, col = m - 1;\n    while (row < n && col >= 0) {\n        if (mat[row][col] == target) return true;\n        if (mat[row][col] > target) col--;\n        else row++;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool searchMatrixStaircase(const vector<vector<int>>& mat, int target) {\n    if (mat.empty() || mat[0].empty()) return false;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    int row = 0, col = m - 1;\n    while (row < n && col >= 0) {\n        if (mat[row][col] == target) return true;\n        if (mat[row][col] > target) col--;\n        else row++;\n    }\n    return false;\n}\n\nint main() {\n    vector<vector<int>> m = {{1, 4, 7, 11}, {2, 5, 8, 12}, {3, 6, 9, 16}, {10, 13, 14, 17}};\n    cout << searchMatrixStaircase(m, 9) << \" \" << searchMatrixStaircase(m, 15) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 0",
+      "codeExplanation": [
+        "Empty matrix guard avoids accessing `mat[0]` out of bounds."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "At most N downward steps + M leftward steps.",
+      "advantages": [
+        "Optimal linear in dimensions O(N + M)."
+      ],
+      "limitations": [
+        "Only works starting from top-right or bottom-left (not top-left/bottom-right)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p96-a2-d1",
+          "title": "target=9",
+          "headers": [
+            "(row, col)",
+            "mat[row][col]",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "(0, 3)",
+              "11",
+              "11 > 9 -> col--"
+            ],
+            [
+              "(0, 2)",
+              "7",
+              "7 < 9 -> row++"
+            ],
+            [
+              "(1, 2)",
+              "8",
+              "8 < 9 -> row++"
+            ],
+            [
+              "(2, 2)",
+              "9",
+              "9 == 9 -> return true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0, 3)",
+              "variables": {
+                "(row, col)": "(0, 3)",
+                "mat[row][col]": "11",
+                "Decision": "11 > 9 -> col--"
+              },
+              "dataStructureState": "(row, col): (0, 3) | mat[row][col]: 11 | Decision: 11 > 9 -> col--",
+              "action": "11",
+              "explanation": "11 > 9 -> col--",
+              "currentResult": "11 > 9 -> col--"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(0, 2)",
+              "variables": {
+                "(row, col)": "(0, 2)",
+                "mat[row][col]": "7",
+                "Decision": "7 < 9 -> row++"
+              },
+              "dataStructureState": "(row, col): (0, 2) | mat[row][col]: 7 | Decision: 7 < 9 -> row++",
+              "action": "7",
+              "explanation": "7 < 9 -> row++",
+              "currentResult": "7 < 9 -> row++"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(1, 2)",
+              "variables": {
+                "(row, col)": "(1, 2)",
+                "mat[row][col]": "8",
+                "Decision": "8 < 9 -> row++"
+              },
+              "dataStructureState": "(row, col): (1, 2) | mat[row][col]: 8 | Decision: 8 < 9 -> row++",
+              "action": "8",
+              "explanation": "8 < 9 -> row++",
+              "currentResult": "8 < 9 -> row++"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(2, 2)",
+              "variables": {
+                "(row, col)": "(2, 2)",
+                "mat[row][col]": "9",
+                "Decision": "9 == 9 -> return true"
+              },
+              "dataStructureState": "(row, col): (2, 2) | mat[row][col]: 9 | Decision: 9 == 9 -> return true",
+              "action": "9",
+              "explanation": "9 == 9 -> return true",
+              "currentResult": "9 == 9 -> return true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-96-2",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "1 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Row-wise BS",
+      "time": "O(N log M)",
+      "space": "O(1)",
+      "advantage": "Better if N << M",
+      "limitation": "Ignores column order"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Staircase Search",
+      "time": "O(N + M)",
+      "space": "O(1)",
+      "advantage": "Uses both row & col order",
+      "limitation": "Must start at top-right or bottom-left"
+    }
+  ],
+  "keyTakeaway": "Start at top-right (or bottom-left) where one direction decreases and the other increases: O(N + M).",
+  "patternClues": "Each row sorted AND each column sorted independently.",
+  "edgeCases": [
+    "Empty matrix",
+    "1xM or Nx1 matrix",
+    "Target absent"
+  ],
+  "commonMistakes": [
+    "Starting at top-left (both right and down increase — ambiguous!)",
+    "Applying #95 virtual 1D BS when rows overlap"
+  ],
+  "interviewTips": [
+    "Contrast #95 vs #96 clearly: #95 is O(log(NM)), #96 is O(N + M) because rows overlap."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "binary_search"
+  ],
+  "quickRevision": {
+    "pattern": "Staircase Search (Row & Column Sorted Matrix)",
+    "oneLineStatement": "Search target in a matrix with sorted rows and sorted columns.",
+    "keyObservation": "From top-right (0, m-1): > target goes left, < target goes down.",
+    "bestApproach": "Top-Right Staircase Search",
+    "shortAlgorithm": "r=0, c=m-1; while(r<n && c>=0) match ? true : >target ? c-- : r++",
+    "importantCode": "bool searchMatrixStaircase(const vector<vector<int>>& mat, int target) {\n    if (mat.empty() || mat[0].empty()) return false;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    int row = 0, col = m - 1;\n    while (row < n && col >= 0) {\n        if (mat[row][col] == target) return true;\n        if (mat[row][col] > target) col--;\n        else row++;\n    }\n    return false;\n}",
+    "timeComplexity": "O(N + M)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty matrix",
+      "Starting corner must be top-right or bottom-left"
+    ],
+    "commonMistake": "Trying virtual 1D binary search when rows overlap.",
+    "oneLineTakeaway": "Top-right staircase search eliminates one row or column per step: O(N+M)."
+  },
+  "relatedProblems": [
+    95
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty-matrix guard before `mat[0].size()`."
+  ]
+}

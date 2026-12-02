@@ -1,0 +1,233 @@
+{
+  "id": 414,
+  "sourceNo": "44",
+  "slug": "longest-string-chain-dp-45",
+  "title": "Longest String Chain | (DP - 45)",
+  "originalTitle": "Longest String Chain | (DP - 45)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Sort-by-Length + Predecessor LIS",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Length-Sorted LIS",
+    "Two-Pointer 1-Char Diff"
+  ],
+  "sourcePageStart": 1855,
+  "sourcePageEnd": 1857,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1855–1857",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given word list `words[]`, build the **longest string chain** where each next word is formed by inserting **exactly one character** anywhere into the previous word.",
+  "whatToCalculate": "Maximum length of a valid word chain.",
+  "inputFormat": "Vector of strings `words`.",
+  "outputFormat": "Maximum length of a valid word chain.",
+  "constraints": [
+    "`1 <= words.length <= 1000`; `1 <= words[i].length <= 16`."
+  ],
+  "observations": [
+    "Sort words by length ascending, then run 1D LIS checking 1-character insertion via two pointers."
+  ],
+  "examples": [
+    {
+      "input": "Vector of strings `words`.",
+      "output": "**Input**: `words = [\"a\", \"ab\", \"abc\", \"abcd\", \"abcde\"]`\n**Output**: `5`",
+      "explanation": "**Input**: `words = [\"a\", \"ab\", \"abc\", \"abcd\", \"abcde\"]`\n**Output**: `5`"
+    }
+  ],
+  "intuition": [
+    "Because chain order adds `+1` length per step, **sort `words` by string length ascending**. Now run 1D LIS (`DP-42`) replacing `<` with a linear two-pointer check verifying `s` differs from `t` by **1 inserted character**!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Length Sort + Two-Pointer 1D LIS DP",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort words by size ascending, then run 1D `dp[i]` testing `checkPossible(words[i], words[j])` via two pointers.",
+      "correctnessExplanation": "Exact `O(N^2 * M)` chain DP (`M` = word length) with only `O(N)` auxiliary space.",
+      "algorithmSteps": [
+        "Sort `words` by `s.size() < t.size()`.",
+        "Define `checkPossible(s, t)` checking `s.size() == t.size() + 1` and advancing `i, j` when `s[i] == t[j]`, else `i++` (returns `i == s.size() && j == t.size()`? Wait: if extra char is at END of `s`, `j` reaches `t.size()` BEFORE `i` reaches `s.size()`, loop advances final `i++`, and `j == t.size()` returns `true`!).",
+        "Loop `i, j` updating `dp[i] = max(dp[i], dp[j] + 1)`."
+      ],
+      "cppCode": "class Solution {\n    static bool compare(const string& s, const string& t) {\n        return s.size() < t.size();\n    }\n\n    bool checkPossible(const string& s, const string& t) {\n        if (s.size() != t.size() + 1) return false;\n        size_t i = 0, j = 0;\n        while (i < s.size()) {\n            if (j < t.size() && s[i] == t[j]) {\n                i++; j++;\n            } else {\n                i++;\n            }\n        }\n        return i == s.size() && j == t.size();\n    }\n\npublic:\n    int longestStringChain(vector<string> words) {\n        int n = words.size();\n        sort(words.begin(), words.end(), compare);\n        vector<int> dp(n, 1);\n        int maxLen = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (checkPossible(words[i], words[j]) && dp[i] < dp[j] + 1) {\n                    dp[i] = dp[j] + 1;\n                }\n            }\n            maxLen = max(maxLen, dp[i]);\n        }\n        return maxLen;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    static bool compare(const string& s, const string& t) {\n        return s.size() < t.size();\n    }\n\n    bool checkPossible(const string& s, const string& t) {\n        if (s.size() != t.size() + 1) return false;\n        size_t i = 0, j = 0;\n        while (i < s.size()) {\n            if (j < t.size() && s[i] == t[j]) {\n                i++; j++;\n            } else {\n                i++;\n            }\n        }\n        return i == s.size() && j == t.size();\n    }\n\npublic:\n    int longestStringChain(vector<string> words) {\n        int n = words.size();\n        sort(words.begin(), words.end(), compare);\n        vector<int> dp(n, 1);\n        int maxLen = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (checkPossible(words[i], words[j]) && dp[i] < dp[j] + 1) {\n                    dp[i] = dp[j] + 1;\n                }\n            }\n            maxLen = max(maxLen, dp[i]);\n        }\n        return maxLen;\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.longestStringChain({\"a\", \"ab\", \"abc\", \"abcd\", \"abcde\"}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5",
+      "codeExplanation": [
+        "Must sort by `s.size() < t.size()`—default lexicographical `sort(words)` puts `\"bd\"` AFTER `\"abcd\"`!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2 * M)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2 * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Pairs `(i, j)` compare strings of length `<= M`.",
+      "advantages": [
+        "Exact `O(N^2 * M)` chain DP (`M` = word length) with only `O(N)` auxiliary space."
+      ],
+      "limitations": [
+        "Alternatively hashing `O(M)` deletions of each word drops complexity to `O(N * M^2)` (faster when `N` is large and `M <= 16`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Chain Length Progression",
+          "headers": [
+            "i",
+            "word",
+            "Best Pred j",
+            "dp[i]"
+          ],
+          "rows": [
+            [
+              "0",
+              "a",
+              "-",
+              "1"
+            ],
+            [
+              "1",
+              "ab",
+              "0 (a)",
+              "2"
+            ],
+            [
+              "2",
+              "abc",
+              "1 (ab)",
+              "3"
+            ],
+            [
+              "4",
+              "abcde",
+              "3 (abcd)",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "word": "a",
+                "Best Pred j": "-",
+                "dp[i]": "1"
+              },
+              "dataStructureState": "i: 0 | word: a | Best Pred j: - | dp[i]: 1",
+              "action": "-",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "word": "ab",
+                "Best Pred j": "0 (a)",
+                "dp[i]": "2"
+              },
+              "dataStructureState": "i: 1 | word: ab | Best Pred j: 0 (a) | dp[i]: 2",
+              "action": "0 (a)",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "word": "abc",
+                "Best Pred j": "1 (ab)",
+                "dp[i]": "3"
+              },
+              "dataStructureState": "i: 2 | word: abc | Best Pred j: 1 (ab) | dp[i]: 3",
+              "action": "1 (ab)",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "word": "abcde",
+                "Best Pred j": "3 (abcd)",
+                "dp[i]": "5"
+              },
+              "dataStructureState": "i: 4 | word: abcde | Best Pred j: 3 (abcd) | dp[i]: 5",
+              "action": "3 (abcd)",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Length Sort + Two-Pointer 1D LIS DP",
+      "time": "O(N^2 * M)",
+      "space": "O(N)",
+      "advantage": "Exact `O(N^2 * M)` chain DP (`M` = word length) with only `O(N)` auxiliary space",
+      "limitation": "Alternatively hashing `O(M)` deletions of each word drops complexity to `O(N * M^2)` (faster when `N` is large and `M <= 16`)"
+    }
+  ],
+  "keyTakeaway": "Sort words by length ascending, then run 1D LIS checking 1-character insertion via two pointers.",
+  "patternClues": "Chain of strings adding 1 char per step; Order of words in input doesn't matter",
+  "edgeCases": [
+    "Empty words list -> `0`",
+    "Multiple words of same length -> no transition between same-length words"
+  ],
+  "commonMistakes": [
+    "Sorting lexicographically instead of by length (`s.size() < t.size()`)",
+    "Requiring `t` to be a prefix instead of allowing insertion at ANY index"
+  ],
+  "interviewTips": [
+    "Remember `s[i] != t[j]` only advances `i` (the longer string): if 2+ mismatches happen, `j` finishes short of `t.size()`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Length-Sorted LIS, Two-Pointer 1-Char Diff",
+    "oneLineStatement": "Given word list `words[]`, build the **longest string chain** where each next word is formed by inserting **exactly one character** anywhere into the previous word.",
+    "keyObservation": "Sort words by length ascending, then run 1D LIS checking 1-character insertion via two pointers.",
+    "bestApproach": "Length Sort + Two-Pointer 1D LIS DP",
+    "shortAlgorithm": "Sort `words` by `s.size() < t.size()`. -> Define `checkPossible(s, t)` checking `s.size() == t.size() + 1` and advancing `i, j` when `s[i] == t[j]`, else `i++` (returns `i == s.size() && j == t.size()`? Wait: if extra char is at END of `s`, `j` reaches `t.size()` BEFORE `i` reaches `s.size()`, loop advances final `i++`, and `j == t.size()` returns `true`!). -> Loop `i, j` updating `dp[i] = max(dp[i], dp[j] + 1)`.",
+    "importantCode": "class Solution {\n    static bool compare(const string& s, const string& t) {\n        return s.size() < t.size();\n    }\n\n    bool checkPossible(const string& s, const string& t) {\n        if (s.size() != t.size() + 1) return false;\n        size_t i = 0, j = 0;\n        while (i < s.size()) {\n            if (j < t.size() && s[i] == t[j]) {\n                i++; j++;\n            } else {\n                i++;\n            }\n        }\n        return i == s.size() && j == t.size();\n    }\n\npublic:\n    int longestStringChain(vector<string> words) {\n        int n = words.size();\n        sort(words.begin(), words.end(), compare);\n        vector<int> dp(n, 1);\n        int maxLen = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (checkPossible(words[i], words[j]) && dp[i] < dp[j] + 1) {\n                    dp[i] = dp[j] + 1;\n                }\n            }\n            maxLen = max(maxLen, dp[i]);\n        }\n        return maxLen;\n    }\n};",
+    "timeComplexity": "O(N^2 * M)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty words list -> `0`",
+      "Multiple words of same length -> no transition between same-length words"
+    ],
+    "commonMistake": "Sorting lexicographically instead of by length (`s.size() < t.size()`)",
+    "oneLineTakeaway": "Sort by string length, run 1D LIS where `checkPossible(s, t)` verifies 1-char insertion via two pointers."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

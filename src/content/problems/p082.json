@@ -1,0 +1,458 @@
+{
+  "id": 82,
+  "sourceNo": "16",
+  "slug": "koko-eating-bananas",
+  "title": "Koko Eating Bananas",
+  "originalTitle": "16. Koko Eating Bananas",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary search on the answer with a monotone feasibility check"
+  ],
+  "sourcePageStart": 247,
+  "sourcePageEnd": 249,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 247–249; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Koko has `n` piles of bananas and `h` hours. Each hour she picks one pile and eats up to `k` bananas from it (finishing the pile ends the hour even if she could eat more). Find the **minimum integer `k`** so that she finishes all piles within `h` hours.",
+  "whatToCalculate": "minimum eating speed k (or -1 if h < n)",
+  "inputFormat": "array piles (n piles), hours h",
+  "outputFormat": "minimum eating speed k (or -1 if h < n)",
+  "constraints": [
+    "A pile of `p` bananas takes `ceil(p / k)` hours at speed `k`; the total is the sum over all piles.",
+    "If `h < n` it is impossible (each pile needs at least one hour): return -1 (the original problem guarantees `h >= n`).",
+    "`(p + k - 1) / k` can overflow `int` for piles near 2^31; use 64-bit arithmetic (shown by a test below)."
+  ],
+  "observations": [
+    "Minimum k with hours(k) <= h: monotone feasibility check + binary search on k in [1, max]."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`piles = [7, 15, 6, 3]`, h = 8 -> **5** (hours: 2 + 3 + 2 + 1 = 8).",
+      "explanation": "`piles = [7, 15, 6, 3]`, h = 8 -> **5** (hours: 2 + 3 + 2 + 1 = 8)."
+    }
+  ],
+  "intuition": [
+    "Monotonicity: if speed `k` works then every `k + 1, k + 2, ...` also works. So the answer is the **first** `k` in `[1, max(piles)]` for which `hours(k) <= h`: binary search on the answer.",
+    "The check `hours(k)` costs O(N); binary search over `[1, max(piles)]` costs O(log(max)) checks.",
+    "Brute force: try `k = 1, 2, 3, ...` until it works: O(max(piles) x N)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Try every speed 1, 2, 3, ...",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Increase `k` until the total hours fit.",
+      "correctnessExplanation": "Increase `k` until the total hours fit.",
+      "algorithmSteps": [
+        "If `h < n` return -1.",
+        "For `k = 1, 2, ...`: if `hoursNeeded(k) <= h` return `k`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long hoursNeeded(const vector<int>& piles, int k) {\n    long long hours = 0;\n    // integer ceil(p / k); 64-bit so p + k - 1 cannot overflow\n    for (int p : piles) hours += ((long long)p + k - 1) / k;\n    return hours;\n}\n\nint minSpeedLinear(const vector<int>& piles, long long h) {  // piles non-empty\n    if (h < (long long)piles.size()) return -1;  // each pile needs at least one hour\n    int maxPile = *max_element(piles.begin(), piles.end());\n    for (int k = 1; k <= maxPile; k++)\n        if (hoursNeeded(piles, k) <= h) return k;  // the first speed that works is the minimum\n    return maxPile;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long hoursNeeded(const vector<int>& piles, int k) {\n    long long hours = 0;\n    // integer ceil(p / k); 64-bit so p + k - 1 cannot overflow\n    for (int p : piles) hours += ((long long)p + k - 1) / k;\n    return hours;\n}\n\nint minSpeedLinear(const vector<int>& piles, long long h) {  // piles non-empty\n    if (h < (long long)piles.size()) return -1;  // each pile needs at least one hour\n    int maxPile = *max_element(piles.begin(), piles.end());\n    for (int k = 1; k <= maxPile; k++)\n        if (hoursNeeded(piles, k) <= h) return k;  // the first speed that works is the minimum\n    return maxPile;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{7, 15, 6, 3}, 8}, {{25, 12, 8, 14, 19}, 5}, {{3, 6, 7, 11}, 3}, {{3, 6, 7, 11}, 8},\n        {{30, 11, 23, 4, 20}, 5}, {{30, 11, 23, 4, 20}, 6}, {{1}, 1}, {{5, 5, 5}, 6}};\n    for (const auto& [piles, h] : tests) cout << show(piles) << \", h = \" << h << \" -> \" << minSpeedLinear(piles, h) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 15, 6, 3], h = 8 -> 5\n[25, 12, 8, 14, 19], h = 5 -> 25\n[3, 6, 7, 11], h = 3 -> -1\n[3, 6, 7, 11], h = 8 -> 4\n[30, 11, 23, 4, 20], h = 5 -> 30\n[30, 11, 23, 4, 20], h = 6 -> 23\n[1], h = 1 -> 1\n[5, 5, 5], h = 6 -> 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(max(piles) x N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(max x N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Up to max(piles) candidate speeds, each checked in O(N).",
+      "advantages": [],
+      "limitations": [
+        "Too slow when piles are large (10^9)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p82-a1-dry1",
+          "title": "piles = [7, 15, 6, 3], h = 8",
+          "headers": [
+            "k",
+            "hours per pile",
+            "total hours",
+            "total <= h ?"
+          ],
+          "rows": [
+            [
+              "1",
+              "7 + 15 + 6 + 3",
+              "31",
+              "no"
+            ],
+            [
+              "2",
+              "4 + 8 + 3 + 2",
+              "17",
+              "no"
+            ],
+            [
+              "3",
+              "3 + 5 + 2 + 1",
+              "11",
+              "no"
+            ],
+            [
+              "4",
+              "2 + 4 + 2 + 1",
+              "9",
+              "no"
+            ],
+            [
+              "5",
+              "2 + 3 + 2 + 1",
+              "8",
+              "yes: answer"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "k": "1",
+                "hours per pile": "7 + 15 + 6 + 3",
+                "total hours": "31",
+                "total <= h ?": "no"
+              },
+              "dataStructureState": "k: 1 | hours per pile: 7 + 15 + 6 + 3 | total hours: 31 | total <= h ?: no",
+              "action": "31",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "k": "2",
+                "hours per pile": "4 + 8 + 3 + 2",
+                "total hours": "17",
+                "total <= h ?": "no"
+              },
+              "dataStructureState": "k: 2 | hours per pile: 4 + 8 + 3 + 2 | total hours: 17 | total <= h ?: no",
+              "action": "17",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "k": "3",
+                "hours per pile": "3 + 5 + 2 + 1",
+                "total hours": "11",
+                "total <= h ?": "no"
+              },
+              "dataStructureState": "k: 3 | hours per pile: 3 + 5 + 2 + 1 | total hours: 11 | total <= h ?: no",
+              "action": "11",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "k": "4",
+                "hours per pile": "2 + 4 + 2 + 1",
+                "total hours": "9",
+                "total <= h ?": "no"
+              },
+              "dataStructureState": "k: 4 | hours per pile: 2 + 4 + 2 + 1 | total hours: 9 | total <= h ?: no",
+              "action": "9",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "k": "5",
+                "hours per pile": "2 + 3 + 2 + 1",
+                "total hours": "8",
+                "total <= h ?": "yes: answer"
+              },
+              "dataStructureState": "k: 5 | hours per pile: 2 + 3 + 2 + 1 | total hours: 8 | total <= h ?: yes: answer",
+              "action": "8",
+              "explanation": "yes: answer",
+              "currentResult": "yes: answer"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-82-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 15, 6, 3], h = 8 -> 5\n[25, 12, 8, 14, 19], h = 5 -> 25\n[3, 6, 7, 11], h = 3 -> -1\n[3, 6, 7, 11], h = 8 -> 4\n[30, 11, 23, 4, 20], h = 5 -> 30\n[30, 11, 23, 4, 20], h = 6 -> 23\n[1], h = 1 -> 1\n[5, 5, 5], h = 6 -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search on the speed",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Search `[1, max(piles)]` for the smallest speed whose total hours fit.",
+      "correctnessExplanation": "hours(k) is non-increasing in k, so \"hours(k) <= h\" is false for small k and true from some threshold on. Binary search finds the first true.",
+      "algorithmSteps": [
+        "If `h < n` return -1. `lo = 1`, `hi = max(piles)`, `ans = hi`.",
+        "While `lo <= hi`: if `hoursNeeded(mid) <= h`, `ans = mid`, `hi = mid - 1`; else `lo = mid + 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long hoursNeeded(const vector<int>& piles, int k) {\n    long long hours = 0;\n    // integer ceil(p / k); 64-bit so p + k - 1 cannot overflow\n    for (int p : piles) hours += ((long long)p + k - 1) / k;\n    return hours;\n}\n\nint minEatingSpeed(const vector<int>& piles, long long h) {  // piles non-empty\n    if (h < (long long)piles.size()) return -1;\n    int lo = 1, hi = *max_element(piles.begin(), piles.end());\n    int ans = hi;  // speed max(piles) always finishes in n <= h hours\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (hoursNeeded(piles, mid) <= h) {\n            ans = mid;  // feasible: try a smaller speed\n            hi = mid - 1;\n        } else {\n            lo = mid + 1;  // too slow: need a larger speed\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long hoursNeeded(const vector<int>& piles, int k) {\n    long long hours = 0;\n    // integer ceil(p / k); 64-bit so p + k - 1 cannot overflow\n    for (int p : piles) hours += ((long long)p + k - 1) / k;\n    return hours;\n}\n\nint minEatingSpeed(const vector<int>& piles, long long h) {  // piles non-empty\n    if (h < (long long)piles.size()) return -1;\n    int lo = 1, hi = *max_element(piles.begin(), piles.end());\n    int ans = hi;  // speed max(piles) always finishes in n <= h hours\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (hoursNeeded(piles, mid) <= h) {\n            ans = mid;  // feasible: try a smaller speed\n            hi = mid - 1;\n        } else {\n            lo = mid + 1;  // too slow: need a larger speed\n        }\n    }\n    return ans;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{7, 15, 6, 3}, 8}, {{25, 12, 8, 14, 19}, 5}, {{3, 6, 7, 11}, 3}, {{3, 6, 7, 11}, 8},\n        {{30, 11, 23, 4, 20}, 5}, {{30, 11, 23, 4, 20}, 6}, {{1}, 1}, {{5, 5, 5}, 6}};\n    for (const auto& [piles, h] : tests) cout << show(piles) << \", h = \" << h << \" -> \" << minEatingSpeed(piles, h) << \"\\n\";\n    cout << \"[2000000000], h = 2 -> \" << minEatingSpeed(vector<int>{2000000000}, 2) << \"\\n\";   // int arithmetic would overflow here\n    mt19937 rng(31);  // randomised cross-check against the linear search\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        vector<int> piles(1 + rng() % 6);\n        for (int& p : piles) p = 1 + rng() % 30;\n        long long h = piles.size() + rng() % 20;\n        int expected = -1;\n        for (int k = 1; k <= 30 && expected == -1; k++) if (hoursNeeded(piles, k) <= h) expected = k;\n        if (minEatingSpeed(piles, h) != expected) ok = false;\n    }\n    cout << \"random cross-check vs linear search (3000 cases): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 15, 6, 3], h = 8 -> 5\n[25, 12, 8, 14, 19], h = 5 -> 25\n[3, 6, 7, 11], h = 3 -> -1\n[3, 6, 7, 11], h = 8 -> 4\n[30, 11, 23, 4, 20], h = 5 -> 30\n[30, 11, 23, 4, 20], h = 6 -> 23\n[1], h = 1 -> 1\n[5, 5, 5], h = 6 -> 3\n[2000000000], h = 2 -> 1000000000\nrandom cross-check vs linear search (3000 cases): all agree",
+      "codeExplanation": [
+        "`((long long)p + k - 1) / k` is the integer ceiling of `p / k` (no floating point) and cannot overflow.",
+        "`ans = hi` as the default is safe: speed `max(piles)` takes exactly one hour per pile, which fits whenever `h >= n`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log(max))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log(max))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The speed range [1, max] is halved each iteration (log2(max) <= 30 iterations) and every check sums N ceilings: O(N log max). Only a few integers are stored.",
+      "advantages": [
+        "hours(k) is non-increasing in k, so \"hours(k) <= h\" is false for small k and true from some threshold on. Binary search finds the first true."
+      ],
+      "limitations": [
+        "Needs the monotone feasibility property; each check is a full pass over the piles."
+      ],
+      "dryRuns": [
+        {
+          "id": "p82-a2-dry1",
+          "title": "piles = [7, 15, 6, 3], h = 8",
+          "headers": [
+            "lo",
+            "hi",
+            "mid",
+            "hours(mid)",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "1",
+              "15",
+              "8",
+              "5",
+              "5 <= 8: ans = 8, hi = 7",
+              "8"
+            ],
+            [
+              "1",
+              "7",
+              "4",
+              "9",
+              "9 > 8: lo = 5",
+              "8"
+            ],
+            [
+              "5",
+              "7",
+              "6",
+              "7",
+              "7 <= 8: ans = 6, hi = 5",
+              "6"
+            ],
+            [
+              "5",
+              "5",
+              "5",
+              "8",
+              "8 <= 8: ans = 5, hi = 4",
+              "5"
+            ],
+            [
+              "5",
+              "4",
+              "-",
+              "-",
+              "return 5",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "lo": "1",
+                "hi": "15",
+                "mid": "8",
+                "hours(mid)": "5",
+                "Decision": "5 <= 8: ans = 8, hi = 7",
+                "ans": "8"
+              },
+              "dataStructureState": "lo: 1 | hi: 15 | mid: 8 | hours(mid): 5 | Decision: 5 <= 8: ans = 8, hi = 7 | ans: 8",
+              "action": "5 <= 8: ans = 8, hi = 7",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "lo": "1",
+                "hi": "7",
+                "mid": "4",
+                "hours(mid)": "9",
+                "Decision": "9 > 8: lo = 5",
+                "ans": "8"
+              },
+              "dataStructureState": "lo: 1 | hi: 7 | mid: 4 | hours(mid): 9 | Decision: 9 > 8: lo = 5 | ans: 8",
+              "action": "9 > 8: lo = 5",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "lo": "5",
+                "hi": "7",
+                "mid": "6",
+                "hours(mid)": "7",
+                "Decision": "7 <= 8: ans = 6, hi = 5",
+                "ans": "6"
+              },
+              "dataStructureState": "lo: 5 | hi: 7 | mid: 6 | hours(mid): 7 | Decision: 7 <= 8: ans = 6, hi = 5 | ans: 6",
+              "action": "7 <= 8: ans = 6, hi = 5",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "lo": "5",
+                "hi": "5",
+                "mid": "5",
+                "hours(mid)": "8",
+                "Decision": "8 <= 8: ans = 5, hi = 4",
+                "ans": "5"
+              },
+              "dataStructureState": "lo: 5 | hi: 5 | mid: 5 | hours(mid): 8 | Decision: 8 <= 8: ans = 5, hi = 4 | ans: 5",
+              "action": "8 <= 8: ans = 5, hi = 4",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "lo": "5",
+                "hi": "4",
+                "mid": "-",
+                "hours(mid)": "-",
+                "Decision": "return 5",
+                "ans": "5"
+              },
+              "dataStructureState": "lo: 5 | hi: 4 | mid: - | hours(mid): - | Decision: return 5 | ans: 5",
+              "action": "return 5",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-82-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 15, 6, 3], h = 8 -> 5\n[25, 12, 8, 14, 19], h = 5 -> 25\n[3, 6, 7, 11], h = 3 -> -1\n[3, 6, 7, 11], h = 8 -> 4\n[30, 11, 23, 4, 20], h = 5 -> 30\n[30, 11, 23, 4, 20], h = 6 -> 23\n[1], h = 1 -> 1\n[5, 5, 5], h = 6 -> 3\n[2000000000], h = 2 -> 1000000000\nrandom cross-check vs linear search (3000 cases): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Try every speed 1, 2, 3, ...",
+      "time": "O(max(piles) x N)",
+      "space": "O(1)",
+      "advantage": "Increase `k` until the total hours fit",
+      "limitation": "Too slow when piles are large (10^9)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search on the speed",
+      "time": "O(N log(max))",
+      "space": "O(1)",
+      "advantage": "hours(k) is non-increasing in k, so \"hours(k) <= h\" is false for small k and true from some threshold on",
+      "limitation": "Needs the monotone feasibility property; each check is a full pass over the piles"
+    }
+  ],
+  "keyTakeaway": "Minimum k with hours(k) <= h: monotone feasibility check + binary search on k in [1, max].",
+  "patternClues": "\"Minimum speed / capacity / rate such that a job finishes in time\" (binary search on the answer).",
+  "edgeCases": [
+    "h = n (speed = max pile)",
+    "h < n",
+    "single pile",
+    "huge piles (overflow)"
+  ],
+  "commonMistakes": [
+    "Using `double` / `ceil` for the hours.",
+    "`int` overflow in `p + k - 1`.",
+    "Wrong search range (low = 0 divides by zero).",
+    "Forgetting that `h < n` is impossible."
+  ],
+  "interviewTips": [
+    "Name the monotone predicate and the answer range before writing code."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary search on the answer with a monotone feasibility check",
+    "oneLineStatement": "Koko has `n` piles of bananas and `h` hours. Each hour she picks one pile and eats up to `k` bananas from it (finishing the pile ends the hour even if she could eat more). Find the **minimum integer `k`** so that she finishes all piles within `h` hours.",
+    "keyObservation": "Minimum k with hours(k) <= h: monotone feasibility check + binary search on k in [1, max].",
+    "bestApproach": "Binary search on the speed",
+    "shortAlgorithm": "If `h < n` return -1. `lo = 1`, `hi = max(piles)`, `ans = hi`. -> While `lo <= hi`: if `hoursNeeded(mid) <= h`, `ans = mid`, `hi = mid - 1`; else `lo = mid + 1`.",
+    "importantCode": "int minEatingSpeed(const vector<int>& piles, long long h) {\n    if (h < (long long)piles.size()) return -1;\n    int lo = 1, hi = *max_element(piles.begin(), piles.end()), ans = hi;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (hoursNeeded(piles, mid) <= h) { ans = mid; hi = mid - 1; }\n        else lo = mid + 1;\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N log(max))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "h = n (speed = max pile)",
+      "h < n",
+      "single pile",
+      "huge piles (overflow)"
+    ],
+    "commonMistake": "Using `double` / `ceil` for the hours.",
+    "oneLineTakeaway": "lo = 1, hi = max; if (hours(mid) <= h) { ans = mid; hi = mid - 1; } else lo = mid + 1;"
+  },
+  "relatedProblems": [
+    81
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source computes `hours += (p + k - 1) / k;` in `int`. For `piles = {2000000000}`, `h = 2` the expression overflows (UBSan: `2000000000 + 1000000000`) and the source returned **147,483,649** instead of the true answer 1,000,000,000. Fixed with 64-bit arithmetic.",
+    "The source gives only the binary-search solution; the linear search is a supplementary baseline. The source's `h < n` check is correct (the original problem guarantees `h >= n`). Hinglish text translated."
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "id": 347,
+  "sourceNo": "28",
+  "slug": "dijkstras-algorithm-using-set-g-33",
+  "title": "Dijkstra’s Algorithm (Using Set) : G-33",
+  "originalTitle": "28. Dijkstra’s Algorithm (Using Set) : G-33",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Shortest Path Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Dijkstra via Ordered `std::set` (Stale-Entry Erase)"
+  ],
+  "sourcePageStart": 1494,
+  "sourcePageEnd": 1499,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1494–1499",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement **Dijkstra's Algorithm** using `std::set<pair<int, int>>` (`{dist, node}`) on a weighted graph with non-negative weights, erasing outdated distance entries immediately upon relaxation.",
+  "whatToCalculate": "Shortest distance vector from `S`.",
+  "inputFormat": "Vertex count `V`, weighted `adj` (`{nbr, wt}`), and source `S`.",
+  "outputFormat": "Shortest distance vector from `S`.",
+  "constraints": [
+    "Fails if ANY edge weight is negative (use Bellman-Ford #355!)",
+    "`std::set` supports `st.erase({oldDist, adjNode})` before re-inserting `{newDist, adjNode}` — avoiding duplicate heap copies"
+  ],
+  "observations": [
+    "`std::set<{dist, node}>`: pop `*st.begin()`, erase stale `{dist[v], v}` if `!= INF`, insert `{curr + wt, v}` — non-negative weights ONLY!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V`, weighted `adj` (`{nbr, wt}`), and source `S`.",
+      "output": "`V=3, S=2` with edges `(0-1:1), (1-2:3), (0-2:6)` -> `4 3 0` (`2 -> 1 -> 0` = `4`).",
+      "explanation": "`V=3, S=2` with edges `(0-1:1), (1-2:3), (0-2:6)` -> `4 3 0` (`2 -> 1 -> 0` = `4`)."
+    }
+  ],
+  "intuition": [
+    "Greedily extracting the closest unsettled vertex from a min-ordered container (`*st.begin()`) locks its shortest distance permanently whenever all edges are non-negative. Using `std::set` lets us prune obsolete pairs immediately (`O(log V)` erase) instead of skipping stale entries later as in `priority_queue`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Dijkstra with `std::set` Active-Entry Pruning (`O(E log V)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain sorted `set` of `{dist, node}`; pop `*st.begin()` and on relaxing `currDist + wt < dist[v]`, erase old `{dist[v], v}` before inserting `{newDist, v}`.",
+      "correctnessExplanation": "Strict greedy invariant holds whenever edge weights >= 0, while erasing keeps container size `<= V`.",
+      "algorithmSteps": [
+        "Init `dist(V, INF)`, `dist[S] = 0`, `st.insert({0, S})`.",
+        "Extract `*st.begin()` and erase.",
+        "Relax neighbors: if `currDist + wt < dist[v]`, erase old `{dist[v], v}` if `!= INF`, update & insert."
+      ],
+      "cppCode": "vector<int> dijkstraSet(int V, const vector<vector<pair<int, int>>>& adj, int S) {\n    set<pair<int, int>> st; // {dist, node}\n    const int INF = 1e9;\n    vector<int> dist(V, INF);\n    dist[S] = 0;\n    st.insert({0, S});\n    while (!st.empty()) {\n        auto [currDist, node] = *st.begin();\n        st.erase(st.begin());\n        for (auto [adjNode, wt] : adj[node]) {\n            if (currDist + wt < dist[adjNode]) {\n                if (dist[adjNode] != INF) st.erase({dist[adjNode], adjNode});\n                dist[adjNode] = currDist + wt;\n                st.insert({dist[adjNode], adjNode});\n            }\n        }\n    }\n    return dist;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> dijkstraSet(int V, const vector<vector<pair<int, int>>>& adj, int S) {\n    set<pair<int, int>> st; // {dist, node}\n    const int INF = 1e9;\n    vector<int> dist(V, INF);\n    dist[S] = 0;\n    st.insert({0, S});\n    while (!st.empty()) {\n        auto [currDist, node] = *st.begin();\n        st.erase(st.begin());\n        for (auto [adjNode, wt] : adj[node]) {\n            if (currDist + wt < dist[adjNode]) {\n                if (dist[adjNode] != INF) st.erase({dist[adjNode], adjNode});\n                dist[adjNode] = currDist + wt;\n                st.insert({dist[adjNode], adjNode});\n            }\n        }\n    }\n    return dist;\n}\n\nint main() {\n    vector<vector<pair<int, int>>> adj = {\n        {{1, 1}, {2, 6}},\n        {{2, 3}, {0, 1}},\n        {{1, 3}, {0, 6}}\n    };\n    auto ans = dijkstraSet(3, adj, 2);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 3 0",
+      "codeExplanation": [],
+      "stlUsed": [
+        "set"
+      ],
+      "timeComplexity": "O(E log V)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(E log V)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Set operations take `O(log V)` each; size bounded by `V`.",
+      "advantages": [
+        "Strict greedy invariant holds whenever edge weights >= 0, while erasing keeps container size `<= V`."
+      ],
+      "limitations": [
+        "In practice `priority_queue` (#348) often beats balanced BST `std::set` on cache locality despite keeping stale copies."
+      ],
+      "dryRuns": [
+        {
+          "id": "p347-d1",
+          "title": "V=3, S=2",
+          "headers": [
+            "Pop *begin()",
+            "Relaxations",
+            "Set State"
+          ],
+          "rows": [
+            [
+              "(0, 2)",
+              "1->3, 0->6",
+              "{(3,1), (6,0)}"
+            ],
+            [
+              "(3, 1)",
+              "0 improved 6 -> 3+1=4 (erase (6,0)!)",
+              "{(4,0)}"
+            ],
+            [
+              "(4, 0)",
+              "none",
+              "dist = [4, 3, 0]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0, 2)",
+              "variables": {
+                "Pop *begin()": "(0, 2)",
+                "Relaxations": "1->3, 0->6",
+                "Set State": "{(3,1), (6,0)}"
+              },
+              "dataStructureState": "Pop *begin(): (0, 2) | Relaxations: 1->3, 0->6 | Set State: {(3,1), (6,0)}",
+              "action": "1->3, 0->6",
+              "explanation": "{(3,1), (6,0)}",
+              "currentResult": "{(3,1), (6,0)}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(3, 1)",
+              "variables": {
+                "Pop *begin()": "(3, 1)",
+                "Relaxations": "0 improved 6 -> 3+1=4 (erase (6,0)!)",
+                "Set State": "{(4,0)}"
+              },
+              "dataStructureState": "Pop *begin(): (3, 1) | Relaxations: 0 improved 6 -> 3+1=4 (erase (6,0)!) | Set State: {(4,0)}",
+              "action": "0 improved 6 -> 3+1=4 (erase (6,0)!)",
+              "explanation": "{(4,0)}",
+              "currentResult": "{(4,0)}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(4, 0)",
+              "variables": {
+                "Pop *begin()": "(4, 0)",
+                "Relaxations": "none",
+                "Set State": "dist = [4, 3, 0]"
+              },
+              "dataStructureState": "Pop *begin(): (4, 0) | Relaxations: none | Set State: dist = [4, 3, 0]",
+              "action": "none",
+              "explanation": "dist = [4, 3, 0]",
+              "currentResult": "dist = [4, 3, 0]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 3 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Dijkstra with `std::set` Active-Entry Pruning (`O(E log V)`)",
+      "time": "O(E log V)",
+      "space": "O(V + E)",
+      "advantage": "Strict greedy invariant holds whenever edge weights >= 0, while erasing keeps container size `<= V`",
+      "limitation": "In practice `priority_queue` (#348) often beats balanced BST `std::set` on cache locality despite keeping stale copies"
+    }
+  ],
+  "keyTakeaway": "`std::set<{dist, node}>`: pop `*st.begin()`, erase stale `{dist[v], v}` if `!= INF`, insert `{curr + wt, v}` — non-negative weights ONLY!",
+  "patternClues": "Dijkstra shortest paths using std::set (decrease-key simulation).",
+  "edgeCases": [
+    "Graph with unreachable nodes (leave `-1` if required)",
+    "0-weight edges allowed cleanly in Dijkstra"
+  ],
+  "commonMistakes": [
+    "Running Dijkstra on negative edge weights -> falls into wrong greedy commit or infinite loop on negative cycles!",
+    "Using VLA `vector<vector<int>> adj[V]`."
+  ],
+  "interviewTips": [
+    "Compare `std::set` (can `erase` outdated entry at `log V` RB-tree pointer cost) vs `priority_queue` (#348: fast array heap + `if (curr > dist[u]) continue;` lazy delete) cleanly!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "set"
+  ],
+  "quickRevision": {
+    "pattern": "Dijkstra via Ordered `std::set` (Stale-Entry Erase)",
+    "oneLineStatement": "Implement **Dijkstra's Algorithm** using `std::set<pair<int, int>>` (`{dist, node}`) on a weighted graph with non-negative weights, erasing outdated distance entries immediately upon relaxation.",
+    "keyObservation": "`std::set<{dist, node}>`: pop `*st.begin()`, erase stale `{dist[v], v}` if `!= INF`, insert `{curr + wt, v}` — non-negative weights ONLY!",
+    "bestApproach": "Dijkstra with `std::set` Active-Entry Pruning (`O(E log V)`)",
+    "shortAlgorithm": "Init `dist(V, INF)`, `dist[S] = 0`, `st.insert({0, S})`. -> Extract `*st.begin()` and erase. -> Relax neighbors: if `currDist + wt < dist[v]`, erase old `{dist[v], v}` if `!= INF`, update & insert.",
+    "importantCode": "vector<int> dijkstraSet(int V, const vector<vector<pair<int, int>>>& adj, int S) {\n    set<pair<int, int>> st; // {dist, node}\n    const int INF = 1e9;\n    vector<int> dist(V, INF);\n    dist[S] = 0;\n    st.insert({0, S});\n    while (!st.empty()) {\n        auto [currDist, node] = *st.begin();\n        st.erase(st.begin());\n        for (auto [adjNode, wt] : adj[node]) {\n            if (currDist + wt < dist[adjNode]) {\n                if (dist[adjNode] != INF) st.erase({dist[adjNode], adjNode});\n                dist[adjNode] = currDist + wt;\n                st.insert({dist[adjNode], adjNode});\n            }\n        }\n    }\n    return dist;\n}",
+    "timeComplexity": "O(E log V)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Graph with unreachable nodes (leave `-1` if required)",
+      "0-weight edges allowed cleanly in Dijkstra"
+    ],
+    "commonMistake": "Running Dijkstra on negative edge weights -> falls into wrong greedy commit or infinite loop on negative cycles!",
+    "oneLineTakeaway": "Dijkstra via `set<{dist, node}>` erasing `{oldDist, v}` on improvement -> `O(E log V)` (non-negative weights only)."
+  },
+  "relatedProblems": [
+    348,
+    355
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `vector<vector<int>> adj[V]` with `vector<vector<pair<int, int>>>` and removed trailing space."
+  ]
+}

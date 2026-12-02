@@ -1,0 +1,352 @@
+{
+  "id": 94,
+  "sourceNo": "28",
+  "slug": "find-the-row-with-maximum-number-of-1s",
+  "title": "Find the Row with Maximum Number of 1’s",
+  "originalTitle": "28. Find the Row with Maximum Number of 1’s",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on 2D Matrices",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search",
+    "Lower Bound"
+  ],
+  "sourcePageStart": 295,
+  "sourcePageEnd": 299,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 295–299",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `N x M` binary matrix where every row is sorted (`0`s followed by `1`s), return the smallest 0-based row index with the maximum number of `1`s, or `-1` if no `1` exists.",
+  "whatToCalculate": "Smallest 0-based row index maximizing the count of 1s.",
+  "inputFormat": "2D binary matrix `mat` with sorted rows.",
+  "outputFormat": "0-based row index or -1.",
+  "constraints": [
+    "Rows are sorted ascending (0s before 1s)",
+    "Tie-break: smallest row index (use strict `ones > maxCount`)"
+  ],
+  "observations": [
+    "Count of 1s in a sorted row of length `m` is `m - lowerBound(row, 1)`."
+  ],
+  "examples": [
+    {
+      "input": "mat = [[1,1,1],[0,0,1],[0,0,0]]",
+      "output": "0",
+      "explanation": "Row 0 has 3 ones, the maximum."
+    }
+  ],
+  "intuition": [
+    "Scanning every cell takes O(N * M). Since each row is sorted, finding the first `1` with lower_bound takes O(log M) per row.",
+    "Number of `1`s equals `m - firstOneIndex`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear Count per Row",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Sum each row and track the earliest row achieving the maximum sum.",
+      "correctnessExplanation": "Strict `ones > maxCount` preserves the smallest index on ties.",
+      "algorithmSteps": [
+        "Initialize maxCount = 0, rowIndex = -1.",
+        "Sum every row; update if ones > maxCount."
+      ],
+      "cppCode": "int rowWithMax1sBrute(const vector<vector<int>>& mat) {\n    int maxCount = 0, rowIndex = -1;\n    for (int i = 0; i < (int)mat.size(); i++) {\n        int ones = 0;\n        for (int x : mat[i]) ones += x;\n        if (ones > maxCount) { maxCount = ones; rowIndex = i; }\n    }\n    return rowIndex;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint rowWithMax1sBrute(const vector<vector<int>>& mat) {\n    int maxCount = 0, rowIndex = -1;\n    for (int i = 0; i < (int)mat.size(); i++) {\n        int ones = 0;\n        for (int x : mat[i]) ones += x;\n        if (ones > maxCount) { maxCount = ones; rowIndex = i; }\n    }\n    return rowIndex;\n}\n\nint main() {\n    cout << rowWithMax1sBrute({{1, 1, 1}, {0, 0, 1}, {0, 0, 0}}) << \"\\n\";\n    cout << rowWithMax1sBrute({{0, 0}, {0, 0}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0\n-1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Visits all N*M entries.",
+      "advantages": [
+        "Simple."
+      ],
+      "limitations": [
+        "Ignores sorted rows."
+      ],
+      "dryRuns": [
+        {
+          "id": "p94-a1-d1",
+          "title": "mat=[[1,1,1],[0,0,1],[0,0,0]]",
+          "headers": [
+            "Row",
+            "Ones",
+            "maxCount",
+            "rowIndex"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "3",
+              "0 (new max)"
+            ],
+            [
+              "1",
+              "1",
+              "3",
+              "0 (unchanged)"
+            ],
+            [
+              "2",
+              "0",
+              "3",
+              "0 -> return 0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "Ones": "3",
+                "maxCount": "3",
+                "rowIndex": "0 (new max)"
+              },
+              "dataStructureState": "Row: 0 | Ones: 3 | maxCount: 3 | rowIndex: 0 (new max)",
+              "action": "3",
+              "explanation": "0 (new max)",
+              "currentResult": "0 (new max)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "Ones": "1",
+                "maxCount": "3",
+                "rowIndex": "0 (unchanged)"
+              },
+              "dataStructureState": "Row: 1 | Ones: 1 | maxCount: 3 | rowIndex: 0 (unchanged)",
+              "action": "3",
+              "explanation": "0 (unchanged)",
+              "currentResult": "0 (unchanged)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row": "2",
+                "Ones": "0",
+                "maxCount": "3",
+                "rowIndex": "0 -> return 0"
+              },
+              "dataStructureState": "Row: 2 | Ones: 0 | maxCount: 3 | rowIndex: 0 -> return 0",
+              "action": "3",
+              "explanation": "0 -> return 0",
+              "currentResult": "0 -> return 0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-94-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "0\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Lower Bound Binary Search per Row",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Use binary search on each row to find the first 1 in O(log M).",
+      "correctnessExplanation": "All elements from firstOne to m-1 are 1s because rows are sorted.",
+      "algorithmSteps": [
+        "For each row i: find firstOne index via binary search.",
+        "ones = m - firstOne.",
+        "Update maxCount & rowIndex if ones > maxCount."
+      ],
+      "cppCode": "int firstOne(const vector<int>& row) {\n    int lo = 0, hi = (int)row.size() - 1, ans = (int)row.size();\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (row[mid] >= 1) { ans = mid; hi = mid - 1; }\n        else lo = mid + 1;\n    }\n    return ans;\n}\n\nint rowWithMax1s(const vector<vector<int>>& mat) {\n    int maxCount = 0, rowIndex = -1;\n    for (int i = 0; i < (int)mat.size(); i++) {\n        int m = (int)mat[i].size();\n        int ones = m - firstOne(mat[i]);\n        if (ones > maxCount) { maxCount = ones; rowIndex = i; }\n    }\n    return rowIndex;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint firstOne(const vector<int>& row) {\n    int lo = 0, hi = (int)row.size() - 1, ans = (int)row.size();\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (row[mid] >= 1) { ans = mid; hi = mid - 1; }\n        else lo = mid + 1;\n    }\n    return ans;\n}\n\nint rowWithMax1s(const vector<vector<int>>& mat) {\n    int maxCount = 0, rowIndex = -1;\n    for (int i = 0; i < (int)mat.size(); i++) {\n        int m = (int)mat[i].size();\n        int ones = m - firstOne(mat[i]);\n        if (ones > maxCount) { maxCount = ones; rowIndex = i; }\n    }\n    return rowIndex;\n}\n\nint main() {\n    cout << rowWithMax1s({{1, 1, 1}, {0, 0, 1}, {0, 0, 0}}) << \"\\n\";\n    cout << rowWithMax1s({{0, 0}, {0, 0}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0\n-1",
+      "codeExplanation": [
+        "Uses `mat.size()` directly instead of separate `n, m` parameters."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N rows times O(log M) binary search.",
+      "advantages": [
+        "Fast O(N log M) with O(1) space."
+      ],
+      "limitations": [
+        "Note: top-right staircase walk can even achieve O(N + M)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p94-a2-d1",
+          "title": "mat=[[0,0,1],[0,1,1],[0,0,0]]",
+          "headers": [
+            "Row",
+            "firstOne",
+            "ones = 3 - firstOne",
+            "Best Row"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "1",
+              "0 (maxCount=1)"
+            ],
+            [
+              "1",
+              "1",
+              "2",
+              "1 (maxCount=2)"
+            ],
+            [
+              "2",
+              "3",
+              "0",
+              "1 -> return 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "firstOne": "2",
+                "ones = 3 - firstOne": "1",
+                "Best Row": "0 (maxCount=1)"
+              },
+              "dataStructureState": "Row: 0 | firstOne: 2 | ones = 3 - firstOne: 1 | Best Row: 0 (maxCount=1)",
+              "action": "1",
+              "explanation": "0 (maxCount=1)",
+              "currentResult": "0 (maxCount=1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "firstOne": "1",
+                "ones = 3 - firstOne": "2",
+                "Best Row": "1 (maxCount=2)"
+              },
+              "dataStructureState": "Row: 1 | firstOne: 1 | ones = 3 - firstOne: 2 | Best Row: 1 (maxCount=2)",
+              "action": "2",
+              "explanation": "1 (maxCount=2)",
+              "currentResult": "1 (maxCount=2)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row": "2",
+                "firstOne": "3",
+                "ones = 3 - firstOne": "0",
+                "Best Row": "1 -> return 1"
+              },
+              "dataStructureState": "Row: 2 | firstOne: 3 | ones = 3 - firstOne: 0 | Best Row: 1 -> return 1",
+              "action": "0",
+              "explanation": "1 -> return 1",
+              "currentResult": "1 -> return 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-94-2",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "0\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Row-wise linear sum",
+      "time": "O(N * M)",
+      "space": "O(1)",
+      "advantage": "Simple",
+      "limitation": "Scans all columns"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Lower bound per row",
+      "time": "O(N log M)",
+      "space": "O(1)",
+      "advantage": "Logarithmic in columns",
+      "limitation": "O(N + M) staircase also exists"
+    }
+  ],
+  "keyTakeaway": "Count of 1s in a sorted binary row is `M - lowerBound(row, 1)`.",
+  "patternClues": "Sorted 0/1 rows -> first occurrence of 1.",
+  "edgeCases": [
+    "All zeros (return -1)",
+    "Tie between two rows (return smallest index)",
+    "Empty matrix"
+  ],
+  "commonMistakes": [
+    "Using `>=` instead of `>` when updating maxCount (breaks smallest-index tie rule)"
+  ],
+  "interviewTips": [
+    "Also mention the O(N + M) top-right staircase walk as an alternative when M >> log M."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary Search (Lower Bound on Sorted Rows)",
+    "oneLineStatement": "Find row with max 1s in row-sorted binary matrix.",
+    "keyObservation": "ones = m - firstIndexOf(1); keep strict > for smallest index tie-break.",
+    "bestApproach": "Binary Search first 1 in each row",
+    "shortAlgorithm": "For each row: first = lower_bound(1), ones = m - first, update if ones > maxCount",
+    "importantCode": "int firstOne(const vector<int>& row) {\n    int lo = 0, hi = (int)row.size() - 1, ans = (int)row.size();\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (row[mid] >= 1) { ans = mid; hi = mid - 1; }\n        else lo = mid + 1;\n    }\n    return ans;\n}\n\nint rowWithMax1s(const vector<vector<int>>& mat) {\n    int maxCount = 0, rowIndex = -1;\n    for (int i = 0; i < (int)mat.size(); i++) {\n        int m = (int)mat[i].size();\n        int ones = m - firstOne(mat[i]);\n        if (ones > maxCount) { maxCount = ones; rowIndex = i; }\n    }\n    return rowIndex;\n}",
+    "timeComplexity": "O(N log M)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "All 0s -> -1",
+      "Ties -> smallest index"
+    ],
+    "commonMistake": "Using ones >= maxCount instead of strict > on ties.",
+    "oneLineTakeaway": "Lower bound for 1 per row -> m - firstOne, strict > for tie-break."
+  },
+  "relatedProblems": [
+    68,
+    95,
+    96
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced separate `n, m` parameters with `.size()` and used overflow-safe midpoint."
+  ]
+}

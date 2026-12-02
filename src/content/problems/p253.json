@@ -1,0 +1,357 @@
+{
+  "id": 253,
+  "sourceNo": "16",
+  "slug": "top-k-frequent-elements-in-an-array",
+  "title": "Top K Frequent Elements in an Array",
+  "originalTitle": "16. Top K Frequent Elements in an Array",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Top-K & Selection",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Size-K Min-Heap",
+    "Bucket Sort by Frequency"
+  ],
+  "sourcePageStart": 1024,
+  "sourcePageEnd": 1034,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1024–1034",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Return the top `k` most frequent elements in `arr`; if two elements have equal frequency, prefer the **larger** integer value.",
+  "whatToCalculate": "Top `k` elements ordered by frequency descending (tie: larger value first).",
+  "inputFormat": "Integer array `arr` and `k`.",
+  "outputFormat": "Top `k` elements ordered by frequency descending (tie: larger value first).",
+  "constraints": [
+    "Min-Heap of `{freq, val}` with `greater<>` automatically pops BOTH smaller `freq` AND smaller `val` on ties, leaving larger values in descending pop-reverse order!",
+    "Bucket Sort indexes `buckets[freq]` from `maxFreq` down to `1` (`O(N)` when ties don't force huge bucket sorts!)"
+  ],
+  "observations": [
+    "Size-k `{freq, val}` Min-Heap gives `O(N + D log k)` with automatic larger-value tie-breaking; Frequency Buckets run `O(N)` when ties don't dominate."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr` and `k`.",
+      "output": "`{3,1,4,4,5,2,6,1}, k=2 -> 4 1`; `{7,10,11,5,2,5,5,7,11,8,9}, k=4 -> 5 11 7 10`.",
+      "explanation": "`{3,1,4,4,5,2,6,1}, k=2 -> 4 1`; `{7,10,11,5,2,5,5,7,11,8,9}, k=4 -> 5 11 7 10`."
+    }
+  ],
+  "intuition": [
+    "First tally frequencies via `unordered_map` in `O(N)`.",
+    "Then either cap a `{freq, val}` Min-Heap at size `k` (`O(N + D log k)` time, `O(k)` heap) or place elements into frequency buckets `1..maxFreq` and sweep downward from `maxFreq` (`O(N)` when order within bucket isn't huge)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Frequency Map + Sort Distinct Items",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect `(val, freq)` pairs and sort descending by frequency (tie: value).",
+      "correctnessExplanation": "Simple comparator sort.",
+      "algorithmSteps": [
+        "Sort `D` distinct entries."
+      ],
+      "cppCode": "vector<int> topKFreqSort(const vector<int>& arr, int k) {\n    unordered_map<int, int> mp;\n    for (int x : arr) mp[x]++;\n    vector<pair<int, int>> items(mp.begin(), mp.end());\n    sort(items.begin(), items.end(), [](const auto& a, const auto& b) {\n        if (a.second != b.second) return a.second > b.second;\n        return a.first > b.first;\n    });\n    vector<int> res;\n    for (int i = 0; i < k && i < (int)items.size(); i++) res.push_back(items[i].first);\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> topKFreqSort(const vector<int>& arr, int k) {\n    unordered_map<int, int> mp;\n    for (int x : arr) mp[x]++;\n    vector<pair<int, int>> items(mp.begin(), mp.end());\n    sort(items.begin(), items.end(), [](const auto& a, const auto& b) {\n        if (a.second != b.second) return a.second > b.second;\n        return a.first > b.first;\n    });\n    vector<int> res;\n    for (int i = 0; i < k && i < (int)items.size(); i++) res.push_back(items[i].first);\n    return res;\n}\n\nint main() {\n    auto r = topKFreqSort({3, 1, 4, 4, 5, 2, 6, 1}, 2);\n    cout << r[0] << \" \" << r[1] << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map",
+        "sort"
+      ],
+      "timeComplexity": "O(N + D log D)",
+      "spaceComplexity": "O(D)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + D log D)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(D)"
+        }
+      ],
+      "complexityExplanation": "Sorts all D distinct items.",
+      "advantages": [
+        "Simple comparator sort."
+      ],
+      "limitations": [
+        "Slower than `O(N + D log K)` when `K << D`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p253-a1-d1",
+          "title": "3,1,4,4,5,2,6,1",
+          "headers": [
+            "Sorted freq",
+            "Top 2"
+          ],
+          "rows": [
+            [
+              "(4,2),(1,2),...",
+              "4, 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(4,2),(1,2),...",
+              "variables": {
+                "Sorted freq": "(4,2),(1,2),...",
+                "Top 2": "4, 1"
+              },
+              "dataStructureState": "Sorted freq: (4,2),(1,2),... | Top 2: 4, 1",
+              "action": "(4,2),(1,2),...",
+              "explanation": "4, 1",
+              "currentResult": "4, 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Size-`k` `{freq, val}` Min-Heap",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain Min-Heap of `{freq, val}` of size `<= k`, popping lowest priority and reversing extracted elements.",
+      "correctnessExplanation": "`greater<pair<int,int>>` keeps larger `val` when `freq` ties and bounds heap operations to `O(D log k)`!",
+      "algorithmSteps": [
+        "Count `freq` in `unordered_map`.",
+        "Push `{freq, val}` into `greater<>` heap; pop if `size > k`.",
+        "Extract from heap in reverse into `res`."
+      ],
+      "cppCode": "vector<int> topKFreqHeap(const vector<int>& arr, int k) {\n    unordered_map<int, int> mp;\n    for (int x : arr) mp[x]++;\n    // Min-heap of {freq, value} naturally evicts smallest freq (and smallest value on tie!)\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;\n    for (auto [val, freq] : mp) {\n        pq.push({freq, val});\n        if ((int)pq.size() > k) pq.pop();\n    }\n    int m = (int)pq.size();\n    vector<int> res(m);\n    for (int i = m - 1; i >= 0; i--) {\n        res[i] = pq.top().second;\n        pq.pop();\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> topKFreqHeap(const vector<int>& arr, int k) {\n    unordered_map<int, int> mp;\n    for (int x : arr) mp[x]++;\n    // Min-heap of {freq, value} naturally evicts smallest freq (and smallest value on tie!)\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;\n    for (auto [val, freq] : mp) {\n        pq.push({freq, val});\n        if ((int)pq.size() > k) pq.pop();\n    }\n    int m = (int)pq.size();\n    vector<int> res(m);\n    for (int i = m - 1; i >= 0; i--) {\n        res[i] = pq.top().second;\n        pq.pop();\n    }\n    return res;\n}\n\nint main() {\n    auto r = topKFreqHeap({3, 1, 4, 4, 5, 2, 6, 1}, 2);\n    cout << r[0] << \" \" << r[1] << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map",
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N + D log k)",
+      "spaceComplexity": "O(D)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + D log k)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(D)"
+        }
+      ],
+      "complexityExplanation": "Optimal `O(D log k)` for general tie-breaking.",
+      "advantages": [
+        "`greater<pair<int,int>>` keeps larger `val` when `freq` ties and bounds heap operations to `O(D log k)`!"
+      ],
+      "limitations": [
+        "Requires reversing extracted heap items."
+      ],
+      "dryRuns": [
+        {
+          "id": "p253-a2-d1",
+          "title": "[3,1,4,4,5,2,6,1], k=2",
+          "headers": [
+            "pq (k<=2)",
+            "Pop reverse"
+          ],
+          "rows": [
+            [
+              "[(2,1), (2,4)]",
+              "[4, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[(2,1), (2,4)]",
+              "variables": {
+                "pq (k<=2)": "[(2,1), (2,4)]",
+                "Pop reverse": "[4, 1]"
+              },
+              "dataStructureState": "pq (k<=2): [(2,1), (2,4)] | Pop reverse: [4, 1]",
+              "action": "[(2,1), (2,4)]",
+              "explanation": "[4, 1]",
+              "currentResult": "[4, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Frequency Bucket Sort (`maxFreq` Downward)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Group elements into `buckets[freq]` and harvest from `maxFreq` down to `1` (sorting ties descending).",
+      "correctnessExplanation": "Frequencies lie strictly in `[1..N]`, enabling linear bucket indexing.",
+      "algorithmSteps": [
+        "Find `maxF` while counting `freq`.",
+        "Push values into `buckets[f]`.",
+        "Sweep `f = maxF..1`, sort non-empty bucket descending if tie-breaking required, take `k`."
+      ],
+      "cppCode": "vector<int> topKFreqBuckets(const vector<int>& arr, int k) {\n    unordered_map<int, int> freq;\n    int maxF = 0;\n    for (int x : arr) maxF = max(maxF, ++freq[x]);\n    vector<vector<int>> buckets(maxF + 1);\n    for (auto [val, f] : freq) buckets[f].push_back(val);\n    vector<int> res;\n    for (int f = maxF; f >= 1 && (int)res.size() < k; f--) {\n        if (buckets[f].empty()) continue;\n        sort(buckets[f].begin(), buckets[f].end(), greater<int>());\n        for (int x : buckets[f]) {\n            res.push_back(x);\n            if ((int)res.size() == k) break;\n        }\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> topKFreqBuckets(const vector<int>& arr, int k) {\n    unordered_map<int, int> freq;\n    int maxF = 0;\n    for (int x : arr) maxF = max(maxF, ++freq[x]);\n    vector<vector<int>> buckets(maxF + 1);\n    for (auto [val, f] : freq) buckets[f].push_back(val);\n    vector<int> res;\n    for (int f = maxF; f >= 1 && (int)res.size() < k; f--) {\n        if (buckets[f].empty()) continue;\n        sort(buckets[f].begin(), buckets[f].end(), greater<int>());\n        for (int x : buckets[f]) {\n            res.push_back(x);\n            if ((int)res.size() == k) break;\n        }\n    }\n    return res;\n}\n\nint main() {\n    auto r1 = topKFreqBuckets({3, 1, 4, 4, 5, 2, 6, 1}, 2);\n    for (size_t i = 0; i < r1.size(); i++) cout << (i ? \" \" : \"\") << r1[i];\n    cout << \"\\n\";\n    auto r2 = topKFreqBuckets({7, 10, 11, 5, 2, 5, 5, 7, 11, 8, 9}, 4);\n    for (size_t i = 0; i < r2.size(); i++) cout << (i ? \" \" : \"\") << r2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 1\n5 11 7 10",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map",
+        "sort"
+      ],
+      "timeComplexity": "O(N) without tie-sort; O(N log N) worst if all freq=1",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) without tie-sort; O(N log N) worst if all freq=1"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Linear when no tie-breaking sort needed (LC 347) or few ties at cutoff.",
+      "advantages": [
+        "Frequencies lie strictly in `[1..N]`, enabling linear bucket indexing."
+      ],
+      "limitations": [
+        "Tie-break sort inside `buckets[1]` can cost `O(D log D)` if `k ~ D`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p253-a3-d1",
+          "title": "[3,1,4,4,5,2,6,1], k=2",
+          "headers": [
+            "Bucket f",
+            "Elements",
+            "Picked"
+          ],
+          "rows": [
+            [
+              "2",
+              "{1, 4} -> sort desc {4, 1}",
+              "4, 1 (reached k=2 -> stop!)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "Bucket f": "2",
+                "Elements": "{1, 4} -> sort desc {4, 1}",
+                "Picked": "4, 1 (reached k=2 -> stop!)"
+              },
+              "dataStructureState": "Bucket f: 2 | Elements: {1, 4} -> sort desc {4, 1} | Picked: 4, 1 (reached k=2 -> stop!)",
+              "action": "{1, 4} -> sort desc {4, 1}",
+              "explanation": "4, 1 (reached k=2 -> stop!)",
+              "currentResult": "4, 1 (reached k=2 -> stop!)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 1\n5 11 7 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Frequency Map + Sort Distinct Items",
+      "time": "O(N + D log D)",
+      "space": "O(D)",
+      "advantage": "Simple comparator sort",
+      "limitation": "Slower than `O(N + D log K)` when `K << D`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Size-`k` `{freq, val}` Min-Heap",
+      "time": "O(N + D log k)",
+      "space": "O(D)",
+      "advantage": "`greater<pair<int,int>>` keeps larger `val` when `freq` ties and bounds heap operations to `O(D log k)`!",
+      "limitation": "Requires reversing extracted heap items"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Frequency Bucket Sort (`maxFreq` Downward)",
+      "time": "O(N) without tie-sort; O(N log N) worst if all freq=1",
+      "space": "O(N)",
+      "advantage": "Frequencies lie strictly in `[1",
+      "limitation": "Tie-break sort inside `buckets[1]` can cost `O(D log D)` if `k ~ D`"
+    }
+  ],
+  "keyTakeaway": "Size-k `{freq, val}` Min-Heap gives `O(N + D log k)` with automatic larger-value tie-breaking; Frequency Buckets run `O(N)` when ties don't dominate.",
+  "patternClues": "Top K most frequent elements.",
+  "edgeCases": [
+    "k >= distinct count D",
+    "Equal frequencies (larger integer wins!)"
+  ],
+  "commonMistakes": [
+    "Putting `{val, freq}` instead of `{freq, val}` in `priority_queue` (sorts by `val` instead of `freq`!).",
+    "Accessing `freq[i]` for `k > D` without bounds guard."
+  ],
+  "interviewTips": [
+    "Note in PDF #253 Approach 2: `O(n + k log k)` was understated — pushing `D` distinct entries into a size-`k` heap takes `O(N + D log k)`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue",
+    "sort",
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "Size-K Min-Heap, Bucket Sort by Frequency",
+    "oneLineStatement": "Return the top `k` most frequent elements in `arr`; if two elements have equal frequency, prefer the **larger** integer value.",
+    "keyObservation": "Size-k `{freq, val}` Min-Heap gives `O(N + D log k)` with automatic larger-value tie-breaking; Frequency Buckets run `O(N)` when ties don't dominate.",
+    "bestApproach": "Frequency Bucket Sort (`maxFreq` Downward)",
+    "shortAlgorithm": "Find `maxF` while counting `freq`. -> Push values into `buckets[f]`. -> Sweep `f = maxF..1`, sort non-empty bucket descending if tie-breaking required, take `k`.",
+    "importantCode": "vector<int> topKFreqBuckets(const vector<int>& arr, int k) {\n    unordered_map<int, int> freq;\n    int maxF = 0;\n    for (int x : arr) maxF = max(maxF, ++freq[x]);\n    vector<vector<int>> buckets(maxF + 1);\n    for (auto [val, f] : freq) buckets[f].push_back(val);\n    vector<int> res;\n    for (int f = maxF; f >= 1 && (int)res.size() < k; f--) {\n        if (buckets[f].empty()) continue;\n        sort(buckets[f].begin(), buckets[f].end(), greater<int>());\n        for (int x : buckets[f]) {\n            res.push_back(x);\n            if ((int)res.size() == k) break;\n        }\n    }\n    return res;\n}",
+    "timeComplexity": "O(N) without tie-sort; O(N log N) worst if all freq=1",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "k >= distinct count D",
+      "Equal frequencies (larger integer wins!)"
+    ],
+    "commonMistake": "Putting `{val, freq}` instead of `{freq, val}` in `priority_queue` (sorts by `val` instead of `freq`!).",
+    "oneLineTakeaway": "Map freq -> size-k `{freq, val}` Min-Heap (`O(N + D log k)`) or Frequency Buckets."
+  },
+  "relatedProblems": [
+    242
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Corrected Complexity Analysis from `O(n + k log k)` to `O(N + D log k)` (`D` pushes of cost `log k`) and guarded `k > D` cleanly."
+  ]
+}

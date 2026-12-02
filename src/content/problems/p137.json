@@ -1,0 +1,316 @@
+{
+  "id": 137,
+  "sourceNo": "15",
+  "slug": "segregate-even-and-odd-nodes-in-linked-list",
+  "title": "Segregate even and odd nodes in Linked List",
+  "originalTitle": "15. Segregate even and odd nodes in Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Dummy Nodes & Partitioning",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Dummy Head Partitioning"
+  ],
+  "sourcePageStart": 476,
+  "sourcePageEnd": 478,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 476–478",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Segregate even-valued and odd-valued nodes in a singly linked list so all even nodes appear before all odd nodes while preserving relative order.",
+  "whatToCalculate": "Updated `head` with even values before odd values.",
+  "inputFormat": "Head pointer `head`.",
+  "outputFormat": "Updated `head` with even values before odd values.",
+  "constraints": [
+    "Clarify in interviews: GFG segregates by *node value* (even/odd numbers, matching this source), whereas LeetCode 328 segregates by *1-based node position*",
+    "Always set `oddTail->next = nullptr` to prevent a cycle if the original tail was even!"
+  ],
+  "observations": [
+    "Partition into `evenDummy` and `oddDummy` chains, stitch `evenTail->next = oddDummy.next`, and set `oddTail->next = nullptr`."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head`.",
+      "output": "`1 -> 2 -> 3 -> 4 -> 5 -> 6` -> `2 -> 4 -> 6 -> 1 -> 3 -> 5`.",
+      "explanation": "`1 -> 2 -> 3 -> 4 -> 5 -> 6` -> `2 -> 4 -> 6 -> 1 -> 3 -> 5`."
+    }
+  ],
+  "intuition": [
+    "Attach nodes onto two separate sub-lists anchored by stack-allocated dummy heads `evenDummy` and `oddDummy`, then stitch `evenTail->next = oddDummy.next` and terminate `oddTail->next = nullptr`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Vector Value Rewriting",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect even values then odd values in a vector, then overwrite list data.",
+      "correctnessExplanation": "Preserves order via two filtered scans.",
+      "algorithmSteps": [
+        "Store even values then odd values.",
+        "Overwrite list node values sequentially."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* segregateEvenOddArray(Node* head) {\n    if (!head || !head->next) return head;\n    vector<int> vals;\n    for (Node* t = head; t; t = t->next) if (t->data % 2 == 0) vals.push_back(t->data);\n    for (Node* t = head; t; t = t->next) if (t->data % 2 != 0) vals.push_back(t->data);\n    int idx = 0;\n    for (Node* t = head; t; t = t->next) t->data = vals[idx++];\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* segregateEvenOddArray(Node* head) {\n    if (!head || !head->next) return head;\n    vector<int> vals;\n    for (Node* t = head; t; t = t->next) if (t->data % 2 == 0) vals.push_back(t->data);\n    for (Node* t = head; t; t = t->next) if (t->data % 2 != 0) vals.push_back(t->data);\n    int idx = 0;\n    for (Node* t = head; t; t = t->next) t->data = vals[idx++];\n    return head;\n}\n\nint main() {\n    printLL(segregateEvenOddArray(buildLL({1, 2, 3, 4, 5, 6})));\n    return 0;\n}",
+      "expectedOutput": "2 -> 4 -> 6 -> 1 -> 3 -> 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Uses extra array.",
+      "advantages": [
+        "Preserves order via two filtered scans."
+      ],
+      "limitations": [
+        "Overwrites values instead of relinking nodes."
+      ],
+      "dryRuns": [
+        {
+          "id": "p137-a1-d1",
+          "title": "1..6",
+          "headers": [
+            "Scan",
+            "vals",
+            "Output"
+          ],
+          "rows": [
+            [
+              "Evens + Odds",
+              "[2,4,6,1,3,5]",
+              "2->4->6->1->3->5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Evens + Odds",
+              "variables": {
+                "Scan": "Evens + Odds",
+                "vals": "[2,4,6,1,3,5]",
+                "Output": "2->4->6->1->3->5"
+              },
+              "dataStructureState": "Scan: Evens + Odds | vals: [2,4,6,1,3,5] | Output: 2->4->6->1->3->5",
+              "action": "[2,4,6,1,3,5]",
+              "explanation": "2->4->6->1->3->5",
+              "currentResult": "2->4->6->1->3->5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 -> 4 -> 6 -> 1 -> 3 -> 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two Dummy Heads (`evenDummy` + `oddDummy`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Partition nodes into even and odd chains using stack dummy nodes, stitch even tail to odd head, null-terminate odd tail.",
+      "correctnessExplanation": "Stack dummy heads avoid null-head special cases and eliminate heap dummy leaks.",
+      "algorithmSteps": [
+        "Create stack `evenDummy(0)` and `oddDummy(0)`.",
+        "Route each `cur` by `cur->data % 2 == 0`.",
+        "Stitch `evenTail->next = oddDummy.next` and `oddTail->next = nullptr`; return `evenDummy.next`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* segregateEvenOdd(Node* head) {\n    if (!head || !head->next) return head;\n    Node evenDummy(0), oddDummy(0);\n    Node *evenTail = &evenDummy, *oddTail = &oddDummy;\n    for (Node* cur = head; cur != nullptr; cur = cur->next) {\n        if (cur->data % 2 == 0) {\n            evenTail->next = cur;\n            evenTail = evenTail->next;\n        } else {\n            oddTail->next = cur;\n            oddTail = oddTail->next;\n        }\n    }\n    evenTail->next = oddDummy.next;\n    oddTail->next = nullptr;\n    return evenDummy.next;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* segregateEvenOdd(Node* head) {\n    if (!head || !head->next) return head;\n    Node evenDummy(0), oddDummy(0);\n    Node *evenTail = &evenDummy, *oddTail = &oddDummy;\n    for (Node* cur = head; cur != nullptr; cur = cur->next) {\n        if (cur->data % 2 == 0) {\n            evenTail->next = cur;\n            evenTail = evenTail->next;\n        } else {\n            oddTail->next = cur;\n            oddTail = oddTail->next;\n        }\n    }\n    evenTail->next = oddDummy.next;\n    oddTail->next = nullptr;\n    return evenDummy.next;\n}\n\nint main() {\n    printLL(segregateEvenOdd(buildLL({1, 2, 3, 4, 5, 6})));\n    printLL(segregateEvenOdd(buildLL({1, 3, 5})));\n    return 0;\n}",
+      "expectedOutput": "2 -> 4 -> 6 -> 1 -> 3 -> 5\n1 -> 3 -> 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single pass relinking pointers in place.",
+      "advantages": [
+        "Stack dummy heads avoid null-head special cases and eliminate heap dummy leaks."
+      ],
+      "limitations": [
+        "Remember `oddTail->next = nullptr` or cycles happen."
+      ],
+      "dryRuns": [
+        {
+          "id": "p137-a2-d1",
+          "title": "1 -> 2 -> 3 -> 4",
+          "headers": [
+            "cur",
+            "even chain",
+            "odd chain"
+          ],
+          "rows": [
+            [
+              "1",
+              "-",
+              "1"
+            ],
+            [
+              "2",
+              "2",
+              "1"
+            ],
+            [
+              "3",
+              "2",
+              "1 -> 3"
+            ],
+            [
+              "4",
+              "2 -> 4",
+              "1 -> 3 -> null (stitched: 2->4->1->3)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "cur": "1",
+                "even chain": "-",
+                "odd chain": "1"
+              },
+              "dataStructureState": "cur: 1 | even chain: - | odd chain: 1",
+              "action": "-",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "cur": "2",
+                "even chain": "2",
+                "odd chain": "1"
+              },
+              "dataStructureState": "cur: 2 | even chain: 2 | odd chain: 1",
+              "action": "2",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "cur": "3",
+                "even chain": "2",
+                "odd chain": "1 -> 3"
+              },
+              "dataStructureState": "cur: 3 | even chain: 2 | odd chain: 1 -> 3",
+              "action": "2",
+              "explanation": "1 -> 3",
+              "currentResult": "1 -> 3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "cur": "4",
+                "even chain": "2 -> 4",
+                "odd chain": "1 -> 3 -> null (stitched: 2->4->1->3)"
+              },
+              "dataStructureState": "cur: 4 | even chain: 2 -> 4 | odd chain: 1 -> 3 -> null (stitched: 2->4->1->3)",
+              "action": "2 -> 4",
+              "explanation": "1 -> 3 -> null (stitched: 2->4->1->3)",
+              "currentResult": "1 -> 3 -> null (stitched: 2->4->1->3)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 -> 4 -> 6 -> 1 -> 3 -> 5\n1 -> 3 -> 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Vector Value Rewriting",
+      "time": "O(2N) = O(N)",
+      "space": "O(N)",
+      "advantage": "Preserves order via two filtered scans",
+      "limitation": "Overwrites values instead of relinking nodes"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two Dummy Heads (`evenDummy` + `oddDummy`)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Stack dummy heads avoid null-head special cases and eliminate heap dummy leaks",
+      "limitation": "Remember `oddTail->next = nullptr` or cycles happen"
+    }
+  ],
+  "keyTakeaway": "Partition into `evenDummy` and `oddDummy` chains, stitch `evenTail->next = oddDummy.next`, and set `oddTail->next = nullptr`.",
+  "patternClues": "Partition linked list stably by predicate in O(1) space.",
+  "edgeCases": [
+    "All even / All odd",
+    "Empty / 1 node",
+    "Negative odd numbers (`abs(x) % 2 == 1` vs `x % 2 != 0`)"
+  ],
+  "commonMistakes": [
+    "Forgetting `oddTail->next = nullptr` (creates a cycle when the original last node was even!).",
+    "Leaking `new Node(-1)` dummy nodes instead of stack-allocating dummies."
+  ],
+  "interviewTips": [
+    "Always confirm whether partitioning is by node *value* (even/odd value) or node *position* (LC 328 odd/even indices)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Dummy Head Partitioning",
+    "oneLineStatement": "Segregate even-valued and odd-valued nodes in a singly linked list so all even nodes appear before all odd nodes while preserving relative order.",
+    "keyObservation": "Partition into `evenDummy` and `oddDummy` chains, stitch `evenTail->next = oddDummy.next`, and set `oddTail->next = nullptr`.",
+    "bestApproach": "Two Dummy Heads (`evenDummy` + `oddDummy`)",
+    "shortAlgorithm": "Create stack `evenDummy(0)` and `oddDummy(0)`. -> Route each `cur` by `cur->data % 2 == 0`. -> Stitch `evenTail->next = oddDummy.next` and `oddTail->next = nullptr`; return `evenDummy.next`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* segregateEvenOdd(Node* head) {\n    if (!head || !head->next) return head;\n    Node evenDummy(0), oddDummy(0);\n    Node *evenTail = &evenDummy, *oddTail = &oddDummy;\n    for (Node* cur = head; cur != nullptr; cur = cur->next) {\n        if (cur->data % 2 == 0) {\n            evenTail->next = cur;\n            evenTail = evenTail->next;\n        } else {\n            oddTail->next = cur;\n            oddTail = oddTail->next;\n        }\n    }\n    evenTail->next = oddDummy.next;\n    oddTail->next = nullptr;\n    return evenDummy.next;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "All even / All odd",
+      "Empty / 1 node",
+      "Negative odd numbers (`abs(x) % 2 == 1` vs `x % 2 != 0`)"
+    ],
+    "commonMistake": "Forgetting `oddTail->next = nullptr` (creates a cycle when the original last node was even!).",
+    "oneLineTakeaway": "Route nodes into stack dummy lists, stitch, and null-terminate the second tail."
+  },
+  "relatedProblems": [
+    141
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used stack-allocated dummy nodes to eliminate heap memory leaks and checked `cur->data % 2 != 0` cleanly (also handles negative odd values unlike `== 1`)."
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "id": 334,
+  "sourceNo": "15",
+  "slug": "word-ladder-i-g-29",
+  "title": "Word Ladder - I : G-29",
+  "originalTitle": "15. Word Ladder - I : G-29",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Word Transformations (Implicit Graph BFS)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Implicit 26-Letter Single-Char BFS"
+  ],
+  "sourcePageStart": 1421,
+  "sourcePageEnd": 1424,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1421–1424",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `startWord`, `targetWord`, and unique equal-length words `wordList`, find the **minimum word-count length** of a transformation from `startWord` to `targetWord` changing `1` lowercase character per step (all intermediates & target must lie in `wordList`). Return `0` if impossible.",
+  "whatToCalculate": "Minimum sequence length (counting both endpoints), or `0`.",
+  "inputFormat": "`startWord`, `targetWord`, and `wordList`.",
+  "outputFormat": "Minimum sequence length (counting both endpoints), or `0`.",
+  "constraints": [
+    "Delete each visited word from `unordered_set` ON PUSH (acts as `visited`), preventing `O(N)` revisits",
+    "Try `26 * L` character mutations (`L = word.length()`) instead of building an `O(N^2 * L)` explicit graph!"
+  ],
+  "observations": [
+    "Never build an `O(N^2)` graph — mutate `word[i] = 'a'..'z'` inside BFS (`O(N * L * 26)`) and `st.erase(word)` immediately ON PUSH!"
+  ],
+  "examples": [
+    {
+      "input": "`startWord`, `targetWord`, and `wordList`.",
+      "output": "`\"der\" -> \"dfr\" -> \"dfs\"` = `3`; `\"gedk\" -> \"geek\"` = `2`.",
+      "explanation": "`\"der\" -> \"dfr\" -> \"dfs\"` = `3`; `\"gedk\" -> \"geek\"` = `2`."
+    }
+  ],
+  "intuition": [
+    "Model each word as a graph vertex without building an `N x N` edge list: mutating every character `0..L-1` through `'a'..'z'` discovers all 1-edit neighbors in `O(26 * L)` time! Running BFS from `{startWord, 1}` guarantees shortest length upon first popping `targetWord`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Implicit BFS + On-Push Set Erase (`O(N * L * 26)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Hash `wordList` in `unordered_set`, run BFS trying all `26 * L` mutations per popped word, erasing matched words immediately.",
+      "correctnessExplanation": "Unweighted shortest path in implicit word graph; erasing on push ensures every word is queued at most once.",
+      "algorithmSteps": [
+        "Insert `wordList` into `unordered_set st`; early return `0` if `targetWord` missing.",
+        "Erase `startWord` and push `{startWord, 1}`.",
+        "Mutate each index `'a'..'z'`; on hit in `st`, erase and push `{word, steps + 1}`."
+      ],
+      "cppCode": "int wordLadderLength(const string& startWord, const string& targetWord, const vector<string>& wordList) {\n    unordered_set<string> st(wordList.begin(), wordList.end());\n    if (!st.count(targetWord)) return 0;\n    queue<pair<string, int>> q;\n    q.push({startWord, 1});\n    st.erase(startWord);\n    while (!q.empty()) {\n        auto [word, steps] = q.front();\n        q.pop();\n        if (word == targetWord) return steps;\n        for (int i = 0; i < (int)word.size(); i++) {\n            char original = word[i];\n            for (char ch = 'a'; ch <= 'z'; ch++) {\n                word[i] = ch;\n                if (st.count(word)) {\n                    st.erase(word);\n                    q.push({word, steps + 1});\n                }\n            }\n            word[i] = original;\n        }\n    }\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint wordLadderLength(const string& startWord, const string& targetWord, const vector<string>& wordList) {\n    unordered_set<string> st(wordList.begin(), wordList.end());\n    if (!st.count(targetWord)) return 0;\n    queue<pair<string, int>> q;\n    q.push({startWord, 1});\n    st.erase(startWord);\n    while (!q.empty()) {\n        auto [word, steps] = q.front();\n        q.pop();\n        if (word == targetWord) return steps;\n        for (int i = 0; i < (int)word.size(); i++) {\n            char original = word[i];\n            for (char ch = 'a'; ch <= 'z'; ch++) {\n                word[i] = ch;\n                if (st.count(word)) {\n                    st.erase(word);\n                    q.push({word, steps + 1});\n                }\n            }\n            word[i] = original;\n        }\n    }\n    return 0;\n}\n\nint main() {\n    cout << wordLadderLength(\"der\", \"dfs\", {\"des\",\"der\",\"dfr\",\"dgt\",\"dfs\"}) << \"\\n\";\n    cout << wordLadderLength(\"gedk\", \"geek\", {\"geek\",\"gefk\"}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_set",
+        "queue"
+      ],
+      "timeComplexity": "O(N * L * 26)",
+      "spaceComplexity": "O(N * L)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * L * 26)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * L)"
+        }
+      ],
+      "complexityExplanation": "At most N words enter queue, each trying `26 * L` mutations with `O(L)` hashing.",
+      "advantages": [
+        "Unweighted shortest path in implicit word graph; erasing on push ensures every word is queued at most once."
+      ],
+      "limitations": [
+        "When `N` is tiny vs `26*L` (long strings), pairwise `O(N^2 * L)` check is faster; bidirectional BFS cuts search radius further."
+      ],
+      "dryRuns": [
+        {
+          "id": "p334-d1",
+          "title": "der -> dfs",
+          "headers": [
+            "Popped (word, steps)",
+            "Set Hits",
+            "Remaining Set"
+          ],
+          "rows": [
+            [
+              "(\"der\", 1)",
+              "\"des\", \"dfr\"",
+              "{dgt, dfs}"
+            ],
+            [
+              "(\"des\", 2)",
+              "\"dfs\" -> push (\"dfs\", 3)",
+              "{dgt}"
+            ],
+            [
+              "(\"dfr\", 2) -> (\"dfs\", 3)",
+              "Match targetWord!",
+              "return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(\"der\", 1)",
+              "variables": {
+                "Popped (word, steps)": "(\"der\", 1)",
+                "Set Hits": "\"des\", \"dfr\"",
+                "Remaining Set": "{dgt, dfs}"
+              },
+              "dataStructureState": "Popped (word, steps): (\"der\", 1) | Set Hits: \"des\", \"dfr\" | Remaining Set: {dgt, dfs}",
+              "action": "\"des\", \"dfr\"",
+              "explanation": "{dgt, dfs}",
+              "currentResult": "{dgt, dfs}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(\"des\", 2)",
+              "variables": {
+                "Popped (word, steps)": "(\"des\", 2)",
+                "Set Hits": "\"dfs\" -> push (\"dfs\", 3)",
+                "Remaining Set": "{dgt}"
+              },
+              "dataStructureState": "Popped (word, steps): (\"des\", 2) | Set Hits: \"dfs\" -> push (\"dfs\", 3) | Remaining Set: {dgt}",
+              "action": "\"dfs\" -> push (\"dfs\", 3)",
+              "explanation": "{dgt}",
+              "currentResult": "{dgt}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(\"dfr\", 2) -> (\"dfs\", 3)",
+              "variables": {
+                "Popped (word, steps)": "(\"dfr\", 2) -> (\"dfs\", 3)",
+                "Set Hits": "Match targetWord!",
+                "Remaining Set": "return 3"
+              },
+              "dataStructureState": "Popped (word, steps): (\"dfr\", 2) -> (\"dfs\", 3) | Set Hits: Match targetWord! | Remaining Set: return 3",
+              "action": "Match targetWord!",
+              "explanation": "return 3",
+              "currentResult": "return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Implicit BFS + On-Push Set Erase (`O(N * L * 26)`)",
+      "time": "O(N * L * 26)",
+      "space": "O(N * L)",
+      "advantage": "Unweighted shortest path in implicit word graph; erasing on push ensures every word is queued at most once",
+      "limitation": "When `N` is tiny vs `26*L` (long strings), pairwise `O(N^2 * L)` check is faster; bidirectional BFS cuts search radius further"
+    }
+  ],
+  "keyTakeaway": "Never build an `O(N^2)` graph — mutate `word[i] = 'a'..'z'` inside BFS (`O(N * L * 26)`) and `st.erase(word)` immediately ON PUSH!",
+  "patternClues": "Shortest single-character word transformation chain.",
+  "edgeCases": [
+    "targetWord not in wordList -> return `0` early",
+    "startWord absent from wordList is allowed (starts at step 1)"
+  ],
+  "commonMistakes": [
+    "Forgetting to restore `word[i] = original` after testing `'a'..'z'` -> corrupts subsequent positions!",
+    "Using BFS without erasing from `st` -> infinite ping-pong between two words!"
+  ],
+  "interviewTips": [
+    "Bidirectional BFS from both `startWord` and `targetWord` shrinks branching factor dramatically in large dictionaries!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Implicit 26-Letter Single-Char BFS",
+    "oneLineStatement": "Given `startWord`, `targetWord`, and unique equal-length words `wordList`, find the **minimum word-count length** of a transformation from `startWord` to `targetWord` changing `1` lowercase character per step (all intermediates & target must lie in `wordList`). Return `0` if impossible.",
+    "keyObservation": "Never build an `O(N^2)` graph — mutate `word[i] = 'a'..'z'` inside BFS (`O(N * L * 26)`) and `st.erase(word)` immediately ON PUSH!",
+    "bestApproach": "Implicit BFS + On-Push Set Erase (`O(N * L * 26)`)",
+    "shortAlgorithm": "Insert `wordList` into `unordered_set st`; early return `0` if `targetWord` missing. -> Erase `startWord` and push `{startWord, 1}`. -> Mutate each index `'a'..'z'`; on hit in `st`, erase and push `{word, steps + 1}`.",
+    "importantCode": "int wordLadderLength(const string& startWord, const string& targetWord, const vector<string>& wordList) {\n    unordered_set<string> st(wordList.begin(), wordList.end());\n    if (!st.count(targetWord)) return 0;\n    queue<pair<string, int>> q;\n    q.push({startWord, 1});\n    st.erase(startWord);\n    while (!q.empty()) {\n        auto [word, steps] = q.front();\n        q.pop();\n        if (word == targetWord) return steps;\n        for (int i = 0; i < (int)word.size(); i++) {\n            char original = word[i];\n            for (char ch = 'a'; ch <= 'z'; ch++) {\n                word[i] = ch;\n                if (st.count(word)) {\n                    st.erase(word);\n                    q.push({word, steps + 1});\n                }\n            }\n            word[i] = original;\n        }\n    }\n    return 0;\n}",
+    "timeComplexity": "O(N * L * 26)",
+    "spaceComplexity": "O(N * L)",
+    "edgeCases": [
+      "targetWord not in wordList -> return `0` early",
+      "startWord absent from wordList is allowed (starts at step 1)"
+    ],
+    "commonMistake": "Forgetting to restore `word[i] = original` after testing `'a'..'z'` -> corrupts subsequent positions!",
+    "oneLineTakeaway": "Implicit BFS mutating `'a'..'z'` per char (`26*L`) and erasing set hits on push -> `O(N * L * 26)`."
+  },
+  "relatedProblems": [
+    335
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added early exit when `targetWord` is absent from `wordList`."
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "id": 344,
+  "sourceNo": "25",
+  "slug": "alien-dictionary-topological-sort-g-26",
+  "title": "Alien Dictionary – Topological Sort : G-26",
+  "originalTitle": "25. Alien Dictionary – Topological Sort : G-26",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Topological Sort & DAG Ordering",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Adjacent-Word Pairwise Constraint DAG + Kahn"
+  ],
+  "sourcePageStart": 1476,
+  "sourcePageEnd": 1480,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1476–1480",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `N` words sorted in an unknown alien language using the first `K` lowercase letters (`'a' .. 'a'+K-1`), deduce any valid character order (or `\"\"` if invalid due to a prefix contradiction or cycle).",
+  "whatToCalculate": "Valid `K`-letter ordering string (or `\"\"` if contradictory).",
+  "inputFormat": "Sorted word array `dict` and alphabet size `K`.",
+  "outputFormat": "Valid `K`-letter ordering string (or `\"\"` if contradictory).",
+  "constraints": [
+    "Only compare consecutive pairs `(dict[i], dict[i+1])`, adding edge `s1[j] -> s2[j]` at the **first mismatching character** and immediately `break`ing",
+    "Guard BOTH invalid-order cases (missing in PDF!): (1) cycle (`ans.size() < K`), and (2) invalid prefix (`s1.size() > s2.size()` with all prefix chars matching, e.g. `[\"abc\", \"ab\"]`)!"
+  ],
+  "observations": [
+    "Compare `dict[i]` & `dict[i+1]`: first mismatch gives edge `s1[j] -> s2[j]` + `break`; ALWAYS guard prefix (`\"abc\" < \"ab\"`) and cycle (`ans.size() < K`)!"
+  ],
+  "examples": [
+    {
+      "input": "Sorted word array `dict` and alphabet size `K`.",
+      "output": "`{\"baa\",\"abcd\",\"abca\",\"cab\",\"cad\"}, K=4 -> \"bdac\"`; `{\"caa\",\"aaa\",\"aab\"}, K=3 -> \"cab\"`; `{\"abc\",\"ab\"} -> \"\"`.",
+      "explanation": "`{\"baa\",\"abcd\",\"abca\",\"cab\",\"cad\"}, K=4 -> \"bdac\"`; `{\"caa\",\"aaa\",\"aab\"}, K=3 -> \"cab\"`; `{\"abc\",\"ab\"} -> \"\"`."
+    }
+  ],
+  "intuition": [
+    "Just like English dictionary alphabetical sorting, the very first column `j` where `dict[i][j] != dict[i+1][j]` dictates `dict[i][j] < dict[i+1][j]`, i.e., directed edge `s1[j] -> s2[j]`. Running Kahn's Topological Sort over the `K` letters outputs a valid alien alphabet!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Mismatch-Edge DAG + Prefix/Cycle Guarded Kahn (`O(N * L + K + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compare adjacent words to add `s1[j] -> s2[j]` on first mismatch (rejecting longer prefix predecessors), then run Kahn's BFS over `K` letters.",
+      "correctnessExplanation": "Because the dictionary is sorted, transitive ordering across adjacent pairs captures every precedence rule.",
+      "algorithmSteps": [
+        "For each `dict[i]` vs `dict[i+1]`: find first `j` with `s1[j] != s2[j]`, add `s1[j]-'a' -> s2[j]-'a'` and break; if none & `s1.size() > s2.size()` return `\"\"`.",
+        "Run Kahn's BFS on `K` nodes.",
+        "Return `(int)ans.size() == K ? ans : \"\"`."
+      ],
+      "cppCode": "string findOrder(const vector<string>& dict, int K) {\n    int N = (int)dict.size();\n    vector<vector<int>> adj(K);\n    for (int i = 0; i < N - 1; i++) {\n        const string& s1 = dict[i];\n        const string& s2 = dict[i + 1];\n        int len = (int)min(s1.size(), s2.size());\n        bool foundDiff = false;\n        for (int j = 0; j < len; j++) {\n            if (s1[j] != s2[j]) {\n                adj[s1[j] - 'a'].push_back(s2[j] - 'a');\n                foundDiff = true;\n                break;\n            }\n        }\n        // Prefix impossibility: longer string cannot precede its own strict prefix (\"abc\" before \"ab\")!\n        if (!foundDiff && s1.size() > s2.size()) return \"\";\n    }\n    vector<int> indegree(K, 0);\n    for (int u = 0; u < K; u++) {\n        for (int v : adj[u]) indegree[v]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < K; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    string ans;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        ans += char(node + 'a');\n        for (int nbr : adj[node]) {\n            if (--indegree[nbr] == 0) q.push(nbr);\n        }\n    }\n    return (int)ans.size() == K ? ans : \"\";\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring findOrder(const vector<string>& dict, int K) {\n    int N = (int)dict.size();\n    vector<vector<int>> adj(K);\n    for (int i = 0; i < N - 1; i++) {\n        const string& s1 = dict[i];\n        const string& s2 = dict[i + 1];\n        int len = (int)min(s1.size(), s2.size());\n        bool foundDiff = false;\n        for (int j = 0; j < len; j++) {\n            if (s1[j] != s2[j]) {\n                adj[s1[j] - 'a'].push_back(s2[j] - 'a');\n                foundDiff = true;\n                break;\n            }\n        }\n        // Prefix impossibility: longer string cannot precede its own strict prefix (\"abc\" before \"ab\")!\n        if (!foundDiff && s1.size() > s2.size()) return \"\";\n    }\n    vector<int> indegree(K, 0);\n    for (int u = 0; u < K; u++) {\n        for (int v : adj[u]) indegree[v]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < K; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    string ans;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        ans += char(node + 'a');\n        for (int nbr : adj[node]) {\n            if (--indegree[nbr] == 0) q.push(nbr);\n        }\n    }\n    return (int)ans.size() == K ? ans : \"\";\n}\n\nint main() {\n    cout << findOrder({\"baa\",\"abcd\",\"abca\",\"cab\",\"cad\"}, 4) << \"\\n\";\n    cout << findOrder({\"caa\",\"aaa\",\"aab\"}, 3) << \"\\n\";\n    cout << (findOrder({\"abc\",\"ab\"}, 3).empty() ? \"INVALID\" : \"OK\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "bdac\ncab\nINVALID",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue",
+        "string"
+      ],
+      "timeComplexity": "O(N * L + K + E)",
+      "spaceComplexity": "O(K + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * L + K + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K + E)"
+        }
+      ],
+      "complexityExplanation": "Scans min lengths across `N-1` adjacent pairs (`<= total chars`) plus Kahn's BFS on `K` letters.",
+      "advantages": [
+        "Because the dictionary is sorted, transitive ordering across adjacent pairs captures every precedence rule."
+      ],
+      "limitations": [
+        "When arbitrary non-contiguous letters appear (LeetCode 269 Alien Dictionary), initialize only characters actually present in `dict` (`unordered_map<char, vector<char>>`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p344-d1",
+          "title": "{\"baa\",\"abcd\",\"abca\",\"cab\",\"cad\"}",
+          "headers": [
+            "Word Pair",
+            "First Mismatch",
+            "Edge Added"
+          ],
+          "rows": [
+            [
+              "baa vs abcd",
+              "b vs a",
+              "b -> a"
+            ],
+            [
+              "abcd vs abca",
+              "d vs a",
+              "d -> a"
+            ],
+            [
+              "abca vs cab",
+              "a vs c",
+              "a -> c"
+            ],
+            [
+              "cab vs cad",
+              "b vs d",
+              "b -> d => topo: b d a c"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "baa vs abcd",
+              "variables": {
+                "Word Pair": "baa vs abcd",
+                "First Mismatch": "b vs a",
+                "Edge Added": "b -> a"
+              },
+              "dataStructureState": "Word Pair: baa vs abcd | First Mismatch: b vs a | Edge Added: b -> a",
+              "action": "b vs a",
+              "explanation": "b -> a",
+              "currentResult": "b -> a"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "abcd vs abca",
+              "variables": {
+                "Word Pair": "abcd vs abca",
+                "First Mismatch": "d vs a",
+                "Edge Added": "d -> a"
+              },
+              "dataStructureState": "Word Pair: abcd vs abca | First Mismatch: d vs a | Edge Added: d -> a",
+              "action": "d vs a",
+              "explanation": "d -> a",
+              "currentResult": "d -> a"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "abca vs cab",
+              "variables": {
+                "Word Pair": "abca vs cab",
+                "First Mismatch": "a vs c",
+                "Edge Added": "a -> c"
+              },
+              "dataStructureState": "Word Pair: abca vs cab | First Mismatch: a vs c | Edge Added: a -> c",
+              "action": "a vs c",
+              "explanation": "a -> c",
+              "currentResult": "a -> c"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "cab vs cad",
+              "variables": {
+                "Word Pair": "cab vs cad",
+                "First Mismatch": "b vs d",
+                "Edge Added": "b -> d => topo: b d a c"
+              },
+              "dataStructureState": "Word Pair: cab vs cad | First Mismatch: b vs d | Edge Added: b -> d => topo: b d a c",
+              "action": "b vs d",
+              "explanation": "b -> d => topo: b d a c",
+              "currentResult": "b -> d => topo: b d a c"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "bdac\ncab\nINVALID",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Mismatch-Edge DAG + Prefix/Cycle Guarded Kahn (`O(N * L + K + E)`)",
+      "time": "O(N * L + K + E)",
+      "space": "O(K + E)",
+      "advantage": "Because the dictionary is sorted, transitive ordering across adjacent pairs captures every precedence rule",
+      "limitation": "When arbitrary non-contiguous letters appear (LeetCode 269 Alien Dictionary), initialize only characters actually present in `dict` (`unordered_map<char, vector<char>>`)"
+    }
+  ],
+  "keyTakeaway": "Compare `dict[i]` & `dict[i+1]`: first mismatch gives edge `s1[j] -> s2[j]` + `break`; ALWAYS guard prefix (`\"abc\" < \"ab\"`) and cycle (`ans.size() < K`)!",
+  "patternClues": "Deduce character ordering from a sorted alien dictionary.",
+  "edgeCases": [
+    "`{\"abc\", \"ab\"}` -> invalid dictionary (`\"\"`)",
+    "Cycle in deduced edges -> `ans.size() < K -> \"\"`"
+  ],
+  "commonMistakes": [
+    "PDF omitted BOTH LeetCode-required impossibility checks: `s1.size() > s2.size()` when `!foundDiff` (`\"abc\", \"ab\"`) AND cycle check `ans.size() < K` (`\"a\",\"b\",\"a\"`)!"
+  ],
+  "interviewTips": [
+    "Bring up BOTH failure conditions (`\"abc\"` before `\"ab\"`, and cyclic contradictions) proactively in interviews — guarantees top marks on LC 269!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "string"
+  ],
+  "quickRevision": {
+    "pattern": "Adjacent-Word Pairwise Constraint DAG + Kahn",
+    "oneLineStatement": "Given `N` words sorted in an unknown alien language using the first `K` lowercase letters (`'a' .. 'a'+K-1`), deduce any valid character order (or `\"\"` if invalid due to a prefix contradiction or cycle).",
+    "keyObservation": "Compare `dict[i]` & `dict[i+1]`: first mismatch gives edge `s1[j] -> s2[j]` + `break`; ALWAYS guard prefix (`\"abc\" < \"ab\"`) and cycle (`ans.size() < K`)!",
+    "bestApproach": "Mismatch-Edge DAG + Prefix/Cycle Guarded Kahn (`O(N * L + K + E)`)",
+    "shortAlgorithm": "For each `dict[i]` vs `dict[i+1]`: find first `j` with `s1[j] != s2[j]`, add `s1[j]-'a' -> s2[j]-'a'` and break; if none & `s1.size() > s2.size()` return `\"\"`. -> Run Kahn's BFS on `K` nodes. -> Return `(int)ans.size() == K ? ans : \"\"`.",
+    "importantCode": "string findOrder(const vector<string>& dict, int K) {\n    int N = (int)dict.size();\n    vector<vector<int>> adj(K);\n    for (int i = 0; i < N - 1; i++) {\n        const string& s1 = dict[i];\n        const string& s2 = dict[i + 1];\n        int len = (int)min(s1.size(), s2.size());\n        bool foundDiff = false;\n        for (int j = 0; j < len; j++) {\n            if (s1[j] != s2[j]) {\n                adj[s1[j] - 'a'].push_back(s2[j] - 'a');\n                foundDiff = true;\n                break;\n            }\n        }\n        // Prefix impossibility: longer string cannot precede its own strict prefix (\"abc\" before \"ab\")!\n        if (!foundDiff && s1.size() > s2.size()) return \"\";\n    }\n    vector<int> indegree(K, 0);\n    for (int u = 0; u < K; u++) {\n        for (int v : adj[u]) indegree[v]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < K; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    string ans;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        ans += char(node + 'a');\n        for (int nbr : adj[node]) {\n            if (--indegree[nbr] == 0) q.push(nbr);\n        }\n    }\n    return (int)ans.size() == K ? ans : \"\";\n}",
+    "timeComplexity": "O(N * L + K + E)",
+    "spaceComplexity": "O(K + E)",
+    "edgeCases": [
+      "`{\"abc\", \"ab\"}` -> invalid dictionary (`\"\"`)",
+      "Cycle in deduced edges -> `ans.size() < K -> \"\"`"
+    ],
+    "commonMistake": "PDF omitted BOTH LeetCode-required impossibility checks: `s1.size() > s2.size()` when `!foundDiff` (`\"abc\", \"ab\"`) AND cycle check `ans.size() < K` (`\"a\",\"b\",\"a\"`)!",
+    "oneLineTakeaway": "Adjacent word first-mismatch creates `s1[j]->s2[j]` DAG; guard prefix & cycle, then Kahn's BFS -> alien order."
+  },
+  "relatedProblems": [
+    340,
+    342
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added missing prefix-contradiction (`\"abc\", \"ab\"`) and cycle (`ans.size() < K`) validation missing from PDF, and replaced VLA `vector<int> adj[K]`."
+  ]
+}

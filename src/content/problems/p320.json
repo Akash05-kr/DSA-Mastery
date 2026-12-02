@@ -1,0 +1,207 @@
+{
+  "id": 320,
+  "sourceNo": "1",
+  "slug": "introduction-to-graph",
+  "title": "Introduction to Graph",
+  "originalTitle": "1. Introduction to Graph",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Graph Foundations",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Vertices, Edges, DAG, & Degree Handshake Law"
+  ],
+  "sourcePageStart": 1360,
+  "sourcePageEnd": 1367,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1360–1367",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Understand the core **Graph** taxonomy: Undirected vs Directed (digraph), Cyclic vs Acyclic (**DAG** — Directed Acyclic Graph), Paths (no repeated vertices), Edge Weights, Degree (`sum of degrees = 2 * E` for undirected), and Indegree/Outdegree for directed graphs.",
+  "whatToCalculate": "Structural summary and Handshake Lemma verification (`totalDegree = 2 * E`).",
+  "inputFormat": "Graph G = (V, E) with optional edge weights and directionality.",
+  "outputFormat": "Structural summary and Handshake Lemma verification (`totalDegree = 2 * E`).",
+  "constraints": [
+    "Trees are strictly connected, acyclic graphs (`E = V - 1`)",
+    "Every undirected edge `(u, v)` adds `1` to `deg(u)` and `1` to `deg(v)`, so `sum(deg) = 2 * E` ALWAYS!"
+  ],
+  "observations": [
+    "`sum(deg) = 2 * E` (undirected); DAG = Directed Acyclic Graph; Paths never repeat vertices; Trees are connected acyclic graphs."
+  ],
+  "examples": [
+    {
+      "input": "Graph G = (V, E) with optional edge weights and directionality.",
+      "output": "Undirected graph with 5 vertices and 6 edges `(1,2),(1,3),(2,4),(3,4),(3,5),(4,5)` -> `TotalDegree = 12 = 2 * 6`.",
+      "explanation": "Undirected graph with 5 vertices and 6 edges `(1,2),(1,3),(2,4),(3,4),(3,5),(4,5)` -> `TotalDegree = 12 = 2 * 6`."
+    }
+  ],
+  "intuition": [
+    "Graphs generalize linear data structures and trees by allowing arbitrary many-to-many connections (`u - v` undirected or `u -> v` directed, possibly weighted or disconnected).",
+    "Knowing graph classification (`Directed vs Undirected`, `Cyclic vs DAG`, `Weighted vs Unweighted`) immediately narrows down the right algorithm family: BFS/DFS, Topo-Sort/Kahn, Dijkstra/Bellman-Ford, or MST/DSU."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Undirected Graph Handshake Lemma Demo (`sum deg = 2 * E`)",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Construct an undirected adjacency list and verify that total vertex degrees equal `2 * E`.",
+      "correctnessExplanation": "Each undirected edge contributes `+1` to both endpoints.",
+      "algorithmSteps": [
+        "Build undirected adjacency list of `V = 5, E = 6`.",
+        "Sum `(int)adj[u].size()` across all vertices and compare with `2 * E`."
+      ],
+      "cppCode": "int main() {\n    // Undirected graph: V = 5 (1..5), E = 6 edges\n    int V = 5;\n    vector<vector<int>> adj(V + 1);\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    for (auto [u, v] : edges) {\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    int totalDegree = 0;\n    for (int u = 1; u <= V; u++) totalDegree += (int)adj[u].size();\n    cout << \"Vertices=\" << V << \" Edges=\" << edges.size()\n         << \" TotalDegree=\" << totalDegree << \" (2*E=\" << 2 * edges.size() << \")\\n\";\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Undirected graph: V = 5 (1..5), E = 6 edges\n    int V = 5;\n    vector<vector<int>> adj(V + 1);\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    for (auto [u, v] : edges) {\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    int totalDegree = 0;\n    for (int u = 1; u <= V; u++) totalDegree += (int)adj[u].size();\n    cout << \"Vertices=\" << V << \" Edges=\" << edges.size()\n         << \" TotalDegree=\" << totalDegree << \" (2*E=\" << 2 * edges.size() << \")\\n\";\n    return 0;\n}",
+      "expectedOutput": "Vertices=5 Edges=6 TotalDegree=12 (2*E=12)",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Adjacency list storage scales linearly with vertices and edges.",
+      "advantages": [
+        "Each undirected edge contributes `+1` to both endpoints."
+      ],
+      "limitations": [
+        "Theoretical overview preceding representations and traversals."
+      ],
+      "dryRuns": [
+        {
+          "id": "p320-d1",
+          "title": "Graph Properties Quick Reference",
+          "headers": [
+            "Concept",
+            "Undirected",
+            "Directed"
+          ],
+          "rows": [
+            [
+              "Edge representation",
+              "{u, v} symmetric (adj[u] & adj[v])",
+              "<u, v> ordered (adj[u] only)"
+            ],
+            [
+              "Degree metric",
+              "deg(v); sum = 2 * E",
+              "indegree(v), outdegree(v); sum in = sum out = E"
+            ],
+            [
+              "Acyclic special class",
+              "Tree / Forest (no simple cycles)",
+              "DAG (Directed Acyclic Graph -> Topo Sort!)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Edge representation",
+              "variables": {
+                "Concept": "Edge representation",
+                "Undirected": "{u, v} symmetric (adj[u] & adj[v])",
+                "Directed": "<u, v> ordered (adj[u] only)"
+              },
+              "dataStructureState": "Concept: Edge representation | Undirected: {u, v} symmetric (adj[u] & adj[v]) | Directed: <u, v> ordered (adj[u] only)",
+              "action": "{u, v} symmetric (adj[u] & adj[v])",
+              "explanation": "<u, v> ordered (adj[u] only)",
+              "currentResult": "<u, v> ordered (adj[u] only)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Degree metric",
+              "variables": {
+                "Concept": "Degree metric",
+                "Undirected": "deg(v); sum = 2 * E",
+                "Directed": "indegree(v), outdegree(v); sum in = sum out = E"
+              },
+              "dataStructureState": "Concept: Degree metric | Undirected: deg(v); sum = 2 * E | Directed: indegree(v), outdegree(v); sum in = sum out = E",
+              "action": "deg(v); sum = 2 * E",
+              "explanation": "indegree(v), outdegree(v); sum in = sum out = E",
+              "currentResult": "indegree(v), outdegree(v); sum in = sum out = E"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Acyclic special class",
+              "variables": {
+                "Concept": "Acyclic special class",
+                "Undirected": "Tree / Forest (no simple cycles)",
+                "Directed": "DAG (Directed Acyclic Graph -> Topo Sort!)"
+              },
+              "dataStructureState": "Concept: Acyclic special class | Undirected: Tree / Forest (no simple cycles) | Directed: DAG (Directed Acyclic Graph -> Topo Sort!)",
+              "action": "Tree / Forest (no simple cycles)",
+              "explanation": "DAG (Directed Acyclic Graph -> Topo Sort!)",
+              "currentResult": "DAG (Directed Acyclic Graph -> Topo Sort!)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "Vertices=5 Edges=6 TotalDegree=12 (2*E=12)",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Undirected Graph Handshake Lemma Demo (`sum deg = 2 * E`)",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "advantage": "Each undirected edge contributes `+1` to both endpoints",
+      "limitation": "Theoretical overview preceding representations and traversals"
+    }
+  ],
+  "keyTakeaway": "`sum(deg) = 2 * E` (undirected); DAG = Directed Acyclic Graph; Paths never repeat vertices; Trees are connected acyclic graphs.",
+  "patternClues": "Graph terminology, directed vs undirected, degree sum, or DAG fundamentals.",
+  "edgeCases": [
+    "Zero-edge graph `(V, 0)`: `V` isolated components, `totalDegree = 0`"
+  ],
+  "commonMistakes": [
+    "Confusing a Walk (vertices may repeat) with a Simple Path (vertices cannot repeat).",
+    "Thinking disconnected graphs are 'multiple graphs' — a single graph `(V, E)` can have `k >= 1` connected components!"
+  ],
+  "interviewTips": [
+    "Always check 4 properties FIRST on any graph problem: Directed?, Weighted?, Negative weights?, Disconnected?"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Vertices, Edges, DAG, & Degree Handshake Law",
+    "oneLineStatement": "Understand the core **Graph** taxonomy: Undirected vs Directed (digraph), Cyclic vs Acyclic (**DAG** — Directed Acyclic Graph), Paths (no repeated vertices), Edge Weights, Degree (`sum of degrees = 2 * E` for undirected), and Indegree/Outdegree for directed graphs.",
+    "keyObservation": "`sum(deg) = 2 * E` (undirected); DAG = Directed Acyclic Graph; Paths never repeat vertices; Trees are connected acyclic graphs.",
+    "bestApproach": "Undirected Graph Handshake Lemma Demo (`sum deg = 2 * E`)",
+    "shortAlgorithm": "Build undirected adjacency list of `V = 5, E = 6`. -> Sum `(int)adj[u].size()` across all vertices and compare with `2 * E`.",
+    "importantCode": "int main() {\n    // Undirected graph: V = 5 (1..5), E = 6 edges\n    int V = 5;\n    vector<vector<int>> adj(V + 1);\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    for (auto [u, v] : edges) {\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    int totalDegree = 0;\n    for (int u = 1; u <= V; u++) totalDegree += (int)adj[u].size();\n    cout << \"Vertices=\" << V << \" Edges=\" << edges.size()\n         << \" TotalDegree=\" << totalDegree << \" (2*E=\" << 2 * edges.size() << \")\\n\";\n    return 0;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Zero-edge graph `(V, 0)`: `V` isolated components, `totalDegree = 0`"
+    ],
+    "commonMistake": "Confusing a Walk (vertices may repeat) with a Simple Path (vertices cannot repeat).",
+    "oneLineTakeaway": "Non-linear `(V, E)` model; undirected `sum(deg)=2E`, directed splits indegree/outdegree, acyclic digraphs = DAG."
+  },
+  "relatedProblems": [
+    321,
+    322
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added runnable C++ Handshake Lemma (`TotalDegree = 2 * E`) demo for the PDF's example graph."
+  ]
+}

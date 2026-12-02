@@ -1,0 +1,191 @@
+{
+  "id": 160,
+  "sourceNo": "9",
+  "slug": "what-are-subsequences",
+  "title": "What are Subsequences?",
+  "originalTitle": "9. What are Subsequences?",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Subsequences & Pick/Not-Pick",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Pick / Not-Pick Template"
+  ],
+  "sourcePageStart": 567,
+  "sourcePageEnd": 568,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 567–568",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Understand the core difference between Substrings (contiguous, `N(N+1)/2`) and Subsequences (non-contiguous, order-preserving, `2^N`), plus the 3 classic subsequence recursion patterns (Print All, Print One, Count All).",
+  "whatToCalculate": "All 6 substrings vs 7 non-empty subsequences.",
+  "inputFormat": "Conceptual comparison + string `\"abc\"` demo.",
+  "outputFormat": "All 6 substrings vs 7 non-empty subsequences.",
+  "constraints": [
+    "Substrings: contiguous, `O(N^2)` count",
+    "Subsequences: non-contiguous, order preserved, `O(2^N)` count",
+    "Three recursion patterns: return `void` (collect all), return `bool` (stop at first valid), return `0/1` sum (count valid)"
+  ],
+  "observations": [
+    "Substrings = contiguous `N(N+1)/2`; Subsequences = pick/not-pick `2^N`; use `bool` return to exit early on 1st match, `int` return `l + r` to count."
+  ],
+  "examples": [
+    {
+      "input": "Conceptual comparison + string `\"abc\"` demo.",
+      "output": "`\"abc\"` -> 6 substrings (`a ab abc b bc c`) vs 7 subsequences (`a b ab c ac bc abc`).",
+      "explanation": "`\"abc\"` -> 6 substrings (`a ab abc b bc c`) vs 7 subsequences (`a b ab c ac bc abc`)."
+    }
+  ],
+  "intuition": [
+    "Mastering the 3 Pick/Not-Pick templates (Print All / Check One / Count) unlocks all backtracking and subsequence DP problems (`Subset Sum`, `LCS`, `LIS`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Substring vs Subsequence Comparison Demo",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Compare `O(N^2)` contiguous slices against `O(2^N)` bitmask/recursive subsequences.",
+      "correctnessExplanation": "Demonstrates exact enumeration counts and order preservation.",
+      "algorithmSteps": [
+        "Enumerate all `(i, len)` substrings.",
+        "Enumerate all `(1..2^n-1)` bitmasks for subsequences."
+      ],
+      "cppCode": "int main() {\n    string s = \"abc\";\n    int n = (int)s.size();\n    cout << \"Substrings (contiguous, n*(n+1)/2 = 6): \";\n    for (int i = 0; i < n; i++)\n        for (int len = 1; len <= n - i; len++)\n            cout << s.substr(i, len) << \" \";\n    cout << \"\\nNon-empty Subsequences (2^n - 1 = 7): \";\n    for (int mask = 1; mask < (1 << n); mask++) {\n        string sub;\n        for (int i = 0; i < n; i++) if (mask & (1 << i)) sub += s[i];\n        cout << sub << \" \";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s = \"abc\";\n    int n = (int)s.size();\n    cout << \"Substrings (contiguous, n*(n+1)/2 = 6): \";\n    for (int i = 0; i < n; i++)\n        for (int len = 1; len <= n - i; len++)\n            cout << s.substr(i, len) << \" \";\n    cout << \"\\nNon-empty Subsequences (2^n - 1 = 7): \";\n    for (int mask = 1; mask < (1 << n); mask++) {\n        string sub;\n        for (int i = 0; i < n; i++) if (mask & (1 << i)) sub += s[i];\n        cout << sub << \" \";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "Substrings (contiguous, n*(n+1)/2 = 6): a ab abc b bc c \nNon-empty Subsequences (2^n - 1 = 7): a b ab c ac bc abc",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * 2^n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Comparison demo for small `n`.",
+      "advantages": [
+        "Demonstrates exact enumeration counts and order preservation."
+      ],
+      "limitations": [
+        "Subsequences grow exponentially."
+      ],
+      "dryRuns": [
+        {
+          "id": "p160-d1",
+          "title": "s = \"abc\"",
+          "headers": [
+            "Concept",
+            "Count Formula",
+            "\"ac\" valid?"
+          ],
+          "rows": [
+            [
+              "Substring",
+              "n*(n+1)/2 = 6",
+              "No (not contiguous)"
+            ],
+            [
+              "Subsequence",
+              "2^n - 1 = 7 non-empty",
+              "Yes (preserves a before c)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Substring",
+              "variables": {
+                "Concept": "Substring",
+                "Count Formula": "n*(n+1)/2 = 6",
+                "\"ac\" valid?": "No (not contiguous)"
+              },
+              "dataStructureState": "Concept: Substring | Count Formula: n*(n+1)/2 = 6 | \"ac\" valid?: No (not contiguous)",
+              "action": "n*(n+1)/2 = 6",
+              "explanation": "No (not contiguous)",
+              "currentResult": "No (not contiguous)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Subsequence",
+              "variables": {
+                "Concept": "Subsequence",
+                "Count Formula": "2^n - 1 = 7 non-empty",
+                "\"ac\" valid?": "Yes (preserves a before c)"
+              },
+              "dataStructureState": "Concept: Subsequence | Count Formula: 2^n - 1 = 7 non-empty | \"ac\" valid?: Yes (preserves a before c)",
+              "action": "2^n - 1 = 7 non-empty",
+              "explanation": "Yes (preserves a before c)",
+              "currentResult": "Yes (preserves a before c)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "Substrings (contiguous, n*(n+1)/2 = 6): a ab abc b bc c \nNon-empty Subsequences (2^n - 1 = 7): a b ab c ac bc abc",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Substring vs Subsequence Comparison Demo",
+      "time": "O(n * 2^n)",
+      "space": "O(1) aux",
+      "advantage": "Demonstrates exact enumeration counts and order preservation",
+      "limitation": "Subsequences grow exponentially"
+    }
+  ],
+  "keyTakeaway": "Substrings = contiguous `N(N+1)/2`; Subsequences = pick/not-pick `2^N`; use `bool` return to exit early on 1st match, `int` return `l + r` to count.",
+  "patternClues": "Foundational subsequence vs substring vs subset theory.",
+  "edgeCases": [
+    "Empty subsequence (`sum == 0` corner case)",
+    "Non-contiguous vs contiguous"
+  ],
+  "commonMistakes": [
+    "Using `void` global collection when asked for *any one* match (keep going -> slower than `if (solve()) return true`)."
+  ],
+  "interviewTips": [
+    "Memorize Striver's 3-pattern rule: ALL -> void/list; ANY ONE -> bool short-circuit; COUNT -> return `take + notTake`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Pick / Not-Pick Template",
+    "oneLineStatement": "Understand the core difference between Substrings (contiguous, `N(N+1)/2`) and Subsequences (non-contiguous, order-preserving, `2^N`), plus the 3 classic subsequence recursion patterns (Print All, Print One, Count All).",
+    "keyObservation": "Substrings = contiguous `N(N+1)/2`; Subsequences = pick/not-pick `2^N`; use `bool` return to exit early on 1st match, `int` return `l + r` to count.",
+    "bestApproach": "Substring vs Subsequence Comparison Demo",
+    "shortAlgorithm": "Enumerate all `(i, len)` substrings. -> Enumerate all `(1..2^n-1)` bitmasks for subsequences.",
+    "importantCode": "int main() {\n    string s = \"abc\";\n    int n = (int)s.size();\n    cout << \"Substrings (contiguous, n*(n+1)/2 = 6): \";\n    for (int i = 0; i < n; i++)\n        for (int len = 1; len <= n - i; len++)\n            cout << s.substr(i, len) << \" \";\n    cout << \"\\nNon-empty Subsequences (2^n - 1 = 7): \";\n    for (int mask = 1; mask < (1 << n); mask++) {\n        string sub;\n        for (int i = 0; i < n; i++) if (mask & (1 << i)) sub += s[i];\n        cout << sub << \" \";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+    "timeComplexity": "O(n * 2^n)",
+    "spaceComplexity": "O(1) aux",
+    "edgeCases": [
+      "Empty subsequence (`sum == 0` corner case)",
+      "Non-contiguous vs contiguous"
+    ],
+    "commonMistake": "Using `void` global collection when asked for *any one* match (keep going -> slower than `if (solve()) return true`).",
+    "oneLineTakeaway": "Substrings = N(N+1)/2 contiguous; Subsequences = 2^N pick/not-pick."
+  },
+  "relatedProblems": [
+    159,
+    161,
+    162
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added verified C++17 comparison demo contrasting substrings vs subsequences for conceptual theory entry."
+  ]
+}

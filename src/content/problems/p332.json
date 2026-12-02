@@ -1,0 +1,182 @@
+{
+  "id": 332,
+  "sourceNo": "13",
+  "slug": "surrounded-regions-replace-os-with-xs",
+  "title": "Surrounded Regions | Replace O’s with X’s",
+  "originalTitle": "13. Surrounded Regions | Replace O’s with X’s",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Boundary-Anchor Reverse Traversal",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Boundary `'O'` Preservation DFS"
+  ],
+  "sourcePageStart": 1412,
+  "sourcePageEnd": 1415,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1412–1415",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `N x M` matrix of `'X'` and `'O'`, capture all surrounded regions by flipping every `'O'` **completely enclosed** by `'X'` into `'X'` (leaving border-connected `'O'`s untouched).",
+  "whatToCalculate": "Modified character grid.",
+  "inputFormat": "`N x M` character grid `mat`.",
+  "outputFormat": "Modified character grid.",
+  "constraints": [
+    "Instead of checking interior `'O'` components for border leaks, start DFS directly FROM the 4 borders (`row 0, n-1, col 0, m-1`) on `'O'`s to shield every uncapturable group!"
+  ],
+  "observations": [
+    "Border-anchor trick: DFS inward from ALL perimeter `'O'`s (`row 0/n-1, col 0/m-1`) first -> every unvisited `'O'` gets flipped to `'X'`!"
+  ],
+  "examples": [
+    {
+      "input": "`N x M` character grid `mat`.",
+      "output": "Middle 4 `'O'`s turn `'X'`, while bottom-right `'O'`s at `(4,2),(4,3)` touch the border and stay `'O'`.",
+      "explanation": "Middle 4 `'O'`s turn `'X'`, while bottom-right `'O'`s at `(4,2),(4,3)` touch the border and stay `'O'`."
+    }
+  ],
+  "intuition": [
+    "An `'O'` survives capture IF AND ONLY IF a path of `'O'`s connects it to the outer perimeter! Running DFS/BFS inward from all boundary `'O'`s marks every safe `'O'`, leaving ONLY trapped interior `'O'`s unvisited -> flip them cleanly to `'X'`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Perimeter `'O'` Flood-Protect + Interior Flip (`O(N * M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "DFS from all `'O'`s on first/last row & first/last column marking `vis = 1`; afterward flip every unvisited `'O'` to `'X'`.",
+      "correctnessExplanation": "Exactly complements boundary-connected safe cells.",
+      "algorithmSteps": [
+        "Loop cols `0..m-1` on top & bottom rows (`0, n-1`) launching DFS on unvisited `'O'`.",
+        "Loop rows `0..n-1` on left & right cols (`0, m-1`).",
+        "Flip any cell with `mat[i][j] == 'O' && !vis[i][j]` to `'X'`."
+      ],
+      "cppCode": "void dfs(int r, int c, vector<vector<int>>& vis, const vector<vector<char>>& mat) {\n    vis[r][c] = 1;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    for (int k = 0; k < 4; k++) {\n        int nr = r + dr[k], nc = c + dc[k];\n        if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && mat[nr][nc] == 'O') {\n            dfs(nr, nc, vis, mat);\n        }\n    }\n}\n\nvector<vector<char>> solveSurroundedRegions(vector<vector<char>> mat) {\n    if (mat.empty() || mat[0].empty()) return mat;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    for (int j = 0; j < m; j++) {\n        if (mat[0][j] == 'O' && !vis[0][j]) dfs(0, j, vis, mat);\n        if (mat[n - 1][j] == 'O' && !vis[n - 1][j]) dfs(n - 1, j, vis, mat);\n    }\n    for (int i = 0; i < n; i++) {\n        if (mat[i][0] == 'O' && !vis[i][0]) dfs(i, 0, vis, mat);\n        if (mat[i][m - 1] == 'O' && !vis[i][m - 1]) dfs(i, m - 1, vis, mat);\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (mat[i][j] == 'O' && !vis[i][j]) mat[i][j] = 'X';\n        }\n    }\n    return mat;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfs(int r, int c, vector<vector<int>>& vis, const vector<vector<char>>& mat) {\n    vis[r][c] = 1;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    for (int k = 0; k < 4; k++) {\n        int nr = r + dr[k], nc = c + dc[k];\n        if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && mat[nr][nc] == 'O') {\n            dfs(nr, nc, vis, mat);\n        }\n    }\n}\n\nvector<vector<char>> solveSurroundedRegions(vector<vector<char>> mat) {\n    if (mat.empty() || mat[0].empty()) return mat;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    for (int j = 0; j < m; j++) {\n        if (mat[0][j] == 'O' && !vis[0][j]) dfs(0, j, vis, mat);\n        if (mat[n - 1][j] == 'O' && !vis[n - 1][j]) dfs(n - 1, j, vis, mat);\n    }\n    for (int i = 0; i < n; i++) {\n        if (mat[i][0] == 'O' && !vis[i][0]) dfs(i, 0, vis, mat);\n        if (mat[i][m - 1] == 'O' && !vis[i][m - 1]) dfs(i, m - 1, vis, mat);\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (mat[i][j] == 'O' && !vis[i][j]) mat[i][j] = 'X';\n        }\n    }\n    return mat;\n}\n\nint main() {\n    auto ans = solveSurroundedRegions({\n        {'X','X','X','X'},\n        {'X','O','X','X'},\n        {'X','O','O','X'},\n        {'X','O','X','X'},\n        {'X','X','O','O'}\n    });\n    for (const auto& row : ans) {\n        for (size_t j = 0; j < row.size(); j++) cout << (j ? \" \" : \"\") << row[j];\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "X X X X\nX X X X\nX X X X\nX X X X\nX X O O",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Each grid cell visited at most once during boundary DFS.",
+      "advantages": [
+        "Exactly complements boundary-connected safe cells."
+      ],
+      "limitations": [
+        "In-place `#` temporary marker even eliminates the `vis` matrix!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p332-d1",
+          "title": "5x4 Grid",
+          "headers": [
+            "Phase",
+            "Cells Visited / Flipped"
+          ],
+          "rows": [
+            [
+              "Perimeter scan",
+              "(4,3) -> (4,2) marked safe (vis=1)"
+            ],
+            [
+              "Interior sweep",
+              "(1,1), (2,1), (2,2), (3,1) unvisited 'O' -> flipped to 'X'"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Perimeter scan",
+              "variables": {
+                "Phase": "Perimeter scan",
+                "Cells Visited / Flipped": "(4,3) -> (4,2) marked safe (vis=1)"
+              },
+              "dataStructureState": "Phase: Perimeter scan | Cells Visited / Flipped: (4,3) -> (4,2) marked safe (vis=1)",
+              "action": "Perimeter scan",
+              "explanation": "(4,3) -> (4,2) marked safe (vis=1)",
+              "currentResult": "(4,3) -> (4,2) marked safe (vis=1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Interior sweep",
+              "variables": {
+                "Phase": "Interior sweep",
+                "Cells Visited / Flipped": "(1,1), (2,1), (2,2), (3,1) unvisited 'O' -> flipped to 'X'"
+              },
+              "dataStructureState": "Phase: Interior sweep | Cells Visited / Flipped: (1,1), (2,1), (2,2), (3,1) unvisited 'O' -> flipped to 'X'",
+              "action": "Interior sweep",
+              "explanation": "(1,1), (2,1), (2,2), (3,1) unvisited 'O' -> flipped to 'X'",
+              "currentResult": "(1,1), (2,1), (2,2), (3,1) unvisited 'O' -> flipped to 'X'"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "X X X X\nX X X X\nX X X X\nX X X X\nX X O O",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Perimeter `'O'` Flood-Protect + Interior Flip (`O(N * M)`)",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Exactly complements boundary-connected safe cells",
+      "limitation": "In-place `#` temporary marker even eliminates the `vis` matrix!"
+    }
+  ],
+  "keyTakeaway": "Border-anchor trick: DFS inward from ALL perimeter `'O'`s (`row 0/n-1, col 0/m-1`) first -> every unvisited `'O'` gets flipped to `'X'`!",
+  "patternClues": "Capture surrounded regions / shield border-connected cells.",
+  "edgeCases": [
+    "1x1 or 2x2 grid -> every cell is on the border, so NO `'O'` can ever be flipped!"
+  ],
+  "commonMistakes": [
+    "Trying to detect enclosure mid-DFS with return values — much harder on U-shaped pockets touching borders on another side!"
+  ],
+  "interviewTips": [
+    "Mention Number of Enclaves (#333) immediately as the exact twin problem returning count instead of flipping!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Boundary `'O'` Preservation DFS",
+    "oneLineStatement": "Given an `N x M` matrix of `'X'` and `'O'`, capture all surrounded regions by flipping every `'O'` **completely enclosed** by `'X'` into `'X'` (leaving border-connected `'O'`s untouched).",
+    "keyObservation": "Border-anchor trick: DFS inward from ALL perimeter `'O'`s (`row 0/n-1, col 0/m-1`) first -> every unvisited `'O'` gets flipped to `'X'`!",
+    "bestApproach": "Perimeter `'O'` Flood-Protect + Interior Flip (`O(N * M)`)",
+    "shortAlgorithm": "Loop cols `0..m-1` on top & bottom rows (`0, n-1`) launching DFS on unvisited `'O'`. -> Loop rows `0..n-1` on left & right cols (`0, m-1`). -> Flip any cell with `mat[i][j] == 'O' && !vis[i][j]` to `'X'`.",
+    "importantCode": "void dfs(int r, int c, vector<vector<int>>& vis, const vector<vector<char>>& mat) {\n    vis[r][c] = 1;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    for (int k = 0; k < 4; k++) {\n        int nr = r + dr[k], nc = c + dc[k];\n        if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && mat[nr][nc] == 'O') {\n            dfs(nr, nc, vis, mat);\n        }\n    }\n}\n\nvector<vector<char>> solveSurroundedRegions(vector<vector<char>> mat) {\n    if (mat.empty() || mat[0].empty()) return mat;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    for (int j = 0; j < m; j++) {\n        if (mat[0][j] == 'O' && !vis[0][j]) dfs(0, j, vis, mat);\n        if (mat[n - 1][j] == 'O' && !vis[n - 1][j]) dfs(n - 1, j, vis, mat);\n    }\n    for (int i = 0; i < n; i++) {\n        if (mat[i][0] == 'O' && !vis[i][0]) dfs(i, 0, vis, mat);\n        if (mat[i][m - 1] == 'O' && !vis[i][m - 1]) dfs(i, m - 1, vis, mat);\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (mat[i][j] == 'O' && !vis[i][j]) mat[i][j] = 'X';\n        }\n    }\n    return mat;\n}",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "1x1 or 2x2 grid -> every cell is on the border, so NO `'O'` can ever be flipped!"
+    ],
+    "commonMistake": "Trying to detect enclosure mid-DFS with return values — much harder on U-shaped pockets touching borders on another side!",
+    "oneLineTakeaway": "Boundary-`'O'` DFS marks safe components -> flip all remaining unvisited `'O'`s to `'X'` in `O(NM)`."
+  },
+  "relatedProblems": [
+    333,
+    328
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty-grid guard and removed trailing spaces."
+  ]
+}

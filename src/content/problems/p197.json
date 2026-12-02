@@ -1,0 +1,210 @@
+{
+  "id": 197,
+  "sourceNo": "3",
+  "slug": "implement-stack-using-single-queue",
+  "title": "Implement Stack using single Queue",
+  "originalTitle": "3. Implement Stack using single Queue",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Stack & Queue Foundations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Queue Self-Rotation"
+  ],
+  "sourcePageStart": 709,
+  "sourcePageEnd": 711,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 709–711",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement a LIFO Stack using only **one** standard FIFO `queue<int>`.",
+  "whatToCalculate": "`pop`, `top`, `isEmpty` results.",
+  "inputFormat": "Stack operations.",
+  "outputFormat": "`pop`, `top`, `isEmpty` results.",
+  "constraints": [
+    "Push `x` to back, then pop & re-push the `s` elements that were ahead of it so `x` sits at the queue's front!"
+  ],
+  "observations": [
+    "Capture `s = q.size()` BEFORE `q.push(x)`, then rotate `s` items behind `x`."
+  ],
+  "examples": [
+    {
+      "input": "Stack operations.",
+      "output": "`push(4), push(8)` -> `pop() = 8`, `top() = 4`.",
+      "explanation": "`push(4), push(8)` -> `pop() = 8`, `top() = 4`."
+    }
+  ],
+  "intuition": [
+    "After pushing `x` onto a queue of size `s`, rotating the previous `s` front elements to the back puts the newest element at `q.front()`, turning FIFO pops into LIFO pops."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Rotate-on-Push Single Queue",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "On `push(x)`, enqueue `x` and cycle the prior `s` elements behind it.",
+      "correctnessExplanation": "Every push preserves reverse-insertion order at `q.front()`, so `pop`/`top` are O(1).",
+      "algorithmSteps": [
+        "Record `s = q.size()`.",
+        "Push `x`.",
+        "Loop `s` times: `q.push(q.front()); q.pop();`."
+      ],
+      "cppCode": "class QueueStack {\n    queue<int> q;\npublic:\n    void push(int x) {\n        int s = (int)q.size();\n        q.push(x);\n        for (int i = 0; i < s; i++) {\n            q.push(q.front());\n            q.pop();\n        }\n    }\n    int pop() {\n        if (q.empty()) return -1;\n        int val = q.front();\n        q.pop();\n        return val;\n    }\n    int top() const { return q.empty() ? -1 : q.front(); }\n    bool isEmpty() const { return q.empty(); }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass QueueStack {\n    queue<int> q;\npublic:\n    void push(int x) {\n        int s = (int)q.size();\n        q.push(x);\n        for (int i = 0; i < s; i++) {\n            q.push(q.front());\n            q.pop();\n        }\n    }\n    int pop() {\n        if (q.empty()) return -1;\n        int val = q.front();\n        q.pop();\n        return val;\n    }\n    int top() const { return q.empty() ? -1 : q.front(); }\n    bool isEmpty() const { return q.empty(); }\n};\n\nint main() {\n    QueueStack st;\n    st.push(4);\n    st.push(8);\n    cout << st.pop() << \" \" << st.top() << \" \" << (st.isEmpty() ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "8 4 false",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "push: O(N); pop/top: O(1)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "push: O(N); pop/top: O(1)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Rotates N existing items on each push.",
+      "advantages": [
+        "Every push preserves reverse-insertion order at `q.front()`, so `pop`/`top` are O(1)."
+      ],
+      "limitations": [
+        "Write-heavy workloads pay O(N) per push."
+      ],
+      "dryRuns": [
+        {
+          "id": "p197-d1",
+          "title": "push(4), push(8)",
+          "headers": [
+            "Op",
+            "Before Rotate",
+            "After Rotate (front->back)"
+          ],
+          "rows": [
+            [
+              "push(4)",
+              "[4]",
+              "[4]"
+            ],
+            [
+              "push(8)",
+              "[4, 8]",
+              "rotate 1 item -> [8, 4]"
+            ],
+            [
+              "pop()",
+              "[8, 4]",
+              "[4] (returns 8)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "push(4)",
+              "variables": {
+                "Op": "push(4)",
+                "Before Rotate": "[4]",
+                "After Rotate (front->back)": "[4]"
+              },
+              "dataStructureState": "Op: push(4) | Before Rotate: [4] | After Rotate (front->back): [4]",
+              "action": "[4]",
+              "explanation": "[4]",
+              "currentResult": "[4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "push(8)",
+              "variables": {
+                "Op": "push(8)",
+                "Before Rotate": "[4, 8]",
+                "After Rotate (front->back)": "rotate 1 item -> [8, 4]"
+              },
+              "dataStructureState": "Op: push(8) | Before Rotate: [4, 8] | After Rotate (front->back): rotate 1 item -> [8, 4]",
+              "action": "[4, 8]",
+              "explanation": "rotate 1 item -> [8, 4]",
+              "currentResult": "rotate 1 item -> [8, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "pop()",
+              "variables": {
+                "Op": "pop()",
+                "Before Rotate": "[8, 4]",
+                "After Rotate (front->back)": "[4] (returns 8)"
+              },
+              "dataStructureState": "Op: pop() | Before Rotate: [8, 4] | After Rotate (front->back): [4] (returns 8)",
+              "action": "[8, 4]",
+              "explanation": "[4] (returns 8)",
+              "currentResult": "[4] (returns 8)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8 4 false",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Rotate-on-Push Single Queue",
+      "time": "push: O(N); pop/top: O(1)",
+      "space": "O(N)",
+      "advantage": "Every push preserves reverse-insertion order at `q",
+      "limitation": "Write-heavy workloads pay O(N) per push"
+    }
+  ],
+  "keyTakeaway": "Capture `s = q.size()` BEFORE `q.push(x)`, then rotate `s` items behind `x`.",
+  "patternClues": "Simulate LIFO stack with a single FIFO queue.",
+  "edgeCases": [
+    "Empty pop/top -> -1",
+    "Single element"
+  ],
+  "commonMistakes": [
+    "Capturing `q.size()` *after* pushing `x` (rotates `s + 1` items and puts `x` back at the rear!)."
+  ],
+  "interviewTips": [
+    "Point out the exact 2-line order trap (`s = q.size()` BEFORE `q.push(x)`!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Queue Self-Rotation",
+    "oneLineStatement": "Implement a LIFO Stack using only **one** standard FIFO `queue<int>`.",
+    "keyObservation": "Capture `s = q.size()` BEFORE `q.push(x)`, then rotate `s` items behind `x`.",
+    "bestApproach": "Rotate-on-Push Single Queue",
+    "shortAlgorithm": "Record `s = q.size()`. -> Push `x`. -> Loop `s` times: `q.push(q.front()); q.pop();`.",
+    "importantCode": "class QueueStack {\n    queue<int> q;\npublic:\n    void push(int x) {\n        int s = (int)q.size();\n        q.push(x);\n        for (int i = 0; i < s; i++) {\n            q.push(q.front());\n            q.pop();\n        }\n    }\n    int pop() {\n        if (q.empty()) return -1;\n        int val = q.front();\n        q.pop();\n        return val;\n    }\n    int top() const { return q.empty() ? -1 : q.front(); }\n    bool isEmpty() const { return q.empty(); }\n};",
+    "timeComplexity": "push: O(N); pop/top: O(1)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty pop/top -> -1",
+      "Single element"
+    ],
+    "commonMistake": "Capturing `q.size()` *after* pushing `x` (rotates `s + 1` items and puts `x` back at the rear!).",
+    "oneLineTakeaway": "Push `x`, then cycle old `s` elements to rear so newest lands at front."
+  },
+  "relatedProblems": [
+    198
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty guards to `pop()` and `top()`."
+  ]
+}

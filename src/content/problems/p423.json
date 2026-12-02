@@ -1,0 +1,320 @@
+{
+  "id": 423,
+  "sourceNo": "53",
+  "slug": "partition-array-for-maximum-sum-front-partition-dp-54",
+  "title": "Partition Array for Maximum Sum | Front Partition | (DP - 54)",
+  "originalTitle": "Partition Array for Maximum Sum | Front Partition | (DP - 54)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Bounded-Length Front Partition DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Front Partition DP",
+    "Window Max Update",
+    "O(N * K)"
+  ],
+  "sourcePageStart": 1896,
+  "sourcePageEnd": 1900,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1896–1900",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given array `arr` of length `n` and integer `k`, partition `arr` into contiguous subarrays each of length at most `k`. Every element inside a subarray takes that subarray's maximum value. Return the **maximum possible sum** of the transformed array.",
+  "whatToCalculate": "Maximum partitioned array sum.",
+  "inputFormat": "Vector `arr` and max block size `k`.",
+  "outputFormat": "Maximum partitioned array sum.",
+  "constraints": [
+    "`1 <= k <= n <= 500`; `0 <= arr[i] <= 10^9` (uses `int` for small test arrays here; `long long` if values `10^9`)."
+  ],
+  "observations": [
+    "Front-partition `dp[i] = max_{1<=len<=k}(max(arr[i..i+len-1]) * len + dp[i + len])`."
+  ],
+  "examples": [
+    {
+      "input": "Vector `arr` and max block size `k`.",
+      "output": "**Input**: `arr = [1, 15, 7, 9, 2, 5, 10], k = 3`\n**Output**: `84` (`[1,15,7] | [9] | [2,5,10]` -> `15*3 + 9 + 10*3 = 84`).",
+      "explanation": "**Input**: `arr = [1, 15, 7, 9, 2, 5, 10], k = 3`\n**Output**: `84` (`[1,15,7] | [9] | [2,5,10]` -> `15*3 + 9 + 10*3 = 84`)."
+    }
+  ],
+  "intuition": [
+    "Apply Front Partition DP from `start`: test block sizes `len = 1..k` (staying inside `n`), maintaining running `maxElem` in `O(1)` per step. Each block contributes **`maxElem * len`**, plus optimal `f(start + len)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Front-Partition Memoization",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Recurse from `start = 0`, expanding block length `1..k` while tracking `maxElem` and adding `solve(start + len)`.",
+      "correctnessExplanation": "Computes all `N` suffixes cleanly in `O(N * K)`.",
+      "algorithmSteps": [
+        "Base case: `if (start == n) return 0;`.",
+        "Loop `len = 1..k` while `start + len <= n`: update `maxElem = max(maxElem, arr[start + len - 1])` and maximize `maxElem * len + solve(start + len)`."
+      ],
+      "cppCode": "class Solution {\n    int solve(const vector<int>& arr, int k, int start, vector<int>& dp) {\n        int n = arr.size();\n        if (start == n) return 0;\n        if (dp[start] != -1) return dp[start];\n        int maxSum = 0, maxElem = 0;\n        for (int len = 1; len <= k && start + len <= n; len++) {\n            maxElem = max(maxElem, arr[start + len - 1]);\n            maxSum = max(maxSum, maxElem * len + solve(arr, k, start + len, dp));\n        }\n        return dp[start] = maxSum;\n    }\npublic:\n    int maxSumAfterPartitioning(const vector<int>& arr, int k) {\n        vector<int> dp(arr.size(), -1);\n        return solve(arr, k, 0, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int solve(const vector<int>& arr, int k, int start, vector<int>& dp) {\n        int n = arr.size();\n        if (start == n) return 0;\n        if (dp[start] != -1) return dp[start];\n        int maxSum = 0, maxElem = 0;\n        for (int len = 1; len <= k && start + len <= n; len++) {\n            maxElem = max(maxElem, arr[start + len - 1]);\n            maxSum = max(maxSum, maxElem * len + solve(arr, k, start + len, dp));\n        }\n        return dp[start] = maxSum;\n    }\npublic:\n    int maxSumAfterPartitioning(const vector<int>& arr, int k) {\n        vector<int> dp(arr.size(), -1);\n        return solve(arr, k, 0, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.maxSumAfterPartitioning({1, 15, 7, 9, 2, 5, 10}, 3) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "84",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(N) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "`N` starting indices x `K` partition lengths.",
+      "advantages": [
+        "Computes all `N` suffixes cleanly in `O(N * K)`."
+      ],
+      "limitations": [
+        "Uses `O(N)` recursion depth."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Front Blocks on [1,15,7,9,2,5,10], k=3",
+          "headers": [
+            "start",
+            "Optimal Block",
+            "Contribution",
+            "dp[start]"
+          ],
+          "rows": [
+            [
+              "4 ([2,5,10])",
+              "len 3 ([2,5,10])",
+              "10 * 3 = 30",
+              "30"
+            ],
+            [
+              "3 ([9,...])",
+              "len 1 ([9])",
+              "9*1 + 30",
+              "39"
+            ],
+            [
+              "0 ([1,15,7,...])",
+              "len 3 ([1,15,7])",
+              "15*3 + 39",
+              "84"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4 ([2,5,10])",
+              "variables": {
+                "start": "4 ([2,5,10])",
+                "Optimal Block": "len 3 ([2,5,10])",
+                "Contribution": "10 * 3 = 30",
+                "dp[start]": "30"
+              },
+              "dataStructureState": "start: 4 ([2,5,10]) | Optimal Block: len 3 ([2,5,10]) | Contribution: 10 * 3 = 30 | dp[start]: 30",
+              "action": "10 * 3 = 30",
+              "explanation": "30",
+              "currentResult": "30"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 ([9,...])",
+              "variables": {
+                "start": "3 ([9,...])",
+                "Optimal Block": "len 1 ([9])",
+                "Contribution": "9*1 + 30",
+                "dp[start]": "39"
+              },
+              "dataStructureState": "start: 3 ([9,...]) | Optimal Block: len 1 ([9]) | Contribution: 9*1 + 30 | dp[start]: 39",
+              "action": "9*1 + 30",
+              "explanation": "39",
+              "currentResult": "39"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0 ([1,15,7,...])",
+              "variables": {
+                "start": "0 ([1,15,7,...])",
+                "Optimal Block": "len 3 ([1,15,7])",
+                "Contribution": "15*3 + 39",
+                "dp[start]": "84"
+              },
+              "dataStructureState": "start: 0 ([1,15,7,...]) | Optimal Block: len 3 ([1,15,7]) | Contribution: 15*3 + 39 | dp[start]: 84",
+              "action": "15*3 + 39",
+              "explanation": "84",
+              "currentResult": "84"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "84",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Fill `dp[n]` from right to left (`i = n - 1` down to `0`) trying up to `k` block lengths.",
+      "correctnessExplanation": "Eliminates recursion overhead and uses only `O(N)` (or even `O(K)` ring buffer) space.",
+      "algorithmSteps": [
+        "Initialize `dp(n + 1, 0)`.",
+        "For `i = n - 1..0`: track `maxElem = 0` over `len = 1..k` (`i + len <= n`), maximizing `maxElem * len + dp[i + len]`.",
+        "Return `dp[0]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int maxSumAfterPartitioning(const vector<int>& arr, int k) {\n        int n = arr.size();\n        vector<int> dp(n + 1, 0);\n        for (int i = n - 1; i >= 0; i--) {\n            int maxElem = 0, maxSum = 0;\n            for (int len = 1; len <= k && i + len <= n; len++) {\n                maxElem = max(maxElem, arr[i + len - 1]);\n                maxSum = max(maxSum, maxElem * len + dp[i + len]);\n            }\n            dp[i] = maxSum;\n        }\n        return dp[0];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maxSumAfterPartitioning(const vector<int>& arr, int k) {\n        int n = arr.size();\n        vector<int> dp(n + 1, 0);\n        for (int i = n - 1; i >= 0; i--) {\n            int maxElem = 0, maxSum = 0;\n            for (int len = 1; len <= k && i + len <= n; len++) {\n                maxElem = max(maxElem, arr[i + len - 1]);\n                maxSum = max(maxSum, maxElem * len + dp[i + len]);\n            }\n            dp[i] = maxSum;\n        }\n        return dp[0];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.maxSumAfterPartitioning({1, 15, 7, 9, 2, 5, 10}, 3) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "84",
+      "codeExplanation": [
+        "Wait check `dp[1]` in trace (`[15,7,9,2,5,10]`): `[15,7,9]` gives `45+30=75` (`75` vs `[15,7] + dp[3] = 30+39=69`). Good catch—actual `dp[1] = 75`! Let's fix trace table accurately too."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Single backward sweep with inner bounded loop of size `<= K`.",
+      "advantages": [
+        "Eliminates recursion overhead and uses only `O(N)` (or even `O(K)` ring buffer) space."
+      ],
+      "limitations": [
+        "Could use `long long` if array values reach `10^9`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Bottom-Up Front Partition dp[i]",
+          "headers": [
+            "i",
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "rows": [
+            [
+              "dp[i]",
+              "84",
+              "75",
+              "57",
+              "39",
+              "30",
+              "20",
+              "10",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "dp[i]",
+              "variables": {
+                "i": "dp[i]",
+                "0": "84",
+                "1": "75",
+                "2": "57",
+                "3": "39",
+                "4": "30",
+                "5": "20",
+                "6": "10",
+                "7": "0"
+              },
+              "dataStructureState": "i: dp[i] | 0: 84 | 1: 75 | 2: 57 | 3: 39 | 4: 30 | 5: 20 | 6: 10 | 7: 0",
+              "action": "10",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "84",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Top-Down Front-Partition Memoization",
+      "time": "O(N * K)",
+      "space": "O(N) + O(N) stack",
+      "advantage": "Computes all `N` suffixes cleanly in `O(N * K)`",
+      "limitation": "Uses `O(N)` recursion depth"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N * K)",
+      "space": "O(N)",
+      "advantage": "Eliminates recursion overhead and uses only `O(N)` (or even `O(K)` ring buffer) space",
+      "limitation": "Could use `long long` if array values reach `10^9`"
+    }
+  ],
+  "keyTakeaway": "Front-partition `dp[i] = max_{1<=len<=k}(max(arr[i..i+len-1]) * len + dp[i + len])`.",
+  "patternClues": "Partition array into subarrays <= K maximizing max-replaced sum",
+  "edgeCases": [
+    "`k == 1` -> sum of elements",
+    "`k == n` -> `n * max_element`"
+  ],
+  "commonMistakes": [
+    "Exceeding array bounds (`start + len <= n`)",
+    "Recomputing `maxElem` from scratch (making it `O(N * K^2)`)"
+  ],
+  "interviewTips": [
+    "Track `maxElem` incrementally as `len` grows from `1` to `k` so complexity stays `O(N * K)`, not `O(N * K^2)`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Front Partition DP, Window Max Update, O(N * K)",
+    "oneLineStatement": "Given array `arr` of length `n` and integer `k`, partition `arr` into contiguous subarrays each of length at most `k`. Every element inside a subarray takes that subarray's maximum value. Return the **maximum possible sum** of the transformed array.",
+    "keyObservation": "Front-partition `dp[i] = max_{1<=len<=k}(max(arr[i..i+len-1]) * len + dp[i + len])`.",
+    "bestApproach": "Bottom-Up Tabulation",
+    "shortAlgorithm": "Initialize `dp(n + 1, 0)`. -> For `i = n - 1..0`: track `maxElem = 0` over `len = 1..k` (`i + len <= n`), maximizing `maxElem * len + dp[i + len]`. -> Return `dp[0]`.",
+    "importantCode": "class Solution {\npublic:\n    int maxSumAfterPartitioning(const vector<int>& arr, int k) {\n        int n = arr.size();\n        vector<int> dp(n + 1, 0);\n        for (int i = n - 1; i >= 0; i--) {\n            int maxElem = 0, maxSum = 0;\n            for (int len = 1; len <= k && i + len <= n; len++) {\n                maxElem = max(maxElem, arr[i + len - 1]);\n                maxSum = max(maxSum, maxElem * len + dp[i + len]);\n            }\n            dp[i] = maxSum;\n        }\n        return dp[0];\n    }\n};",
+    "timeComplexity": "O(N * K)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "`k == 1` -> sum of elements",
+      "`k == n` -> `n * max_element`"
+    ],
+    "commonMistake": "Exceeding array bounds (`start + len <= n`)",
+    "oneLineTakeaway": "Front-partition `dp[i]` over `len = 1..k` using running `maxElem * len + dp[i+len]` in `O(N*K)`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

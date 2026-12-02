@@ -1,0 +1,393 @@
+{
+  "id": 75,
+  "sourceNo": "9",
+  "slug": "search-element-in-rotated-sorted-array-ii",
+  "title": "Search an Element in a Rotated Sorted Array II (Duplicates)",
+  "originalTitle": "9. Search Element in Rotated Sorted Array II",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 1: Basics, Bounds, Rotated Arrays",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Distinct-case rule + shrink on the three-equal ambiguity"
+  ],
+  "sourcePageStart": 224,
+  "sourcePageEnd": 228,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 224–228; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "The array is sorted, rotated at an unknown pivot, and may now contain **duplicates**. Return whether `k` exists.",
+  "whatToCalculate": "true / false",
+  "inputFormat": "rotated sorted array with possible duplicates, k",
+  "outputFormat": "true / false",
+  "constraints": [
+    "With duplicates \"one half is always sorted\" can fail to be detectable: when `a[low] == a[mid] == a[high]` (for example `[3,3,3,3,3]` or `[1,1,1,2,1,1]`) you cannot tell which side the pivot is on.",
+    "Fix: when `a[low] == a[mid] == a[high]` and `a[mid] != k`, discard both ends (`low++`, `high--`); this loses no answer because `a[low]` and `a[high]` equal `a[mid]`, which is not `k`.",
+    "The worst case is therefore **O(N)**, not O(log N)."
+  ],
+  "observations": [
+    "Distinct-case logic plus `low++, high--` when a[low] == a[mid] == a[high]; worst case O(N)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[7, 8, 1, 2, 3, 3, 3, 4, 5, 6]`, k = 3 -> **true**.",
+      "explanation": "`[7, 8, 1, 2, 3, 3, 3, 4, 5, 6]`, k = 3 -> **true**."
+    }
+  ],
+  "intuition": [
+    "Start from the distinct-elements algorithm (previous entry). It fails only when `a[low] == a[mid] == a[high]`, because then neither half is provably sorted.",
+    "In that single situation shrink the range by one element from each end. After shrinking, the ends differ from the middle (or the range ends) and the normal logic applies again.",
+    "If the array is full of equal values, every iteration shrinks by two: n/2 iterations, i.e. linear. Duplicates make an O(log N) worst case impossible for this problem."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear search",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Scan the whole array for `k`.",
+      "correctnessExplanation": "Scan the whole array for `k`.",
+      "algorithmSteps": [
+        "Return `find(a.begin(), a.end(), k) != a.end()`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nbool searchLinear(const vector<int>& arr, int k) {\n    for (int x : arr)\n        if (x == k) return true;\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nbool searchLinear(const vector<int>& arr, int k) {\n    for (int x : arr)\n        if (x == k) return true;\n    return false;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{7, 8, 1, 2, 3, 3, 3, 4, 5, 6}, 3}, {{2, 5, 6, 0, 0, 1, 2}, 0}, {{2, 5, 6, 0, 0, 1, 2}, 3}, {{1, 0, 1, 1, 1}, 0},\n        {{3, 3, 3, 3, 3}, 3}, {{3, 3, 3, 3, 3}, 5}, {{}, 1}, {{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1}, 2}, {{1, 1, 1, 1, 2, 1, 1, 1, 1, 1}, 2}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << (searchLinear(a, k) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3 -> true\n[2, 5, 6, 0, 0, 1, 2], k = 0 -> true\n[2, 5, 6, 0, 0, 1, 2], k = 3 -> false\n[1, 0, 1, 1, 1], k = 0 -> true\n[3, 3, 3, 3, 3], k = 3 -> true\n[3, 3, 3, 3, 3], k = 5 -> false\n[], k = 1 -> false\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1], k = 2 -> true\n[1, 1, 1, 1, 2, 1, 1, 1, 1, 1], k = 2 -> true",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Worst case inspects every element.",
+      "advantages": [],
+      "limitations": [
+        "Linear; but it is also what the binary version degrades to in the worst case."
+      ],
+      "dryRuns": [
+        {
+          "id": "p75-a1-dry1",
+          "title": "a = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3",
+          "headers": [
+            "i",
+            "a[i]",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "7",
+              "no"
+            ],
+            [
+              "1",
+              "8",
+              "no"
+            ],
+            [
+              "2",
+              "1",
+              "no"
+            ],
+            [
+              "3",
+              "2",
+              "no"
+            ],
+            [
+              "4",
+              "3",
+              "3 == 3: return 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "7",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | a[i]: 7 | Result: no",
+              "action": "7",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "8",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 1 | a[i]: 8 | Result: no",
+              "action": "8",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "1",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 2 | a[i]: 1 | Result: no",
+              "action": "1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "2",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 3 | a[i]: 2 | Result: no",
+              "action": "2",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "3",
+                "Result": "3 == 3: return 4"
+              },
+              "dataStructureState": "i: 4 | a[i]: 3 | Result: 3 == 3: return 4",
+              "action": "3",
+              "explanation": "3 == 3: return 4",
+              "currentResult": "3 == 3: return 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-75-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3 -> true\n[2, 5, 6, 0, 0, 1, 2], k = 0 -> true\n[2, 5, 6, 0, 0, 1, 2], k = 3 -> false\n[1, 0, 1, 1, 1], k = 0 -> true\n[3, 3, 3, 3, 3], k = 3 -> true\n[3, 3, 3, 3, 3], k = 5 -> false\n[], k = 1 -> false\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1], k = 2 -> true\n[1, 1, 1, 1, 2, 1, 1, 1, 1, 1], k = 2 -> true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search with a duplicate-shrink step",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run the distinct-case binary search, but when `a[low] == a[mid] == a[high]` move both ends inward.",
+      "correctnessExplanation": "When a[low] == a[mid] == a[high] != k, neither end can be the target, so removing them preserves the answer; once the three values are not all equal, the sorted half can be identified as before.",
+      "algorithmSteps": [
+        "If `a[mid] == k` return true.",
+        "If `a[low] == a[mid] == a[high]`: `low++`, `high--`, continue.",
+        "Otherwise find the sorted half (`a[low] <= a[mid]` means left) and discard as in the distinct case."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long iterations = 0;  // counts loop iterations to show the O(N) worst case\n\nbool searchInRotatedII(const vector<int>& arr, int k) {\n    int low = 0, high = (int)arr.size() - 1;\n    while (low <= high) {\n        iterations++;\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == k) return true;\n        // ambiguous: cannot tell which half is sorted\n        if (arr[low] == arr[mid] && arr[mid] == arr[high]) {\n            low++;  // arr[low] and arr[high] equal arr[mid] != k: safe to drop\n            high--;\n            continue;\n        }\n        if (arr[low] <= arr[mid]) {  // left half is sorted\n            if (arr[low] <= k && k < arr[mid]) high = mid - 1;\n            else low = mid + 1;\n        } else {  // right half is sorted\n            if (arr[mid] < k && k <= arr[high]) low = mid + 1;\n            else high = mid - 1;\n        }\n    }\n    return false;\n}\n\nbool searchLinear(const vector<int>& a, int k) { return find(a.begin(), a.end(), k) != a.end(); }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long iterations = 0;  // counts loop iterations to show the O(N) worst case\n\nbool searchInRotatedII(const vector<int>& arr, int k) {\n    int low = 0, high = (int)arr.size() - 1;\n    while (low <= high) {\n        iterations++;\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == k) return true;\n        // ambiguous: cannot tell which half is sorted\n        if (arr[low] == arr[mid] && arr[mid] == arr[high]) {\n            low++;  // arr[low] and arr[high] equal arr[mid] != k: safe to drop\n            high--;\n            continue;\n        }\n        if (arr[low] <= arr[mid]) {  // left half is sorted\n            if (arr[low] <= k && k < arr[mid]) high = mid - 1;\n            else low = mid + 1;\n        } else {  // right half is sorted\n            if (arr[mid] < k && k <= arr[high]) low = mid + 1;\n            else high = mid - 1;\n        }\n    }\n    return false;\n}\n\nbool searchLinear(const vector<int>& a, int k) { return find(a.begin(), a.end(), k) != a.end(); }\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{7, 8, 1, 2, 3, 3, 3, 4, 5, 6}, 3}, {{2, 5, 6, 0, 0, 1, 2}, 0}, {{2, 5, 6, 0, 0, 1, 2}, 3}, {{1, 0, 1, 1, 1}, 0},\n        {{3, 3, 3, 3, 3}, 3}, {{3, 3, 3, 3, 3}, 5}, {{}, 1}, {{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1}, 2}, {{1, 1, 1, 1, 2, 1, 1, 1, 1, 1}, 2}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << (searchInRotatedII(a, k) ? \"true\" : \"false\") << \"\\n\";\n    long long before = iterations;\n    iterations = 0;\n    vector<int> equalAll(1000000, 3);  // worst case: all equal, k absent\n    bool r = searchInRotatedII(equalAll, 5);\n    cout << \"iterations on 1,000,000 equal elements searching for 5: \" << iterations << (r ? \" (found?!)\" : \"\") << \"\\n\";\n    (void)before;\n    mt19937 rng(13);  // randomised cross-check against linear search (many duplicates)\n    bool ok = true;\n    for (int trial = 0; trial < 5000 && ok; trial++) {\n        vector<int> a(rng() % 14);\n        for (int& x : a) x = (int)(rng() % 4);\n        sort(a.begin(), a.end());\n        if (!a.empty()) rotate(a.begin(), a.begin() + rng() % a.size(), a.end());\n        int k = (int)(rng() % 6) - 1;\n        if (searchInRotatedII(a, k) != searchLinear(a, k)) ok = false;\n    }\n    cout << \"random cross-check vs linear search (5000 rotated arrays with duplicates): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3 -> true\n[2, 5, 6, 0, 0, 1, 2], k = 0 -> true\n[2, 5, 6, 0, 0, 1, 2], k = 3 -> false\n[1, 0, 1, 1, 1], k = 0 -> true\n[3, 3, 3, 3, 3], k = 3 -> true\n[3, 3, 3, 3, 3], k = 5 -> false\n[], k = 1 -> false\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1], k = 2 -> true\n[1, 1, 1, 1, 2, 1, 1, 1, 1, 1], k = 2 -> true\niterations on 1,000,000 equal elements searching for 5: 500000\nrandom cross-check vs linear search (5000 rotated arrays with duplicates): all agree",
+      "codeExplanation": [
+        "The check `arr[mid] == k` comes first, so shrinking never discards the target.",
+        "`continue` re-evaluates `mid` after shrinking (the three-way equality may disappear)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log N) typical, O(N) worst case",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Without ambiguity every step halves the range (O(log N)). When many equal values keep `a[low] == a[mid] == a[high]` the range shrinks by only 2 per iteration, so an array of N equal values (or nearly) needs about N/2 iterations: O(N). The measured iteration count for 10^6 equal elements is shown in the output above (500,000).",
+      "advantages": [
+        "When a[low] == a[mid] == a[high] != k, neither end can be the target, so removing them preserves the answer; once the three values are not all equal, the sorted half can be identified as before."
+      ],
+      "limitations": [
+        "Worst case is linear: no algorithm can do better for this problem in general (a single different element among equal ones can be anywhere)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p75-a2-dry1",
+          "title": "a = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "Case",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "9",
+              "4",
+              "3",
+              "found",
+              "return true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "9",
+                "mid": "4",
+                "a[mid]": "3",
+                "Case": "found",
+                "Decision": "return true"
+              },
+              "dataStructureState": "low: 0 | high: 9 | mid: 4 | a[mid]: 3 | Case: found | Decision: return true",
+              "action": "found",
+              "explanation": "return true",
+              "currentResult": "return true"
+            }
+          ]
+        },
+        {
+          "id": "p75-a2-dry2-1",
+          "title": "Ambiguity trap: [1,1,1,1,2,1,1,1,1,1], k = 2",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "Case",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "9",
+              "4",
+              "2",
+              "found",
+              "return true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "9",
+                "mid": "4",
+                "a[mid]": "2",
+                "Case": "found",
+                "Decision": "return true"
+              },
+              "dataStructureState": "low: 0 | high: 9 | mid: 4 | a[mid]: 2 | Case: found | Decision: return true",
+              "action": "found",
+              "explanation": "return true",
+              "currentResult": "return true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-75-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3 -> true\n[2, 5, 6, 0, 0, 1, 2], k = 0 -> true\n[2, 5, 6, 0, 0, 1, 2], k = 3 -> false\n[1, 0, 1, 1, 1], k = 0 -> true\n[3, 3, 3, 3, 3], k = 3 -> true\n[3, 3, 3, 3, 3], k = 5 -> false\n[], k = 1 -> false\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1], k = 2 -> true\n[1, 1, 1, 1, 2, 1, 1, 1, 1, 1], k = 2 -> true\niterations on 1,000,000 equal elements searching for 5: 500000\nrandom cross-check vs linear search (5000 rotated arrays with duplicates): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Linear search",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Scan the whole array for `k`",
+      "limitation": "Linear; but it is also what the binary version degrades to in the worst case"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search with a duplicate-shrink step",
+      "time": "O(log N) typical, O(N) worst case",
+      "space": "O(1)",
+      "advantage": "When a[low] == a[mid] == a[high] != k, neither end can be the target, so removing them preserves the answer; once the three values are not all equal, the sorted half can be identified as before",
+      "limitation": "Worst case is linear: no algorithm can do better for this problem in general (a single different element among equal ones can be anywhere)"
+    }
+  ],
+  "keyTakeaway": "Distinct-case logic plus `low++, high--` when a[low] == a[mid] == a[high]; worst case O(N).",
+  "patternClues": "\"Rotated sorted array with duplicates\", ambiguity in the sorted-half test.",
+  "edgeCases": [
+    "all elements equal",
+    "duplicates around the pivot",
+    "target absent",
+    "empty array"
+  ],
+  "commonMistakes": [
+    "Using the distinct algorithm unchanged (wrong answers).",
+    "Claiming O(log N) worst case.",
+    "Shrinking before checking `arr[mid] == k`."
+  ],
+  "interviewTips": [
+    "Explain exactly why duplicates break the sorted-half test, the fix, and the O(N) worst case."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Distinct-case rule + shrink on the three-equal ambiguity",
+    "oneLineStatement": "The array is sorted, rotated at an unknown pivot, and may now contain **duplicates**. Return whether `k` exists.",
+    "keyObservation": "Distinct-case logic plus `low++, high--` when a[low] == a[mid] == a[high]; worst case O(N).",
+    "bestApproach": "Binary search with a duplicate-shrink step",
+    "shortAlgorithm": "If `a[mid] == k` return true. -> If `a[low] == a[mid] == a[high]`: `low++`, `high--`, continue. -> Otherwise find the sorted half (`a[low] <= a[mid]` means left) and discard as in the distinct case.",
+    "importantCode": "bool searchInRotatedII(const vector<int>& arr, int k) {\n    int low = 0, high = (int)arr.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == k) return true;\n        if (arr[low] == arr[mid] && arr[mid] == arr[high]) { low++; high--; continue; }\n        if (arr[low] <= arr[mid]) {\n            if (arr[low] <= k && k < arr[mid]) high = mid - 1; else low = mid + 1;\n        } else {\n            if (arr[mid] < k && k <= arr[high]) low = mid + 1; else high = mid - 1;\n        }\n    }\n    return false;\n}",
+    "timeComplexity": "O(log N) typical, O(N) worst case",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "all elements equal",
+      "duplicates around the pivot",
+      "target absent",
+      "empty array"
+    ],
+    "commonMistake": "Using the distinct algorithm unchanged (wrong answers).",
+    "oneLineTakeaway": "if (a[low]==a[mid] && a[mid]==a[high]) { low++; high--; continue; }"
+  },
+  "relatedProblems": [
+    74
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "No logic errors found: the source algorithm matched a linear search on 5,000 random rotated arrays with many duplicates, and its stated O(N) worst case is confirmed by counting iterations (500,000 for 10^6 equal elements). The function takes a non-const vector in the source; `const&` is used here. Hinglish text translated."
+  ]
+}

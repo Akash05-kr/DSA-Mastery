@@ -1,0 +1,443 @@
+{
+  "id": 52,
+  "sourceNo": "26",
+  "slug": "rotate-image-by-90-degree",
+  "title": "Rotate Image by 90 Degrees",
+  "originalTitle": "26. Rotate Image by 90 degree",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Rotate = transpose + reverse each row"
+  ],
+  "sourcePageStart": 131,
+  "sourcePageEnd": 134,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 131–134; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Rotate an `N x N` matrix by 90 degrees clockwise.",
+  "whatToCalculate": "the matrix rotated 90 degrees clockwise",
+  "inputFormat": "square matrix N x N",
+  "outputFormat": "the matrix rotated 90 degrees clockwise",
+  "constraints": [
+    "The matrix must be square for an in-place rotation.",
+    "Element `(i, j)` moves to `(j, N-1-i)`.",
+    "Rotating clockwise = transpose, then reverse every row. (Counter-clockwise = reverse every row first, then transpose, or transpose then reverse every column.)"
+  ],
+  "observations": [
+    "Clockwise rotation = transpose + reverse each row (in place)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[[1,2,3],[4,5,6],[7,8,9]]` -> `[[7,4,1],[8,5,2],[9,6,3]]`.",
+      "explanation": "`[[1,2,3],[4,5,6],[7,8,9]]` -> `[[7,4,1],[8,5,2],[9,6,3]]`."
+    }
+  ],
+  "intuition": [
+    "Direct formula: `new[j][N-1-i] = old[i][j]`. Needs a second matrix: O(N^2) space.",
+    "In place: a rotation is a **transpose** (mirror along the main diagonal, rows become columns) followed by a **row reversal** (mirror left-right). Both are in-place swaps."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Copy into a new matrix with the index formula",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Place every `m[i][j]` at `rotated[j][n - 1 - i]`.",
+      "correctnessExplanation": "Place every `m[i][j]` at `rotated[j][n - 1 - i]`.",
+      "algorithmSteps": [
+        "Create `rotated` (n x n).",
+        "For all `i, j`: `rotated[j][n - 1 - i] = m[i][j]`.",
+        "Return it."
+      ],
+      "cppCode": "string show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvector<vector<int>> rotateExtra(const vector<vector<int>>& m) {\n    int n = (int)m.size();\n    vector<vector<int>> rotated(n, vector<int>(n, 0));\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            rotated[j][n - 1 - i] = m[i][j];  // row i becomes column n-1-i\n    return rotated;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvector<vector<int>> rotateExtra(const vector<vector<int>>& m) {\n    int n = (int)m.size();\n    vector<vector<int>> rotated(n, vector<int>(n, 0));\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            rotated[j][n - 1 - i] = m[i][j];  // row i becomes column n-1-i\n    return rotated;\n}\n\nint main() {\n    vector<vector<vector<int>>> tests = {{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, {{1}}, {{1, 2}, {3, 4}},\n        {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}, {13, 14, 15, 16}}, {}};\n    for (auto m : tests) {\n        string before = show(m);\n        m = rotateExtra(m);\n        cout << before << \" -> \" << show(m) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3] | [4, 5, 6] | [7, 8, 9] -> [7, 4, 1] | [8, 5, 2] | [9, 6, 3]\n[1] -> [1]\n[1, 2] | [3, 4] -> [3, 1] | [4, 2]\n[1, 2, 3, 4] | [5, 6, 7, 8] | [9, 10, 11, 12] | [13, 14, 15, 16] -> [13, 9, 5, 1] | [14, 10, 6, 2] | [15, 11, 7, 3] | [16, 12, 8, 4]\n(empty) -> (empty)",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Every one of the N x N cells is copied once; the new matrix has N x N cells.",
+      "advantages": [],
+      "limitations": [
+        "Needs a full second matrix."
+      ],
+      "dryRuns": [
+        {
+          "id": "p52-a1-dry1",
+          "title": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+          "headers": [
+            "(i, j)",
+            "value",
+            "goes to (j, n-1-i)"
+          ],
+          "rows": [
+            [
+              "(0,0)",
+              "1",
+              "(0,2)"
+            ],
+            [
+              "(0,1)",
+              "2",
+              "(1,2)"
+            ],
+            [
+              "(0,2)",
+              "3",
+              "(2,2)"
+            ],
+            [
+              "(1,0)",
+              "4",
+              "(0,1)"
+            ],
+            [
+              "(1,1)",
+              "5",
+              "(1,1)"
+            ],
+            [
+              "(1,2)",
+              "6",
+              "(2,1)"
+            ],
+            [
+              "(2,0)",
+              "7",
+              "(0,0)"
+            ],
+            [
+              "(2,1)",
+              "8",
+              "(1,0)"
+            ],
+            [
+              "(2,2)",
+              "9",
+              "(2,0)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0,0)",
+              "variables": {
+                "(i, j)": "(0,0)",
+                "value": "1",
+                "goes to (j, n-1-i)": "(0,2)"
+              },
+              "dataStructureState": "(i, j): (0,0) | value: 1 | goes to (j, n-1-i): (0,2)",
+              "action": "1",
+              "explanation": "(0,2)",
+              "currentResult": "(0,2)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(0,1)",
+              "variables": {
+                "(i, j)": "(0,1)",
+                "value": "2",
+                "goes to (j, n-1-i)": "(1,2)"
+              },
+              "dataStructureState": "(i, j): (0,1) | value: 2 | goes to (j, n-1-i): (1,2)",
+              "action": "2",
+              "explanation": "(1,2)",
+              "currentResult": "(1,2)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(0,2)",
+              "variables": {
+                "(i, j)": "(0,2)",
+                "value": "3",
+                "goes to (j, n-1-i)": "(2,2)"
+              },
+              "dataStructureState": "(i, j): (0,2) | value: 3 | goes to (j, n-1-i): (2,2)",
+              "action": "3",
+              "explanation": "(2,2)",
+              "currentResult": "(2,2)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(1,0)",
+              "variables": {
+                "(i, j)": "(1,0)",
+                "value": "4",
+                "goes to (j, n-1-i)": "(0,1)"
+              },
+              "dataStructureState": "(i, j): (1,0) | value: 4 | goes to (j, n-1-i): (0,1)",
+              "action": "4",
+              "explanation": "(0,1)",
+              "currentResult": "(0,1)"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "(1,1)",
+              "variables": {
+                "(i, j)": "(1,1)",
+                "value": "5",
+                "goes to (j, n-1-i)": "(1,1)"
+              },
+              "dataStructureState": "(i, j): (1,1) | value: 5 | goes to (j, n-1-i): (1,1)",
+              "action": "5",
+              "explanation": "(1,1)",
+              "currentResult": "(1,1)"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "(1,2)",
+              "variables": {
+                "(i, j)": "(1,2)",
+                "value": "6",
+                "goes to (j, n-1-i)": "(2,1)"
+              },
+              "dataStructureState": "(i, j): (1,2) | value: 6 | goes to (j, n-1-i): (2,1)",
+              "action": "6",
+              "explanation": "(2,1)",
+              "currentResult": "(2,1)"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "(2,0)",
+              "variables": {
+                "(i, j)": "(2,0)",
+                "value": "7",
+                "goes to (j, n-1-i)": "(0,0)"
+              },
+              "dataStructureState": "(i, j): (2,0) | value: 7 | goes to (j, n-1-i): (0,0)",
+              "action": "7",
+              "explanation": "(0,0)",
+              "currentResult": "(0,0)"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "(2,1)",
+              "variables": {
+                "(i, j)": "(2,1)",
+                "value": "8",
+                "goes to (j, n-1-i)": "(1,0)"
+              },
+              "dataStructureState": "(i, j): (2,1) | value: 8 | goes to (j, n-1-i): (1,0)",
+              "action": "8",
+              "explanation": "(1,0)",
+              "currentResult": "(1,0)"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "(2,2)",
+              "variables": {
+                "(i, j)": "(2,2)",
+                "value": "9",
+                "goes to (j, n-1-i)": "(2,0)"
+              },
+              "dataStructureState": "(i, j): (2,2) | value: 9 | goes to (j, n-1-i): (2,0)",
+              "action": "9",
+              "explanation": "(2,0)",
+              "currentResult": "(2,0)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-52-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3] | [4, 5, 6] | [7, 8, 9] -> [7, 4, 1] | [8, 5, 2] | [9, 6, 3]\n[1] -> [1]\n[1, 2] | [3, 4] -> [3, 1] | [4, 2]\n[1, 2, 3, 4] | [5, 6, 7, 8] | [9, 10, 11, 12] | [13, 14, 15, 16] -> [13, 9, 5, 1] | [14, 10, 6, 2] | [15, 11, 7, 3] | [16, 12, 8, 4]\n(empty) -> (empty)",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Transpose, then reverse every row (in place)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Swap `m[i][j]` with `m[j][i]` for `j < i`, then reverse each row.",
+      "correctnessExplanation": "Transposing sends (i, j) to (j, i); reversing the row then sends (j, i) to (j, n-1-i), which is exactly the clockwise rotation.",
+      "algorithmSteps": [
+        "Transpose: for `i`, for `j < i`: `swap(m[i][j], m[j][i])`.",
+        "For every row: `reverse(row)`."
+      ],
+      "cppCode": "string show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\n// named rotateImage to avoid confusion with std::rotate\nvoid rotateImage(vector<vector<int>>& m) {\n    int n = (int)m.size();\n    for (int i = 0; i < n; i++)  // 1) transpose: mirror along the main diagonal\n        for (int j = 0; j < i; j++)\n            swap(m[i][j], m[j][i]);\n    for (int i = 0; i < n; i++)  // 2) reverse each row: mirror left-right\n        reverse(m[i].begin(), m[i].end());\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\n// named rotateImage to avoid confusion with std::rotate\nvoid rotateImage(vector<vector<int>>& m) {\n    int n = (int)m.size();\n    for (int i = 0; i < n; i++)  // 1) transpose: mirror along the main diagonal\n        for (int j = 0; j < i; j++)\n            swap(m[i][j], m[j][i]);\n    for (int i = 0; i < n; i++)  // 2) reverse each row: mirror left-right\n        reverse(m[i].begin(), m[i].end());\n}\n\nint main() {\n    vector<vector<vector<int>>> tests = {{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, {{1}}, {{1, 2}, {3, 4}},\n        {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}, {13, 14, 15, 16}}, {}};\n    for (auto m : tests) {\n        string before = show(m);\n        rotateImage(m);\n        cout << before << \" -> \" << show(m) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3] | [4, 5, 6] | [7, 8, 9] -> [7, 4, 1] | [8, 5, 2] | [9, 6, 3]\n[1] -> [1]\n[1, 2] | [3, 4] -> [3, 1] | [4, 2]\n[1, 2, 3, 4] | [5, 6, 7, 8] | [9, 10, 11, 12] | [13, 14, 15, 16] -> [13, 9, 5, 1] | [14, 10, 6, 2] | [15, 11, 7, 3] | [16, 12, 8, 4]\n(empty) -> (empty)",
+      "codeExplanation": [
+        "The inner loop runs `j < i` so each pair is swapped once (running to `n` would swap everything back).",
+        "The source calls its function `rotate`, which collides in spirit with `std::rotate`; renamed."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The transpose swaps N(N-1)/2 pairs and the row reversals swap about N^2/2 pairs: N^2 element moves in total, in place.",
+      "advantages": [
+        "Transposing sends (i, j) to (j, i); reversing the row then sends (j, i) to (j, n-1-i), which is exactly the clockwise rotation."
+      ],
+      "limitations": [
+        "Two passes over the matrix; only square matrices."
+      ],
+      "dryRuns": [
+        {
+          "id": "p52-a2-dry1",
+          "title": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+          "headers": [
+            "Step",
+            "Matrix"
+          ],
+          "rows": [
+            [
+              "original",
+              "[1, 2, 3] | [4, 5, 6] | [7, 8, 9]"
+            ],
+            [
+              "after transpose (swap m[i][j] and m[j][i] for j < i)",
+              "[1, 4, 7] | [2, 5, 8] | [3, 6, 9]"
+            ],
+            [
+              "after reversing every row",
+              "[7, 4, 1] | [8, 5, 2] | [9, 6, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "original",
+              "variables": {
+                "Step": "original",
+                "Matrix": "[1, 2, 3] | [4, 5, 6] | [7, 8, 9]"
+              },
+              "dataStructureState": "Step: original | Matrix: [1, 2, 3] | [4, 5, 6] | [7, 8, 9]",
+              "action": "original",
+              "explanation": "[1, 2, 3] | [4, 5, 6] | [7, 8, 9]",
+              "currentResult": "[1, 2, 3] | [4, 5, 6] | [7, 8, 9]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "after transpose (swap m[i][j] and m[j][i] for j < i)",
+              "variables": {
+                "Step": "after transpose (swap m[i][j] and m[j][i] for j < i)",
+                "Matrix": "[1, 4, 7] | [2, 5, 8] | [3, 6, 9]"
+              },
+              "dataStructureState": "Step: after transpose (swap m[i][j] and m[j][i] for j < i) | Matrix: [1, 4, 7] | [2, 5, 8] | [3, 6, 9]",
+              "action": "after transpose (swap m[i][j] and m[j][i] for j < i)",
+              "explanation": "[1, 4, 7] | [2, 5, 8] | [3, 6, 9]",
+              "currentResult": "[1, 4, 7] | [2, 5, 8] | [3, 6, 9]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "after reversing every row",
+              "variables": {
+                "Step": "after reversing every row",
+                "Matrix": "[7, 4, 1] | [8, 5, 2] | [9, 6, 3]"
+              },
+              "dataStructureState": "Step: after reversing every row | Matrix: [7, 4, 1] | [8, 5, 2] | [9, 6, 3]",
+              "action": "after reversing every row",
+              "explanation": "[7, 4, 1] | [8, 5, 2] | [9, 6, 3]",
+              "currentResult": "[7, 4, 1] | [8, 5, 2] | [9, 6, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-52-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3] | [4, 5, 6] | [7, 8, 9] -> [7, 4, 1] | [8, 5, 2] | [9, 6, 3]\n[1] -> [1]\n[1, 2] | [3, 4] -> [3, 1] | [4, 2]\n[1, 2, 3, 4] | [5, 6, 7, 8] | [9, 10, 11, 12] | [13, 14, 15, 16] -> [13, 9, 5, 1] | [14, 10, 6, 2] | [15, 11, 7, 3] | [16, 12, 8, 4]\n(empty) -> (empty)",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Copy into a new matrix with the index formula",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Place every `m[i][j]` at `rotated[j][n - 1 - i]`",
+      "limitation": "Needs a full second matrix"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Transpose, then reverse every row (in place)",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Transposing sends (i, j) to (j, i); reversing the row then sends (j, i) to (j, n-1-i), which is exactly the clockwise rotation",
+      "limitation": "Two passes over the matrix; only square matrices"
+    }
+  ],
+  "keyTakeaway": "Clockwise rotation = transpose + reverse each row (in place).",
+  "patternClues": "\"Rotate image / matrix by 90 degrees\", matrix symmetries.",
+  "edgeCases": [
+    "1 x 1",
+    "empty matrix",
+    "even vs odd N",
+    "non-square (not supported)"
+  ],
+  "commonMistakes": [
+    "Transposing with `j < n` (undoes itself).",
+    "Reversing columns instead of rows (rotates the other way).",
+    "Allocating a new matrix when in place is required."
+  ],
+  "interviewTips": [
+    "State both formulas: `(i,j) -> (j, n-1-i)` and \"transpose then reverse rows\"."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Rotate = transpose + reverse each row",
+    "oneLineStatement": "Rotate an `N x N` matrix by 90 degrees clockwise.",
+    "keyObservation": "Clockwise rotation = transpose + reverse each row (in place).",
+    "bestApproach": "Transpose, then reverse every row (in place)",
+    "shortAlgorithm": "Transpose: for `i`, for `j < i`: `swap(m[i][j], m[j][i])`. -> For every row: `reverse(row)`.",
+    "importantCode": "void rotateImage(vector<vector<int>>& m) {\n    int n = (int)m.size();\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < i; j++) swap(m[i][j], m[j][i]);\n    for (auto& row : m) reverse(row.begin(), row.end());\n}",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "1 x 1",
+      "empty matrix",
+      "even vs odd N",
+      "non-square (not supported)"
+    ],
+    "commonMistake": "Transposing with `j < n` (undoes itself).",
+    "oneLineTakeaway": "swap(m[i][j], m[j][i]) for j<i; reverse every row."
+  },
+  "relatedProblems": [
+    51
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source's `main` prints `cout << \"n\"` instead of a newline (visible in the printed code); matrices are printed on one line here.",
+    "The function is named `rotate`, close to `std::rotate`; renamed `rotateImage`/`rotateExtra`.",
+    "Square matrices only; the source states \"matrix\" without saying so."
+  ]
+}

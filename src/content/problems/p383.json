@@ -1,0 +1,439 @@
+{
+  "id": 383,
+  "sourceNo": "13",
+  "slug": "3-d-dp-ninja-and-his-friends-dp-13",
+  "title": "3-D DP : Ninja and his Friends (DP-13)",
+  "originalTitle": "3-D DP : Ninja and his Friends (DP-13)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Simultaneous Dual-Agent 3D Grid DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "3D DP",
+    "Fixed Start Both Agents",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1675,
+  "sourcePageEnd": 1682,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1675–1682",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `N x M` chocolate grid, **Alice** starts at `(0, 0)` and **Bob** starts at `(0, M - 1)`. Each row step, both move down simultaneously to column `j - 1`, `j`, or `j + 1`. Collecting chocolates from the same cell `(i, j1 == j2)` counts that cell only **once**. Return the maximum total chocolates collected together.",
+  "whatToCalculate": "Maximum chocolates collected jointly.",
+  "inputFormat": "Matrix `grid` of size `N x M`.",
+  "outputFormat": "Maximum chocolates collected jointly.",
+  "constraints": [
+    "`2 <= N, M <= 70`; `0 <= grid[i][j] <= 100`."
+  ],
+  "observations": [
+    "Simultaneous downward moves lock row `i` together for both friends -> state `(i, j1, j2)` with 9 move combinations."
+  ],
+  "examples": [
+    {
+      "input": "Matrix `grid` of size `N x M`.",
+      "output": "**Input**: `[[2,3,1,2],[3,4,2,2],[5,6,3,5]]`\n**Output**: `21`.",
+      "explanation": "**Input**: `[[2,3,1,2],[3,4,2,2],[5,6,3,5]]`\n**Output**: `21`."
+    }
+  ],
+  "intuition": [
+    "Because both agents always occupy the **same row `i`**, their state is determined by `(i, j1, j2)` (`N * M * M` states). Running both greedily or sequentially fails because if Alice takes cell `(i, c)` first, we cannot tell how Bob's path interacts without knowing both columns simultaneously!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "3D Memoization (i, j1, j2)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try all `3 x 3 = 9` combined step deltas `dj1, dj2 in {-1, 0, +1}` from `(0, 0, M - 1)`.",
+      "correctnessExplanation": "Captures cell-sharing (`j1 == j2`) cleanly at each row.",
+      "algorithmSteps": [
+        "If `j1 < 0 || j1 >= m || j2 < 0 || j2 >= m`, return `-1e9`.",
+        "At `i == n - 1`: return `grid[i][j1]` if `j1 == j2`, else `grid[i][j1] + grid[i][j2]`.",
+        "Loop `dj1, dj2 in {-1, 0, 1}`, add current chocolates once if `j1 == j2`, and memoize `dp[i][j1][j2]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int solve(int i, int j1, int j2, int n, int m,\n              const vector<vector<int>>& grid, vector<vector<vector<int>>>& dp) {\n        if (j1 < 0 || j1 >= m || j2 < 0 || j2 >= m) return -1e9;\n        if (i == n - 1) return (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n        if (dp[i][j1][j2] != -1) return dp[i][j1][j2];\n\n        int curr = (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n        int maxi = -1e9;\n        for (int dj1 = -1; dj1 <= 1; dj1++) {\n            for (int dj2 = -1; dj2 <= 1; dj2++) {\n                maxi = max(maxi, curr + solve(i + 1, j1 + dj1, j2 + dj2, n, m, grid, dp));\n            }\n        }\n        return dp[i][j1][j2] = maxi;\n    }\n\n    int maximumChocolates(int n, int m, const vector<vector<int>>& grid) {\n        vector<vector<vector<int>>> dp(n, vector<vector<int>>(m, vector<int>(m, -1)));\n        return solve(0, 0, m - 1, n, m, grid, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int solve(int i, int j1, int j2, int n, int m,\n              const vector<vector<int>>& grid, vector<vector<vector<int>>>& dp) {\n        if (j1 < 0 || j1 >= m || j2 < 0 || j2 >= m) return -1e9;\n        if (i == n - 1) return (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n        if (dp[i][j1][j2] != -1) return dp[i][j1][j2];\n\n        int curr = (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n        int maxi = -1e9;\n        for (int dj1 = -1; dj1 <= 1; dj1++) {\n            for (int dj2 = -1; dj2 <= 1; dj2++) {\n                maxi = max(maxi, curr + solve(i + 1, j1 + dj1, j2 + dj2, n, m, grid, dp));\n            }\n        }\n        return dp[i][j1][j2] = maxi;\n    }\n\n    int maximumChocolates(int n, int m, const vector<vector<int>>& grid) {\n        vector<vector<vector<int>>> dp(n, vector<vector<int>>(m, vector<int>(m, -1)));\n        return solve(0, 0, m - 1, n, m, grid, dp);\n    }\n};\n\nint main() {\n    vector<vector<int>> grid{{2, 3, 1, 2}, {3, 4, 2, 2}, {5, 6, 3, 5}};\n    Solution obj;\n    cout << obj.maximumChocolates(grid.size(), grid[0].size(), grid) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "21",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(9 * N * M^2)",
+      "spaceComplexity": "O(N * M^2) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(9 * N * M^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M^2) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Each `(i, j1, j2)` checks `9` move pairs.",
+      "advantages": [
+        "Captures cell-sharing (`j1 == j2`) cleanly at each row."
+      ],
+      "limitations": [
+        "3D cube allocates `N * M^2` entries."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Joint States for Sample Grid",
+          "headers": [
+            "Row i",
+            "Best Alice Col",
+            "Best Bob Col",
+            "Collected Here",
+            "Cumulative Best"
+          ],
+          "rows": [
+            [
+              "0",
+              "0 (2)",
+              "3 (2)",
+              "4",
+              "21"
+            ],
+            [
+              "1",
+              "1 (4)",
+              "2 (2)",
+              "6",
+              "17"
+            ],
+            [
+              "2",
+              "1 (6)",
+              "3 (5)",
+              "11",
+              "11"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row i": "0",
+                "Best Alice Col": "0 (2)",
+                "Best Bob Col": "3 (2)",
+                "Collected Here": "4",
+                "Cumulative Best": "21"
+              },
+              "dataStructureState": "Row i: 0 | Best Alice Col: 0 (2) | Best Bob Col: 3 (2) | Collected Here: 4 | Cumulative Best: 21",
+              "action": "4",
+              "explanation": "21",
+              "currentResult": "21"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row i": "1",
+                "Best Alice Col": "1 (4)",
+                "Best Bob Col": "2 (2)",
+                "Collected Here": "6",
+                "Cumulative Best": "17"
+              },
+              "dataStructureState": "Row i: 1 | Best Alice Col: 1 (4) | Best Bob Col: 2 (2) | Collected Here: 6 | Cumulative Best: 17",
+              "action": "6",
+              "explanation": "17",
+              "currentResult": "17"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row i": "2",
+                "Best Alice Col": "1 (6)",
+                "Best Bob Col": "3 (5)",
+                "Collected Here": "11",
+                "Cumulative Best": "11"
+              },
+              "dataStructureState": "Row i: 2 | Best Alice Col: 1 (6) | Best Bob Col: 3 (5) | Collected Here: 11 | Cumulative Best: 11",
+              "action": "11",
+              "explanation": "11",
+              "currentResult": "11"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "21",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "3D Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Initialize base slice `dp[n - 1][j1][j2]` and sweep upward `i = n - 2..0`.",
+      "correctnessExplanation": "Removes recursion overhead.",
+      "algorithmSteps": [
+        "Fill `dp[n-1][j1][j2]` checking `j1 == j2`.",
+        "Sweep `i = n - 2..0`, iterating `(j1, j2)` and 9 valid `(dj1, dj2)` moves.",
+        "Return `dp[0][0][m - 1]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int maximumChocolates(int n, int m, const vector<vector<int>>& grid) {\n        vector<vector<vector<int>>> dp(n, vector<vector<int>>(m, vector<int>(m, 0)));\n        for (int j1 = 0; j1 < m; j1++) {\n            for (int j2 = 0; j2 < m; j2++) {\n                dp[n - 1][j1][j2] = (j1 == j2) ? grid[n - 1][j1] : grid[n - 1][j1] + grid[n - 1][j2];\n            }\n        }\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j1 = 0; j1 < m; j1++) {\n                for (int j2 = 0; j2 < m; j2++) {\n                    int maxi = -1e9;\n                    int curr = (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n                    for (int dj1 = -1; dj1 <= 1; dj1++) {\n                        for (int dj2 = -1; dj2 <= 1; dj2++) {\n                            int nj1 = j1 + dj1, nj2 = j2 + dj2;\n                            if (nj1 >= 0 && nj1 < m && nj2 >= 0 && nj2 < m) {\n                                maxi = max(maxi, curr + dp[i + 1][nj1][nj2]);\n                            }\n                        }\n                    }\n                    dp[i][j1][j2] = maxi;\n                }\n            }\n        }\n        return dp[0][0][m - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maximumChocolates(int n, int m, const vector<vector<int>>& grid) {\n        vector<vector<vector<int>>> dp(n, vector<vector<int>>(m, vector<int>(m, 0)));\n        for (int j1 = 0; j1 < m; j1++) {\n            for (int j2 = 0; j2 < m; j2++) {\n                dp[n - 1][j1][j2] = (j1 == j2) ? grid[n - 1][j1] : grid[n - 1][j1] + grid[n - 1][j2];\n            }\n        }\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j1 = 0; j1 < m; j1++) {\n                for (int j2 = 0; j2 < m; j2++) {\n                    int maxi = -1e9;\n                    int curr = (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n                    for (int dj1 = -1; dj1 <= 1; dj1++) {\n                        for (int dj2 = -1; dj2 <= 1; dj2++) {\n                            int nj1 = j1 + dj1, nj2 = j2 + dj2;\n                            if (nj1 >= 0 && nj1 < m && nj2 >= 0 && nj2 < m) {\n                                maxi = max(maxi, curr + dp[i + 1][nj1][nj2]);\n                            }\n                        }\n                    }\n                    dp[i][j1][j2] = maxi;\n                }\n            }\n        }\n        return dp[0][0][m - 1];\n    }\n};\n\nint main() {\n    vector<vector<int>> grid{{2, 3, 1, 2}, {3, 4, 2, 2}, {5, 6, 3, 5}};\n    Solution obj;\n    cout << obj.maximumChocolates(grid.size(), grid[0].size(), grid) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "21",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(9 * N * M^2)",
+      "spaceComplexity": "O(N * M^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(9 * N * M^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M^2)"
+        }
+      ],
+      "complexityExplanation": "Iterative loops replace recursion stack.",
+      "advantages": [
+        "Removes recursion overhead."
+      ],
+      "limitations": [
+        "3D memory scales linearly with `N`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Slice dp[0][0][m-1]",
+          "headers": [
+            "Row i",
+            "dp[i][0][3]"
+          ],
+          "rows": [
+            [
+              "2",
+              "n/a (direct cell sums)"
+            ],
+            [
+              "1",
+              "varies by (j1,j2)"
+            ],
+            [
+              "0",
+              "dp[0][0][3] = 21"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "Row i": "2",
+                "dp[i][0][3]": "n/a (direct cell sums)"
+              },
+              "dataStructureState": "Row i: 2 | dp[i][0][3]: n/a (direct cell sums)",
+              "action": "2",
+              "explanation": "n/a (direct cell sums)",
+              "currentResult": "n/a (direct cell sums)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row i": "1",
+                "dp[i][0][3]": "varies by (j1,j2)"
+              },
+              "dataStructureState": "Row i: 1 | dp[i][0][3]: varies by (j1,j2)",
+              "action": "1",
+              "explanation": "varies by (j1,j2)",
+              "currentResult": "varies by (j1,j2)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "Row i": "0",
+                "dp[i][0][3]": "dp[0][0][3] = 21"
+              },
+              "dataStructureState": "Row i: 0 | dp[i][0][3]: dp[0][0][3] = 21",
+              "action": "0",
+              "explanation": "dp[0][0][3] = 21",
+              "currentResult": "dp[0][0][3] = 21"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "21",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "2D Space Optimization (M x M)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compress row dimension from `N` down to rolling `next[m][m]` and `curr[m][m]` tables.",
+      "correctnessExplanation": "Cuts space complexity by a factor of `N` down to `O(M^2)`.",
+      "algorithmSteps": [
+        "Initialize `next[m][m]` from bottom row `n - 1`.",
+        "Sweep `i = n - 2..0`, filling `curr[j1][j2]` from `next[j1+dj1][j2+dj2]`.",
+        "Assign `next = curr`; return `next[0][m - 1]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int maximumChocolates(int n, int m, const vector<vector<int>>& grid) {\n        vector<vector<int>> next(m, vector<int>(m, 0)), curr(m, vector<int>(m, 0));\n        for (int j1 = 0; j1 < m; j1++) {\n            for (int j2 = 0; j2 < m; j2++) {\n                next[j1][j2] = (j1 == j2) ? grid[n - 1][j1] : grid[n - 1][j1] + grid[n - 1][j2];\n            }\n        }\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j1 = 0; j1 < m; j1++) {\n                for (int j2 = 0; j2 < m; j2++) {\n                    int maxi = -1e9;\n                    int val = (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n                    for (int dj1 = -1; dj1 <= 1; dj1++) {\n                        for (int dj2 = -1; dj2 <= 1; dj2++) {\n                            int nj1 = j1 + dj1, nj2 = j2 + dj2;\n                            if (nj1 >= 0 && nj1 < m && nj2 >= 0 && nj2 < m) {\n                                maxi = max(maxi, val + next[nj1][nj2]);\n                            }\n                        }\n                    }\n                    curr[j1][j2] = maxi;\n                }\n            }\n            next = curr;\n        }\n        return next[0][m - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maximumChocolates(int n, int m, const vector<vector<int>>& grid) {\n        vector<vector<int>> next(m, vector<int>(m, 0)), curr(m, vector<int>(m, 0));\n        for (int j1 = 0; j1 < m; j1++) {\n            for (int j2 = 0; j2 < m; j2++) {\n                next[j1][j2] = (j1 == j2) ? grid[n - 1][j1] : grid[n - 1][j1] + grid[n - 1][j2];\n            }\n        }\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j1 = 0; j1 < m; j1++) {\n                for (int j2 = 0; j2 < m; j2++) {\n                    int maxi = -1e9;\n                    int val = (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n                    for (int dj1 = -1; dj1 <= 1; dj1++) {\n                        for (int dj2 = -1; dj2 <= 1; dj2++) {\n                            int nj1 = j1 + dj1, nj2 = j2 + dj2;\n                            if (nj1 >= 0 && nj1 < m && nj2 >= 0 && nj2 < m) {\n                                maxi = max(maxi, val + next[nj1][nj2]);\n                            }\n                        }\n                    }\n                    curr[j1][j2] = maxi;\n                }\n            }\n            next = curr;\n        }\n        return next[0][m - 1];\n    }\n};\n\nint main() {\n    vector<vector<int>> grid{{2, 3, 1, 2}, {3, 4, 2, 2}, {5, 6, 3, 5}};\n    Solution obj;\n    cout << obj.maximumChocolates(grid.size(), grid[0].size(), grid) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "21",
+      "codeExplanation": [
+        "Deduplicate `grid[i][j1]` whenever `j1 == j2` BOTH in the base row AND at every intermediate step."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(9 * N * M^2)",
+      "spaceComplexity": "O(M^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(9 * N * M^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M^2)"
+        }
+      ],
+      "complexityExplanation": "Same transitions with `N` factor dropped from memory.",
+      "advantages": [
+        "Cuts space complexity by a factor of `N` down to `O(M^2)`."
+      ],
+      "limitations": [
+        "Assumes non-negative chocolate weights so `-1e9` stays unreachable for valid paths."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling M x M Slices",
+          "headers": [
+            "Sweep Step",
+            "Answer Tracking"
+          ],
+          "rows": [
+            [
+              "i = 2 (init)",
+              "base chocolate pair values"
+            ],
+            [
+              "i = 0",
+              "next[0][3] = 21"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "i = 2 (init)",
+              "variables": {
+                "Sweep Step": "i = 2 (init)",
+                "Answer Tracking": "base chocolate pair values"
+              },
+              "dataStructureState": "Sweep Step: i = 2 (init) | Answer Tracking: base chocolate pair values",
+              "action": "i = 2 (init)",
+              "explanation": "base chocolate pair values",
+              "currentResult": "base chocolate pair values"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "i = 0",
+              "variables": {
+                "Sweep Step": "i = 0",
+                "Answer Tracking": "next[0][3] = 21"
+              },
+              "dataStructureState": "Sweep Step: i = 0 | Answer Tracking: next[0][3] = 21",
+              "action": "i = 0",
+              "explanation": "next[0][3] = 21",
+              "currentResult": "next[0][3] = 21"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "21",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "3D Memoization (i, j1, j2)",
+      "time": "O(9 * N * M^2)",
+      "space": "O(N * M^2) + O(N) stack",
+      "advantage": "Captures cell-sharing (`j1 == j2`) cleanly at each row",
+      "limitation": "3D cube allocates `N * M^2` entries"
+    },
+    {
+      "approach": "Better",
+      "technique": "3D Bottom-Up Tabulation",
+      "time": "O(9 * N * M^2)",
+      "space": "O(N * M^2)",
+      "advantage": "Removes recursion overhead",
+      "limitation": "3D memory scales linearly with `N`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "2D Space Optimization (M x M)",
+      "time": "O(9 * N * M^2)",
+      "space": "O(M^2)",
+      "advantage": "Cuts space complexity by a factor of `N` down to `O(M^2)`",
+      "limitation": "Assumes non-negative chocolate weights so `-1e9` stays unreachable for valid paths"
+    }
+  ],
+  "keyTakeaway": "Simultaneous downward moves lock row `i` together for both friends -> state `(i, j1, j2)` with 9 move combinations.",
+  "patternClues": "Two agents picking simultaneously top-to-bottom; Shared cell counted once",
+  "edgeCases": [
+    "`M == 1` (single column, Alice and Bob share every row)"
+  ],
+  "commonMistakes": [
+    "Running Agent 1 then Agent 2 separately (breaks mutual interaction)",
+    "Double-counting `(j1 == j2)`"
+  ],
+  "interviewTips": [
+    "Notice Alice and Bob share the row index `i`—never track `i1` and `i2` separately!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "3D DP, Fixed Start Both Agents, Space Optimization",
+    "oneLineStatement": "Given an `N x M` chocolate grid, **Alice** starts at `(0, 0)` and **Bob** starts at `(0, M - 1)`. Each row step, both move down simultaneously to column `j - 1`, `j`, or `j + 1`. Collecting chocolates from the same cell `(i, j1 == j2)` counts that cell only **once**. Return the maximum total chocolates collected together.",
+    "keyObservation": "Simultaneous downward moves lock row `i` together for both friends -> state `(i, j1, j2)` with 9 move combinations.",
+    "bestApproach": "2D Space Optimization (M x M)",
+    "shortAlgorithm": "Initialize `next[m][m]` from bottom row `n - 1`. -> Sweep `i = n - 2..0`, filling `curr[j1][j2]` from `next[j1+dj1][j2+dj2]`. -> Assign `next = curr`; return `next[0][m - 1]`.",
+    "importantCode": "class Solution {\npublic:\n    int maximumChocolates(int n, int m, const vector<vector<int>>& grid) {\n        vector<vector<int>> next(m, vector<int>(m, 0)), curr(m, vector<int>(m, 0));\n        for (int j1 = 0; j1 < m; j1++) {\n            for (int j2 = 0; j2 < m; j2++) {\n                next[j1][j2] = (j1 == j2) ? grid[n - 1][j1] : grid[n - 1][j1] + grid[n - 1][j2];\n            }\n        }\n        for (int i = n - 2; i >= 0; i--) {\n            for (int j1 = 0; j1 < m; j1++) {\n                for (int j2 = 0; j2 < m; j2++) {\n                    int maxi = -1e9;\n                    int val = (j1 == j2) ? grid[i][j1] : grid[i][j1] + grid[i][j2];\n                    for (int dj1 = -1; dj1 <= 1; dj1++) {\n                        for (int dj2 = -1; dj2 <= 1; dj2++) {\n                            int nj1 = j1 + dj1, nj2 = j2 + dj2;\n                            if (nj1 >= 0 && nj1 < m && nj2 >= 0 && nj2 < m) {\n                                maxi = max(maxi, val + next[nj1][nj2]);\n                            }\n                        }\n                    }\n                    curr[j1][j2] = maxi;\n                }\n            }\n            next = curr;\n        }\n        return next[0][m - 1];\n    }\n};",
+    "timeComplexity": "O(9 * N * M^2)",
+    "spaceComplexity": "O(M^2)",
+    "edgeCases": [
+      "`M == 1` (single column, Alice and Bob share every row)"
+    ],
+    "commonMistake": "Running Agent 1 then Agent 2 separately (breaks mutual interaction)",
+    "oneLineTakeaway": "Track `(i, j1, j2)` trying all 9 combined moves per row, compressing to `M x M` rolling slices."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

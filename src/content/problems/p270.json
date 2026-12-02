@@ -1,0 +1,249 @@
+{
+  "id": 270,
+  "sourceNo": "1",
+  "slug": "introduction-to-trees",
+  "title": "Introduction to Trees",
+  "originalTitle": "1.Introduction to Trees",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Fundamentals",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Hierarchical Node Structure",
+    "Tree Structural Taxonomy"
+  ],
+  "sourcePageStart": 1106,
+  "sourcePageEnd": 1114,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1106–1114",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Understand the core Binary Tree concepts (Root, Children, Leaves, Ancestors) and distinguish the five structural tree classes: **Full**, **Complete**, **Perfect**, **Balanced**, and **Degenerate**.",
+  "whatToCalculate": "Structural properties (height, completeness, balance).",
+  "inputFormat": "A root pointer to a Binary Tree.",
+  "outputFormat": "Structural properties (height, completeness, balance).",
+  "constraints": [
+    "Every node has at most 2 children (`left`, `right`)",
+    "Maximum height of a balanced binary tree is `O(log N)`; degenerate (skewed) height is `N`"
+  ],
+  "observations": [
+    "Full (0 or 2 children), Complete (left-packed last level), Perfect (2^h - 1 nodes), Balanced (|lh - rh| <= 1 everywhere), Degenerate (height = N)."
+  ],
+  "examples": [
+    {
+      "input": "A root pointer to a Binary Tree.",
+      "output": "A 6-node binary tree filled top-to-bottom, left-to-right has `total=6`, `full=false` (`3` has 1 child), `complete=true`, `balanced=true`.",
+      "explanation": "A 6-node binary tree filled top-to-bottom, left-to-right has `total=6`, `full=false` (`3` has 1 child), `complete=true`, `balanced=true`."
+    }
+  ],
+  "intuition": [
+    "Unlike linear containers (arrays, linked lists, stacks, queues), Binary Trees organize data hierarchically, allowing `O(log N)` search/height when balanced.",
+    "Memorizing exact definitions eliminates off-by-one confusion: **Full** = `0` or `2` children everywhere; **Complete** = all levels full except possibly last, filled left-to-right; **Perfect** = all leaves at same depth and `2^h - 1` nodes; **Balanced** = `|lh - rh| <= 1` at every node."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Binary Tree Taxonomy Inspector (`O(N)` Verification)",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Verify Full, Complete (`2*idx+1 < total`), and Height-Balanced (`|lh - rh| <= 1`) properties in linear DFS traversals.",
+      "correctnessExplanation": "Translates each formal definition directly into a recursive predicate on node pointers.",
+      "algorithmSteps": [
+        "Check Full: node has either `0` or `2` children recursively.",
+        "Check Complete: assign heap index `0` at root, `2*idx+1` left, `2*idx+2` right; confirm every `idx < total`.",
+        "Check Balanced: return height bottom-up or `-1` if `|lh - rh| > 1`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nbool isFull(const TreeNode* r) {\n    if (!r) return true;\n    if (!r->left && !r->right) return true;\n    if (r->left && r->right) return isFull(r->left) && isFull(r->right);\n    return false;\n}\n\nint checkBalanced(const TreeNode* r) {\n    if (!r) return 0;\n    int lh = checkBalanced(r->left), rh = checkBalanced(r->right);\n    if (lh == -1 || rh == -1 || abs(lh - rh) > 1) return -1;\n    return 1 + max(lh, rh);\n}\n\nint countNodes(const TreeNode* r) {\n    return r ? 1 + countNodes(r->left) + countNodes(r->right) : 0;\n}\n\nbool isComplete(const TreeNode* r, int idx, int total) {\n    if (!r) return true;\n    if (idx >= total) return false;\n    return isComplete(r->left, 2 * idx + 1, total) &&\n           isComplete(r->right, 2 * idx + 2, total);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nbool isFull(const TreeNode* r) {\n    if (!r) return true;\n    if (!r->left && !r->right) return true;\n    if (r->left && r->right) return isFull(r->left) && isFull(r->right);\n    return false;\n}\n\nint checkBalanced(const TreeNode* r) {\n    if (!r) return 0;\n    int lh = checkBalanced(r->left), rh = checkBalanced(r->right);\n    if (lh == -1 || rh == -1 || abs(lh - rh) > 1) return -1;\n    return 1 + max(lh, rh);\n}\n\nint countNodes(const TreeNode* r) {\n    return r ? 1 + countNodes(r->left) + countNodes(r->right) : 0;\n}\n\nbool isComplete(const TreeNode* r, int idx, int total) {\n    if (!r) return true;\n    if (idx >= total) return false;\n    return isComplete(r->left, 2 * idx + 1, total) &&\n           isComplete(r->right, 2 * idx + 2, total);\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n3;\n    n2.left = &n4; n2.right = &n5;\n    n3.left = &n6;\n    int total = countNodes(&n1);\n    cout << \"nodes=\" << total << \" full=\" << boolalpha << isFull(&n1)\n         << \" complete=\" << isComplete(&n1, 0, total)\n         << \" balanced=\" << (checkBalanced(&n1) != -1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "nodes=6 full=false complete=true balanced=true",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Each property visits every node at most once with call stack proportional to tree height H.",
+      "advantages": [
+        "Translates each formal definition directly into a recursive predicate on node pointers."
+      ],
+      "limitations": [
+        "Theoretical foundation before traversals."
+      ],
+      "dryRuns": [
+        {
+          "id": "p270-d1",
+          "title": "5 Structural Binary Tree Types",
+          "headers": [
+            "Type",
+            "Structural Rule",
+            "Max Height (N nodes)"
+          ],
+          "rows": [
+            [
+              "Full (Strict)",
+              "Every node has 0 or 2 children",
+              "~ N/2 internal + leaves"
+            ],
+            [
+              "Complete",
+              "All levels full; last filled left-to-right (Heap shape)",
+              "floor(log2 N) + 1"
+            ],
+            [
+              "Perfect",
+              "All internal nodes have 2 children & all leaves same depth",
+              "log2(N + 1), N = 2^h - 1"
+            ],
+            [
+              "Balanced",
+              "|height(left) - height(right)| <= 1 for EVERY node",
+              "O(log N)"
+            ],
+            [
+              "Degenerate",
+              "Every internal node has 1 child (skewed linked list)",
+              "N"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Full (Strict)",
+              "variables": {
+                "Type": "Full (Strict)",
+                "Structural Rule": "Every node has 0 or 2 children",
+                "Max Height (N nodes)": "~ N/2 internal + leaves"
+              },
+              "dataStructureState": "Type: Full (Strict) | Structural Rule: Every node has 0 or 2 children | Max Height (N nodes): ~ N/2 internal + leaves",
+              "action": "Every node has 0 or 2 children",
+              "explanation": "~ N/2 internal + leaves",
+              "currentResult": "~ N/2 internal + leaves"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Complete",
+              "variables": {
+                "Type": "Complete",
+                "Structural Rule": "All levels full; last filled left-to-right (Heap shape)",
+                "Max Height (N nodes)": "floor(log2 N) + 1"
+              },
+              "dataStructureState": "Type: Complete | Structural Rule: All levels full; last filled left-to-right (Heap shape) | Max Height (N nodes): floor(log2 N) + 1",
+              "action": "All levels full; last filled left-to-right (Heap shape)",
+              "explanation": "floor(log2 N) + 1",
+              "currentResult": "floor(log2 N) + 1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Perfect",
+              "variables": {
+                "Type": "Perfect",
+                "Structural Rule": "All internal nodes have 2 children & all leaves same depth",
+                "Max Height (N nodes)": "log2(N + 1), N = 2^h - 1"
+              },
+              "dataStructureState": "Type: Perfect | Structural Rule: All internal nodes have 2 children & all leaves same depth | Max Height (N nodes): log2(N + 1), N = 2^h - 1",
+              "action": "All internal nodes have 2 children & all leaves same depth",
+              "explanation": "log2(N + 1), N = 2^h - 1",
+              "currentResult": "log2(N + 1), N = 2^h - 1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "Balanced",
+              "variables": {
+                "Type": "Balanced",
+                "Structural Rule": "|height(left) - height(right)| <= 1 for EVERY node",
+                "Max Height (N nodes)": "O(log N)"
+              },
+              "dataStructureState": "Type: Balanced | Structural Rule: |height(left) - height(right)| <= 1 for EVERY node | Max Height (N nodes): O(log N)",
+              "action": "|height(left) - height(right)| <= 1 for EVERY node",
+              "explanation": "O(log N)",
+              "currentResult": "O(log N)"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "Degenerate",
+              "variables": {
+                "Type": "Degenerate",
+                "Structural Rule": "Every internal node has 1 child (skewed linked list)",
+                "Max Height (N nodes)": "N"
+              },
+              "dataStructureState": "Type: Degenerate | Structural Rule: Every internal node has 1 child (skewed linked list) | Max Height (N nodes): N",
+              "action": "Every internal node has 1 child (skewed linked list)",
+              "explanation": "N",
+              "currentResult": "N"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "nodes=6 full=false complete=true balanced=true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Binary Tree Taxonomy Inspector (`O(N)` Verification)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Translates each formal definition directly into a recursive predicate on node pointers",
+      "limitation": "Theoretical foundation before traversals"
+    }
+  ],
+  "keyTakeaway": "Full (0 or 2 children), Complete (left-packed last level), Perfect (2^h - 1 nodes), Balanced (|lh - rh| <= 1 everywhere), Degenerate (height = N).",
+  "patternClues": "Binary tree definitions, types, or heap-index completeness check.",
+  "edgeCases": [
+    "Empty tree (`root == nullptr`): height 0, trivially full, complete, and balanced",
+    "Single node: Full, Complete, Perfect, and Balanced simultaneously"
+  ],
+  "commonMistakes": [
+    "Confusing **Full** (0/2 children at any depth) with **Complete** (left-to-right packed levels, allowing a single left child on the second-to-last level).",
+    "Assuming Balanced means only `|height(root->left) - height(root->right)| <= 1` without checking subtrees recursively."
+  ],
+  "interviewTips": [
+    "Always check balanced condition at EVERY node, not just at the root!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Hierarchical Node Structure, Tree Structural Taxonomy",
+    "oneLineStatement": "Understand the core Binary Tree concepts (Root, Children, Leaves, Ancestors) and distinguish the five structural tree classes: **Full**, **Complete**, **Perfect**, **Balanced**, and **Degenerate**.",
+    "keyObservation": "Full (0 or 2 children), Complete (left-packed last level), Perfect (2^h - 1 nodes), Balanced (|lh - rh| <= 1 everywhere), Degenerate (height = N).",
+    "bestApproach": "Binary Tree Taxonomy Inspector (`O(N)` Verification)",
+    "shortAlgorithm": "Check Full: node has either `0` or `2` children recursively. -> Check Complete: assign heap index `0` at root, `2*idx+1` left, `2*idx+2` right; confirm every `idx < total`. -> Check Balanced: return height bottom-up or `-1` if `|lh - rh| > 1`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nbool isFull(const TreeNode* r) {\n    if (!r) return true;\n    if (!r->left && !r->right) return true;\n    if (r->left && r->right) return isFull(r->left) && isFull(r->right);\n    return false;\n}\n\nint checkBalanced(const TreeNode* r) {\n    if (!r) return 0;\n    int lh = checkBalanced(r->left), rh = checkBalanced(r->right);\n    if (lh == -1 || rh == -1 || abs(lh - rh) > 1) return -1;\n    return 1 + max(lh, rh);\n}\n\nint countNodes(const TreeNode* r) {\n    return r ? 1 + countNodes(r->left) + countNodes(r->right) : 0;\n}\n\nbool isComplete(const TreeNode* r, int idx, int total) {\n    if (!r) return true;\n    if (idx >= total) return false;\n    return isComplete(r->left, 2 * idx + 1, total) &&\n           isComplete(r->right, 2 * idx + 2, total);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Empty tree (`root == nullptr`): height 0, trivially full, complete, and balanced",
+      "Single node: Full, Complete, Perfect, and Balanced simultaneously"
+    ],
+    "commonMistake": "Confusing **Full** (0/2 children at any depth) with **Complete** (left-to-right packed levels, allowing a single left child on the second-to-last level).",
+    "oneLineTakeaway": "5 core tree shapes: Full (0/2 kids), Complete (left-packed), Perfect (all leaves equal depth), Balanced (|dh|<=1), Degenerate (list)."
+  },
+  "relatedProblems": [
+    271,
+    272,
+    279,
+    296
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added a self-contained stack-allocated C++ structural classifier demo matching the PDF's definitions cleanly."
+  ]
+}

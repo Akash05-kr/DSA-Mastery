@@ -1,0 +1,225 @@
+{
+  "id": 281,
+  "sourceNo": "12",
+  "slug": "maximum-sum-path-in-binary-tree",
+  "title": "Maximum Sum Path in Binary Tree",
+  "originalTitle": "12. Maximum Sum Path in Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree DP & Path Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Postorder Clamp-Zero Turning Point DP"
+  ],
+  "sourcePageStart": 1163,
+  "sourcePageEnd": 1167,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1163–1167",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the **maximum path sum** of any non-empty simple path in a Binary Tree (values can be negative, and path may start/end at any nodes).",
+  "whatToCalculate": "Maximum integer sum over any non-empty node path.",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "Maximum integer sum over any non-empty node path.",
+  "constraints": [
+    "Path must contain at least ONE node (`maxSum` initialized to `INT_MIN`, NOT `0`!)",
+    "Clamp negative child contributions with `max(0, childGain)` so negative branches are dropped"
+  ],
+  "observations": [
+    "Clamp children `max(0, dfs(...))`, update global `maxSum` with `left + right + val`, return `val + max(left, right)` upward."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "`[-10, 9, 20, null, null, 15, 7] -> 42` (`15 + 20 + 7`); single node `[-3] -> -3`.",
+      "explanation": "`[-10, 9, 20, null, null, 15, 7] -> 42` (`15 + 20 + 7`); single node `[-3] -> -3`."
+    }
+  ],
+  "intuition": [
+    "Just like Diameter (#280), distinguish the **full arch** through `node` (`left + right + node->val`, used to update `maxSum`) from the **single upward arm** (`max(left, right) + node->val`, returned to parent).",
+    "Because node values can be negative, wrap each child return in `max(0, dfs(...))` — if a branch hurts the sum, take `0` instead!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Postorder Turning-Point Sum with Zero Clamping (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Clamp left/right downward gains at `0`, update `maxSum = max(maxSum, left + right + node->val)`, return `max(left, right) + node->val`.",
+      "correctnessExplanation": "Clamping negative subtrees to `0` lets paths stop cleanly at `node`, while initializing `maxSum = INT_MIN` guarantees all-negative trees still pick their least negative node.",
+      "algorithmSteps": [
+        "Set `maxSum = INT_MIN`.",
+        "In `dfs(node)`: `left = max(0, dfs(node->left))`, `right = max(0, dfs(node->right))`.",
+        "Update `maxSum = max(maxSum, left + right + node->val)`.",
+        "Return `node->val + max(left, right)`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nint dfs(const TreeNode* node, int& maxSum) {\n    if (!node) return 0;\n    int left = max(0, dfs(node->left, maxSum));\n    int right = max(0, dfs(node->right, maxSum));\n    maxSum = max(maxSum, left + right + node->val);\n    return max(left, right) + node->val;\n}\n\nint maxPathSum(const TreeNode* root) {\n    int maxSum = INT_MIN;\n    dfs(root, maxSum);\n    return maxSum;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nint dfs(const TreeNode* node, int& maxSum) {\n    if (!node) return 0;\n    int left = max(0, dfs(node->left, maxSum));\n    int right = max(0, dfs(node->right, maxSum));\n    maxSum = max(maxSum, left + right + node->val);\n    return max(left, right) + node->val;\n}\n\nint maxPathSum(const TreeNode* root) {\n    int maxSum = INT_MIN;\n    dfs(root, maxSum);\n    return maxSum;\n}\n\nint main() {\n    TreeNode r1(-10), r2(9), r3(20), r4(15), r5(7);\n    r1.left = &r2; r1.right = &r3; r3.left = &r4; r3.right = &r5;\n    cout << maxPathSum(&r1) << \"\\n\";\n    TreeNode neg(-3);\n    cout << maxPathSum(&neg) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "42\n-3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Single postorder DFS touching every node once.",
+      "advantages": [
+        "Clamping negative subtrees to `0` lets paths stop cleanly at `node`, while initializing `maxSum = INT_MIN` guarantees all-negative trees still pick their least negative node."
+      ],
+      "limitations": [
+        "Overflow possible if path sum exceeds 32-bit `int` under larger constraints — promote to `long long` if `|val| * N > 2e9`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p281-d1",
+          "title": "[-10, 9, 20, null, null, 15, 7]",
+          "headers": [
+            "Node (val)",
+            "left=max(0,L)",
+            "right=max(0,R)",
+            "maxSum",
+            "Return Up"
+          ],
+          "rows": [
+            [
+              "15 / 7 / 9",
+              "0",
+              "0",
+              "15",
+              "15 / 7 / 9"
+            ],
+            [
+              "20",
+              "15",
+              "7",
+              "15+7+20 = 42",
+              "max(15,7)+20 = 35"
+            ],
+            [
+              "-10",
+              "9",
+              "35",
+              "max(42, 9+35-10=34) = 42",
+              "25"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "15 / 7 / 9",
+              "variables": {
+                "Node (val)": "15 / 7 / 9",
+                "left=max(0,L)": "0",
+                "right=max(0,R)": "0",
+                "maxSum": "15",
+                "Return Up": "15 / 7 / 9"
+              },
+              "dataStructureState": "Node (val): 15 / 7 / 9 | left=max(0,L): 0 | right=max(0,R): 0 | maxSum: 15 | Return Up: 15 / 7 / 9",
+              "action": "15",
+              "explanation": "15 / 7 / 9",
+              "currentResult": "15 / 7 / 9"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "20",
+              "variables": {
+                "Node (val)": "20",
+                "left=max(0,L)": "15",
+                "right=max(0,R)": "7",
+                "maxSum": "15+7+20 = 42",
+                "Return Up": "max(15,7)+20 = 35"
+              },
+              "dataStructureState": "Node (val): 20 | left=max(0,L): 15 | right=max(0,R): 7 | maxSum: 15+7+20 = 42 | Return Up: max(15,7)+20 = 35",
+              "action": "15+7+20 = 42",
+              "explanation": "max(15,7)+20 = 35",
+              "currentResult": "max(15,7)+20 = 35"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "-10",
+              "variables": {
+                "Node (val)": "-10",
+                "left=max(0,L)": "9",
+                "right=max(0,R)": "35",
+                "maxSum": "max(42, 9+35-10=34) = 42",
+                "Return Up": "25"
+              },
+              "dataStructureState": "Node (val): -10 | left=max(0,L): 9 | right=max(0,R): 35 | maxSum: max(42, 9+35-10=34) = 42 | Return Up: 25",
+              "action": "max(42, 9+35-10=34) = 42",
+              "explanation": "25",
+              "currentResult": "25"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "42\n-3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Postorder Turning-Point Sum with Zero Clamping (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Clamping negative subtrees to `0` lets paths stop cleanly at `node`, while initializing `maxSum = INT_MIN` guarantees all-negative trees still pick their least negative node",
+      "limitation": "Overflow possible if path sum exceeds 32-bit `int` under larger constraints — promote to `long long` if `|val| * N > 2e9`"
+    }
+  ],
+  "keyTakeaway": "Clamp children `max(0, dfs(...))`, update global `maxSum` with `left + right + val`, return `val + max(left, right)` upward.",
+  "patternClues": "Maximum path sum between any two nodes with negative values allowed.",
+  "edgeCases": [
+    "All-negative tree `[-3, -2, -1]` -> `-1`",
+    "Zero clamping turns split into a one-sided or single-node path automatically"
+  ],
+  "commonMistakes": [
+    "Initializing `maxSum = 0` -> fails on `[-3]` (returns `0` instead of `-3`!).",
+    "Forgetting `max(0, ...)` — forces paths to keep descending into harmful negative leaves!"
+  ],
+  "interviewTips": [
+    "Always test your candidate on an all-negative single node `[-3]` to verify `maxSum = INT_MIN`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Postorder Clamp-Zero Turning Point DP",
+    "oneLineStatement": "Find the **maximum path sum** of any non-empty simple path in a Binary Tree (values can be negative, and path may start/end at any nodes).",
+    "keyObservation": "Clamp children `max(0, dfs(...))`, update global `maxSum` with `left + right + val`, return `val + max(left, right)` upward.",
+    "bestApproach": "Postorder Turning-Point Sum with Zero Clamping (`O(N)`)",
+    "shortAlgorithm": "Set `maxSum = INT_MIN`. -> In `dfs(node)`: `left = max(0, dfs(node->left))`, `right = max(0, dfs(node->right))`. -> Update `maxSum = max(maxSum, left + right + node->val)`. -> Return `node->val + max(left, right)`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nint dfs(const TreeNode* node, int& maxSum) {\n    if (!node) return 0;\n    int left = max(0, dfs(node->left, maxSum));\n    int right = max(0, dfs(node->right, maxSum));\n    maxSum = max(maxSum, left + right + node->val);\n    return max(left, right) + node->val;\n}\n\nint maxPathSum(const TreeNode* root) {\n    int maxSum = INT_MIN;\n    dfs(root, maxSum);\n    return maxSum;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "All-negative tree `[-3, -2, -1]` -> `-1`",
+      "Zero clamping turns split into a one-sided or single-node path automatically"
+    ],
+    "commonMistake": "Initializing `maxSum = 0` -> fails on `[-3]` (returns `0` instead of `-3`!).",
+    "oneLineTakeaway": "Postorder DP: `L=max(0,dfs(l))`, `R=max(0,dfs(r))`, update `L+R+val`, return `val+max(L,R)`."
+  },
+  "relatedProblems": [
+    280,
+    278
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added all-negative test `[-3] -> -3` verifying `INT_MIN` initialization cleanly."
+  ]
+}

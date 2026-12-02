@@ -1,0 +1,388 @@
+{
+  "id": 227,
+  "sourceNo": "2",
+  "slug": "max-consecutive-ones-iii",
+  "title": "Max Consecutive Ones III",
+  "originalTitle": "2. Max Consecutive Ones III",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "At-Most Budget Sliding Window",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Non-Shrinking Window (`if` vs `while`)"
+  ],
+  "sourcePageStart": 859,
+  "sourcePageEnd": 864,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 859–864",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given binary array `nums` and integer `k`, return the maximum length of contiguous `1`s achievable by flipping at most `k` zeros.",
+  "whatToCalculate": "Maximum subarray length with `<= k` zeros.",
+  "inputFormat": "Binary array `nums` and integer `k`.",
+  "outputFormat": "Maximum subarray length with `<= k` zeros.",
+  "constraints": [
+    "Non-shrinking window trick: once a max window of size `L` is found, we never need to shrink below `L` — shifting `left++` by 1 (`if (zeros > k)`) keeps window size monotonic in strict `O(N)` without an inner `while`!"
+  ],
+  "observations": [
+    "Maximize subarray with `zeros <= k`: either shrink with `while (zeros > k)` (`O(2N)`) or slide once with `if (zeros > k)` (`O(N)`)."
+  ],
+  "examples": [
+    {
+      "input": "Binary array `nums` and integer `k`.",
+      "output": "`[1,1,1,0,0,0,1,1,1,1,0], k=3` -> `10`; `k=3` ex 2 -> `9`.",
+      "explanation": "`[1,1,1,0,0,0,1,1,1,1,0], k=3` -> `10`; `k=3` ex 2 -> `9`."
+    }
+  ],
+  "intuition": [
+    "Finding the longest subarray with at most `k` zeros expands `right` step by step. Replacing `while (zeros > k)` with `if (zeros > k)` slides the window smoothly without decreasing its peak length, ensuring `O(N)` strictly once per element."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Zero Count",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try every start index `i` and stop extending `j` when `zeros > k`.",
+      "correctnessExplanation": "Direct subarray check.",
+      "algorithmSteps": [
+        "Stop when zero count exceeds `k`."
+      ],
+      "cppCode": "int longestOnesBrute(const vector<int>& nums, int k) {\n    int n = (int)nums.size(), maxLen = 0;\n    for (int i = 0; i < n; i++) {\n        int zeros = 0;\n        for (int j = i; j < n; j++) {\n            if (nums[j] == 0) zeros++;\n            if (zeros > k) break;\n            maxLen = max(maxLen, j - i + 1);\n        }\n    }\n    return maxLen;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint longestOnesBrute(const vector<int>& nums, int k) {\n    int n = (int)nums.size(), maxLen = 0;\n    for (int i = 0; i < n; i++) {\n        int zeros = 0;\n        for (int j = i; j < n; j++) {\n            if (nums[j] == 0) zeros++;\n            if (zeros > k) break;\n            maxLen = max(maxLen, j - i + 1);\n        }\n    }\n    return maxLen;\n}\n\nint main() {\n    cout << longestOnesBrute({1,1,1,0,0,0,1,1,1,1,0}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic loops.",
+      "advantages": [
+        "Direct subarray check."
+      ],
+      "limitations": [
+        "TLE for N = 10^5."
+      ],
+      "dryRuns": [
+        {
+          "id": "p227-a1-d1",
+          "title": "k=3",
+          "headers": [
+            "i..j",
+            "zeros",
+            "len"
+          ],
+          "rows": [
+            [
+              "[1..10]",
+              "3",
+              "10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1..10]",
+              "variables": {
+                "i..j": "[1..10]",
+                "zeros": "3",
+                "len": "10"
+              },
+              "dataStructureState": "i..j: [1..10] | zeros: 3 | len: 10",
+              "action": "3",
+              "explanation": "10",
+              "currentResult": "10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Standard `while`-Shrink Sliding Window",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Maintain valid window invariant (`zeros <= k`) strictly via `while (zeros > k) left++`.",
+      "correctnessExplanation": "Amortized O(2N) = O(N) because `left` moves forward at most N times.",
+      "algorithmSteps": [
+        "Expand `right`, shrink `left` in `while` loop until valid, update `maxLen`."
+      ],
+      "cppCode": "int longestOnesWhile(const vector<int>& nums, int k) {\n    int left = 0, zeros = 0, maxLen = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (nums[right] == 0) zeros++;\n        while (zeros > k) {\n            if (nums[left++] == 0) zeros--;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint longestOnesWhile(const vector<int>& nums, int k) {\n    int left = 0, zeros = 0, maxLen = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (nums[right] == 0) zeros++;\n        while (zeros > k) {\n            if (nums[left++] == 0) zeros--;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}\n\nint main() {\n    cout << longestOnesWhile({1,1,1,0,0,0,1,1,1,1,0}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each pointer visits elements once.",
+      "advantages": [
+        "Amortized O(2N) = O(N) because `left` moves forward at most N times."
+      ],
+      "limitations": [
+        "Up to 2N pointer moves."
+      ],
+      "dryRuns": [
+        {
+          "id": "p227-a2-d1",
+          "title": "k=3",
+          "headers": [
+            "right",
+            "zeros",
+            "left after while",
+            "len"
+          ],
+          "rows": [
+            [
+              "10",
+              "4>3",
+              "1",
+              "10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "right": "10",
+                "zeros": "4>3",
+                "left after while": "1",
+                "len": "10"
+              },
+              "dataStructureState": "right: 10 | zeros: 4>3 | left after while: 1 | len: 10",
+              "action": "1",
+              "explanation": "10",
+              "currentResult": "10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Monotonic Window Width (`if` Instead of `while`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Only advance `left` by 1 whenever `zeros > k` so window width never shrinks.",
+      "correctnessExplanation": "Because we only seek maximum length, if current window is invalid we hold its length flat until enough zeros exit to make a *strictly valid* larger/equal window.",
+      "algorithmSteps": [
+        "Expand `right`, increment `zeros` on `0`.",
+        "If `zeros > k`, decrement `zeros` if `nums[left] == 0` and increment `left` ONCE.",
+        "Answer is `right - left + 1` (or `n - left` at end)."
+      ],
+      "cppCode": "int longestOnes(const vector<int>& nums, int k) {\n    int left = 0, zeros = 0, maxLen = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (nums[right] == 0) zeros++;\n        if (zeros > k) {\n            if (nums[left++] == 0) zeros--;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint longestOnes(const vector<int>& nums, int k) {\n    int left = 0, zeros = 0, maxLen = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (nums[right] == 0) zeros++;\n        if (zeros > k) {\n            if (nums[left++] == 0) zeros--;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}\n\nint main() {\n    cout << longestOnes({1,1,1,0,0,0,1,1,1,1,0}, 3) << \"\\n\";\n    cout << longestOnes({0,0,1,1,1,0,1,1,1,0,0,0,0,1,1,1,1}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "10\n9",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single pass `N` steps without inner loop.",
+      "advantages": [
+        "Because we only seek maximum length, if current window is invalid we hold its length flat until enough zeros exit to make a *strictly valid* larger/equal window."
+      ],
+      "limitations": [
+        "Caution: `if` trick ONLY finds *max length*, NOT shortest window or subarray count!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p227-a3-d1",
+          "title": "[1,1,1,0,0,0,1], k=2",
+          "headers": [
+            "right",
+            "zeros",
+            "left",
+            "width"
+          ],
+          "rows": [
+            [
+              "4 (0)",
+              "2",
+              "0",
+              "5"
+            ],
+            [
+              "5 (0)",
+              "3>2 -> shift left=1",
+              "1",
+              "5 (held flat)"
+            ],
+            [
+              "6 (1)",
+              "3",
+              "2",
+              "5 -> maxLen=5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4 (0)",
+              "variables": {
+                "right": "4 (0)",
+                "zeros": "2",
+                "left": "0",
+                "width": "5"
+              },
+              "dataStructureState": "right: 4 (0) | zeros: 2 | left: 0 | width: 5",
+              "action": "0",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5 (0)",
+              "variables": {
+                "right": "5 (0)",
+                "zeros": "3>2 -> shift left=1",
+                "left": "1",
+                "width": "5 (held flat)"
+              },
+              "dataStructureState": "right: 5 (0) | zeros: 3>2 -> shift left=1 | left: 1 | width: 5 (held flat)",
+              "action": "1",
+              "explanation": "5 (held flat)",
+              "currentResult": "5 (held flat)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6 (1)",
+              "variables": {
+                "right": "6 (1)",
+                "zeros": "3",
+                "left": "2",
+                "width": "5 -> maxLen=5"
+              },
+              "dataStructureState": "right: 6 (1) | zeros: 3 | left: 2 | width: 5 -> maxLen=5",
+              "action": "2",
+              "explanation": "5 -> maxLen=5",
+              "currentResult": "5 -> maxLen=5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "10\n9",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested Zero Count",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Direct subarray check",
+      "limitation": "TLE for N = 10^5"
+    },
+    {
+      "approach": "Better",
+      "technique": "Standard `while`-Shrink Sliding Window",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Amortized O(2N) = O(N) because `left` moves forward at most N times",
+      "limitation": "Up to 2N pointer moves"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Monotonic Window Width (`if` Instead of `while`)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Because we only seek maximum length, if current window is invalid we hold its length flat until enough zeros exit to make a *strictly valid* larger/equal window",
+      "limitation": "Caution: `if` trick ONLY finds *max length*, NOT shortest window or subarray count!"
+    }
+  ],
+  "keyTakeaway": "Maximize subarray with `zeros <= k`: either shrink with `while (zeros > k)` (`O(2N)`) or slide once with `if (zeros > k)` (`O(N)`).",
+  "patternClues": "Longest contiguous sequence after at most K flips.",
+  "edgeCases": [
+    "k == 0 (pure max consecutive 1s)",
+    "k >= total zeros -> N"
+  ],
+  "commonMistakes": [
+    "Using the `if (zeros > k)` trick when asked to COUNT subarrays or find MINIMUM window — `if` leaves temporary invalid windows and ONLY works for *maximum length*!"
+  ],
+  "interviewTips": [
+    "Always explain WHY `if` trick is valid ONLY for maximizing length and invalid for counting subarrays!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Non-Shrinking Window (`if` vs `while`)",
+    "oneLineStatement": "Given binary array `nums` and integer `k`, return the maximum length of contiguous `1`s achievable by flipping at most `k` zeros.",
+    "keyObservation": "Maximize subarray with `zeros <= k`: either shrink with `while (zeros > k)` (`O(2N)`) or slide once with `if (zeros > k)` (`O(N)`).",
+    "bestApproach": "Monotonic Window Width (`if` Instead of `while`)",
+    "shortAlgorithm": "Expand `right`, increment `zeros` on `0`. -> If `zeros > k`, decrement `zeros` if `nums[left] == 0` and increment `left` ONCE. -> Answer is `right - left + 1` (or `n - left` at end).",
+    "importantCode": "int longestOnes(const vector<int>& nums, int k) {\n    int left = 0, zeros = 0, maxLen = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (nums[right] == 0) zeros++;\n        if (zeros > k) {\n            if (nums[left++] == 0) zeros--;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "k == 0 (pure max consecutive 1s)",
+      "k >= total zeros -> N"
+    ],
+    "commonMistake": "Using the `if (zeros > k)` trick when asked to COUNT subarrays or find MINIMUM window — `if` leaves temporary invalid windows and ONLY works for *maximum length*!",
+    "oneLineTakeaway": "Window with `zeros <= k`: `if (zeros > k)` preserves peak width in O(N)."
+  },
+  "relatedProblems": [
+    229
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

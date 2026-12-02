@@ -1,0 +1,412 @@
+{
+  "id": 273,
+  "sourceNo": "4",
+  "slug": "now-iterative-iterative-inorder-preorder-traversal",
+  "title": "Now Iterative (Iterative Inorder & Preorder Traversal)",
+  "originalTitle": "4. Now Iterative (Iterative Inorder & Preorder Traversal)",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Explicit Stack DFS Simulation"
+  ],
+  "sourcePageStart": 1126,
+  "sourcePageEnd": 1128,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1126–1128",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement **Inorder Traversal** and **Preorder Traversal** iteratively using an explicit `stack<Node*>` without recursion.",
+  "whatToCalculate": "Inorder and Preorder node sequences.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Inorder and Preorder node sequences.",
+  "constraints": [
+    "No recursion allowed",
+    "Push right child BEFORE left child onto stack for Preorder so left pops first"
+  ],
+  "observations": [
+    "Inorder: loop (`while(curr) push,left`, pop, visit, go right); Preorder: pop, visit, push `right` BEFORE `left`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "Tree `[1, 2, 3, 4, 5]`: Iterative Inorder `4 2 5 1 3`; Iterative Preorder `1 2 4 5 3`.",
+      "explanation": "Tree `[1, 2, 3, 4, 5]`: Iterative Inorder `4 2 5 1 3`; Iterative Preorder `1 2 4 5 3`."
+    }
+  ],
+  "intuition": [
+    "For **Inorder**, keep plunging left (`st.push(curr); curr = curr->left;`) until `nullptr`; pop the top, record it, and switch to `curr->right`.",
+    "For **Preorder**, pop the top, record it, then push `right` FIRST and `left` SECOND because LIFO stack pops the last-pushed item (`left`) next!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Iterative Inorder Using Stack (`curr` Pointer + Left Plunge)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "While `curr || !st.empty()`: plunge left pushing nodes, pop & visit top, move `curr = curr->right`.",
+      "correctnessExplanation": "Explicitly replicates the exact recursive call-stack pause points during left descent.",
+      "algorithmSteps": [
+        "Initialize `curr = root`, empty `stack<Node*>`.",
+        "Loop `curr != nullptr || !st.empty()`.",
+        "Inner `while (curr)`: push and go left; pop top, visit, set `curr = top->right`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> inorderIterative(Node* root) {\n    vector<int> res;\n    stack<Node*> st;\n    Node* curr = root;\n    while (curr != nullptr || !st.empty()) {\n        while (curr != nullptr) {\n            st.push(curr);\n            curr = curr->left;\n        }\n        curr = st.top();\n        st.pop();\n        res.push_back(curr->data);\n        curr = curr->right;\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> inorderIterative(Node* root) {\n    vector<int> res;\n    stack<Node*> st;\n    Node* curr = root;\n    while (curr != nullptr || !st.empty()) {\n        while (curr != nullptr) {\n            st.push(curr);\n            curr = curr->left;\n        }\n        curr = st.top();\n        st.pop();\n        res.push_back(curr->data);\n        curr = curr->right;\n    }\n    return res;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    auto res = inorderIterative(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 2 5 1 3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Each node pushed and popped once; stack holds at most height H nodes.",
+      "advantages": [
+        "Explicitly replicates the exact recursive call-stack pause points during left descent."
+      ],
+      "limitations": [
+        "Uses explicit stack; Morris Inorder (#302) drops space to O(1)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p273-a1-d1",
+          "title": "Inorder Stack [1,2,3,4,5]",
+          "headers": [
+            "curr",
+            "Stack",
+            "Output"
+          ],
+          "rows": [
+            [
+              "1->2->4->null",
+              "[1,2,4]",
+              "[]"
+            ],
+            [
+              "pop 4 -> right null",
+              "[1,2]",
+              "[4]"
+            ],
+            [
+              "pop 2 -> right 5",
+              "[1]",
+              "[4,2]"
+            ],
+            [
+              "5->null, pop 5",
+              "[1]",
+              "[4,2,5]"
+            ],
+            [
+              "pop 1 -> right 3 -> pop 3",
+              "[]",
+              "[4,2,5,1,3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1->2->4->null",
+              "variables": {
+                "curr": "1->2->4->null",
+                "Stack": "[1,2,4]",
+                "Output": "[]"
+              },
+              "dataStructureState": "curr: 1->2->4->null | Stack: [1,2,4] | Output: []",
+              "action": "[1,2,4]",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "pop 4 -> right null",
+              "variables": {
+                "curr": "pop 4 -> right null",
+                "Stack": "[1,2]",
+                "Output": "[4]"
+              },
+              "dataStructureState": "curr: pop 4 -> right null | Stack: [1,2] | Output: [4]",
+              "action": "[1,2]",
+              "explanation": "[4]",
+              "currentResult": "[4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "pop 2 -> right 5",
+              "variables": {
+                "curr": "pop 2 -> right 5",
+                "Stack": "[1]",
+                "Output": "[4,2]"
+              },
+              "dataStructureState": "curr: pop 2 -> right 5 | Stack: [1] | Output: [4,2]",
+              "action": "[1]",
+              "explanation": "[4,2]",
+              "currentResult": "[4,2]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5->null, pop 5",
+              "variables": {
+                "curr": "5->null, pop 5",
+                "Stack": "[1]",
+                "Output": "[4,2,5]"
+              },
+              "dataStructureState": "curr: 5->null, pop 5 | Stack: [1] | Output: [4,2,5]",
+              "action": "[1]",
+              "explanation": "[4,2,5]",
+              "currentResult": "[4,2,5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "pop 1 -> right 3 -> pop 3",
+              "variables": {
+                "curr": "pop 1 -> right 3 -> pop 3",
+                "Stack": "[]",
+                "Output": "[4,2,5,1,3]"
+              },
+              "dataStructureState": "curr: pop 1 -> right 3 -> pop 3 | Stack: [] | Output: [4,2,5,1,3]",
+              "action": "[]",
+              "explanation": "[4,2,5,1,3]",
+              "currentResult": "[4,2,5,1,3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 2 5 1 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Iterative Preorder Using Stack (Push Right Then Left)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push root; pop top, record it, push `right` if present, then push `left`.",
+      "correctnessExplanation": "Because stack is LIFO, pushing `right` before `left` ensures `left` subtree is processed immediately next.",
+      "algorithmSteps": [
+        "Guard `!root`.",
+        "Push `root`.",
+        "While `!st.empty()`: pop & record `curr`, push `curr->right`, push `curr->left`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> preorderIterative(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    stack<Node*> st;\n    st.push(root);\n    while (!st.empty()) {\n        Node* curr = st.top();\n        st.pop();\n        res.push_back(curr->data);\n        if (curr->right) st.push(curr->right);\n        if (curr->left) st.push(curr->left);\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> preorderIterative(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    stack<Node*> st;\n    st.push(root);\n    while (!st.empty()) {\n        Node* curr = st.top();\n        st.pop();\n        res.push_back(curr->data);\n        if (curr->right) st.push(curr->right);\n        if (curr->left) st.push(curr->left);\n    }\n    return res;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    auto res = preorderIterative(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 4 5 3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Visits every node once; stack size <= N.",
+      "advantages": [
+        "Because stack is LIFO, pushing `right` before `left` ensures `left` subtree is processed immediately next."
+      ],
+      "limitations": [
+        "None for standard traversal; see #301 for O(1) Morris."
+      ],
+      "dryRuns": [
+        {
+          "id": "p273-a2-d1",
+          "title": "Preorder Stack [1,2,3,4,5]",
+          "headers": [
+            "Popped",
+            "Stack After Push",
+            "Output"
+          ],
+          "rows": [
+            [
+              "1",
+              "[3, 2]",
+              "[1]"
+            ],
+            [
+              "2",
+              "[3, 5, 4]",
+              "[1, 2]"
+            ],
+            [
+              "4",
+              "[3, 5]",
+              "[1, 2, 4]"
+            ],
+            [
+              "5",
+              "[3]",
+              "[1, 2, 4, 5]"
+            ],
+            [
+              "3",
+              "[]",
+              "[1, 2, 4, 5, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Popped": "1",
+                "Stack After Push": "[3, 2]",
+                "Output": "[1]"
+              },
+              "dataStructureState": "Popped: 1 | Stack After Push: [3, 2] | Output: [1]",
+              "action": "[3, 2]",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Popped": "2",
+                "Stack After Push": "[3, 5, 4]",
+                "Output": "[1, 2]"
+              },
+              "dataStructureState": "Popped: 2 | Stack After Push: [3, 5, 4] | Output: [1, 2]",
+              "action": "[3, 5, 4]",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "Popped": "4",
+                "Stack After Push": "[3, 5]",
+                "Output": "[1, 2, 4]"
+              },
+              "dataStructureState": "Popped: 4 | Stack After Push: [3, 5] | Output: [1, 2, 4]",
+              "action": "[3, 5]",
+              "explanation": "[1, 2, 4]",
+              "currentResult": "[1, 2, 4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "Popped": "5",
+                "Stack After Push": "[3]",
+                "Output": "[1, 2, 4, 5]"
+              },
+              "dataStructureState": "Popped: 5 | Stack After Push: [3] | Output: [1, 2, 4, 5]",
+              "action": "[3]",
+              "explanation": "[1, 2, 4, 5]",
+              "currentResult": "[1, 2, 4, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "Popped": "3",
+                "Stack After Push": "[]",
+                "Output": "[1, 2, 4, 5, 3]"
+              },
+              "dataStructureState": "Popped: 3 | Stack After Push: [] | Output: [1, 2, 4, 5, 3]",
+              "action": "[]",
+              "explanation": "[1, 2, 4, 5, 3]",
+              "currentResult": "[1, 2, 4, 5, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 4 5 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Inorder Using Stack (`curr` Pointer + Left Plunge)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Explicitly replicates the exact recursive call-stack pause points during left descent",
+      "limitation": "Uses explicit stack; Morris Inorder (#302) drops space to O(1)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Preorder Using Stack (Push Right Then Left)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Because stack is LIFO, pushing `right` before `left` ensures `left` subtree is processed immediately next",
+      "limitation": "None for standard traversal; see #301 for O(1) Morris"
+    }
+  ],
+  "keyTakeaway": "Inorder: loop (`while(curr) push,left`, pop, visit, go right); Preorder: pop, visit, push `right` BEFORE `left`!",
+  "patternClues": "Iterative DFS Inorder or Preorder without recursion.",
+  "edgeCases": [
+    "Right-skewed tree: stack becomes empty while `curr` still points right (`while (curr || !st.empty())` handles it!)"
+  ],
+  "commonMistakes": [
+    "Pushing `left` before `right` in Iterative Preorder — processes right subtree first (`Root-Right-Left`) instead of `Root-Left-Right`!",
+    "Loop condition `while (!st.empty())` instead of `while (curr || !st.empty())` in Iterative Inorder — stops right after popping `1` when stack becomes empty before entering `right` subtree!"
+  ],
+  "interviewTips": [
+    "Always pause on WHY `while (curr || !st.empty())` needs BOTH conditions in Iterative Inorder — classic interview follow-up!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Explicit Stack DFS Simulation",
+    "oneLineStatement": "Implement **Inorder Traversal** and **Preorder Traversal** iteratively using an explicit `stack<Node*>` without recursion.",
+    "keyObservation": "Inorder: loop (`while(curr) push,left`, pop, visit, go right); Preorder: pop, visit, push `right` BEFORE `left`!",
+    "bestApproach": "Iterative Preorder Using Stack (Push Right Then Left)",
+    "shortAlgorithm": "Guard `!root`. -> Push `root`. -> While `!st.empty()`: pop & record `curr`, push `curr->right`, push `curr->left`.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> preorderIterative(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    stack<Node*> st;\n    st.push(root);\n    while (!st.empty()) {\n        Node* curr = st.top();\n        st.pop();\n        res.push_back(curr->data);\n        if (curr->right) st.push(curr->right);\n        if (curr->left) st.push(curr->left);\n    }\n    return res;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Right-skewed tree: stack becomes empty while `curr` still points right (`while (curr || !st.empty())` handles it!)"
+    ],
+    "commonMistake": "Pushing `left` before `right` in Iterative Preorder — processes right subtree first (`Root-Right-Left`) instead of `Root-Left-Right`!",
+    "oneLineTakeaway": "Stack DFS: Inorder plunges left and visits on pop; Preorder visits on pop and pushes `right` then `left`."
+  },
+  "relatedProblems": [
+    272,
+    275,
+    276
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `main()` driver for Approach 2 and stack-allocated nodes cleanly."
+  ]
+}

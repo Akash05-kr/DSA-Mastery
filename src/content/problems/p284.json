@@ -1,0 +1,228 @@
+{
+  "id": 284,
+  "sourceNo": "15",
+  "slug": "boundary-traversal-of-a-binary-tree",
+  "title": "Boundary Traversal of a Binary Tree",
+  "originalTitle": "15. Boundary Traversal of a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree Views & Boundaries",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "3-Part Anti-Clockwise Boundary Decomposition"
+  ],
+  "sourcePageStart": 1176,
+  "sourcePageEnd": 1181,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1176–1181",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Perform **anti-clockwise Boundary Traversal** starting at the root: (1) root (if not a leaf), (2) left boundary top-to-bottom excluding leaves, (3) all leaves left-to-right, and (4) right boundary bottom-to-top excluding leaves.",
+  "whatToCalculate": "Boundary nodes in anti-clockwise order without duplicates.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Boundary nodes in anti-clockwise order without duplicates.",
+  "constraints": [
+    "Root MUST NOT be added twice if it is a single-node leaf (`if (!isLeaf(root)) res.push_back(root->data)`)",
+    "Exclude leaves in left & right boundary scans since `addLeaves()` collects all leaves"
+  ],
+  "observations": [
+    "4 guards: `!isLeaf(root)` -> Left (`!leaf`, go left else right) -> Leaves DFS -> Right reversed (`!leaf`, go right else left)."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "`1 -> (2 -> (4, 5), 3 -> (6, 7))` -> `1 2 4 5 6 7 3`.",
+      "explanation": "`1 -> (2 -> (4, 5), 3 -> (6, 7))` -> `1 2 4 5 6 7 3`."
+    }
+  ],
+  "intuition": [
+    "Decomposing the boundary into Root -> Non-Leaf Left Chain -> Left-to-Right Leaves DFS -> Non-Leaf Reversed Right Chain keeps every node visited cleanly without duplicates.",
+    "Crucially: when walking the left chain (`root->left`), step `left` if present else `right`; when walking the right chain (`root->right`), step `right` if present else `left`, skipping leaves so `addLeaves` prints them exactly once!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Modular Left-Boundary + Leaves + Reversed Right-Boundary (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push non-leaf root, walk left chain skipping leaves, DFS collect all leaves left-to-right, walk right chain skipping leaves in reverse.",
+      "correctnessExplanation": "Separating leaves cleanly from left/right chains guarantees zero duplicate corner leaves and handles jagged trees whose boundary bends inward.",
+      "algorithmSteps": [
+        "If `!root` return `{}`; if `!isLeaf(root)` push `root->data`.",
+        "`addLeftBoundary`: start at `root->left`, push non-leaves, go `left ? left : right`.",
+        "`addLeaves`: preorder DFS pushing only leaves.",
+        "`addRightBoundary`: start at `root->right`, collect non-leaves going `right ? right : left`, append reversed."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nbool isLeaf(const Node* node) {\n    return node && !node->left && !node->right;\n}\n\nvoid addLeftBoundary(const Node* root, vector<int>& res) {\n    const Node* curr = root->left;\n    while (curr) {\n        if (!isLeaf(curr)) res.push_back(curr->data);\n        curr = curr->left ? curr->left : curr->right;\n    }\n}\n\nvoid addLeaves(const Node* root, vector<int>& res) {\n    if (!root) return;\n    if (isLeaf(root)) {\n        res.push_back(root->data);\n        return;\n    }\n    addLeaves(root->left, res);\n    addLeaves(root->right, res);\n}\n\nvoid addRightBoundary(const Node* root, vector<int>& res) {\n    const Node* curr = root->right;\n    vector<int> temp;\n    while (curr) {\n        if (!isLeaf(curr)) temp.push_back(curr->data);\n        curr = curr->right ? curr->right : curr->left;\n    }\n    for (int i = (int)temp.size() - 1; i >= 0; i--) res.push_back(temp[i]);\n}\n\nvector<int> boundaryTraversal(const Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    if (!isLeaf(root)) res.push_back(root->data);\n    addLeftBoundary(root, res);\n    addLeaves(root, res);\n    addRightBoundary(root, res);\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nbool isLeaf(const Node* node) {\n    return node && !node->left && !node->right;\n}\n\nvoid addLeftBoundary(const Node* root, vector<int>& res) {\n    const Node* curr = root->left;\n    while (curr) {\n        if (!isLeaf(curr)) res.push_back(curr->data);\n        curr = curr->left ? curr->left : curr->right;\n    }\n}\n\nvoid addLeaves(const Node* root, vector<int>& res) {\n    if (!root) return;\n    if (isLeaf(root)) {\n        res.push_back(root->data);\n        return;\n    }\n    addLeaves(root->left, res);\n    addLeaves(root->right, res);\n}\n\nvoid addRightBoundary(const Node* root, vector<int>& res) {\n    const Node* curr = root->right;\n    vector<int> temp;\n    while (curr) {\n        if (!isLeaf(curr)) temp.push_back(curr->data);\n        curr = curr->right ? curr->right : curr->left;\n    }\n    for (int i = (int)temp.size() - 1; i >= 0; i--) res.push_back(temp[i]);\n}\n\nvector<int> boundaryTraversal(const Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    if (!isLeaf(root)) res.push_back(root->data);\n    addLeftBoundary(root, res);\n    addLeaves(root, res);\n    addRightBoundary(root, res);\n    return res;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5), n6(6), n7(7);\n    n1.left = &n2; n1.right = &n3;\n    n2.left = &n4; n2.right = &n5;\n    n3.left = &n6; n3.right = &n7;\n    auto ans = boundaryTraversal(&n1);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 4 5 6 7 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Left/right chains touch O(H) nodes each; leaves DFS visits O(N) nodes.",
+      "advantages": [
+        "Separating leaves cleanly from left/right chains guarantees zero duplicate corner leaves and handles jagged trees whose boundary bends inward."
+      ],
+      "limitations": [
+        "Always cast `temp.size()` to `int` before `temp.size() - 1` when reversing!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p284-d1",
+          "title": "1->(2->(4,5), 3->(6,7))",
+          "headers": [
+            "Phase",
+            "Nodes Added",
+            "res"
+          ],
+          "rows": [
+            [
+              "1. Root (!isLeaf)",
+              "1",
+              "[1]"
+            ],
+            [
+              "2. Left boundary (!leaf)",
+              "2 (4 skipped as leaf)",
+              "[1, 2]"
+            ],
+            [
+              "3. All leaves L->R",
+              "4, 5, 6, 7",
+              "[1, 2, 4, 5, 6, 7]"
+            ],
+            [
+              "4. Right boundary reversed",
+              "3 (7 skipped as leaf)",
+              "[1, 2, 4, 5, 6, 7, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1. Root (!isLeaf)",
+              "variables": {
+                "Phase": "1. Root (!isLeaf)",
+                "Nodes Added": "1",
+                "res": "[1]"
+              },
+              "dataStructureState": "Phase: 1. Root (!isLeaf) | Nodes Added: 1 | res: [1]",
+              "action": "1",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2. Left boundary (!leaf)",
+              "variables": {
+                "Phase": "2. Left boundary (!leaf)",
+                "Nodes Added": "2 (4 skipped as leaf)",
+                "res": "[1, 2]"
+              },
+              "dataStructureState": "Phase: 2. Left boundary (!leaf) | Nodes Added: 2 (4 skipped as leaf) | res: [1, 2]",
+              "action": "2 (4 skipped as leaf)",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3. All leaves L->R",
+              "variables": {
+                "Phase": "3. All leaves L->R",
+                "Nodes Added": "4, 5, 6, 7",
+                "res": "[1, 2, 4, 5, 6, 7]"
+              },
+              "dataStructureState": "Phase: 3. All leaves L->R | Nodes Added: 4, 5, 6, 7 | res: [1, 2, 4, 5, 6, 7]",
+              "action": "4, 5, 6, 7",
+              "explanation": "[1, 2, 4, 5, 6, 7]",
+              "currentResult": "[1, 2, 4, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4. Right boundary reversed",
+              "variables": {
+                "Phase": "4. Right boundary reversed",
+                "Nodes Added": "3 (7 skipped as leaf)",
+                "res": "[1, 2, 4, 5, 6, 7, 3]"
+              },
+              "dataStructureState": "Phase: 4. Right boundary reversed | Nodes Added: 3 (7 skipped as leaf) | res: [1, 2, 4, 5, 6, 7, 3]",
+              "action": "3 (7 skipped as leaf)",
+              "explanation": "[1, 2, 4, 5, 6, 7, 3]",
+              "currentResult": "[1, 2, 4, 5, 6, 7, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 4 5 6 7 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Modular Left-Boundary + Leaves + Reversed Right-Boundary (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Separating leaves cleanly from left/right chains guarantees zero duplicate corner leaves and handles jagged trees whose boundary bends inward",
+      "limitation": "Always cast `temp"
+    }
+  ],
+  "keyTakeaway": "4 guards: `!isLeaf(root)` -> Left (`!leaf`, go left else right) -> Leaves DFS -> Right reversed (`!leaf`, go right else left).",
+  "patternClues": "Anti-clockwise boundary traversal of a Binary Tree.",
+  "edgeCases": [
+    "Single node `[1]` -> `[1]`",
+    "Root has no left subtree (`1 -> right 2 -> left 3`): left boundary is empty, leaves adds `3`, right boundary adds `2`!"
+  ],
+  "commonMistakes": [
+    "Adding `root` unconditionally when tree has ONLY 1 node — `addLeaves` adds `root` a SECOND time!",
+    "Using `size_t i = temp.size() - 1; i >= 0; i--` when `temp` is empty (unsigned underflow!)."
+  ],
+  "interviewTips": [
+    "Highlight WHY a right-only root doesn't treat `root->right` as part of left boundary (we start at `root->left`!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "3-Part Anti-Clockwise Boundary Decomposition",
+    "oneLineStatement": "Perform **anti-clockwise Boundary Traversal** starting at the root: (1) root (if not a leaf), (2) left boundary top-to-bottom excluding leaves, (3) all leaves left-to-right, and (4) right boundary bottom-to-top excluding leaves.",
+    "keyObservation": "4 guards: `!isLeaf(root)` -> Left (`!leaf`, go left else right) -> Leaves DFS -> Right reversed (`!leaf`, go right else left).",
+    "bestApproach": "Modular Left-Boundary + Leaves + Reversed Right-Boundary (`O(N)`)",
+    "shortAlgorithm": "If `!root` return `{}`; if `!isLeaf(root)` push `root->data`. -> `addLeftBoundary`: start at `root->left`, push non-leaves, go `left ? left : right`. -> `addLeaves`: preorder DFS pushing only leaves. -> `addRightBoundary`: start at `root->right`, collect non-leaves going `right ? right : left`, append reversed.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nbool isLeaf(const Node* node) {\n    return node && !node->left && !node->right;\n}\n\nvoid addLeftBoundary(const Node* root, vector<int>& res) {\n    const Node* curr = root->left;\n    while (curr) {\n        if (!isLeaf(curr)) res.push_back(curr->data);\n        curr = curr->left ? curr->left : curr->right;\n    }\n}\n\nvoid addLeaves(const Node* root, vector<int>& res) {\n    if (!root) return;\n    if (isLeaf(root)) {\n        res.push_back(root->data);\n        return;\n    }\n    addLeaves(root->left, res);\n    addLeaves(root->right, res);\n}\n\nvoid addRightBoundary(const Node* root, vector<int>& res) {\n    const Node* curr = root->right;\n    vector<int> temp;\n    while (curr) {\n        if (!isLeaf(curr)) temp.push_back(curr->data);\n        curr = curr->right ? curr->right : curr->left;\n    }\n    for (int i = (int)temp.size() - 1; i >= 0; i--) res.push_back(temp[i]);\n}\n\nvector<int> boundaryTraversal(const Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    if (!isLeaf(root)) res.push_back(root->data);\n    addLeftBoundary(root, res);\n    addLeaves(root, res);\n    addRightBoundary(root, res);\n    return res;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Single node `[1]` -> `[1]`",
+      "Root has no left subtree (`1 -> right 2 -> left 3`): left boundary is empty, leaves adds `3`, right boundary adds `2`!"
+    ],
+    "commonMistake": "Adding `root` unconditionally when tree has ONLY 1 node — `addLeaves` adds `root` a SECOND time!",
+    "oneLineTakeaway": "Non-leaf root + non-leaf left chain (`l?:r`) + DFS leaves + reversed non-leaf right chain (`r?:l`)."
+  },
+  "relatedProblems": [
+    285,
+    286,
+    287
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

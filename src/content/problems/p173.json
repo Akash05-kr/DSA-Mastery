@@ -1,0 +1,215 @@
+{
+  "id": 173,
+  "sourceNo": "22",
+  "slug": "word-break",
+  "title": "Word Break",
+  "originalTitle": "22. Word Break",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Backtracking -> DP Bridge",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Prefix Segmentation DP"
+  ],
+  "sourcePageStart": 634,
+  "sourcePageEnd": 639,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 634–639",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Determine whether string `s` can be segmented into a sequence of one or more dictionary words from `wordDict` (words may be reused).",
+  "whatToCalculate": "`true` if segmentable, else `false`.",
+  "inputFormat": "String `s` and dictionary `wordDict`.",
+  "outputFormat": "`true` if segmentable, else `false`.",
+  "constraints": [
+    "Plain recursion without memoization re-evaluates overlapping suffixes in `O(2^N)`",
+    "Capping inner loop lookback by `maxLen` of dictionary words trims checks to `O(N * maxLen)` substring lookups"
+  ],
+  "observations": [
+    "`dp[i] = true` iff some `j >= i - maxLen` has `dp[j]` and `s[j..i-1] in dict`."
+  ],
+  "examples": [
+    {
+      "input": "String `s` and dictionary `wordDict`.",
+      "output": "`\"takeuforward\"` with `{\"take\",\"forward\",\"you\",\"u\"}` -> `true`; `\"applepineapple\"` with `{\"apple\"}` -> `false`.",
+      "explanation": "`\"takeuforward\"` with `{\"take\",\"forward\",\"you\",\"u\"}` -> `true`; `\"applepineapple\"` with `{\"apple\"}` -> `false`."
+    }
+  ],
+  "intuition": [
+    "Define `dp[i] = true` if prefix `s[0..i-1]` is cleanly segmentable.",
+    "To fill `dp[i]`, check split positions `j` within `maxLen` back: if `dp[j]` is true and `s[j..i-1]` is in the hash set, set `dp[i] = true`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bottom-Up DP with `maxLen` Window + Hash Set",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute `dp[i]` over prefixes using dictionary set and max-word-length lookback bound.",
+      "correctnessExplanation": "Overlapping subproblems across suffix boundaries collapse from `2^N` recursion into `O(N * maxLen^2)`.",
+      "algorithmSteps": [
+        "Insert dictionary into `unordered_set<string>` and find `maxLen`.",
+        "Initialize `dp[0] = true`.",
+        "For `i = 1..n`: check `j in [max(0, i - maxLen), i - 1]`; if `dp[j] && dict.count(s.substr(j, i - j))`, `dp[i] = true; break;`."
+      ],
+      "cppCode": "bool wordBreak(const string& s, const vector<string>& wordDict) {\n    int n = (int)s.size();\n    unordered_set<string> dict(wordDict.begin(), wordDict.end());\n    int maxLen = 0;\n    for (const string& w : wordDict) maxLen = max(maxLen, (int)w.size());\n    vector<bool> dp(n + 1, false);\n    dp[0] = true;\n    for (int i = 1; i <= n; i++) {\n        for (int j = max(0, i - maxLen); j < i; j++) {\n            if (dp[j] && dict.count(s.substr(j, i - j))) {\n                dp[i] = true;\n                break;\n            }\n        }\n    }\n    return dp[n];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool wordBreak(const string& s, const vector<string>& wordDict) {\n    int n = (int)s.size();\n    unordered_set<string> dict(wordDict.begin(), wordDict.end());\n    int maxLen = 0;\n    for (const string& w : wordDict) maxLen = max(maxLen, (int)w.size());\n    vector<bool> dp(n + 1, false);\n    dp[0] = true;\n    for (int i = 1; i <= n; i++) {\n        for (int j = max(0, i - maxLen); j < i; j++) {\n            if (dp[j] && dict.count(s.substr(j, i - j))) {\n                dp[i] = true;\n                break;\n            }\n        }\n    }\n    return dp[n];\n}\n\nint main() {\n    cout << boolalpha << wordBreak(\"takeuforward\", {\"take\", \"forward\", \"you\", \"u\"}) << \"\\n\";\n    cout << boolalpha << wordBreak(\"applepineapple\", {\"apple\"}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true\nfalse",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_set"
+      ],
+      "timeComplexity": "O(N * maxLen^2 + sum(|w|))",
+      "spaceComplexity": "O(N + total dict chars)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * maxLen^2 + sum(|w|))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + total dict chars)"
+        }
+      ],
+      "complexityExplanation": "Substring extraction costs O(maxLen) per split.",
+      "advantages": [
+        "Overlapping subproblems across suffix boundaries collapse from `2^N` recursion into `O(N * maxLen^2)`."
+      ],
+      "limitations": [
+        "Word Break II (printing all sentences) requires backtracking on top of `dp`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p173-d1",
+          "title": "s=\"takeuforward\", dict={take,forward,you,u}",
+          "headers": [
+            "i",
+            "Matching Split j",
+            "dp[i]"
+          ],
+          "rows": [
+            [
+              "4",
+              "j=0 (\"take\")",
+              "true"
+            ],
+            [
+              "5",
+              "j=4 (\"u\")",
+              "true"
+            ],
+            [
+              "12",
+              "j=5 (\"forward\")",
+              "true!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "Matching Split j": "j=0 (\"take\")",
+                "dp[i]": "true"
+              },
+              "dataStructureState": "i: 4 | Matching Split j: j=0 (\"take\") | dp[i]: true",
+              "action": "j=0 (\"take\")",
+              "explanation": "true",
+              "currentResult": "true"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "Matching Split j": "j=4 (\"u\")",
+                "dp[i]": "true"
+              },
+              "dataStructureState": "i: 5 | Matching Split j: j=4 (\"u\") | dp[i]: true",
+              "action": "j=4 (\"u\")",
+              "explanation": "true",
+              "currentResult": "true"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "12",
+              "variables": {
+                "i": "12",
+                "Matching Split j": "j=5 (\"forward\")",
+                "dp[i]": "true!"
+              },
+              "dataStructureState": "i: 12 | Matching Split j: j=5 (\"forward\") | dp[i]: true!",
+              "action": "j=5 (\"forward\")",
+              "explanation": "true!",
+              "currentResult": "true!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\nfalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up DP with `maxLen` Window + Hash Set",
+      "time": "O(N * maxLen^2 + sum(|w|))",
+      "space": "O(N + total dict chars)",
+      "advantage": "Overlapping subproblems across suffix boundaries collapse from `2^N` recursion into `O(N * maxLen^2)`",
+      "limitation": "Word Break II (printing all sentences) requires backtracking on top of `dp`"
+    }
+  ],
+  "keyTakeaway": "`dp[i] = true` iff some `j >= i - maxLen` has `dp[j]` and `s[j..i-1] in dict`.",
+  "patternClues": "Segment string using dictionary words.",
+  "edgeCases": [
+    "Empty string -> true",
+    "Single char",
+    "Unreachable end word"
+  ],
+  "commonMistakes": [
+    "Unbounded backtracking without memoization on `\"aaaaa...ab\"` -> `O(2^N)` TLE."
+  ],
+  "interviewTips": [
+    "Mention Trie optimization to avoid allocating `s.substr(j, i - j)` inside the inner loop!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Prefix Segmentation DP",
+    "oneLineStatement": "Determine whether string `s` can be segmented into a sequence of one or more dictionary words from `wordDict` (words may be reused).",
+    "keyObservation": "`dp[i] = true` iff some `j >= i - maxLen` has `dp[j]` and `s[j..i-1] in dict`.",
+    "bestApproach": "Bottom-Up DP with `maxLen` Window + Hash Set",
+    "shortAlgorithm": "Insert dictionary into `unordered_set<string>` and find `maxLen`. -> Initialize `dp[0] = true`. -> For `i = 1..n`: check `j in [max(0, i - maxLen), i - 1]`; if `dp[j] && dict.count(s.substr(j, i - j))`, `dp[i] = true; break;`.",
+    "importantCode": "bool wordBreak(const string& s, const vector<string>& wordDict) {\n    int n = (int)s.size();\n    unordered_set<string> dict(wordDict.begin(), wordDict.end());\n    int maxLen = 0;\n    for (const string& w : wordDict) maxLen = max(maxLen, (int)w.size());\n    vector<bool> dp(n + 1, false);\n    dp[0] = true;\n    for (int i = 1; i <= n; i++) {\n        for (int j = max(0, i - maxLen); j < i; j++) {\n            if (dp[j] && dict.count(s.substr(j, i - j))) {\n                dp[i] = true;\n                break;\n            }\n        }\n    }\n    return dp[n];\n}",
+    "timeComplexity": "O(N * maxLen^2 + sum(|w|))",
+    "spaceComplexity": "O(N + total dict chars)",
+    "edgeCases": [
+      "Empty string -> true",
+      "Single char",
+      "Unreachable end word"
+    ],
+    "commonMistake": "Unbounded backtracking without memoization on `\"aaaaa...ab\"` -> `O(2^N)` TLE.",
+    "oneLineTakeaway": "Prefix DP `dp[i]` checking dictionary hash splits bounded by `maxLen`."
+  },
+  "relatedProblems": [
+    169,
+    371
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `main()` driver cleanly cleanly matching PDF examples."
+  ]
+}

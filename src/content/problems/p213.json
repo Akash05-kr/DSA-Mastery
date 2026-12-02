@@ -1,0 +1,272 @@
+{
+  "id": 213,
+  "sourceNo": "19",
+  "slug": "number-of-nges-to-the-right-2",
+  "title": "Number of NGEs to the Right",
+  "originalTitle": "19. Number of NGEs to the Right",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Monotonic Stack & Inversion Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Merge Sort Suffix Count"
+  ],
+  "sourcePageStart": 778,
+  "sourcePageEnd": 783,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 778–783",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given array `nums` of size `N` and `Q` index queries, count for each query `idx` how many elements to its right (`j > idx`) are strictly greater (`nums[j] > nums[idx]`). Note: despite its name, counting *all* greater right elements is an inversion-style query solved via Merge Sort (not a single monotonic stack pop).",
+  "whatToCalculate": "Count of strictly greater right elements per query.",
+  "inputFormat": "Array `nums` and query indices.",
+  "outputFormat": "Count of strictly greater right elements per query.",
+  "constraints": [
+    "During ascending merge, whenever `left[i].val < right[j].val`, EVERY remaining element `right[j..rs-1]` is strictly greater than `left[i]`, so add `rs - j` to `ans[left[i].idx]`!"
+  ],
+  "observations": [
+    "Note why naive NGE stack CANNOT solve 'count ALL greater elements': merge sort ascending adds `(right.size() - j)` when `left[i] < right[j]`."
+  ],
+  "examples": [
+    {
+      "input": "Array `nums` and query indices.",
+      "output": "`{3,4,2,7,5,8,10,6}`, queries `{0, 5}` -> `6 1`.",
+      "explanation": "`{3,4,2,7,5,8,10,6}`, queries `{0, 5}` -> `6 1`."
+    }
+  ],
+  "intuition": [
+    "Precompute `ans[i]` for ALL indices simultaneously using Merge Sort on `(val, origIdx)` pairs, then answer every query in `O(1)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Per-Query Linear Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Scan `i = idx+1..n-1` counting elements > `a[idx]`.",
+      "correctnessExplanation": "Direct count.",
+      "algorithmSteps": [
+        "Loop right of query index."
+      ],
+      "cppCode": "int countRightGreaterBrute(const vector<int>& a, int index) {\n    int cnt = 0;\n    for (int i = index + 1; i < (int)a.size(); i++) if (a[i] > a[index]) cnt++;\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countRightGreaterBrute(const vector<int>& a, int index) {\n    int cnt = 0;\n    for (int i = index + 1; i < (int)a.size(); i++) if (a[i] > a[index]) cnt++;\n    return cnt;\n}\n\nint main() {\n    vector<int> a = {3, 4, 2, 7, 5, 8, 10, 6};\n    cout << countRightGreaterBrute(a, 0) << \" \" << countRightGreaterBrute(a, 5) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * Q)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * Q)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Scans right suffix per query.",
+      "advantages": [
+        "Direct count."
+      ],
+      "limitations": [
+        "Slow when Q is O(N)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p213-a1-d1",
+          "title": "q={0,5}",
+          "headers": [
+            "idx (val)",
+            "Greater right"
+          ],
+          "rows": [
+            [
+              "0 (3)",
+              "4,7,5,8,10,6 -> 6"
+            ],
+            [
+              "5 (8)",
+              "10 -> 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (3)",
+              "variables": {
+                "idx (val)": "0 (3)",
+                "Greater right": "4,7,5,8,10,6 -> 6"
+              },
+              "dataStructureState": "idx (val): 0 (3) | Greater right: 4,7,5,8,10,6 -> 6",
+              "action": "0 (3)",
+              "explanation": "4,7,5,8,10,6 -> 6",
+              "currentResult": "4,7,5,8,10,6 -> 6"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5 (8)",
+              "variables": {
+                "idx (val)": "5 (8)",
+                "Greater right": "10 -> 1"
+              },
+              "dataStructureState": "idx (val): 5 (8) | Greater right: 10 -> 1",
+              "action": "5 (8)",
+              "explanation": "10 -> 1",
+              "currentResult": "10 -> 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Modified Merge Sort (`O(N log N)` Precomputation)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Merge sort `(val, origIdx)` ascending; on `left[i].val < right[j].val`, add `(rs - j)` to `ans[left[i].idx]`.",
+      "correctnessExplanation": "Because right half is sorted ascending, `right[j]` < `right[j+1]` <= ..., so `left[i] < right[j]` guarantees all `(rs - j)` remaining right elements are strictly larger!",
+      "algorithmSteps": [
+        "Pair `(nums[i], i)`.",
+        "Run divide-and-conquer merge sort.",
+        "Whenever `left[i].first < right[j].first`, add `rs - j` to `ans[left[i].second]`."
+      ],
+      "cppCode": "void mergeCountGreater(vector<pair<int, int>>& vec, vector<int>& ans, int low, int mid, int high) {\n    vector<pair<int, int>> left(vec.begin() + low, vec.begin() + mid + 1);\n    vector<pair<int, int>> right(vec.begin() + mid + 1, vec.begin() + high + 1);\n    int i = 0, j = 0, k = low;\n    int ls = (int)left.size(), rs = (int)right.size();\n    while (i < ls && j < rs) {\n        if (left[i].first < right[j].first) {\n            ans[left[i].second] += (rs - j); // All right[j..rs-1] exceed left[i] cleanly!\n            vec[k++] = left[i++];\n        } else {\n            vec[k++] = right[j++];\n        }\n    }\n    while (i < ls) vec[k++] = left[i++];\n    while (j < rs) vec[k++] = right[j++];\n}\n\nvoid mergeSortCount(vector<pair<int, int>>& vec, vector<int>& ans, int low, int high) {\n    if (low >= high) return;\n    int mid = low + (high - low) / 2;\n    mergeSortCount(vec, ans, low, mid);\n    mergeSortCount(vec, ans, mid + 1, high);\n    mergeCountGreater(vec, ans, low, mid, high);\n}\n\nvector<int> countNGEsQueries(const vector<int>& nums, const vector<int>& queries) {\n    int n = (int)nums.size();\n    vector<pair<int, int>> vec(n);\n    for (int i = 0; i < n; i++) vec[i] = {nums[i], i};\n    vector<int> ans(n, 0);\n    mergeSortCount(vec, ans, 0, n - 1);\n    vector<int> out;\n    for (int idx : queries) out.push_back(ans[idx]);\n    return out;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid mergeCountGreater(vector<pair<int, int>>& vec, vector<int>& ans, int low, int mid, int high) {\n    vector<pair<int, int>> left(vec.begin() + low, vec.begin() + mid + 1);\n    vector<pair<int, int>> right(vec.begin() + mid + 1, vec.begin() + high + 1);\n    int i = 0, j = 0, k = low;\n    int ls = (int)left.size(), rs = (int)right.size();\n    while (i < ls && j < rs) {\n        if (left[i].first < right[j].first) {\n            ans[left[i].second] += (rs - j); // All right[j..rs-1] exceed left[i] cleanly!\n            vec[k++] = left[i++];\n        } else {\n            vec[k++] = right[j++];\n        }\n    }\n    while (i < ls) vec[k++] = left[i++];\n    while (j < rs) vec[k++] = right[j++];\n}\n\nvoid mergeSortCount(vector<pair<int, int>>& vec, vector<int>& ans, int low, int high) {\n    if (low >= high) return;\n    int mid = low + (high - low) / 2;\n    mergeSortCount(vec, ans, low, mid);\n    mergeSortCount(vec, ans, mid + 1, high);\n    mergeCountGreater(vec, ans, low, mid, high);\n}\n\nvector<int> countNGEsQueries(const vector<int>& nums, const vector<int>& queries) {\n    int n = (int)nums.size();\n    vector<pair<int, int>> vec(n);\n    for (int i = 0; i < n; i++) vec[i] = {nums[i], i};\n    vector<int> ans(n, 0);\n    mergeSortCount(vec, ans, 0, n - 1);\n    vector<int> out;\n    for (int idx : queries) out.push_back(ans[idx]);\n    return out;\n}\n\nint main() {\n    auto res = countNGEsQueries({3, 4, 2, 7, 5, 8, 10, 6}, {0, 5});\n    cout << res[0] << \" \" << res[1] << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N + Q)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N + Q)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Merge sort precomputes all N answers once, then O(1) per query.",
+      "advantages": [
+        "Because right half is sorted ascending, `right[j]` < `right[j+1]` <= ..., so `left[i] < right[j]` guarantees all `(rs - j)` remaining right elements are strictly larger!"
+      ],
+      "limitations": [
+        "Fenwick Tree / Order Statistic Tree is an online alternative."
+      ],
+      "dryRuns": [
+        {
+          "id": "p213-a2-d1",
+          "title": "Merge [3,4] and [2,7]",
+          "headers": [
+            "Comparison",
+            "Added",
+            "Result"
+          ],
+          "rows": [
+            [
+              "3 < 7",
+              "ans[idx 0] += 1",
+              "accumulates across all log N levels -> 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3 < 7",
+              "variables": {
+                "Comparison": "3 < 7",
+                "Added": "ans[idx 0] += 1",
+                "Result": "accumulates across all log N levels -> 6"
+              },
+              "dataStructureState": "Comparison: 3 < 7 | Added: ans[idx 0] += 1 | Result: accumulates across all log N levels -> 6",
+              "action": "ans[idx 0] += 1",
+              "explanation": "accumulates across all log N levels -> 6",
+              "currentResult": "accumulates across all log N levels -> 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Per-Query Linear Scan",
+      "time": "O(N * Q)",
+      "space": "O(1)",
+      "advantage": "Direct count",
+      "limitation": "Slow when Q is O(N)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Modified Merge Sort (`O(N log N)` Precomputation)",
+      "time": "O(N log N + Q)",
+      "space": "O(N)",
+      "advantage": "Because right half is sorted ascending, `right[j]` < `right[j+1]` <= ",
+      "limitation": "Fenwick Tree / Order Statistic Tree is an online alternative"
+    }
+  ],
+  "keyTakeaway": "Note why naive NGE stack CANNOT solve 'count ALL greater elements': merge sort ascending adds `(right.size() - j)` when `left[i] < right[j]`.",
+  "patternClues": "Count all strictly greater elements to the right per index query.",
+  "edgeCases": [
+    "Duplicate values (use `<`, and put `right[j]` first on tie!)",
+    "Q = 10^5 queries"
+  ],
+  "commonMistakes": [
+    "Using `<=` instead of `<` when `left[i].first == right[j].first` (would wrongly count equal elements as strictly greater!)."
+  ],
+  "interviewTips": [
+    "Crucial distinction: on ties (`left[i] == right[j]`), advance `right[j++]` in the `else` branch so equal items in `right` don't inflate future counts? Wait: if `left[i] == right[j]` and we pick `right[j]`, `left[i]` later meets a strictly larger `right[k]` cleanly!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Merge Sort Suffix Count",
+    "oneLineStatement": "Given array `nums` of size `N` and `Q` index queries, count for each query `idx` how many elements to its right (`j > idx`) are strictly greater (`nums[j] > nums[idx]`). Note: despite its name, counting *all* greater right elements is an inversion-style query solved via Merge Sort (not a single monotonic stack pop).",
+    "keyObservation": "Note why naive NGE stack CANNOT solve 'count ALL greater elements': merge sort ascending adds `(right.size() - j)` when `left[i] < right[j]`.",
+    "bestApproach": "Modified Merge Sort (`O(N log N)` Precomputation)",
+    "shortAlgorithm": "Pair `(nums[i], i)`. -> Run divide-and-conquer merge sort. -> Whenever `left[i].first < right[j].first`, add `rs - j` to `ans[left[i].second]`.",
+    "importantCode": "void mergeCountGreater(vector<pair<int, int>>& vec, vector<int>& ans, int low, int mid, int high) {\n    vector<pair<int, int>> left(vec.begin() + low, vec.begin() + mid + 1);\n    vector<pair<int, int>> right(vec.begin() + mid + 1, vec.begin() + high + 1);\n    int i = 0, j = 0, k = low;\n    int ls = (int)left.size(), rs = (int)right.size();\n    while (i < ls && j < rs) {\n        if (left[i].first < right[j].first) {\n            ans[left[i].second] += (rs - j); // All right[j..rs-1] exceed left[i] cleanly!\n            vec[k++] = left[i++];\n        } else {\n            vec[k++] = right[j++];\n        }\n    }\n    while (i < ls) vec[k++] = left[i++];\n    while (j < rs) vec[k++] = right[j++];\n}\n\nvoid mergeSortCount(vector<pair<int, int>>& vec, vector<int>& ans, int low, int high) {\n    if (low >= high) return;\n    int mid = low + (high - low) / 2;\n    mergeSortCount(vec, ans, low, mid);\n    mergeSortCount(vec, ans, mid + 1, high);\n    mergeCountGreater(vec, ans, low, mid, high);\n}\n\nvector<int> countNGEsQueries(const vector<int>& nums, const vector<int>& queries) {\n    int n = (int)nums.size();\n    vector<pair<int, int>> vec(n);\n    for (int i = 0; i < n; i++) vec[i] = {nums[i], i};\n    vector<int> ans(n, 0);\n    mergeSortCount(vec, ans, 0, n - 1);\n    vector<int> out;\n    for (int idx : queries) out.push_back(ans[idx]);\n    return out;\n}",
+    "timeComplexity": "O(N log N + Q)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Duplicate values (use `<`, and put `right[j]` first on tie!)",
+      "Q = 10^5 queries"
+    ],
+    "commonMistake": "Using `<=` instead of `<` when `left[i].first == right[j].first` (would wrongly count equal elements as strictly greater!).",
+    "oneLineTakeaway": "Ascending Merge Sort on `(val, idx)` adds `rs - j` when `left[i] < right[j]`."
+  },
+  "relatedProblems": [
+    67,
+    212
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Renamed `merge` to `mergeCountGreater` (avoiding `std::merge` collision) and fixed `(int)` casts cleanly."
+  ],
+  "flag": "Duplicate title with #18 in source"
+}

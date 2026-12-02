@@ -1,0 +1,249 @@
+{
+  "id": 287,
+  "sourceNo": "18",
+  "slug": "bottom-view-of-a-binary-tree",
+  "title": "Bottom View of a Binary Tree",
+  "originalTitle": "18. Bottom View of a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree Views & Boundaries",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "BFS Overwrite Horizontal Distance"
+  ],
+  "sourcePageStart": 1194,
+  "sourcePageEnd": 1197,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1194–1197",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Return the **Bottom View** of a Binary Tree (the lowest node at each vertical column from left to right; if two nodes share the same `(x, y)` coordinate, take the rightmost one appearing later in BFS).",
+  "whatToCalculate": "Bottom-visible node values from left to right.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Bottom-visible node values from left to right.",
+  "constraints": [
+    "Overwrite `mpp[vertical] = node->data` unconditionally during Level Order BFS",
+    "Because BFS processes `left` before `right` at every depth, same-row collisions automatically prefer the rightmost node"
+  ],
+  "observations": [
+    "Exact dual of Top View: BFS `(node, hd)` with UNCONDITIONAL `mpp[hd] = node->data` overwrite!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "Tree `1 -> (2 -> (4 -> right 5 -> right 6, 10), 3 -> (9, 11))` -> `4 5 6 3 11` (`6` at depth 4 overwrites `1`, `10`, `9` at `hd=0`).",
+      "explanation": "Tree `1 -> (2 -> (4 -> right 5 -> right 6, 10), 3 -> (9, 11))` -> `4 5 6 3 11` (`6` at depth 4 overwrites `1`, `10`, `9` at `hd=0`)."
+    }
+  ],
+  "intuition": [
+    "Top View (#286) locks the **first** node per column `hd`; Bottom View does the exact dual — unconditionally **overwriting** `mpp[hd] = node->data` as BFS descends deeper and moves left-to-right!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Level Order BFS + Always-Overwrite Map (`O(N log W)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "BFS carrying `(node, hd)` overwrites `mpp[hd] = node->data` on every pop.",
+      "correctnessExplanation": "Deeper levels and rightmost same-level nodes arrive strictly later in FIFO BFS.",
+      "algorithmSteps": [
+        "If `!root` return `{}`.",
+        "Push `{root, 0}` into queue.",
+        "On pop: set `mpp[hd] = node->data`, enqueue `left` at `hd-1`, `right` at `hd+1`.",
+        "Collect values from `mpp` ordered by `hd`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> bottomView(Node* root) {\n    vector<int> ans;\n    if (!root) return ans;\n    map<int, int> mpp; // vertical -> latest (bottom-most) value in BFS\n    queue<pair<Node*, int>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        auto [node, vertical] = q.front();\n        q.pop();\n        mpp[vertical] = node->data; // overwrite to keep deepest/rightmost\n        if (node->left) q.push({node->left, vertical - 1});\n        if (node->right) q.push({node->right, vertical + 1});\n    }\n    for (const auto& [v, val] : mpp) ans.push_back(val);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> bottomView(Node* root) {\n    vector<int> ans;\n    if (!root) return ans;\n    map<int, int> mpp; // vertical -> latest (bottom-most) value in BFS\n    queue<pair<Node*, int>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        auto [node, vertical] = q.front();\n        q.pop();\n        mpp[vertical] = node->data; // overwrite to keep deepest/rightmost\n        if (node->left) q.push({node->left, vertical - 1});\n        if (node->right) q.push({node->right, vertical + 1});\n    }\n    for (const auto& [v, val] : mpp) ans.push_back(val);\n    return ans;\n}\n\nint main() {\n    Node n1(1), n2(2), n4(4), n10(10), n5(5), n6(6), n3(3), n9(9), n11(11);\n    n1.left = &n2; n1.right = &n3;\n    n2.left = &n4; n2.right = &n10;\n    n4.right = &n5; n5.right = &n6;\n    n3.left = &n9; n3.right = &n11;\n    auto res = bottomView(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 5 6 3 11",
+      "codeExplanation": [],
+      "stlUsed": [
+        "map",
+        "queue"
+      ],
+      "timeComplexity": "O(N log W)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log W)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each node performs one `map` write (`O(log W)`).",
+      "advantages": [
+        "Deeper levels and rightmost same-level nodes arrive strictly later in FIFO BFS."
+      ],
+      "limitations": [
+        "Using `unordered_map + [minHd..maxHd]` avoids the `log W` factor if asked for strict `O(N)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p287-d1",
+          "title": "1..11",
+          "headers": [
+            "Level",
+            "Popped (val, hd)",
+            "mpp[hd] Overwrite"
+          ],
+          "rows": [
+            [
+              "0",
+              "(1, 0)",
+              "0 -> 1"
+            ],
+            [
+              "1",
+              "(2, -1), (3, +1)",
+              "-1 -> 2, +1 -> 3"
+            ],
+            [
+              "2",
+              "(4,-2), (10,0), (9,0), (11,+2)",
+              "0 -> 10 -> 9 (later wins!)"
+            ],
+            [
+              "3",
+              "(5, -1)",
+              "-1 -> 5"
+            ],
+            [
+              "4",
+              "(6, 0)",
+              "0 -> 6 => final [4, 5, 6, 3, 11]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Level": "0",
+                "Popped (val, hd)": "(1, 0)",
+                "mpp[hd] Overwrite": "0 -> 1"
+              },
+              "dataStructureState": "Level: 0 | Popped (val, hd): (1, 0) | mpp[hd] Overwrite: 0 -> 1",
+              "action": "(1, 0)",
+              "explanation": "0 -> 1",
+              "currentResult": "0 -> 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Level": "1",
+                "Popped (val, hd)": "(2, -1), (3, +1)",
+                "mpp[hd] Overwrite": "-1 -> 2, +1 -> 3"
+              },
+              "dataStructureState": "Level: 1 | Popped (val, hd): (2, -1), (3, +1) | mpp[hd] Overwrite: -1 -> 2, +1 -> 3",
+              "action": "(2, -1), (3, +1)",
+              "explanation": "-1 -> 2, +1 -> 3",
+              "currentResult": "-1 -> 2, +1 -> 3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Level": "2",
+                "Popped (val, hd)": "(4,-2), (10,0), (9,0), (11,+2)",
+                "mpp[hd] Overwrite": "0 -> 10 -> 9 (later wins!)"
+              },
+              "dataStructureState": "Level: 2 | Popped (val, hd): (4,-2), (10,0), (9,0), (11,+2) | mpp[hd] Overwrite: 0 -> 10 -> 9 (later wins!)",
+              "action": "(4,-2), (10,0), (9,0), (11,+2)",
+              "explanation": "0 -> 10 -> 9 (later wins!)",
+              "currentResult": "0 -> 10 -> 9 (later wins!)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Level": "3",
+                "Popped (val, hd)": "(5, -1)",
+                "mpp[hd] Overwrite": "-1 -> 5"
+              },
+              "dataStructureState": "Level: 3 | Popped (val, hd): (5, -1) | mpp[hd] Overwrite: -1 -> 5",
+              "action": "(5, -1)",
+              "explanation": "-1 -> 5",
+              "currentResult": "-1 -> 5"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "Level": "4",
+                "Popped (val, hd)": "(6, 0)",
+                "mpp[hd] Overwrite": "0 -> 6 => final [4, 5, 6, 3, 11]"
+              },
+              "dataStructureState": "Level: 4 | Popped (val, hd): (6, 0) | mpp[hd] Overwrite: 0 -> 6 => final [4, 5, 6, 3, 11]",
+              "action": "(6, 0)",
+              "explanation": "0 -> 6 => final [4, 5, 6, 3, 11]",
+              "currentResult": "0 -> 6 => final [4, 5, 6, 3, 11]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 5 6 3 11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Level Order BFS + Always-Overwrite Map (`O(N log W)`)",
+      "time": "O(N log W)",
+      "space": "O(N)",
+      "advantage": "Deeper levels and rightmost same-level nodes arrive strictly later in FIFO BFS",
+      "limitation": "Using `unordered_map + [minHd"
+    }
+  ],
+  "keyTakeaway": "Exact dual of Top View: BFS `(node, hd)` with UNCONDITIONAL `mpp[hd] = node->data` overwrite!",
+  "patternClues": "Bottom view of a Binary Tree left-to-right.",
+  "edgeCases": [
+    "Two nodes at same column AND same depth -> rightmost wins naturally via BFS order"
+  ],
+  "commonMistakes": [
+    "Putting `if (mpp.find(hd) == mpp.end())` (Top View bug!) instead of overwriting.",
+    "Using naive DFS — deeper node can get overwritten by shallower node visited later!"
+  ],
+  "interviewTips": [
+    "Contrast Top View (`insert once`) vs Bottom View (`overwrite always`) side-by-side in 10 seconds."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "map",
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "BFS Overwrite Horizontal Distance",
+    "oneLineStatement": "Return the **Bottom View** of a Binary Tree (the lowest node at each vertical column from left to right; if two nodes share the same `(x, y)` coordinate, take the rightmost one appearing later in BFS).",
+    "keyObservation": "Exact dual of Top View: BFS `(node, hd)` with UNCONDITIONAL `mpp[hd] = node->data` overwrite!",
+    "bestApproach": "Level Order BFS + Always-Overwrite Map (`O(N log W)`)",
+    "shortAlgorithm": "If `!root` return `{}`. -> Push `{root, 0}` into queue. -> On pop: set `mpp[hd] = node->data`, enqueue `left` at `hd-1`, `right` at `hd+1`. -> Collect values from `mpp` ordered by `hd`.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> bottomView(Node* root) {\n    vector<int> ans;\n    if (!root) return ans;\n    map<int, int> mpp; // vertical -> latest (bottom-most) value in BFS\n    queue<pair<Node*, int>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        auto [node, vertical] = q.front();\n        q.pop();\n        mpp[vertical] = node->data; // overwrite to keep deepest/rightmost\n        if (node->left) q.push({node->left, vertical - 1});\n        if (node->right) q.push({node->right, vertical + 1});\n    }\n    for (const auto& [v, val] : mpp) ans.push_back(val);\n    return ans;\n}",
+    "timeComplexity": "O(N log W)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Two nodes at same column AND same depth -> rightmost wins naturally via BFS order"
+    ],
+    "commonMistake": "Putting `if (mpp.find(hd) == mpp.end())` (Top View bug!) instead of overwriting.",
+    "oneLineTakeaway": "BFS `(node, hd)` unconditionally overwriting `mpp[hd] = node->data` so deepest/rightmost node wins."
+  },
+  "relatedProblems": [
+    285,
+    286,
+    288
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

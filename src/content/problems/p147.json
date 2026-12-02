@@ -1,0 +1,193 @@
+{
+  "id": 147,
+  "sourceNo": "25",
+  "slug": "remove-duplicates-from-sorted-dll",
+  "title": "Remove duplicates from sorted DLL",
+  "originalTitle": "24. Remove duplicates from sorted DLL",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Doubly Linked List Operations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sorted Adjacent Dedup"
+  ],
+  "sourcePageStart": 519,
+  "sourcePageEnd": 520,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 519–520",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Remove duplicate nodes from a sorted Doubly Linked List so each value appears once, freeing deleted nodes.",
+  "whatToCalculate": "Updated DLL `head` with duplicates removed.",
+  "inputFormat": "Sorted DLL `head`.",
+  "outputFormat": "Updated DLL `head` with duplicates removed.",
+  "constraints": [
+    "Skip and `delete` the entire contiguous block of nodes equal to `cur->data`, then fix `cur->next = nxt` and `if (nxt) nxt->prev = cur`"
+  ],
+  "observations": [
+    "For each distinct `cur`, walk `nxt` past duplicates while deleting them, then update BOTH `cur->next` and `nxt->prev`."
+  ],
+  "examples": [
+    {
+      "input": "Sorted DLL `head`.",
+      "output": "`1 <-> 1 <-> 1 <-> 2 <-> 3 <-> 3 <-> 4` -> `1 <-> 2 <-> 3 <-> 4`.",
+      "explanation": "`1 <-> 1 <-> 1 <-> 2 <-> 3 <-> 3 <-> 4` -> `1 <-> 2 <-> 3 <-> 4`."
+    }
+  ],
+  "intuition": [
+    "In a sorted list, equal values are consecutive. For each unique `cur`, skip forward through all matching nodes (`nxt->data == cur->data`), deleting each duplicate, then reconnect `cur` and the next distinct node `nxt` bidirectionally."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Skip Contiguous Duplicate Run & Stitch Both Links",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Advance `nxt` past all nodes equal to `cur->data` while freeing duplicates, then rewire `cur->next` and `nxt->prev`.",
+      "correctnessExplanation": "Each node is visited at most once across both loops, giving O(N) total work.",
+      "algorithmSteps": [
+        "Start `cur = head`.",
+        "Advance `nxt` across all duplicates equal to `cur->data`, deleting each.",
+        "Set `cur->next = nxt`, `if (nxt) nxt->prev = cur`, `cur = nxt`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* removeDuplicatesSortedDLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* cur = head;\n    while (cur != nullptr && cur->next != nullptr) {\n        Node* nxt = cur->next;\n        while (nxt != nullptr && nxt->data == cur->data) {\n            Node* dup = nxt;\n            nxt = nxt->next;\n            delete dup;\n        }\n        cur->next = nxt;\n        if (nxt) nxt->prev = cur;\n        cur = cur->next;\n    }\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* removeDuplicatesSortedDLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* cur = head;\n    while (cur != nullptr && cur->next != nullptr) {\n        Node* nxt = cur->next;\n        while (nxt != nullptr && nxt->data == cur->data) {\n            Node* dup = nxt;\n            nxt = nxt->next;\n            delete dup;\n        }\n        cur->next = nxt;\n        if (nxt) nxt->prev = cur;\n        cur = cur->next;\n    }\n    return head;\n}\n\nint main() {\n    printDLL(removeDuplicatesSortedDLL(buildDLL({1, 1, 1, 2, 3, 3, 4})));\n    printDLL(removeDuplicatesSortedDLL(buildDLL({5, 5, 5})));\n    return 0;\n}",
+      "expectedOutput": "1 <-> 2 <-> 3 <-> 4\n5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Outer + inner loops advance monotonically over N nodes.",
+      "advantages": [
+        "Each node is visited at most once across both loops, giving O(N) total work."
+      ],
+      "limitations": [
+        "Assumes input DLL is already sorted."
+      ],
+      "dryRuns": [
+        {
+          "id": "p147-d1",
+          "title": "1 <-> 1 <-> 1 <-> 2",
+          "headers": [
+            "cur",
+            "Skipped & Deleted",
+            "Rewired"
+          ],
+          "rows": [
+            [
+              "1",
+              "1 (2nd), 1 (3rd)",
+              "1 <-> 2"
+            ],
+            [
+              "2",
+              "-",
+              "done"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "cur": "1",
+                "Skipped & Deleted": "1 (2nd), 1 (3rd)",
+                "Rewired": "1 <-> 2"
+              },
+              "dataStructureState": "cur: 1 | Skipped & Deleted: 1 (2nd), 1 (3rd) | Rewired: 1 <-> 2",
+              "action": "1 (2nd), 1 (3rd)",
+              "explanation": "1 <-> 2",
+              "currentResult": "1 <-> 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "cur": "2",
+                "Skipped & Deleted": "-",
+                "Rewired": "done"
+              },
+              "dataStructureState": "cur: 2 | Skipped & Deleted: - | Rewired: done",
+              "action": "-",
+              "explanation": "done",
+              "currentResult": "done"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 <-> 2 <-> 3 <-> 4\n5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Skip Contiguous Duplicate Run & Stitch Both Links",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Each node is visited at most once across both loops, giving O(N) total work",
+      "limitation": "Assumes input DLL is already sorted"
+    }
+  ],
+  "keyTakeaway": "For each distinct `cur`, walk `nxt` past duplicates while deleting them, then update BOTH `cur->next` and `nxt->prev`.",
+  "patternClues": "Deduplicate sorted Doubly Linked List in-place.",
+  "edgeCases": [
+    "All elements identical (`5 <-> 5 <-> 5 -> 5`)",
+    "Empty / 1 node",
+    "No duplicates"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (nxt) nxt->prev = cur;` (corrupts backward links, or crashes when `nxt == nullptr`!).",
+    "Counting nested `while` as O(N^2) — `nxt` never rewinds, so total work is O(N)."
+  ],
+  "interviewTips": [
+    "Explain why nested `while` still runs in `O(N)` amortized/total time: each node is visited once."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sorted Adjacent Dedup",
+    "oneLineStatement": "Remove duplicate nodes from a sorted Doubly Linked List so each value appears once, freeing deleted nodes.",
+    "keyObservation": "For each distinct `cur`, walk `nxt` past duplicates while deleting them, then update BOTH `cur->next` and `nxt->prev`.",
+    "bestApproach": "Skip Contiguous Duplicate Run & Stitch Both Links",
+    "shortAlgorithm": "Start `cur = head`. -> Advance `nxt` across all duplicates equal to `cur->data`, deleting each. -> Set `cur->next = nxt`, `if (nxt) nxt->prev = cur`, `cur = nxt`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* removeDuplicatesSortedDLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* cur = head;\n    while (cur != nullptr && cur->next != nullptr) {\n        Node* nxt = cur->next;\n        while (nxt != nullptr && nxt->data == cur->data) {\n            Node* dup = nxt;\n            nxt = nxt->next;\n            delete dup;\n        }\n        cur->next = nxt;\n        if (nxt) nxt->prev = cur;\n        cur = cur->next;\n    }\n    return head;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "All elements identical (`5 <-> 5 <-> 5 -> 5`)",
+      "Empty / 1 node",
+      "No duplicates"
+    ],
+    "commonMistake": "Forgetting `if (nxt) nxt->prev = cur;` (corrupts backward links, or crashes when `nxt == nullptr`!).",
+    "oneLineTakeaway": "Skip contiguous duplicate block with `nxt`, free deleted nodes, rewire `cur <-> nxt`."
+  },
+  "relatedProblems": [
+    145,
+    146
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added complete DLL test harness and `delete dup` cleanup (source snippet lacked `main()` and leaked unlinked duplicates)."
+  ],
+  "flag": "No code detected - verify"
+}

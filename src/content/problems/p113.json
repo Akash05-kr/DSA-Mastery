@@ -1,0 +1,322 @@
+{
+  "id": 113,
+  "sourceNo": "15",
+  "slug": "reverse-every-word-in-a-string",
+  "title": "Reverse Every Word in a String",
+  "originalTitle": "15. Reverse Every Word in a String",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Word & Space Manipulation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two Pointers",
+    "In-Place Double Reversal"
+  ],
+  "sourcePageStart": 387,
+  "sourcePageEnd": 391,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 387–391",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Reverse the order of words in string `s` in-place (O(1) auxiliary space), collapsing multiple spaces and trimming edges.",
+  "whatToCalculate": "Space-normalized string with reversed words.",
+  "inputFormat": "String `s`.",
+  "outputFormat": "Space-normalized string with reversed words.",
+  "constraints": [
+    "Notice this is the same task as #100, presenting the true in-place `O(1)`-space double-reversal method."
+  ],
+  "observations": [
+    "Reverse entire string -> compact words & reverse each word in-place -> resize."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "`\" amazing coding skills \"` -> `\"skills coding amazing\"`.",
+      "explanation": "`\" amazing coding skills \"` -> `\"skills coding amazing\"`."
+    }
+  ],
+  "intuition": [
+    "Reversing the whole string puts words in reversed order (each word backwards).",
+    "Compacting words leftward with a write pointer and reversing each word restores the letters inside every word."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Tokenize & Join",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect words in a vector, reverse, and join.",
+      "correctnessExplanation": "Simple tokenization.",
+      "algorithmSteps": [
+        "Extract non-space slices.",
+        "Reverse and join."
+      ],
+      "cppCode": "string reverseWordsCopy(const string& s) {\n    vector<string> words;\n    int n = (int)s.size(), i = 0;\n    while (i < n) {\n        while (i < n && s[i] == ' ') i++;\n        if (i >= n) break;\n        int start = i;\n        while (i < n && s[i] != ' ') i++;\n        words.push_back(s.substr(start, i - start));\n    }\n    reverse(words.begin(), words.end());\n    string ans;\n    for (size_t k = 0; k < words.size(); k++) {\n        if (k) ans += ' ';\n        ans += words[k];\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring reverseWordsCopy(const string& s) {\n    vector<string> words;\n    int n = (int)s.size(), i = 0;\n    while (i < n) {\n        while (i < n && s[i] == ' ') i++;\n        if (i >= n) break;\n        int start = i;\n        while (i < n && s[i] != ' ') i++;\n        words.push_back(s.substr(start, i - start));\n    }\n    reverse(words.begin(), words.end());\n    string ans;\n    for (size_t k = 0; k < words.size(); k++) {\n        if (k) ans += ' ';\n        ans += words[k];\n    }\n    return ans;\n}\n\nint main() {\n    cout << \"[\" << reverseWordsCopy(\" amazing coding skills \") << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "[skills coding amazing]",
+      "codeExplanation": [],
+      "stlUsed": [
+        "reverse"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Stores extracted words.",
+      "advantages": [
+        "Simple tokenization."
+      ],
+      "limitations": [
+        "Uses O(N) extra vector space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p113-a1-d1",
+          "title": "s=\" a b \"",
+          "headers": [
+            "Step",
+            "Words",
+            "Output"
+          ],
+          "rows": [
+            [
+              "1",
+              "[\"a\", \"b\"]",
+              "\"b a\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Words": "[\"a\", \"b\"]",
+                "Output": "\"b a\""
+              },
+              "dataStructureState": "Step: 1 | Words: [\"a\", \"b\"] | Output: \"b a\"",
+              "action": "[\"a\", \"b\"]",
+              "explanation": "\"b a\"",
+              "currentResult": "\"b a\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[skills coding amazing]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "In-Place Reverse All + Reverse Each Word",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Reverse entire string, shift words left with single space separator, reverse each word, resize.",
+      "correctnessExplanation": "Since `read >= write` always holds, overwriting in-place never corrupts unread characters.",
+      "algorithmSteps": [
+        "Reverse `s`.",
+        "Compact words using `write`/`read` pointers, adding `' '` before words after the first.",
+        "Reverse `[wordStart..write)` and `s.resize(write)`."
+      ],
+      "cppCode": "string reverseWordsInPlace(string s) {\n    int n = (int)s.size();\n    reverse(s.begin(), s.end());\n    int write = 0, read = 0;\n    while (read < n) {\n        while (read < n && s[read] == ' ') read++;\n        if (read >= n) break;\n        if (write > 0) s[write++] = ' ';\n        int wordStart = write;\n        while (read < n && s[read] != ' ') s[write++] = s[read++];\n        reverse(s.begin() + wordStart, s.begin() + write);\n    }\n    s.resize(write);\n    return s;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring reverseWordsInPlace(string s) {\n    int n = (int)s.size();\n    reverse(s.begin(), s.end());\n    int write = 0, read = 0;\n    while (read < n) {\n        while (read < n && s[read] == ' ') read++;\n        if (read >= n) break;\n        if (write > 0) s[write++] = ' ';\n        int wordStart = write;\n        while (read < n && s[read] != ' ') s[write++] = s[read++];\n        reverse(s.begin() + wordStart, s.begin() + write);\n    }\n    s.resize(write);\n    return s;\n}\n\nint main() {\n    cout << \"[\" << reverseWordsInPlace(\" amazing coding skills \") << \"]\\n\";\n    cout << \"[\" << reverseWordsInPlace(\"   \") << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "[skills coding amazing]\n[]",
+      "codeExplanation": [],
+      "stlUsed": [
+        "reverse"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) auxiliary",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) auxiliary"
+        }
+      ],
+      "complexityExplanation": "Mutates string buffer in place.",
+      "advantages": [
+        "Since `read >= write` always holds, overwriting in-place never corrupts unread characters."
+      ],
+      "limitations": [
+        "Requires mutable string."
+      ],
+      "dryRuns": [
+        {
+          "id": "p113-a2-d1",
+          "title": "s=\" ab cd \"",
+          "headers": [
+            "Step",
+            "String State",
+            "write"
+          ],
+          "rows": [
+            [
+              "Reverse all",
+              "\" dc ba \"",
+              "0"
+            ],
+            [
+              "Word 1",
+              "\"cd ...\"",
+              "2"
+            ],
+            [
+              "Word 2",
+              "\"cd ab...\"",
+              "5"
+            ],
+            [
+              "Resize",
+              "\"cd ab\"",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Reverse all",
+              "variables": {
+                "Step": "Reverse all",
+                "String State": "\" dc ba \"",
+                "write": "0"
+              },
+              "dataStructureState": "Step: Reverse all | String State: \" dc ba \" | write: 0",
+              "action": "\" dc ba \"",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Word 1",
+              "variables": {
+                "Step": "Word 1",
+                "String State": "\"cd ...\"",
+                "write": "2"
+              },
+              "dataStructureState": "Step: Word 1 | String State: \"cd ...\" | write: 2",
+              "action": "\"cd ...\"",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Word 2",
+              "variables": {
+                "Step": "Word 2",
+                "String State": "\"cd ab...\"",
+                "write": "5"
+              },
+              "dataStructureState": "Step: Word 2 | String State: \"cd ab...\" | write: 5",
+              "action": "\"cd ab...\"",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "Resize",
+              "variables": {
+                "Step": "Resize",
+                "String State": "\"cd ab\"",
+                "write": "5"
+              },
+              "dataStructureState": "Step: Resize | String State: \"cd ab\" | write: 5",
+              "action": "\"cd ab\"",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[skills coding amazing]\n[]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Tokenize & Join",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Simple tokenization",
+      "limitation": "Uses O(N) extra vector space"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "In-Place Reverse All + Reverse Each Word",
+      "time": "O(N)",
+      "space": "O(1) auxiliary",
+      "advantage": "Since `read >= write` always holds, overwriting in-place never corrupts unread characters",
+      "limitation": "Requires mutable string"
+    }
+  ],
+  "keyTakeaway": "Reverse entire string -> compact words & reverse each word in-place -> resize.",
+  "patternClues": "Reverse words in-place in O(1) extra space.",
+  "edgeCases": [
+    "All spaces -> \"\"",
+    "Leading/trailing spaces",
+    "Multiple internal spaces"
+  ],
+  "commonMistakes": [
+    "Appending trailing space and forgetting `write > 0` check on empty/all-space strings."
+  ],
+  "interviewTips": [
+    "Explain why `read >= write` invariant makes in-place compaction safe."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "reverse"
+  ],
+  "quickRevision": {
+    "pattern": "Two Pointers, In-Place Double Reversal",
+    "oneLineStatement": "Reverse the order of words in string `s` in-place (O(1) auxiliary space), collapsing multiple spaces and trimming edges.",
+    "keyObservation": "Reverse entire string -> compact words & reverse each word in-place -> resize.",
+    "bestApproach": "In-Place Reverse All + Reverse Each Word",
+    "shortAlgorithm": "Reverse `s`. -> Compact words using `write`/`read` pointers, adding `' '` before words after the first. -> Reverse `[wordStart..write)` and `s.resize(write)`.",
+    "importantCode": "string reverseWordsInPlace(string s) {\n    int n = (int)s.size();\n    reverse(s.begin(), s.end());\n    int write = 0, read = 0;\n    while (read < n) {\n        while (read < n && s[read] == ' ') read++;\n        if (read >= n) break;\n        if (write > 0) s[write++] = ' ';\n        int wordStart = write;\n        while (read < n && s[read] != ' ') s[write++] = s[read++];\n        reverse(s.begin() + wordStart, s.begin() + write);\n    }\n    s.resize(write);\n    return s;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) auxiliary",
+    "edgeCases": [
+      "All spaces -> \"\"",
+      "Leading/trailing spaces",
+      "Multiple internal spaces"
+    ],
+    "commonMistake": "Appending trailing space and forgetting `write > 0` check on empty/all-space strings.",
+    "oneLineTakeaway": "Reverse whole string, compact and reverse each word, resize."
+  },
+  "relatedProblems": [
+    100
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Translated Hinglish comment into English and used clean `s.resize(write)` instead of trailing-space `i--` hack."
+  ]
+}

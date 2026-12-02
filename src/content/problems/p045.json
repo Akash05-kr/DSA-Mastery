@@ -1,0 +1,882 @@
+{
+  "id": 45,
+  "sourceNo": "18",
+  "slug": "kadanes-algorithm-maximum-subarray-sum-in-an-array",
+  "title": "Kadane's Algorithm: Maximum Subarray Sum",
+  "originalTitle": "18. Kadane's Algorithm : Maximum Subarray Sum in an Array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Kadane: extend or restart; drop a negative prefix"
+  ],
+  "sourcePageStart": 97,
+  "sourcePageEnd": 102,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 97–102; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the maximum sum of a non-empty contiguous subarray (and, as a bonus, print that subarray).",
+  "whatToCalculate": "maximum subarray sum (and the subarray)",
+  "inputFormat": "non-empty array of integers (may be negative)",
+  "outputFormat": "maximum subarray sum (and the subarray)",
+  "constraints": [
+    "The subarray must be **non-empty**: for an all-negative array the answer is the largest (least negative) element, not 0.",
+    "Sums can exceed 32 bits (for example two copies of 2,000,000,000), so use `long long`.",
+    "The source has no entry numbered 19: its \"print the subarray\" variant sits inside this section, so it is covered here."
+  ],
+  "observations": [
+    "Extend or restart; discard a negative running sum, but record the best first."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[-2, 1, -3, 4, -1, 2, 1, -5, 4]` -> **6**, subarray `[4, -1, 2, 1]`.",
+      "explanation": "`[-2, 1, -3, 4, -1, 2, 1, -5, 4]` -> **6**, subarray `[4, -1, 2, 1]`."
+    }
+  ],
+  "intuition": [
+    "Brute force: every subarray with a running sum is O(N^2) (three loops O(N^3)).",
+    "Kadane: at each element you either **extend** the previous subarray or **start fresh** at this element. A negative running sum can never help any later subarray, so discard it (reset to 0). Record the best sum **before** resetting so all-negative arrays still work.",
+    "To print the subarray also remember where the current running sum started (`start`, set whenever the sum is 0) and the best `[start, end]` seen."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Three loops",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Enumerate every subarray, add its elements, track the maximum.",
+      "correctnessExplanation": "Enumerate every subarray, add its elements, track the maximum.",
+      "algorithmSteps": [
+        "For every `(i, j)`: `sum = a[i] + ... + a[j]`.",
+        "Keep the maximum."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxSubarrayThreeLoops(const vector<int>& a) {  // a must be non-empty\n    int n = (int)a.size();\n    long long best = LLONG_MIN;\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) {\n            long long sum = 0;\n            for (int t = i; t <= j; t++) sum += a[t];\n            best = max(best, sum);\n        }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxSubarrayThreeLoops(const vector<int>& a) {  // a must be non-empty\n    int n = (int)a.size();\n    long long best = LLONG_MIN;\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) {\n            long long sum = 0;\n            for (int t = i; t <= j; t++) sum += a[t];\n            best = max(best, sum);\n        }\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{-2, 1, -3, 4, -1, 2, 1, -5, 4}, {-3, -1, -2}, {5}, {-2, -1}, {1, 2, 3},\n                                 {2000000000, 2000000000}, {-5, 4, -1, 7, -3}, {0, 0, 0}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << maxSubarrayThreeLoops(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6\n[-3, -1, -2] -> -1\n[5] -> 5\n[-2, -1] -> -1\n[1, 2, 3] -> 6\n[2000000000, 2000000000] -> 4000000000\n[-5, 4, -1, 7, -3] -> 10\n[0, 0, 0] -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "About N^3/6 additions.",
+      "advantages": [],
+      "limitations": [
+        "Cubic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p45-a1-dry1",
+          "title": "a = [-2, 1, -3, 4]",
+          "headers": [
+            "i",
+            "j",
+            "Subarray",
+            "Sum",
+            "best"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "[-2]",
+              "-2",
+              "-2"
+            ],
+            [
+              "0",
+              "1",
+              "[-2, 1]",
+              "-1",
+              "-1"
+            ],
+            [
+              "0",
+              "2",
+              "[-2, 1, -3]",
+              "-4",
+              "-1"
+            ],
+            [
+              "0",
+              "3",
+              "[-2, 1, -3, 4]",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "[1]",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "[1, -3]",
+              "-2",
+              "1"
+            ],
+            [
+              "1",
+              "3",
+              "[1, -3, 4]",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "2",
+              "[-3]",
+              "-3",
+              "2"
+            ],
+            [
+              "2",
+              "3",
+              "[-3, 4]",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "3",
+              "[4]",
+              "4",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "0",
+                "Subarray": "[-2]",
+                "Sum": "-2",
+                "best": "-2"
+              },
+              "dataStructureState": "i: 0 | j: 0 | Subarray: [-2] | Sum: -2 | best: -2",
+              "action": "-2",
+              "explanation": "-2",
+              "currentResult": "-2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "1",
+                "Subarray": "[-2, 1]",
+                "Sum": "-1",
+                "best": "-1"
+              },
+              "dataStructureState": "i: 0 | j: 1 | Subarray: [-2, 1] | Sum: -1 | best: -1",
+              "action": "-1",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "2",
+                "Subarray": "[-2, 1, -3]",
+                "Sum": "-4",
+                "best": "-1"
+              },
+              "dataStructureState": "i: 0 | j: 2 | Subarray: [-2, 1, -3] | Sum: -4 | best: -1",
+              "action": "-4",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "3",
+                "Subarray": "[-2, 1, -3, 4]",
+                "Sum": "0",
+                "best": "0"
+              },
+              "dataStructureState": "i: 0 | j: 3 | Subarray: [-2, 1, -3, 4] | Sum: 0 | best: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "1",
+                "Subarray": "[1]",
+                "Sum": "1",
+                "best": "1"
+              },
+              "dataStructureState": "i: 1 | j: 1 | Subarray: [1] | Sum: 1 | best: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "2",
+                "Subarray": "[1, -3]",
+                "Sum": "-2",
+                "best": "1"
+              },
+              "dataStructureState": "i: 1 | j: 2 | Subarray: [1, -3] | Sum: -2 | best: 1",
+              "action": "-2",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "3",
+                "Subarray": "[1, -3, 4]",
+                "Sum": "2",
+                "best": "2"
+              },
+              "dataStructureState": "i: 1 | j: 3 | Subarray: [1, -3, 4] | Sum: 2 | best: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "2",
+                "Subarray": "[-3]",
+                "Sum": "-3",
+                "best": "2"
+              },
+              "dataStructureState": "i: 2 | j: 2 | Subarray: [-3] | Sum: -3 | best: 2",
+              "action": "-3",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "3",
+                "Subarray": "[-3, 4]",
+                "Sum": "1",
+                "best": "2"
+              },
+              "dataStructureState": "i: 2 | j: 3 | Subarray: [-3, 4] | Sum: 1 | best: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "j": "3",
+                "Subarray": "[4]",
+                "Sum": "4",
+                "best": "4"
+              },
+              "dataStructureState": "i: 3 | j: 3 | Subarray: [4] | Sum: 4 | best: 4",
+              "action": "4",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-45-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6\n[-3, -1, -2] -> -1\n[5] -> 5\n[-2, -1] -> -1\n[1, 2, 3] -> 6\n[2000000000, 2000000000] -> 4000000000\n[-5, 4, -1, 7, -3] -> 10\n[0, 0, 0] -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two loops with a running sum",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Fix the start and extend the end, keeping a running sum.",
+      "correctnessExplanation": "Fix the start and extend the end, keeping a running sum.",
+      "algorithmSteps": [
+        "For each `i`: `sum = 0`.",
+        "For `j = i..n-1`: `sum += a[j]`; `best = max(best, sum)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxSubarrayTwoLoops(const vector<int>& a) {  // a must be non-empty\n    int n = (int)a.size();\n    long long best = LLONG_MIN;\n    for (int i = 0; i < n; i++) {\n        long long sum = 0;\n        for (int j = i; j < n; j++) {\n            sum += a[j];  // sum of a[i..j]\n            best = max(best, sum);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxSubarrayTwoLoops(const vector<int>& a) {  // a must be non-empty\n    int n = (int)a.size();\n    long long best = LLONG_MIN;\n    for (int i = 0; i < n; i++) {\n        long long sum = 0;\n        for (int j = i; j < n; j++) {\n            sum += a[j];  // sum of a[i..j]\n            best = max(best, sum);\n        }\n    }\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{-2, 1, -3, 4, -1, 2, 1, -5, 4}, {-3, -1, -2}, {5}, {-2, -1}, {1, 2, 3},\n                                 {2000000000, 2000000000}, {-5, 4, -1, 7, -3}, {0, 0, 0}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << maxSubarrayTwoLoops(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6\n[-3, -1, -2] -> -1\n[5] -> 5\n[-2, -1] -> -1\n[1, 2, 3] -> 6\n[2000000000, 2000000000] -> 4000000000\n[-5, 4, -1, 7, -3] -> 10\n[0, 0, 0] -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N(N+1)/2 additions.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p45-a2-dry1",
+          "title": "a = [-2, 1, -3, 4]",
+          "headers": [
+            "i",
+            "Running sums for j = i..n-1",
+            "best"
+          ],
+          "rows": [
+            [
+              "0",
+              "-2, -1, -4, 0",
+              "0"
+            ],
+            [
+              "1",
+              "1, -2, 2",
+              "2"
+            ],
+            [
+              "2",
+              "-3, 1",
+              "2"
+            ],
+            [
+              "3",
+              "4",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Running sums for j = i..n-1": "-2, -1, -4, 0",
+                "best": "0"
+              },
+              "dataStructureState": "i: 0 | Running sums for j = i..n-1: -2, -1, -4, 0 | best: 0",
+              "action": "-2, -1, -4, 0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Running sums for j = i..n-1": "1, -2, 2",
+                "best": "2"
+              },
+              "dataStructureState": "i: 1 | Running sums for j = i..n-1: 1, -2, 2 | best: 2",
+              "action": "1, -2, 2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Running sums for j = i..n-1": "-3, 1",
+                "best": "2"
+              },
+              "dataStructureState": "i: 2 | Running sums for j = i..n-1: -3, 1 | best: 2",
+              "action": "-3, 1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Running sums for j = i..n-1": "4",
+                "best": "4"
+              },
+              "dataStructureState": "i: 3 | Running sums for j = i..n-1: 4 | best: 4",
+              "action": "4",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-45-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6\n[-3, -1, -2] -> -1\n[5] -> 5\n[-2, -1] -> -1\n[1, 2, 3] -> 6\n[2000000000, 2000000000] -> 4000000000\n[-5, 4, -1, 7, -3] -> 10\n[0, 0, 0] -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Kadane's algorithm (with the subarray)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Scan once keeping a running sum; update the best before resetting a negative running sum to 0; remember where the best subarray starts and ends.",
+      "correctnessExplanation": "Invariant: `sum` is the best sum of a subarray ending at the current index, taking 0 (a fresh start) when the previous sum is negative; `best` is the maximum of those values.",
+      "algorithmSteps": [
+        "Set `sum = 0`, `best = LLONG_MIN`, `start = 0`.",
+        "For each `i`: if `sum == 0`, `start = i`; `sum += a[i]`.",
+        "If `sum > best`: update `best`, `ansStart = start`, `ansEnd = i`.",
+        "If `sum < 0`, set `sum = 0`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nstruct Result { long long sum; int start, end; };\n\nResult kadane(const vector<int>& a) {  // a must be non-empty\n    long long best = LLONG_MIN, sum = 0;\n    int start = 0, ansStart = -1, ansEnd = -1;\n    for (int i = 0; i < (int)a.size(); i++) {\n        if (sum == 0) start = i;  // a fresh subarray begins here\n        sum += a[i];\n        // record BEFORE resetting\n        if (sum > best) { best = sum; ansStart = start; ansEnd = i; }\n        if (sum < 0) sum = 0;  // a negative prefix never helps: drop it\n    }\n    return {best, ansStart, ansEnd};\n}\n\nlong long bruteForBest(const vector<int>& a) {  // reference for the cross-check\n    long long best = LLONG_MIN;\n    for (size_t i = 0; i < a.size(); i++) {\n        long long s = 0;\n        for (size_t j = i; j < a.size(); j++) { s += a[j]; best = max(best, s); }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nstruct Result { long long sum; int start, end; };\n\nResult kadane(const vector<int>& a) {  // a must be non-empty\n    long long best = LLONG_MIN, sum = 0;\n    int start = 0, ansStart = -1, ansEnd = -1;\n    for (int i = 0; i < (int)a.size(); i++) {\n        if (sum == 0) start = i;  // a fresh subarray begins here\n        sum += a[i];\n        // record BEFORE resetting\n        if (sum > best) { best = sum; ansStart = start; ansEnd = i; }\n        if (sum < 0) sum = 0;  // a negative prefix never helps: drop it\n    }\n    return {best, ansStart, ansEnd};\n}\n\nlong long bruteForBest(const vector<int>& a) {  // reference for the cross-check\n    long long best = LLONG_MIN;\n    for (size_t i = 0; i < a.size(); i++) {\n        long long s = 0;\n        for (size_t j = i; j < a.size(); j++) { s += a[j]; best = max(best, s); }\n    }\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{-2, 1, -3, 4, -1, 2, 1, -5, 4}, {-3, -1, -2}, {5}, {-2, -1}, {1, 2, 3},\n                                 {2000000000, 2000000000}, {-5, 4, -1, 7, -3}, {0, 0, 0}};\n    for (const auto& a : tests) {\n        Result r = kadane(a);\n        cout << show(a) << \" -> \" << r.sum << \", subarray \"\n             << show(vector<int>(a.begin() + r.start, a.begin() + r.end + 1)) << \"\\n\";\n    }\n    mt19937 rng(5);  // randomised cross-check, also verifies the subarray sum\n    bool ok = true;\n    for (int t = 0; t < 2000 && ok; t++) {\n        vector<int> a(1 + rng() % 12);\n        for (int& x : a) x = (int)(rng() % 101) - 50;\n        Result r = kadane(a);\n        long long check = 0;\n        for (int i = r.start; i <= r.end; i++) check += a[i];\n        if (r.sum != bruteForBest(a) || check != r.sum) ok = false;\n    }\n    cout << \"random cross-check (2000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6, subarray [4, -1, 2, 1]\n[-3, -1, -2] -> -1, subarray [-1]\n[5] -> 5, subarray [5]\n[-2, -1] -> -1, subarray [-1]\n[1, 2, 3] -> 6, subarray [1, 2, 3]\n[2000000000, 2000000000] -> 4000000000, subarray [2000000000, 2000000000]\n[-5, 4, -1, 7, -3] -> 10, subarray [4, -1, 7]\n[0, 0, 0] -> 0, subarray [0]\nrandom cross-check (2000 arrays): all agree",
+      "codeExplanation": [
+        "`best` is updated **before** `if (sum < 0) sum = 0`; reversing the two lines would make all-negative arrays return 0.",
+        "`LLONG_MIN` (not `LONG_MIN`) is the correct 64-bit minimum: on platforms where `long` is 32 bits (for example Windows) `LONG_MIN` is only about -2.1e9."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "A single loop over N elements with O(1) work per element; five scalar variables.",
+      "advantages": [
+        "Invariant: `sum` is the best sum of a subarray ending at the current index, taking 0 (a fresh start) when the previous sum is negative; `best` is the maximum of those values."
+      ],
+      "limitations": [
+        "Assumes a non-empty array; if the empty subarray (sum 0) is allowed, clamp the result with `max(best, 0)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p45-a3-dry1",
+          "title": "a = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+          "headers": [
+            "i",
+            "a[i]",
+            "sum after",
+            "best",
+            "Event"
+          ],
+          "rows": [
+            [
+              "0",
+              "-2",
+              "0 (sum < 0: reset to 0)",
+              "-2",
+              "sum == 0: start = 0; new best -2 at [0..0]"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "sum == 0: start = 1; new best 1 at [1..1]"
+            ],
+            [
+              "2",
+              "-3",
+              "0 (sum < 0: reset to 0)",
+              "1",
+              "no new best"
+            ],
+            [
+              "3",
+              "4",
+              "4",
+              "4",
+              "sum == 0: start = 3; new best 4 at [3..3]"
+            ],
+            [
+              "4",
+              "-1",
+              "3",
+              "4",
+              "no new best"
+            ],
+            [
+              "5",
+              "2",
+              "5",
+              "5",
+              "new best 5 at [3..5]"
+            ],
+            [
+              "6",
+              "1",
+              "6",
+              "6",
+              "new best 6 at [3..6]"
+            ],
+            [
+              "7",
+              "-5",
+              "1",
+              "6",
+              "no new best"
+            ],
+            [
+              "8",
+              "4",
+              "5",
+              "6",
+              "no new best"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "-2",
+                "sum after": "0 (sum < 0: reset to 0)",
+                "best": "-2",
+                "Event": "sum == 0: start = 0; new best -2 at [0..0]"
+              },
+              "dataStructureState": "i: 0 | a[i]: -2 | sum after: 0 (sum < 0: reset to 0) | best: -2 | Event: sum == 0: start = 0; new best -2 at [0..0]",
+              "action": "-2",
+              "explanation": "sum == 0: start = 0; new best -2 at [0..0]",
+              "currentResult": "sum == 0: start = 0; new best -2 at [0..0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "1",
+                "sum after": "1",
+                "best": "1",
+                "Event": "sum == 0: start = 1; new best 1 at [1..1]"
+              },
+              "dataStructureState": "i: 1 | a[i]: 1 | sum after: 1 | best: 1 | Event: sum == 0: start = 1; new best 1 at [1..1]",
+              "action": "1",
+              "explanation": "sum == 0: start = 1; new best 1 at [1..1]",
+              "currentResult": "sum == 0: start = 1; new best 1 at [1..1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "-3",
+                "sum after": "0 (sum < 0: reset to 0)",
+                "best": "1",
+                "Event": "no new best"
+              },
+              "dataStructureState": "i: 2 | a[i]: -3 | sum after: 0 (sum < 0: reset to 0) | best: 1 | Event: no new best",
+              "action": "1",
+              "explanation": "no new best",
+              "currentResult": "no new best"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "4",
+                "sum after": "4",
+                "best": "4",
+                "Event": "sum == 0: start = 3; new best 4 at [3..3]"
+              },
+              "dataStructureState": "i: 3 | a[i]: 4 | sum after: 4 | best: 4 | Event: sum == 0: start = 3; new best 4 at [3..3]",
+              "action": "4",
+              "explanation": "sum == 0: start = 3; new best 4 at [3..3]",
+              "currentResult": "sum == 0: start = 3; new best 4 at [3..3]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "-1",
+                "sum after": "3",
+                "best": "4",
+                "Event": "no new best"
+              },
+              "dataStructureState": "i: 4 | a[i]: -1 | sum after: 3 | best: 4 | Event: no new best",
+              "action": "4",
+              "explanation": "no new best",
+              "currentResult": "no new best"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "a[i]": "2",
+                "sum after": "5",
+                "best": "5",
+                "Event": "new best 5 at [3..5]"
+              },
+              "dataStructureState": "i: 5 | a[i]: 2 | sum after: 5 | best: 5 | Event: new best 5 at [3..5]",
+              "action": "5",
+              "explanation": "new best 5 at [3..5]",
+              "currentResult": "new best 5 at [3..5]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "a[i]": "1",
+                "sum after": "6",
+                "best": "6",
+                "Event": "new best 6 at [3..6]"
+              },
+              "dataStructureState": "i: 6 | a[i]: 1 | sum after: 6 | best: 6 | Event: new best 6 at [3..6]",
+              "action": "6",
+              "explanation": "new best 6 at [3..6]",
+              "currentResult": "new best 6 at [3..6]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "7",
+              "variables": {
+                "i": "7",
+                "a[i]": "-5",
+                "sum after": "1",
+                "best": "6",
+                "Event": "no new best"
+              },
+              "dataStructureState": "i: 7 | a[i]: -5 | sum after: 1 | best: 6 | Event: no new best",
+              "action": "6",
+              "explanation": "no new best",
+              "currentResult": "no new best"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "8",
+              "variables": {
+                "i": "8",
+                "a[i]": "4",
+                "sum after": "5",
+                "best": "6",
+                "Event": "no new best"
+              },
+              "dataStructureState": "i: 8 | a[i]: 4 | sum after: 5 | best: 6 | Event: no new best",
+              "action": "6",
+              "explanation": "no new best",
+              "currentResult": "no new best"
+            }
+          ]
+        },
+        {
+          "id": "p45-a3-dry2-1",
+          "title": "All-negative array [-3, -1, -2]: the best is recorded before the reset",
+          "headers": [
+            "i",
+            "a[i]",
+            "sum after",
+            "best",
+            "Event"
+          ],
+          "rows": [
+            [
+              "0",
+              "-3",
+              "0 (sum < 0: reset to 0)",
+              "-3",
+              "sum == 0: start = 0; new best -3 at [0..0]"
+            ],
+            [
+              "1",
+              "-1",
+              "0 (sum < 0: reset to 0)",
+              "-1",
+              "sum == 0: start = 1; new best -1 at [1..1]"
+            ],
+            [
+              "2",
+              "-2",
+              "0 (sum < 0: reset to 0)",
+              "-1",
+              "sum == 0: start = 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "-3",
+                "sum after": "0 (sum < 0: reset to 0)",
+                "best": "-3",
+                "Event": "sum == 0: start = 0; new best -3 at [0..0]"
+              },
+              "dataStructureState": "i: 0 | a[i]: -3 | sum after: 0 (sum < 0: reset to 0) | best: -3 | Event: sum == 0: start = 0; new best -3 at [0..0]",
+              "action": "-3",
+              "explanation": "sum == 0: start = 0; new best -3 at [0..0]",
+              "currentResult": "sum == 0: start = 0; new best -3 at [0..0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "-1",
+                "sum after": "0 (sum < 0: reset to 0)",
+                "best": "-1",
+                "Event": "sum == 0: start = 1; new best -1 at [1..1]"
+              },
+              "dataStructureState": "i: 1 | a[i]: -1 | sum after: 0 (sum < 0: reset to 0) | best: -1 | Event: sum == 0: start = 1; new best -1 at [1..1]",
+              "action": "-1",
+              "explanation": "sum == 0: start = 1; new best -1 at [1..1]",
+              "currentResult": "sum == 0: start = 1; new best -1 at [1..1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "-2",
+                "sum after": "0 (sum < 0: reset to 0)",
+                "best": "-1",
+                "Event": "sum == 0: start = 2"
+              },
+              "dataStructureState": "i: 2 | a[i]: -2 | sum after: 0 (sum < 0: reset to 0) | best: -1 | Event: sum == 0: start = 2",
+              "action": "-1",
+              "explanation": "sum == 0: start = 2",
+              "currentResult": "sum == 0: start = 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-45-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-2, 1, -3, 4, -1, 2, 1, -5, 4] -> 6, subarray [4, -1, 2, 1]\n[-3, -1, -2] -> -1, subarray [-1]\n[5] -> 5, subarray [5]\n[-2, -1] -> -1, subarray [-1]\n[1, 2, 3] -> 6, subarray [1, 2, 3]\n[2000000000, 2000000000] -> 4000000000, subarray [2000000000, 2000000000]\n[-5, 4, -1, 7, -3] -> 10, subarray [4, -1, 7]\n[0, 0, 0] -> 0, subarray [0]\nrandom cross-check (2000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Three loops",
+      "time": "O(N^3)",
+      "space": "O(1)",
+      "advantage": "Enumerate every subarray, add its elements, track the maximum",
+      "limitation": "Cubic"
+    },
+    {
+      "approach": "Better",
+      "technique": "Two loops with a running sum",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Fix the start and extend the end, keeping a running sum",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Kadane's algorithm (with the subarray)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: `sum` is the best sum of a subarray ending at the current index, taking 0 (a fresh start) when the previous sum is negative; `best` is the maximum of those values",
+      "limitation": "Assumes a non-empty array; if the empty subarray (sum 0) is allowed, clamp the result with `max(best, 0)`"
+    }
+  ],
+  "keyTakeaway": "Extend or restart; discard a negative running sum, but record the best first.",
+  "patternClues": "\"Maximum subarray sum\", \"best contiguous segment\", running-sum problems; also stock profit (#46).",
+  "edgeCases": [
+    "all negative",
+    "single element",
+    "zeros",
+    "large values (overflow)",
+    "empty subarray allowed?"
+  ],
+  "commonMistakes": [
+    "Resetting before recording (all-negative arrays return 0).",
+    "Initialising `best = 0` (same bug).",
+    "`int` overflow on sums.",
+    "Using `LONG_MIN` for a 64-bit sentinel on platforms where `long` is 32-bit."
+  ],
+  "interviewTips": [
+    "Say \"extend or restart\". Clarify whether the empty subarray is allowed (answer 0) or not (answer is the max element for all-negative input)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Kadane: extend or restart; drop a negative prefix",
+    "oneLineStatement": "Find the maximum sum of a non-empty contiguous subarray (and, as a bonus, print that subarray).",
+    "keyObservation": "Extend or restart; discard a negative running sum, but record the best first.",
+    "bestApproach": "Kadane's algorithm (with the subarray)",
+    "shortAlgorithm": "Set `sum = 0`, `best = LLONG_MIN`, `start = 0`. -> For each `i`: if `sum == 0`, `start = i`; `sum += a[i]`. -> If `sum > best`: update `best`, `ansStart = start`, `ansEnd = i`. -> If `sum < 0`, set `sum = 0`.",
+    "importantCode": "long long kadane(const vector<int>& a) {\n    long long best = LLONG_MIN, sum = 0;\n    for (int x : a) {\n        sum += x;\n        best = max(best, sum);      // record first\n        if (sum < 0) sum = 0;       // then drop a negative prefix\n    }\n    return best;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "all negative",
+      "single element",
+      "zeros",
+      "large values (overflow)"
+    ],
+    "commonMistake": "Resetting before recording (all-negative arrays return 0).",
+    "oneLineTakeaway": "sum += a[i]; best = max(best, sum); if (sum < 0) sum = 0."
+  },
+  "relatedProblems": [
+    44
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source brute-force and improved versions use `int` sums and `INT_MIN`; sums above 2^31 overflow. Rewritten with `long long`.",
+    "Source Kadane uses `LONG_MIN`, which is only 32-bit on LLP64 platforms such as Windows (not tested here, standard platform difference); `LLONG_MIN` is correct everywhere.",
+    "**Tested:** the source's \"print the subarray\" code ends with `cout << \"]n\";`, a typo for `\"]\\n\"`: it prints a literal `n` after the bracket instead of a newline (confirmed with `od -c`).",
+    "The source has no entry numbered 19: the \"print the subarray\" variant is inside entry 18 and is covered here."
+  ]
+}

@@ -1,0 +1,359 @@
+{
+  "id": 202,
+  "sourceNo": "8",
+  "slug": "implement-min-stack-o-2n-and-o-n-space-complexity",
+  "title": "Implement Min Stack : O(2N) and O(N) Space Complexity",
+  "originalTitle": "8. Implement Min Stack : O(2N) and O(N) Space Complexity",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Design Stacks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Prefix Minimum Pair Stack",
+    "2*val - min Encoding"
+  ],
+  "sourcePageStart": 726,
+  "sourcePageEnd": 734,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 726–734",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Design a stack supporting `push`, `pop`, `top`, and `getMin()` all in `O(1)` time.",
+  "whatToCalculate": "`getMin` and `top` values.",
+  "inputFormat": "MinStack operations.",
+  "outputFormat": "`getMin` and `top` values.",
+  "constraints": [
+    "MUST use `long long` for `2 * v - mini` in the single-stack encoding — `2 * INT_MIN` overflows signed 32-bit `int`!"
+  ],
+  "observations": [
+    "Encode `2*v - oldMin` in `long long` whenever pushing a new strict minimum; `x < mini` identifies sentinels on `pop`/`top`."
+  ],
+  "examples": [
+    {
+      "input": "MinStack operations.",
+      "output": "`push(-2), push(0), push(-3)` -> `getMin()=-3`; `pop()` -> `top()=0, getMin()=-2`.",
+      "explanation": "`push(-2), push(0), push(-3)` -> `getMin()=-3`; `pop()` -> `top()=0, getMin()=-2`."
+    }
+  ],
+  "intuition": [
+    "Approach 1 pushes `(val, minSoFar)` pairs (`O(2N)` space). Approach 2 stores a single encoded sentinel `2*v - oldMin < v` whenever `v < mini`, recovering `oldMin = 2*mini - encoded` on pop (`O(N)` space)!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Stack of `(val, minSoFar)` Pairs (`O(2N)`)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Store running minimum alongside every element pushed onto the stack.",
+      "correctnessExplanation": "Top pair always holds the exact prefix minimum at that stack height.",
+      "algorithmSteps": [
+        "On `push(val)`: push `{val, st.empty() ? val : min(val, st.top().second)}`.",
+        "`top()` returns `.first`, `getMin()` returns `.second`."
+      ],
+      "cppCode": "class MinStackPair {\n    stack<pair<int, int>> st;\npublic:\n    void push(int val) {\n        int mini = st.empty() ? val : min(val, st.top().second);\n        st.push({val, mini});\n    }\n    void pop() { if (!st.empty()) st.pop(); }\n    int top() const { return st.empty() ? -1 : st.top().first; }\n    int getMin() const { return st.empty() ? -1 : st.top().second; }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass MinStackPair {\n    stack<pair<int, int>> st;\npublic:\n    void push(int val) {\n        int mini = st.empty() ? val : min(val, st.top().second);\n        st.push({val, mini});\n    }\n    void pop() { if (!st.empty()) st.pop(); }\n    int top() const { return st.empty() ? -1 : st.top().first; }\n    int getMin() const { return st.empty() ? -1 : st.top().second; }\n};\n\nint main() {\n    MinStackPair s;\n    s.push(-2); s.push(0); s.push(-3);\n    cout << s.getMin() << \" \";\n    s.pop();\n    cout << s.top() << \" \" << s.getMin() << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "-3 0 -2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(1) all ops",
+      "spaceComplexity": "O(2N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1) all ops"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(2N)"
+        }
+      ],
+      "complexityExplanation": "No arithmetic overflow risk, trivial logic.",
+      "advantages": [
+        "Top pair always holds the exact prefix minimum at that stack height."
+      ],
+      "limitations": [
+        "Uses 2 integers per element instead of 1."
+      ],
+      "dryRuns": [
+        {
+          "id": "p202-a1-d1",
+          "title": "push -2, 0, -3",
+          "headers": [
+            "Op",
+            "Stack (top->bot)"
+          ],
+          "rows": [
+            [
+              "push(-2)",
+              "[(-2,-2)]"
+            ],
+            [
+              "push(0)",
+              "[(0,-2), (-2,-2)]"
+            ],
+            [
+              "push(-3)",
+              "[(-3,-3), (0,-2), (-2,-2)]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "push(-2)",
+              "variables": {
+                "Op": "push(-2)",
+                "Stack (top->bot)": "[(-2,-2)]"
+              },
+              "dataStructureState": "Op: push(-2) | Stack (top->bot): [(-2,-2)]",
+              "action": "push(-2)",
+              "explanation": "[(-2,-2)]",
+              "currentResult": "[(-2,-2)]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "push(0)",
+              "variables": {
+                "Op": "push(0)",
+                "Stack (top->bot)": "[(0,-2), (-2,-2)]"
+              },
+              "dataStructureState": "Op: push(0) | Stack (top->bot): [(0,-2), (-2,-2)]",
+              "action": "push(0)",
+              "explanation": "[(0,-2), (-2,-2)]",
+              "currentResult": "[(0,-2), (-2,-2)]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "push(-3)",
+              "variables": {
+                "Op": "push(-3)",
+                "Stack (top->bot)": "[(-3,-3), (0,-2), (-2,-2)]"
+              },
+              "dataStructureState": "Op: push(-3) | Stack (top->bot): [(-3,-3), (0,-2), (-2,-2)]",
+              "action": "push(-3)",
+              "explanation": "[(-3,-3), (0,-2), (-2,-2)]",
+              "currentResult": "[(-3,-3), (0,-2), (-2,-2)]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "-3 0 -2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Single-Stack Reversible Encoding (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "When `v < mini`, push `2*v - mini` (in `long long`) and update `mini = v`; restore `mini = 2*mini - x` when popping `x < mini`.",
+      "correctnessExplanation": "Since `v < mini => 2v - mini < v`, any stored stack element strictly below `mini` uniquely signals a sentinel holding the previous min delta.",
+      "algorithmSteps": [
+        "Use `stack<long long>` + `long long mini`.",
+        "If `v < mini`, push `2*v - mini` and set `mini = v`.",
+        "On `pop()`: if `top < mini`, restore `mini = 2*mini - top`.",
+        "On `top()`: return `top < mini ? mini : top`."
+      ],
+      "cppCode": "class MinStackEncoded {\n    stack<long long> st;\n    long long mini = LLONG_MAX;\npublic:\n    void push(int val) {\n        long long v = val;\n        if (st.empty()) {\n            mini = v;\n            st.push(v);\n        } else if (v >= mini) {\n            st.push(v);\n        } else {\n            st.push(2 * v - mini); // Encoded value is strictly < v < new mini\n            mini = v;\n        }\n    }\n    void pop() {\n        if (st.empty()) return;\n        long long x = st.top();\n        st.pop();\n        if (x < mini) {\n            mini = 2 * mini - x; // Recover previous minimum cleanly\n        }\n    }\n    int top() const {\n        if (st.empty()) return -1;\n        long long x = st.top();\n        return (int)(x >= mini ? x : mini);\n    }\n    int getMin() const { return st.empty() ? -1 : (int)mini; }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass MinStackEncoded {\n    stack<long long> st;\n    long long mini = LLONG_MAX;\npublic:\n    void push(int val) {\n        long long v = val;\n        if (st.empty()) {\n            mini = v;\n            st.push(v);\n        } else if (v >= mini) {\n            st.push(v);\n        } else {\n            st.push(2 * v - mini); // Encoded value is strictly < v < new mini\n            mini = v;\n        }\n    }\n    void pop() {\n        if (st.empty()) return;\n        long long x = st.top();\n        st.pop();\n        if (x < mini) {\n            mini = 2 * mini - x; // Recover previous minimum cleanly\n        }\n    }\n    int top() const {\n        if (st.empty()) return -1;\n        long long x = st.top();\n        return (int)(x >= mini ? x : mini);\n    }\n    int getMin() const { return st.empty() ? -1 : (int)mini; }\n};\n\nint main() {\n    MinStackEncoded s;\n    s.push(-2); s.push(0); s.push(-3);\n    cout << s.getMin() << \" \";\n    s.pop();\n    cout << s.top() << \" \" << s.getMin() << \"\\n\";\n    s.push(INT_MIN);\n    cout << s.top() << \" \" << s.getMin() << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "-3 0 -2\n-2147483648 -2147483648",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(1) all ops",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1) all ops"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One `long long` per stack entry + 1 scalar `mini`.",
+      "advantages": [
+        "Since `v < mini => 2v - mini < v`, any stored stack element strictly below `mini` uniquely signals a sentinel holding the previous min delta."
+      ],
+      "limitations": [
+        "Requires 64-bit `long long` to prevent 32-bit `2*v - mini` overflow."
+      ],
+      "dryRuns": [
+        {
+          "id": "p202-a2-d1",
+          "title": "push 5, 3, 2 -> pop -> pop",
+          "headers": [
+            "Op",
+            "Encoded/Raw",
+            "Stack Top",
+            "mini"
+          ],
+          "rows": [
+            [
+              "push(5)",
+              "raw 5",
+              "5",
+              "5"
+            ],
+            [
+              "push(3)",
+              "2*3-5 = 1 < 3",
+              "1",
+              "3"
+            ],
+            [
+              "push(2)",
+              "2*2-3 = 1 < 2",
+              "1",
+              "2"
+            ],
+            [
+              "pop()",
+              "1 < 2 -> 2*2-1=3",
+              "1",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "push(5)",
+              "variables": {
+                "Op": "push(5)",
+                "Encoded/Raw": "raw 5",
+                "Stack Top": "5",
+                "mini": "5"
+              },
+              "dataStructureState": "Op: push(5) | Encoded/Raw: raw 5 | Stack Top: 5 | mini: 5",
+              "action": "5",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "push(3)",
+              "variables": {
+                "Op": "push(3)",
+                "Encoded/Raw": "2*3-5 = 1 < 3",
+                "Stack Top": "1",
+                "mini": "3"
+              },
+              "dataStructureState": "Op: push(3) | Encoded/Raw: 2*3-5 = 1 < 3 | Stack Top: 1 | mini: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "push(2)",
+              "variables": {
+                "Op": "push(2)",
+                "Encoded/Raw": "2*2-3 = 1 < 2",
+                "Stack Top": "1",
+                "mini": "2"
+              },
+              "dataStructureState": "Op: push(2) | Encoded/Raw: 2*2-3 = 1 < 2 | Stack Top: 1 | mini: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "pop()",
+              "variables": {
+                "Op": "pop()",
+                "Encoded/Raw": "1 < 2 -> 2*2-1=3",
+                "Stack Top": "1",
+                "mini": "3"
+              },
+              "dataStructureState": "Op: pop() | Encoded/Raw: 1 < 2 -> 2*2-1=3 | Stack Top: 1 | mini: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "-3 0 -2\n-2147483648 -2147483648",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Stack of `(val, minSoFar)` Pairs (`O(2N)`)",
+      "time": "O(1) all ops",
+      "space": "O(2N)",
+      "advantage": "Top pair always holds the exact prefix minimum at that stack height",
+      "limitation": "Uses 2 integers per element instead of 1"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single-Stack Reversible Encoding (`O(N)`)",
+      "time": "O(1) all ops",
+      "space": "O(N)",
+      "advantage": "Since `v < mini => 2v - mini < v`, any stored stack element strictly below `mini` uniquely signals a sentinel holding the previous min delta",
+      "limitation": "Requires 64-bit `long long` to prevent 32-bit `2*v - mini` overflow"
+    }
+  ],
+  "keyTakeaway": "Encode `2*v - oldMin` in `long long` whenever pushing a new strict minimum; `x < mini` identifies sentinels on `pop`/`top`.",
+  "patternClues": "O(1) minimum query stack.",
+  "edgeCases": [
+    "INT_MIN / INT_MAX extreme pushes",
+    "Repeated identical minimum values (`push(2), push(2)`)"
+  ],
+  "commonMistakes": [
+    "Using 32-bit `int` in `2 * value - mini` — crashes/wraps on `INT_MIN`!",
+    "Returning encoded `st.top()` directly in `top()` when `st.top() < mini` (must return `mini`!)."
+  ],
+  "interviewTips": [
+    "Use strict `v < mini` (instead of `<=`) or note `v == mini` needs no encoding — keeping `2*v - mini == mini` distinguishable!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Prefix Minimum Pair Stack, 2*val - min Encoding",
+    "oneLineStatement": "Design a stack supporting `push`, `pop`, `top`, and `getMin()` all in `O(1)` time.",
+    "keyObservation": "Encode `2*v - oldMin` in `long long` whenever pushing a new strict minimum; `x < mini` identifies sentinels on `pop`/`top`.",
+    "bestApproach": "Single-Stack Reversible Encoding (`O(N)`)",
+    "shortAlgorithm": "Use `stack<long long>` + `long long mini`. -> If `v < mini`, push `2*v - mini` and set `mini = v`. -> On `pop()`: if `top < mini`, restore `mini = 2*mini - top`. -> On `top()`: return `top < mini ? mini : top`.",
+    "importantCode": "class MinStackEncoded {\n    stack<long long> st;\n    long long mini = LLONG_MAX;\npublic:\n    void push(int val) {\n        long long v = val;\n        if (st.empty()) {\n            mini = v;\n            st.push(v);\n        } else if (v >= mini) {\n            st.push(v);\n        } else {\n            st.push(2 * v - mini); // Encoded value is strictly < v < new mini\n            mini = v;\n        }\n    }\n    void pop() {\n        if (st.empty()) return;\n        long long x = st.top();\n        st.pop();\n        if (x < mini) {\n            mini = 2 * mini - x; // Recover previous minimum cleanly\n        }\n    }\n    int top() const {\n        if (st.empty()) return -1;\n        long long x = st.top();\n        return (int)(x >= mini ? x : mini);\n    }\n    int getMin() const { return st.empty() ? -1 : (int)mini; }\n};",
+    "timeComplexity": "O(1) all ops",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "INT_MIN / INT_MAX extreme pushes",
+      "Repeated identical minimum values (`push(2), push(2)`)"
+    ],
+    "commonMistake": "Using 32-bit `int` in `2 * value - mini` — crashes/wraps on `INT_MIN`!",
+    "oneLineTakeaway": "Single `long long` stack encoding `2*v - mini` recovers old minimums in O(1)."
+  },
+  "relatedProblems": [
+    195
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded source `stack<int>` / `int mini` to `stack<long long>` / `long long mini` (fixes `INT_MIN` signed overflow UB) and added `INT_MIN` test case."
+  ]
+}

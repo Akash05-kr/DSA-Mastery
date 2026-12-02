@@ -1,0 +1,640 @@
+{
+  "id": 12,
+  "sourceNo": "12",
+  "slug": "sum-of-first-n-numbers",
+  "title": "Sum of First N Numbers",
+  "originalTitle": "12. Sum of First N Numbers",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part B: Recursion Basics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Recursion that returns a value (`f(n) = n + f(n-1)`)"
+  ],
+  "sourcePageStart": 16,
+  "sourcePageEnd": 16,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 16–16; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `N`, compute `1 + 2 + ... + N`.",
+  "whatToCalculate": "sum of the first N natural numbers",
+  "inputFormat": "integer N >= 0",
+  "outputFormat": "sum of the first N natural numbers",
+  "constraints": [
+    "`sum(0) = 0`.",
+    "The result grows like N^2 / 2, so use `long long` (for N = 10^5 the sum is 5,000,050,000, over INT_MAX).",
+    "The source recursion is O(N) time and O(N) stack; a loop or the formula is better in practice."
+  ],
+  "observations": [
+    "sum(N) = N + sum(N-1) as recursion; N(N+1)/2 as the closed form."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`N = 5` -> 1 + 2 + 3 + 4 + 5 = **15**.",
+      "explanation": "`N = 5` -> 1 + 2 + 3 + 4 + 5 = **15**."
+    }
+  ],
+  "intuition": [
+    "Recurrence: `sum(N) = N + sum(N - 1)` with `sum(0) = 0`. This is a pure \"answer comes back through the return value\" recursion.",
+    "Compare three solutions: recursion (teaches return values), loop (same time, no stack), formula `N(N+1)/2` (O(1) time, Gauss)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursion",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "`sum(n) = n + sum(n - 1)`, `sum(0) = 0`.",
+      "correctnessExplanation": "`sum(n) = n + sum(n - 1)`, `sum(0) = 0`.",
+      "algorithmSteps": [
+        "If `n == 0`, return 0.",
+        "Return `n + sumN(n - 1)`."
+      ],
+      "cppCode": "long long sumN(int n) {\n    if (n <= 0) return 0;  // base case: empty sum\n    return n + sumN(n - 1);  // this frame waits for the smaller sum, then adds n\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long sumN(int n) {\n    if (n <= 0) return 0;  // base case: empty sum\n    return n + sumN(n - 1);  // this frame waits for the smaller sum, then adds n\n}\n\nint main() {\n    for (int n : {5, 0, 100, 10000}) cout << n << \" -> \" << sumN(n) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5 -> 15\n0 -> 0\n100 -> 5050\n10000 -> 50005000",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "N + 1 calls; the additions happen while the stack unwinds. Depth N + 1.",
+      "advantages": [],
+      "limitations": [
+        "O(N) stack means an N of around 10^5 to 10^6 may crash; slower than the formula."
+      ],
+      "dryRuns": [
+        {
+          "id": "p12-a1-dry1",
+          "title": "N = 5",
+          "headers": [
+            "Step",
+            "Call / Return",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "call sumN(5)",
+              "needs 5 + sumN(4), wait"
+            ],
+            [
+              "2",
+              "call sumN(4)",
+              "needs 4 + sumN(3), wait"
+            ],
+            [
+              "3",
+              "call sumN(3)",
+              "needs 3 + sumN(2), wait"
+            ],
+            [
+              "4",
+              "call sumN(2)",
+              "needs 2 + sumN(1), wait"
+            ],
+            [
+              "5",
+              "call sumN(1)",
+              "needs 1 + sumN(0), wait"
+            ],
+            [
+              "6",
+              "call sumN(0)",
+              "base case: return 0"
+            ],
+            [
+              "7",
+              "sumN(1) gets result of sumN(0)",
+              "returns 1 + 0 = 1"
+            ],
+            [
+              "8",
+              "sumN(2) gets result of sumN(1)",
+              "returns 2 + 1 = 3"
+            ],
+            [
+              "9",
+              "sumN(3) gets result of sumN(2)",
+              "returns 3 + 3 = 6"
+            ],
+            [
+              "10",
+              "sumN(4) gets result of sumN(3)",
+              "returns 4 + 6 = 10"
+            ],
+            [
+              "11",
+              "sumN(5) gets result of sumN(4)",
+              "returns 5 + 10 = 15"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Call / Return": "call sumN(5)",
+                "Result": "needs 5 + sumN(4), wait"
+              },
+              "dataStructureState": "Step: 1 | Call / Return: call sumN(5) | Result: needs 5 + sumN(4), wait",
+              "action": "call sumN(5)",
+              "explanation": "needs 5 + sumN(4), wait",
+              "currentResult": "needs 5 + sumN(4), wait"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Call / Return": "call sumN(4)",
+                "Result": "needs 4 + sumN(3), wait"
+              },
+              "dataStructureState": "Step: 2 | Call / Return: call sumN(4) | Result: needs 4 + sumN(3), wait",
+              "action": "call sumN(4)",
+              "explanation": "needs 4 + sumN(3), wait",
+              "currentResult": "needs 4 + sumN(3), wait"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Call / Return": "call sumN(3)",
+                "Result": "needs 3 + sumN(2), wait"
+              },
+              "dataStructureState": "Step: 3 | Call / Return: call sumN(3) | Result: needs 3 + sumN(2), wait",
+              "action": "call sumN(3)",
+              "explanation": "needs 3 + sumN(2), wait",
+              "currentResult": "needs 3 + sumN(2), wait"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Step": "4",
+                "Call / Return": "call sumN(2)",
+                "Result": "needs 2 + sumN(1), wait"
+              },
+              "dataStructureState": "Step: 4 | Call / Return: call sumN(2) | Result: needs 2 + sumN(1), wait",
+              "action": "call sumN(2)",
+              "explanation": "needs 2 + sumN(1), wait",
+              "currentResult": "needs 2 + sumN(1), wait"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Step": "5",
+                "Call / Return": "call sumN(1)",
+                "Result": "needs 1 + sumN(0), wait"
+              },
+              "dataStructureState": "Step: 5 | Call / Return: call sumN(1) | Result: needs 1 + sumN(0), wait",
+              "action": "call sumN(1)",
+              "explanation": "needs 1 + sumN(0), wait",
+              "currentResult": "needs 1 + sumN(0), wait"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "Step": "6",
+                "Call / Return": "call sumN(0)",
+                "Result": "base case: return 0"
+              },
+              "dataStructureState": "Step: 6 | Call / Return: call sumN(0) | Result: base case: return 0",
+              "action": "call sumN(0)",
+              "explanation": "base case: return 0",
+              "currentResult": "base case: return 0"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "Step": "7",
+                "Call / Return": "sumN(1) gets result of sumN(0)",
+                "Result": "returns 1 + 0 = 1"
+              },
+              "dataStructureState": "Step: 7 | Call / Return: sumN(1) gets result of sumN(0) | Result: returns 1 + 0 = 1",
+              "action": "sumN(1) gets result of sumN(0)",
+              "explanation": "returns 1 + 0 = 1",
+              "currentResult": "returns 1 + 0 = 1"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "Step": "8",
+                "Call / Return": "sumN(2) gets result of sumN(1)",
+                "Result": "returns 2 + 1 = 3"
+              },
+              "dataStructureState": "Step: 8 | Call / Return: sumN(2) gets result of sumN(1) | Result: returns 2 + 1 = 3",
+              "action": "sumN(2) gets result of sumN(1)",
+              "explanation": "returns 2 + 1 = 3",
+              "currentResult": "returns 2 + 1 = 3"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "9",
+              "variables": {
+                "Step": "9",
+                "Call / Return": "sumN(3) gets result of sumN(2)",
+                "Result": "returns 3 + 3 = 6"
+              },
+              "dataStructureState": "Step: 9 | Call / Return: sumN(3) gets result of sumN(2) | Result: returns 3 + 3 = 6",
+              "action": "sumN(3) gets result of sumN(2)",
+              "explanation": "returns 3 + 3 = 6",
+              "currentResult": "returns 3 + 3 = 6"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "10",
+              "variables": {
+                "Step": "10",
+                "Call / Return": "sumN(4) gets result of sumN(3)",
+                "Result": "returns 4 + 6 = 10"
+              },
+              "dataStructureState": "Step: 10 | Call / Return: sumN(4) gets result of sumN(3) | Result: returns 4 + 6 = 10",
+              "action": "sumN(4) gets result of sumN(3)",
+              "explanation": "returns 4 + 6 = 10",
+              "currentResult": "returns 4 + 6 = 10"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "11",
+              "variables": {
+                "Step": "11",
+                "Call / Return": "sumN(5) gets result of sumN(4)",
+                "Result": "returns 5 + 10 = 15"
+              },
+              "dataStructureState": "Step: 11 | Call / Return: sumN(5) gets result of sumN(4) | Result: returns 5 + 10 = 15",
+              "action": "sumN(5) gets result of sumN(4)",
+              "explanation": "returns 5 + 10 = 15",
+              "currentResult": "returns 5 + 10 = 15"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-12-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 -> 15\n0 -> 0\n100 -> 5050\n10000 -> 50005000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Iterative loop",
+      "classification": "better",
+      "sourceType": "supplementary",
+      "intuition": "Add 1..N into a running total.",
+      "correctnessExplanation": "Add 1..N into a running total.",
+      "algorithmSteps": [
+        "Set `sum = 0`.",
+        "For `i = 1` to `n`: `sum += i`.",
+        "Return `sum`."
+      ],
+      "cppCode": "long long sumLoop(long long n) {\n    long long sum = 0;\n    for (long long i = 1; i <= n; i++) sum += i;  // running total, no recursion\n    return sum;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long sumLoop(long long n) {\n    long long sum = 0;\n    for (long long i = 1; i <= n; i++) sum += i;  // running total, no recursion\n    return sum;\n}\n\nint main() {\n    for (long long n : {5LL, 0LL, 100LL, 10000LL, 100000LL}) cout << n << \" -> \" << sumLoop(n) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5 -> 15\n0 -> 0\n100 -> 5050\n10000 -> 50005000\n100000 -> 5000050000",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N additions and a couple of variables.",
+      "advantages": [],
+      "limitations": [
+        "Still O(N) time; for huge N the closed formula is instant."
+      ],
+      "dryRuns": [
+        {
+          "id": "p12-a2-dry1",
+          "title": "N = 5",
+          "headers": [
+            "i",
+            "sum (before)",
+            "Add",
+            "sum (after)"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "0 + 1",
+              "1"
+            ],
+            [
+              "2",
+              "1",
+              "1 + 2",
+              "3"
+            ],
+            [
+              "3",
+              "3",
+              "3 + 3",
+              "6"
+            ],
+            [
+              "4",
+              "6",
+              "6 + 4",
+              "10"
+            ],
+            [
+              "5",
+              "10",
+              "10 + 5",
+              "15"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "sum (before)": "0",
+                "Add": "0 + 1",
+                "sum (after)": "1"
+              },
+              "dataStructureState": "i: 1 | sum (before): 0 | Add: 0 + 1 | sum (after): 1",
+              "action": "0 + 1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "sum (before)": "1",
+                "Add": "1 + 2",
+                "sum (after)": "3"
+              },
+              "dataStructureState": "i: 2 | sum (before): 1 | Add: 1 + 2 | sum (after): 3",
+              "action": "1 + 2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "sum (before)": "3",
+                "Add": "3 + 3",
+                "sum (after)": "6"
+              },
+              "dataStructureState": "i: 3 | sum (before): 3 | Add: 3 + 3 | sum (after): 6",
+              "action": "3 + 3",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "sum (before)": "6",
+                "Add": "6 + 4",
+                "sum (after)": "10"
+              },
+              "dataStructureState": "i: 4 | sum (before): 6 | Add: 6 + 4 | sum (after): 10",
+              "action": "6 + 4",
+              "explanation": "10",
+              "currentResult": "10"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "sum (before)": "10",
+                "Add": "10 + 5",
+                "sum (after)": "15"
+              },
+              "dataStructureState": "i: 5 | sum (before): 10 | Add: 10 + 5 | sum (after): 15",
+              "action": "10 + 5",
+              "explanation": "15",
+              "currentResult": "15"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-12-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 -> 15\n0 -> 0\n100 -> 5050\n10000 -> 50005000\n100000 -> 5000050000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Closed formula N(N+1)/2",
+      "classification": "optimal",
+      "sourceType": "supplementary",
+      "intuition": "Pair the numbers: 1 + N, 2 + (N-1), ... gives N/2 pairs, each summing to N + 1.",
+      "correctnessExplanation": "Writing the sum forwards and backwards and adding gives N copies of (N + 1), which is twice the sum.",
+      "algorithmSteps": [
+        "Return `n * (n + 1) / 2` computed in `long long`."
+      ],
+      "cppCode": "long long sumFormula(long long n) {\n    return n * (n + 1) / 2;  // n*(n+1) is always even, so the division is exact\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long sumFormula(long long n) {\n    return n * (n + 1) / 2;  // n*(n+1) is always even, so the division is exact\n}\n\nint main() {\n    for (long long n : {5LL, 0LL, 100LL, 10000LL, 100000LL, 2000000000LL})\n        cout << n << \" -> \" << sumFormula(n) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5 -> 15\n0 -> 0\n100 -> 5050\n10000 -> 50005000\n100000 -> 5000050000\n2000000000 -> 2000000001000000000",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "A fixed number of arithmetic operations regardless of N.",
+      "advantages": [
+        "Writing the sum forwards and backwards and adding gives N copies of (N + 1), which is twice the sum."
+      ],
+      "limitations": [
+        "Overflow if n * (n + 1) exceeds 64 bits (n above about 3 x 10^9)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p12-a3-dry1",
+          "title": "N = 5",
+          "headers": [
+            "Step",
+            "Computation"
+          ],
+          "rows": [
+            [
+              "1",
+              "n + 1 = 6"
+            ],
+            [
+              "2",
+              "n * (n + 1) = 5 * 6 = 30"
+            ],
+            [
+              "3",
+              "30 / 2 = 15 (exact, because one of n and n+1 is even)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Computation": "n + 1 = 6"
+              },
+              "dataStructureState": "Step: 1 | Computation: n + 1 = 6",
+              "action": "1",
+              "explanation": "n + 1 = 6",
+              "currentResult": "n + 1 = 6"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Computation": "n * (n + 1) = 5 * 6 = 30"
+              },
+              "dataStructureState": "Step: 2 | Computation: n * (n + 1) = 5 * 6 = 30",
+              "action": "2",
+              "explanation": "n * (n + 1) = 5 * 6 = 30",
+              "currentResult": "n * (n + 1) = 5 * 6 = 30"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Computation": "30 / 2 = 15 (exact, because one of n and n+1 is even)"
+              },
+              "dataStructureState": "Step: 3 | Computation: 30 / 2 = 15 (exact, because one of n and n+1 is even)",
+              "action": "3",
+              "explanation": "30 / 2 = 15 (exact, because one of n and n+1 is even)",
+              "currentResult": "30 / 2 = 15 (exact, because one of n and n+1 is even)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-12-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 -> 15\n0 -> 0\n100 -> 5050\n10000 -> 50005000\n100000 -> 5000050000\n2000000000 -> 2000000001000000000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Recursion",
+      "time": "O(N)",
+      "space": "O(N) stack",
+      "advantage": "`sum(n) = n + sum(n - 1)`, `sum(0) = 0`",
+      "limitation": "O(N) stack means an N of around 10^5 to 10^6 may crash; slower than the formula"
+    },
+    {
+      "approach": "Better (Supp.)",
+      "technique": "Iterative loop",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Add 1..N into a running total",
+      "limitation": "Still O(N) time; for huge N the closed formula is instant"
+    },
+    {
+      "approach": "Optimal (Supp.)",
+      "technique": "Closed formula N(N+1)/2",
+      "time": "O(1)",
+      "space": "O(1)",
+      "advantage": "Writing the sum forwards and backwards and adding gives N copies of (N + 1), which is twice the sum",
+      "limitation": "Overflow if n * (n + 1) exceeds 64 bits (n above about 3 x 10^9)"
+    }
+  ],
+  "keyTakeaway": "sum(N) = N + sum(N-1) as recursion; N(N+1)/2 as the closed form.",
+  "patternClues": "\"Sum of first N\", \"1 + 2 + ... + N\", recursion that adds on return.",
+  "edgeCases": [
+    "N = 0",
+    "N = 1",
+    "large N (overflow)"
+  ],
+  "commonMistakes": [
+    "`int` overflow for N above about 65,000.",
+    "Base case missing.",
+    "Using recursion for huge N (stack overflow)."
+  ],
+  "interviewTips": [
+    "Give the recursion for the question as asked, then mention that the formula makes it O(1)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Recursion that returns a value (`f(n) = n + f(n-1)`)",
+    "oneLineStatement": "Given `N`, compute `1 + 2 + ... + N`.",
+    "keyObservation": "sum(N) = N + sum(N-1) as recursion; N(N+1)/2 as the closed form.",
+    "bestApproach": "Closed formula N(N+1)/2",
+    "shortAlgorithm": "Return `n * (n + 1) / 2` computed in `long long`.",
+    "importantCode": "long long sumN(int n) {\n    if (n <= 0) return 0;\n    return n + sumN(n - 1);\n}",
+    "timeComplexity": "O(1)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "N = 0",
+      "N = 1",
+      "large N (overflow)"
+    ],
+    "commonMistake": "`int` overflow for N above about 65,000.",
+    "oneLineTakeaway": "f(n) = n + f(n-1); closed form n(n+1)/2."
+  },
+  "relatedProblems": [
+    11
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source returns `int`; the sum overflows `int` for N above about 65,535. Changed to `long long`."
+  ]
+}

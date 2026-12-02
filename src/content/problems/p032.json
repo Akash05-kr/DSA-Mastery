@@ -1,0 +1,669 @@
+{
+  "id": 32,
+  "sourceNo": "6",
+  "slug": "rotate-array-by-k-elements",
+  "title": "Rotate Array by K Elements",
+  "originalTitle": "6. Rotate array by K elements",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 1: Basics, Rotations, Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Reversal trick for rotations"
+  ],
+  "sourcePageStart": 49,
+  "sourcePageEnd": 53,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 49–53; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Rotate an array right (or left) by `k` positions. Right rotation: the last `k` elements move to the front. Left rotation: the first `k` elements move to the back.",
+  "whatToCalculate": "the array rotated by k (right or left)",
+  "inputFormat": "array of N integers and k",
+  "outputFormat": "the array rotated by k (right or left)",
+  "constraints": [
+    "**Always normalise** `k = k % n`: rotating by `n` is a no-op and rotating by `n + 2` equals rotating by 2. The source does this in Method A but **not** in Method B (the reversal method), which writes out of bounds when `k > n`.",
+    "If `n = 0` there is nothing to rotate (and `k % 0` would crash), so return early.",
+    "Right rotation by k equals left rotation by `n - k`."
+  ],
+  "observations": [
+    "Normalise k, then rotate with three reversals: O(N) time, O(1) space."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1,2,3,4,5]`, k = 2: right -> `[4,5,1,2,3]`, left -> `[3,4,5,1,2]`.",
+      "explanation": "`[1,2,3,4,5]`, k = 2: right -> `[4,5,1,2,3]`, left -> `[3,4,5,1,2]`."
+    }
+  ],
+  "intuition": [
+    "Brute force: rotate by one, k times: O(N x K).",
+    "Better: do it in one go with a temporary array holding the k elements that \"fall off\", shift the rest, then place the saved elements. O(N) time, O(k) space.",
+    "Optimal trick: **three reversals**. To rotate right by k: reverse the first `n - k`, reverse the last `k`, then reverse everything. Each block ends up in the right place with its internal order restored. O(N) time and O(1) space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Rotate by one, k times",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Apply a one-step rotation `k % n` times.",
+      "correctnessExplanation": "Apply a one-step rotation `k % n` times.",
+      "algorithmSteps": [
+        "If `n == 0`, return. Set `k = k % n`.",
+        "Repeat `k` times: rotate by one position."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid rotateRightByOne(vector<int>& a) {\n    int n = (int)a.size();\n    if (n < 2) return;\n    int last = a[n - 1];\n    for (int i = n - 1; i > 0; i--) a[i] = a[i - 1];  // shift right, back to front\n    a[0] = last;\n}\nvoid rotateLeftByOne(vector<int>& a) {\n    int n = (int)a.size();\n    if (n < 2) return;\n    int first = a[0];\n    for (int i = 0; i < n - 1; i++) a[i] = a[i + 1];  // shift left, front to back\n    a[n - 1] = first;\n}\nvoid rotateRight(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;  // normalise: rotating by n changes nothing\n    while (k--) rotateRightByOne(a);\n}\nvoid rotateLeft(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    while (k--) rotateLeftByOne(a);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid rotateRightByOne(vector<int>& a) {\n    int n = (int)a.size();\n    if (n < 2) return;\n    int last = a[n - 1];\n    for (int i = n - 1; i > 0; i--) a[i] = a[i - 1];  // shift right, back to front\n    a[0] = last;\n}\nvoid rotateLeftByOne(vector<int>& a) {\n    int n = (int)a.size();\n    if (n < 2) return;\n    int first = a[0];\n    for (int i = 0; i < n - 1; i++) a[i] = a[i + 1];  // shift left, front to back\n    a[n - 1] = first;\n}\nvoid rotateRight(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;  // normalise: rotating by n changes nothing\n    while (k--) rotateRightByOne(a);\n}\nvoid rotateLeft(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    while (k--) rotateLeftByOne(a);\n}\n\nint main() {\n    vector<int> base = {1, 2, 3, 4, 5, 6, 7};\n    for (int k : {2, 0, 7, 9}) {  // 0, n and k > n are the interesting cases\n        vector<int> r = base, l = base;\n        rotateRight(r, k);\n        rotateLeft(l, k);\n        cout << \"k = \" << k << \": right \" << show(r) << \"  left \" << show(l) << \"\\n\";\n    }\n    vector<int> empty;\n    rotateRight(empty, 3);\n    cout << \"empty, k=3: \" << show(empty) << \"\\n\";\n    vector<int> one = {5};\n    rotateLeft(one, 4);\n    cout << \"single, k=4: \" << show(one) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "k = 2: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nk = 0: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 7: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 9: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nempty, k=3: []\nsingle, k=4: [5]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N x K)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N x (k mod N))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each one-step rotation moves up to N elements and is repeated k % n < n times, so the total is O(N x min(K, N)), O(N^2) in the worst case.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic when k is close to n."
+      ],
+      "dryRuns": [
+        {
+          "id": "p32-a1-dry1",
+          "title": "arr = [1, 2, 3, 4, 5], right by k = 2",
+          "headers": [
+            "Round",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "rotate right by one",
+              "[5, 1, 2, 3, 4]"
+            ],
+            [
+              "2",
+              "rotate right by one",
+              "[4, 5, 1, 2, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Round": "1",
+                "Action": "rotate right by one",
+                "Array": "[5, 1, 2, 3, 4]"
+              },
+              "dataStructureState": "Round: 1 | Action: rotate right by one | Array: [5, 1, 2, 3, 4]",
+              "action": "rotate right by one",
+              "explanation": "[5, 1, 2, 3, 4]",
+              "currentResult": "[5, 1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Round": "2",
+                "Action": "rotate right by one",
+                "Array": "[4, 5, 1, 2, 3]"
+              },
+              "dataStructureState": "Round: 2 | Action: rotate right by one | Array: [4, 5, 1, 2, 3]",
+              "action": "rotate right by one",
+              "explanation": "[4, 5, 1, 2, 3]",
+              "currentResult": "[4, 5, 1, 2, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-32-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "k = 2: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nk = 0: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 7: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 9: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nempty, k=3: []\nsingle, k=4: [5]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Temporary array of k elements",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Save the k elements that wrap around, shift the rest, then write the saved elements at the other end.",
+      "correctnessExplanation": "Elements that would fall off the end are exactly the ones saved in `temp`; the others move by exactly k positions.",
+      "algorithmSteps": [
+        "Normalise `k`; return if `n == 0` or `k == 0`.",
+        "Right rotate: save the last `k` elements in `temp`; shift `arr[0..n-k-1]` right by `k` (back to front); copy `temp` to the front.",
+        "Left rotate: save the first `k` elements; shift the rest left by `k`; copy `temp` to the back."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid rotateRight(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    if (k == 0) return;\n    vector<int> temp(a.end() - k, a.end());  // the last k elements\n    // shift the rest right, back to front\n    for (int i = n - k - 1; i >= 0; i--) a[i + k] = a[i];\n    for (int i = 0; i < k; i++) a[i] = temp[i];  // wrapped elements go to the front\n}\nvoid rotateLeft(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    if (k == 0) return;\n    vector<int> temp(a.begin(), a.begin() + k);  // the first k elements\n    for (int i = 0; i < n - k; i++) a[i] = a[i + k]; // shift the rest left, front to back\n    for (int i = 0; i < k; i++) a[n - k + i] = temp[i];  // wrapped elements go to the back\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid rotateRight(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    if (k == 0) return;\n    vector<int> temp(a.end() - k, a.end());  // the last k elements\n    // shift the rest right, back to front\n    for (int i = n - k - 1; i >= 0; i--) a[i + k] = a[i];\n    for (int i = 0; i < k; i++) a[i] = temp[i];  // wrapped elements go to the front\n}\nvoid rotateLeft(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    if (k == 0) return;\n    vector<int> temp(a.begin(), a.begin() + k);  // the first k elements\n    for (int i = 0; i < n - k; i++) a[i] = a[i + k]; // shift the rest left, front to back\n    for (int i = 0; i < k; i++) a[n - k + i] = temp[i];  // wrapped elements go to the back\n}\n\nint main() {\n    vector<int> base = {1, 2, 3, 4, 5, 6, 7};\n    for (int k : {2, 0, 7, 9}) {  // 0, n and k > n are the interesting cases\n        vector<int> r = base, l = base;\n        rotateRight(r, k);\n        rotateLeft(l, k);\n        cout << \"k = \" << k << \": right \" << show(r) << \"  left \" << show(l) << \"\\n\";\n    }\n    vector<int> empty;\n    rotateRight(empty, 3);\n    cout << \"empty, k=3: \" << show(empty) << \"\\n\";\n    vector<int> one = {5};\n    rotateLeft(one, 4);\n    cout << \"single, k=4: \" << show(one) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "k = 2: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nk = 0: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 7: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 9: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nempty, k=3: []\nsingle, k=4: [5]",
+      "codeExplanation": [
+        "The right shift runs back to front so no element is overwritten before it is copied; the left shift runs front to back.",
+        "The source declares `int temp[k]` (a VLA) and has a dead check `if (k > n) return;` after `k %= n`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(k)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(k) <= O(N)"
+        }
+      ],
+      "complexityExplanation": "Copying k elements, shifting n - k elements and copying k back is n + k operations, which is O(N). The temporary array stores k <= n - 1 values.",
+      "advantages": [
+        "Elements that would fall off the end are exactly the ones saved in `temp`; the others move by exactly k positions."
+      ],
+      "limitations": [
+        "Needs O(k) extra memory, up to O(N)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p32-a2-dry1",
+          "title": "arr = [1, 2, 3, 4, 5, 6, 7], right by k = 2",
+          "headers": [
+            "Step",
+            "Action",
+            "Saved",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "temp = last 2 elements",
+              "temp = [6, 7]",
+              "[1, 2, 3, 4, 5, 6, 7]"
+            ],
+            [
+              "2",
+              "arr[6] = arr[4]",
+              "",
+              "[1, 2, 3, 4, 5, 6, 5]"
+            ],
+            [
+              "3",
+              "arr[5] = arr[3]",
+              "",
+              "[1, 2, 3, 4, 5, 4, 5]"
+            ],
+            [
+              "4",
+              "arr[4] = arr[2]",
+              "",
+              "[1, 2, 3, 4, 3, 4, 5]"
+            ],
+            [
+              "5",
+              "arr[3] = arr[1]",
+              "",
+              "[1, 2, 3, 2, 3, 4, 5]"
+            ],
+            [
+              "6",
+              "arr[2] = arr[0]",
+              "",
+              "[1, 2, 1, 2, 3, 4, 5]"
+            ],
+            [
+              "7",
+              "arr[0] = temp[0] = 6",
+              "",
+              "[6, 2, 1, 2, 3, 4, 5]"
+            ],
+            [
+              "8",
+              "arr[1] = temp[1] = 7",
+              "",
+              "[6, 7, 1, 2, 3, 4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Action": "temp = last 2 elements",
+                "Saved": "temp = [6, 7]",
+                "Array": "[1, 2, 3, 4, 5, 6, 7]"
+              },
+              "dataStructureState": "Step: 1 | Action: temp = last 2 elements | Saved: temp = [6, 7] | Array: [1, 2, 3, 4, 5, 6, 7]",
+              "action": "temp = [6, 7]",
+              "explanation": "[1, 2, 3, 4, 5, 6, 7]",
+              "currentResult": "[1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Action": "arr[6] = arr[4]",
+                "Saved": "",
+                "Array": "[1, 2, 3, 4, 5, 6, 5]"
+              },
+              "dataStructureState": "Step: 2 | Action: arr[6] = arr[4] | Saved:  | Array: [1, 2, 3, 4, 5, 6, 5]",
+              "action": "",
+              "explanation": "[1, 2, 3, 4, 5, 6, 5]",
+              "currentResult": "[1, 2, 3, 4, 5, 6, 5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Action": "arr[5] = arr[3]",
+                "Saved": "",
+                "Array": "[1, 2, 3, 4, 5, 4, 5]"
+              },
+              "dataStructureState": "Step: 3 | Action: arr[5] = arr[3] | Saved:  | Array: [1, 2, 3, 4, 5, 4, 5]",
+              "action": "",
+              "explanation": "[1, 2, 3, 4, 5, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5, 4, 5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Step": "4",
+                "Action": "arr[4] = arr[2]",
+                "Saved": "",
+                "Array": "[1, 2, 3, 4, 3, 4, 5]"
+              },
+              "dataStructureState": "Step: 4 | Action: arr[4] = arr[2] | Saved:  | Array: [1, 2, 3, 4, 3, 4, 5]",
+              "action": "",
+              "explanation": "[1, 2, 3, 4, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Step": "5",
+                "Action": "arr[3] = arr[1]",
+                "Saved": "",
+                "Array": "[1, 2, 3, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Step: 5 | Action: arr[3] = arr[1] | Saved:  | Array: [1, 2, 3, 2, 3, 4, 5]",
+              "action": "",
+              "explanation": "[1, 2, 3, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "Step": "6",
+                "Action": "arr[2] = arr[0]",
+                "Saved": "",
+                "Array": "[1, 2, 1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Step: 6 | Action: arr[2] = arr[0] | Saved:  | Array: [1, 2, 1, 2, 3, 4, 5]",
+              "action": "",
+              "explanation": "[1, 2, 1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "Step": "7",
+                "Action": "arr[0] = temp[0] = 6",
+                "Saved": "",
+                "Array": "[6, 2, 1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Step: 7 | Action: arr[0] = temp[0] = 6 | Saved:  | Array: [6, 2, 1, 2, 3, 4, 5]",
+              "action": "",
+              "explanation": "[6, 2, 1, 2, 3, 4, 5]",
+              "currentResult": "[6, 2, 1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "Step": "8",
+                "Action": "arr[1] = temp[1] = 7",
+                "Saved": "",
+                "Array": "[6, 7, 1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Step: 8 | Action: arr[1] = temp[1] = 7 | Saved:  | Array: [6, 7, 1, 2, 3, 4, 5]",
+              "action": "",
+              "explanation": "[6, 7, 1, 2, 3, 4, 5]",
+              "currentResult": "[6, 7, 1, 2, 3, 4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-32-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "k = 2: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nk = 0: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 7: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 9: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nempty, k=3: []\nsingle, k=4: [5]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Three reversals",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Right: reverse `arr[0..n-k-1]`, reverse `arr[n-k..n-1]`, reverse the whole array. Left: reverse `arr[0..k-1]`, reverse `arr[k..n-1]`, reverse the whole array.",
+      "correctnessExplanation": "Reversing a block reverses its internal order. After reversing the blocks A and B separately, reversing the whole array swaps their positions and restores each block's internal order, which turns AB into BA.",
+      "algorithmSteps": [
+        "Normalise `k`; return if `n == 0`.",
+        "Right rotation: `reverse(0, n-k-1)`, `reverse(n-k, n-1)`, `reverse(0, n-1)`.",
+        "Left rotation: `reverse(0, k-1)`, `reverse(k, n-1)`, `reverse(0, n-1)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid reverseRange(vector<int>& a, int l, int r) {  // reverse a[l..r] in place\n    while (l < r) swap(a[l++], a[r--]);\n}\nvoid rotateRight(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;  // missing in the source\n    reverseRange(a, 0, n - k - 1);  // reverse the part that stays on the left\n    reverseRange(a, n - k, n - 1);  // reverse the last k elements\n    reverseRange(a, 0, n - 1);  // reverse everything\n}\nvoid rotateLeft(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    reverseRange(a, 0, k - 1);  // reverse the first k elements\n    reverseRange(a, k, n - 1);  // reverse the rest\n    reverseRange(a, 0, n - 1);  // reverse everything\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid reverseRange(vector<int>& a, int l, int r) {  // reverse a[l..r] in place\n    while (l < r) swap(a[l++], a[r--]);\n}\nvoid rotateRight(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;  // missing in the source\n    reverseRange(a, 0, n - k - 1);  // reverse the part that stays on the left\n    reverseRange(a, n - k, n - 1);  // reverse the last k elements\n    reverseRange(a, 0, n - 1);  // reverse everything\n}\nvoid rotateLeft(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    reverseRange(a, 0, k - 1);  // reverse the first k elements\n    reverseRange(a, k, n - 1);  // reverse the rest\n    reverseRange(a, 0, n - 1);  // reverse everything\n}\n\nint main() {\n    vector<int> base = {1, 2, 3, 4, 5, 6, 7};\n    for (int k : {2, 0, 7, 9}) {  // 0, n and k > n are the interesting cases\n        vector<int> r = base, l = base;\n        rotateRight(r, k);\n        rotateLeft(l, k);\n        cout << \"k = \" << k << \": right \" << show(r) << \"  left \" << show(l) << \"\\n\";\n    }\n    vector<int> empty;\n    rotateRight(empty, 3);\n    cout << \"empty, k=3: \" << show(empty) << \"\\n\";\n    vector<int> one = {5};\n    rotateLeft(one, 4);\n    cout << \"single, k=4: \" << show(one) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "k = 2: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nk = 0: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 7: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 9: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nempty, k=3: []\nsingle, k=4: [5]",
+      "codeExplanation": [
+        "Without `k %= n`, `reverseRange(a, n - k, n - 1)` starts at a negative index when `k > n`: an out-of-bounds write.",
+        "`swap(a[l++], a[r--])` swaps and moves both pointers in one expression."
+      ],
+      "stlUsed": [
+        "`rotate(first, middle, last)` and `reverse(first, last)` from `<algorithm>`."
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The three reversals touch n - k, k and n elements, about 2N element moves in total (N/2 + ... swaps), i.e. O(N). Only loop variables are extra.",
+      "advantages": [
+        "Reversing a block reverses its internal order. After reversing the blocks A and B separately, reversing the whole array swaps their positions and restores each block's internal order, which turns AB into BA."
+      ],
+      "limitations": [
+        "Three passes over the data (cache-friendlier than shifting, but not a single pass)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p32-a3-dry1",
+          "title": "arr = [1, 2, 3, 4, 5, 6, 7], right by k = 2",
+          "headers": [
+            "Call",
+            "What it does",
+            "Array"
+          ],
+          "rows": [
+            [
+              "start",
+              "-",
+              "[1, 2, 3, 4, 5, 6, 7]"
+            ],
+            [
+              "Reverse(0, 4)",
+              "reverse first n-k = 5 elements",
+              "[5, 4, 3, 2, 1, 6, 7]"
+            ],
+            [
+              "Reverse(5, 6)",
+              "reverse last k = 2 elements",
+              "[5, 4, 3, 2, 1, 7, 6]"
+            ],
+            [
+              "Reverse(0, 6)",
+              "reverse the whole array",
+              "[6, 7, 1, 2, 3, 4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "Call": "start",
+                "What it does": "-",
+                "Array": "[1, 2, 3, 4, 5, 6, 7]"
+              },
+              "dataStructureState": "Call: start | What it does: - | Array: [1, 2, 3, 4, 5, 6, 7]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4, 5, 6, 7]",
+              "currentResult": "[1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Reverse(0, 4)",
+              "variables": {
+                "Call": "Reverse(0, 4)",
+                "What it does": "reverse first n-k = 5 elements",
+                "Array": "[5, 4, 3, 2, 1, 6, 7]"
+              },
+              "dataStructureState": "Call: Reverse(0, 4) | What it does: reverse first n-k = 5 elements | Array: [5, 4, 3, 2, 1, 6, 7]",
+              "action": "reverse first n-k = 5 elements",
+              "explanation": "[5, 4, 3, 2, 1, 6, 7]",
+              "currentResult": "[5, 4, 3, 2, 1, 6, 7]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Reverse(5, 6)",
+              "variables": {
+                "Call": "Reverse(5, 6)",
+                "What it does": "reverse last k = 2 elements",
+                "Array": "[5, 4, 3, 2, 1, 7, 6]"
+              },
+              "dataStructureState": "Call: Reverse(5, 6) | What it does: reverse last k = 2 elements | Array: [5, 4, 3, 2, 1, 7, 6]",
+              "action": "reverse last k = 2 elements",
+              "explanation": "[5, 4, 3, 2, 1, 7, 6]",
+              "currentResult": "[5, 4, 3, 2, 1, 7, 6]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "Reverse(0, 6)",
+              "variables": {
+                "Call": "Reverse(0, 6)",
+                "What it does": "reverse the whole array",
+                "Array": "[6, 7, 1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Call: Reverse(0, 6) | What it does: reverse the whole array | Array: [6, 7, 1, 2, 3, 4, 5]",
+              "action": "reverse the whole array",
+              "explanation": "[6, 7, 1, 2, 3, 4, 5]",
+              "currentResult": "[6, 7, 1, 2, 3, 4, 5]"
+            }
+          ]
+        },
+        {
+          "id": "p32-a3-dry2-1",
+          "title": "Left rotation by k = 2",
+          "headers": [
+            "Call",
+            "What it does",
+            "Array"
+          ],
+          "rows": [
+            [
+              "start",
+              "-",
+              "[1, 2, 3, 4, 5, 6, 7]"
+            ],
+            [
+              "Reverse(0, 1)",
+              "reverse first k = 2 elements",
+              "[2, 1, 3, 4, 5, 6, 7]"
+            ],
+            [
+              "Reverse(2, 6)",
+              "reverse last n-k = 5 elements",
+              "[2, 1, 7, 6, 5, 4, 3]"
+            ],
+            [
+              "Reverse(0, 6)",
+              "reverse the whole array",
+              "[3, 4, 5, 6, 7, 1, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "Call": "start",
+                "What it does": "-",
+                "Array": "[1, 2, 3, 4, 5, 6, 7]"
+              },
+              "dataStructureState": "Call: start | What it does: - | Array: [1, 2, 3, 4, 5, 6, 7]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4, 5, 6, 7]",
+              "currentResult": "[1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Reverse(0, 1)",
+              "variables": {
+                "Call": "Reverse(0, 1)",
+                "What it does": "reverse first k = 2 elements",
+                "Array": "[2, 1, 3, 4, 5, 6, 7]"
+              },
+              "dataStructureState": "Call: Reverse(0, 1) | What it does: reverse first k = 2 elements | Array: [2, 1, 3, 4, 5, 6, 7]",
+              "action": "reverse first k = 2 elements",
+              "explanation": "[2, 1, 3, 4, 5, 6, 7]",
+              "currentResult": "[2, 1, 3, 4, 5, 6, 7]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Reverse(2, 6)",
+              "variables": {
+                "Call": "Reverse(2, 6)",
+                "What it does": "reverse last n-k = 5 elements",
+                "Array": "[2, 1, 7, 6, 5, 4, 3]"
+              },
+              "dataStructureState": "Call: Reverse(2, 6) | What it does: reverse last n-k = 5 elements | Array: [2, 1, 7, 6, 5, 4, 3]",
+              "action": "reverse last n-k = 5 elements",
+              "explanation": "[2, 1, 7, 6, 5, 4, 3]",
+              "currentResult": "[2, 1, 7, 6, 5, 4, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "Reverse(0, 6)",
+              "variables": {
+                "Call": "Reverse(0, 6)",
+                "What it does": "reverse the whole array",
+                "Array": "[3, 4, 5, 6, 7, 1, 2]"
+              },
+              "dataStructureState": "Call: Reverse(0, 6) | What it does: reverse the whole array | Array: [3, 4, 5, 6, 7, 1, 2]",
+              "action": "reverse the whole array",
+              "explanation": "[3, 4, 5, 6, 7, 1, 2]",
+              "currentResult": "[3, 4, 5, 6, 7, 1, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-32-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "k = 2: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nk = 0: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 7: right [1, 2, 3, 4, 5, 6, 7]  left [1, 2, 3, 4, 5, 6, 7]\nk = 9: right [6, 7, 1, 2, 3, 4, 5]  left [3, 4, 5, 6, 7, 1, 2]\nempty, k=3: []\nsingle, k=4: [5]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Rotate by one, k times",
+      "time": "O(N x K)",
+      "space": "O(1)",
+      "advantage": "Apply a one-step rotation `k % n` times",
+      "limitation": "Quadratic when k is close to n"
+    },
+    {
+      "approach": "Better",
+      "technique": "Temporary array of k elements",
+      "time": "O(N)",
+      "space": "O(k)",
+      "advantage": "Elements that would fall off the end are exactly the ones saved in `temp`; the others move by exactly k positions",
+      "limitation": "Needs O(k) extra memory, up to O(N)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Three reversals",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Reversing a block reverses its internal order",
+      "limitation": "Three passes over the data (cache-friendlier than shifting, but not a single pass)"
+    }
+  ],
+  "keyTakeaway": "Normalise k, then rotate with three reversals: O(N) time, O(1) space.",
+  "patternClues": "\"Rotate by k\", cyclic shifts, \"search in rotated array\" (the rotation structure), swapping two adjacent blocks.",
+  "edgeCases": [
+    "k = 0",
+    "k = n",
+    "k > n",
+    "empty array",
+    "single element"
+  ],
+  "commonMistakes": [
+    "Forgetting `k %= n`.",
+    "Dividing by zero for `n = 0` when normalising.",
+    "Mixing up which two blocks to reverse for left vs right rotation.",
+    "Overwriting elements while shifting in the wrong direction."
+  ],
+  "interviewTips": [
+    "Present brute force, then the temp array, then the three-reversal trick with the AB -> BA argument."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`rotate(first, middle, last)` and `reverse(first, last)` from `<algorithm>`."
+  ],
+  "quickRevision": {
+    "pattern": "Reversal trick for rotations",
+    "oneLineStatement": "Rotate an array right (or left) by `k` positions. Right rotation: the last `k` elements move to the front. Left rotation: the first `k` elements move to the back.",
+    "keyObservation": "Normalise k, then rotate with three reversals: O(N) time, O(1) space.",
+    "bestApproach": "Three reversals",
+    "shortAlgorithm": "Normalise `k`; return if `n == 0`. -> Right rotation: `reverse(0, n-k-1)`, `reverse(n-k, n-1)`, `reverse(0, n-1)`. -> Left rotation: `reverse(0, k-1)`, `reverse(k, n-1)`, `reverse(0, n-1)`.",
+    "importantCode": "void rotateRight(vector<int>& a, int k) {\n    int n = (int)a.size();\n    if (n == 0) return;\n    k %= n;\n    reverse(a.begin(), a.begin() + (n - k));\n    reverse(a.begin() + (n - k), a.end());\n    reverse(a.begin(), a.end());\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "k = 0",
+      "k = n",
+      "k > n",
+      "empty array"
+    ],
+    "commonMistake": "Forgetting `k %= n`.",
+    "oneLineTakeaway": "Right rotate: reverse(0,n-k-1), reverse(n-k,n-1), reverse(0,n-1) after k %= n."
+  },
+  "relatedProblems": [
+    31
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** source Method B (reversal) does not normalise `k`. For `n = 7`, `k = 9` the call `Reverse(arr, n - k, n - 1)` starts at index -2 and AddressSanitizer reports a stack-buffer-overflow. Added `k %= n` and an empty-array guard.",
+    "Source Method A normalises `k` but then has a dead check `if (k > n) return;` and uses variable-length arrays (`int temp[k]`, which is also zero-length when `k = 0`). Replaced with `vector` and an explicit `k == 0` return.",
+    "Source description of Method B mentions two equivalent orders; both work, this handbook uses (n-k, k, all) for right and (k, n-k, all) for left."
+  ]
+}

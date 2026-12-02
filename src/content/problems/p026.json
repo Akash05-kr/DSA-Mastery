@@ -1,0 +1,804 @@
+{
+  "id": 26,
+  "sourceNo": "26",
+  "slug": "quick-sort",
+  "title": "Quick Sort",
+  "originalTitle": "26. Quick Sort",
+  "topic": "Sorting",
+  "topicSlug": "sorting",
+  "subtopic": "Sorting Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Divide and conquer by partitioning around a pivot"
+  ],
+  "sourcePageStart": 34,
+  "sourcePageEnd": 36,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 34–36; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort an array in place using divide and conquer: pick a pivot, partition so smaller elements are on its left and larger on its right, then sort both sides recursively.",
+  "whatToCalculate": "the same array sorted ascending",
+  "inputFormat": "array of N integers",
+  "outputFormat": "the same array sorted ascending",
+  "constraints": [
+    "After a partition the pivot is in its **final** sorted position; only the two sides remain.",
+    "Average time O(N log N); worst case O(N^2) when partitions are very unbalanced (for example last-element pivot on already sorted input, or many equal elements with the `<=` rule).",
+    "In place (O(log N) average stack), but **not stable**."
+  ],
+  "observations": [
+    "Partition around a pivot so it lands in its final spot, then recurse on both sides: O(N log N) average, O(N^2) worst, in place, not stable."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[10, 7, 8, 9, 1, 5]` with pivot 5: partition gives `[1, 5, 8, 9, 10, 7]`; 5 is final. Then sort `[1]` and `[8, 9, 10, 7]`.",
+      "explanation": "`[10, 7, 8, 9, 1, 5]` with pivot 5: partition gives `[1, 5, 8, 9, 10, 7]`; 5 is final. Then sort `[1]` and `[8, 9, 10, 7]`."
+    }
+  ],
+  "intuition": [
+    "Merge sort does the hard work while **combining**; quick sort does it while **splitting**: the partition step already puts every element on the correct side of the pivot, so no merge is needed.",
+    "Lomuto partition: keep a boundary `i` such that `arr[low..i]` are all `<= pivot`. Scan `j`; whenever `arr[j] <= pivot`, grow the boundary and swap it in. At the end swap the pivot into position `i + 1`.",
+    "Balance decides speed: a pivot near the median gives log N levels; an extreme pivot gives N levels. Choosing the median of three values (supplementary approach) removes the classic sorted-input worst case."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Quick sort with Lomuto partition (last element as pivot)",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Take `arr[high]` as the pivot, partition, then recurse on both sides of the pivot index.",
+      "correctnessExplanation": "After partition, everything left of the pivot is <= it and everything right is > it, so the pivot is final; sorting the two sides independently sorts the whole array.",
+      "algorithmSteps": [
+        "If `low >= high`, return.",
+        "Partition: `pivot = arr[high]`, `i = low - 1`; for `j = low .. high-1`: if `arr[j] <= pivot`, `i++` and swap `arr[i]`, `arr[j]`.",
+        "Swap `arr[i+1]` and `arr[high]`; the pivot index is `i + 1`.",
+        "Recurse on `[low, p-1]` and `[p+1, high]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint maxDepth = 0;  // deepest recursion level reached (demo only)\n\n// Rearranges arr[low..high] around the pivot arr[high]; returns the pivot's final index.\nint lomutoPartition(vector<int>& arr, int low, int high) {\n    int pivot = arr[high];\n    int i = low - 1;  // arr[low..i] holds elements <= pivot\n    for (int j = low; j < high; j++) {\n        if (arr[j] <= pivot) {\n            i++;\n            swap(arr[i], arr[j]);  // grow the \"small\" region\n        }\n    }\n    swap(arr[i + 1], arr[high]);  // pivot goes right after the small region\n    return i + 1;\n}\n\nvoid quickSort(vector<int>& arr, int low, int high, int depth) {\n    maxDepth = max(maxDepth, depth);\n    if (low < high) {\n        int p = lomutoPartition(arr, low, high);  // arr[p] is now in its final place\n        quickSort(arr, low, p - 1, depth + 1);  // left side\n        quickSort(arr, p + 1, high, depth + 1);  // right side\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint maxDepth = 0;  // deepest recursion level reached (demo only)\n\n// Rearranges arr[low..high] around the pivot arr[high]; returns the pivot's final index.\nint lomutoPartition(vector<int>& arr, int low, int high) {\n    int pivot = arr[high];\n    int i = low - 1;  // arr[low..i] holds elements <= pivot\n    for (int j = low; j < high; j++) {\n        if (arr[j] <= pivot) {\n            i++;\n            swap(arr[i], arr[j]);  // grow the \"small\" region\n        }\n    }\n    swap(arr[i + 1], arr[high]);  // pivot goes right after the small region\n    return i + 1;\n}\n\nvoid quickSort(vector<int>& arr, int low, int high, int depth) {\n    maxDepth = max(maxDepth, depth);\n    if (low < high) {\n        int p = lomutoPartition(arr, low, high);  // arr[p] is now in its final place\n        quickSort(arr, low, p - 1, depth + 1);  // left side\n        quickSort(arr, p + 1, high, depth + 1);  // right side\n    }\n}\n\nint main() {\n    vector<vector<int>> tests = {{10, 7, 8, 9, 1, 5}, {1, 2, 3, 4, 5, 6, 7, 8}, {8, 7, 6, 5, 4, 3, 2, 1},\n                                 {3, 3, 3, 3}, {}, {1}, {4, -2, 4, 0, -2}};\n    for (auto a : tests) {\n        string before = show(a);\n        maxDepth = 0;\n        quickSort(a, 0, (int)a.size() - 1, 1);\n        cout << before << \" -> \" << show(a) << \", max depth = \" << maxDepth << \"\\n\";\n    }\n    mt19937 rng(2024);\n    vector<int> big(100000);\n    for (int& x : big) x = (int)(rng() % 1000000) - 500000;\n    vector<int> expected = big;\n    sort(expected.begin(), expected.end());\n    quickSort(big, 0, (int)big.size() - 1, 1);\n    cout << \"large random array (100000 elements): \" << (big == expected ? \"matches std::sort\" : \"WRONG\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[10, 7, 8, 9, 1, 5] -> [1, 5, 7, 8, 9, 10], max depth = 5\n[1, 2, 3, 4, 5, 6, 7, 8] -> [1, 2, 3, 4, 5, 6, 7, 8], max depth = 8\n[8, 7, 6, 5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5, 6, 7, 8], max depth = 8\n[3, 3, 3, 3] -> [3, 3, 3, 3], max depth = 4\n[] -> [], max depth = 1\n[1] -> [1], max depth = 1\n[4, -2, 4, 0, -2] -> [-2, -2, 0, 4, 4], max depth = 4\nlarge random array (100000 elements): matches std::sort",
+      "codeExplanation": [
+        "`arr[j] <= pivot` (with `<=`) means equal elements go left; with many duplicates one side stays empty and the sort degrades to O(N^2).",
+        "`swap(arr[i + 1], arr[high])` moves the pivot between the two regions; returning `i + 1` tells the caller where it ended up."
+      ],
+      "stlUsed": [
+        "`std::swap`; the library `std::sort` is introsort (quick sort + heap sort + insertion sort)."
+      ],
+      "timeComplexity": "O(N log N) average / best, O(N^2) worst",
+      "spaceComplexity": "O(log N) average stack, O(N) worst",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N log N): balanced partitions"
+        },
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2): extreme pivots (sorted input, all equal)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(log N) average stack; O(N) worst-case stack"
+        }
+      ],
+      "complexityExplanation": "Each partition scans its range once (linear in the range size). Balanced splits give a recursion tree of log2 N levels with N work per level: O(N log N). If every partition removes only the pivot (sorted input with a last-element pivot) the sizes go N, N-1, ..., 1 and the total is N(N+1)/2 = O(N^2) with recursion depth N.",
+      "advantages": [
+        "After partition, everything left of the pivot is <= it and everything right is > it, so the pivot is final; sorting the two sides independently sorts the whole array."
+      ],
+      "limitations": [
+        "Worst case O(N^2) for sorted or reverse-sorted input and for arrays with many equal elements; not stable; depth N can overflow the stack."
+      ],
+      "dryRuns": [
+        {
+          "id": "p26-a1-dry1",
+          "title": "arr = [10, 7, 8, 9, 1, 5]  (first partition, pivot = 5)",
+          "headers": [
+            "j",
+            "Element",
+            "Test",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "0",
+              "arr[0] = 10",
+              "10 <= 5 ? no",
+              "i = -1",
+              "[10, 7, 8, 9, 1, 5]"
+            ],
+            [
+              "1",
+              "arr[1] = 7",
+              "7 <= 5 ? no",
+              "i = -1",
+              "[10, 7, 8, 9, 1, 5]"
+            ],
+            [
+              "2",
+              "arr[2] = 8",
+              "8 <= 5 ? no",
+              "i = -1",
+              "[10, 7, 8, 9, 1, 5]"
+            ],
+            [
+              "3",
+              "arr[3] = 9",
+              "9 <= 5 ? no",
+              "i = -1",
+              "[10, 7, 8, 9, 1, 5]"
+            ],
+            [
+              "4",
+              "arr[4] = 1",
+              "1 <= 5 ? yes",
+              "i = 0, swap arr[0] and arr[4]",
+              "[1, 7, 8, 9, 10, 5]"
+            ],
+            [
+              "end",
+              "-",
+              "place pivot",
+              "swap arr[1] and arr[5], pivot 5 at index 1",
+              "[1, 5, 8, 9, 10, 7]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "j": "0",
+                "Element": "arr[0] = 10",
+                "Test": "10 <= 5 ? no",
+                "Action": "i = -1",
+                "Array": "[10, 7, 8, 9, 1, 5]"
+              },
+              "dataStructureState": "j: 0 | Element: arr[0] = 10 | Test: 10 <= 5 ? no | Action: i = -1 | Array: [10, 7, 8, 9, 1, 5]",
+              "action": "i = -1",
+              "explanation": "[10, 7, 8, 9, 1, 5]",
+              "currentResult": "[10, 7, 8, 9, 1, 5]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "j": "1",
+                "Element": "arr[1] = 7",
+                "Test": "7 <= 5 ? no",
+                "Action": "i = -1",
+                "Array": "[10, 7, 8, 9, 1, 5]"
+              },
+              "dataStructureState": "j: 1 | Element: arr[1] = 7 | Test: 7 <= 5 ? no | Action: i = -1 | Array: [10, 7, 8, 9, 1, 5]",
+              "action": "i = -1",
+              "explanation": "[10, 7, 8, 9, 1, 5]",
+              "currentResult": "[10, 7, 8, 9, 1, 5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "j": "2",
+                "Element": "arr[2] = 8",
+                "Test": "8 <= 5 ? no",
+                "Action": "i = -1",
+                "Array": "[10, 7, 8, 9, 1, 5]"
+              },
+              "dataStructureState": "j: 2 | Element: arr[2] = 8 | Test: 8 <= 5 ? no | Action: i = -1 | Array: [10, 7, 8, 9, 1, 5]",
+              "action": "i = -1",
+              "explanation": "[10, 7, 8, 9, 1, 5]",
+              "currentResult": "[10, 7, 8, 9, 1, 5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "j": "3",
+                "Element": "arr[3] = 9",
+                "Test": "9 <= 5 ? no",
+                "Action": "i = -1",
+                "Array": "[10, 7, 8, 9, 1, 5]"
+              },
+              "dataStructureState": "j: 3 | Element: arr[3] = 9 | Test: 9 <= 5 ? no | Action: i = -1 | Array: [10, 7, 8, 9, 1, 5]",
+              "action": "i = -1",
+              "explanation": "[10, 7, 8, 9, 1, 5]",
+              "currentResult": "[10, 7, 8, 9, 1, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "j": "4",
+                "Element": "arr[4] = 1",
+                "Test": "1 <= 5 ? yes",
+                "Action": "i = 0, swap arr[0] and arr[4]",
+                "Array": "[1, 7, 8, 9, 10, 5]"
+              },
+              "dataStructureState": "j: 4 | Element: arr[4] = 1 | Test: 1 <= 5 ? yes | Action: i = 0, swap arr[0] and arr[4] | Array: [1, 7, 8, 9, 10, 5]",
+              "action": "i = 0, swap arr[0] and arr[4]",
+              "explanation": "[1, 7, 8, 9, 10, 5]",
+              "currentResult": "[1, 7, 8, 9, 10, 5]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "end",
+              "variables": {
+                "j": "end",
+                "Element": "-",
+                "Test": "place pivot",
+                "Action": "swap arr[1] and arr[5], pivot 5 at index 1",
+                "Array": "[1, 5, 8, 9, 10, 7]"
+              },
+              "dataStructureState": "j: end | Element: - | Test: place pivot | Action: swap arr[1] and arr[5], pivot 5 at index 1 | Array: [1, 5, 8, 9, 10, 7]",
+              "action": "swap arr[1] and arr[5], pivot 5 at index 1",
+              "explanation": "[1, 5, 8, 9, 10, 7]",
+              "currentResult": "[1, 5, 8, 9, 10, 7]"
+            }
+          ]
+        },
+        {
+          "id": "p26-a1-dry2",
+          "title": "arr = [10, 7, 8, 9, 1, 5]  (first partition, pivot = 5)",
+          "headers": [
+            "#",
+            "Call",
+            "Before",
+            "After",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "quickSort(0, 5)  pivot = 5",
+              "before [10, 7, 8, 9, 1, 5]",
+              "after [1, 5, 8, 9, 10, 7]",
+              "pivot index 1"
+            ],
+            [
+              "2",
+              "quickSort(2, 5)  pivot = 7",
+              "before [8, 9, 10, 7]",
+              "after [7, 9, 10, 8]",
+              "pivot index 2"
+            ],
+            [
+              "3",
+              "quickSort(3, 5)  pivot = 8",
+              "before [9, 10, 8]",
+              "after [8, 10, 9]",
+              "pivot index 3"
+            ],
+            [
+              "4",
+              "quickSort(4, 5)  pivot = 9",
+              "before [10, 9]",
+              "after [9, 10]",
+              "pivot index 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "#": "1",
+                "Call": "quickSort(0, 5)  pivot = 5",
+                "Before": "before [10, 7, 8, 9, 1, 5]",
+                "After": "after [1, 5, 8, 9, 10, 7]",
+                "Result": "pivot index 1"
+              },
+              "dataStructureState": "#: 1 | Call: quickSort(0, 5)  pivot = 5 | Before: before [10, 7, 8, 9, 1, 5] | After: after [1, 5, 8, 9, 10, 7] | Result: pivot index 1",
+              "action": "after [1, 5, 8, 9, 10, 7]",
+              "explanation": "pivot index 1",
+              "currentResult": "pivot index 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "#": "2",
+                "Call": "quickSort(2, 5)  pivot = 7",
+                "Before": "before [8, 9, 10, 7]",
+                "After": "after [7, 9, 10, 8]",
+                "Result": "pivot index 2"
+              },
+              "dataStructureState": "#: 2 | Call: quickSort(2, 5)  pivot = 7 | Before: before [8, 9, 10, 7] | After: after [7, 9, 10, 8] | Result: pivot index 2",
+              "action": "after [7, 9, 10, 8]",
+              "explanation": "pivot index 2",
+              "currentResult": "pivot index 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "#": "3",
+                "Call": "quickSort(3, 5)  pivot = 8",
+                "Before": "before [9, 10, 8]",
+                "After": "after [8, 10, 9]",
+                "Result": "pivot index 3"
+              },
+              "dataStructureState": "#: 3 | Call: quickSort(3, 5)  pivot = 8 | Before: before [9, 10, 8] | After: after [8, 10, 9] | Result: pivot index 3",
+              "action": "after [8, 10, 9]",
+              "explanation": "pivot index 3",
+              "currentResult": "pivot index 3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "#": "4",
+                "Call": "quickSort(4, 5)  pivot = 9",
+                "Before": "before [10, 9]",
+                "After": "after [9, 10]",
+                "Result": "pivot index 4"
+              },
+              "dataStructureState": "#: 4 | Call: quickSort(4, 5)  pivot = 9 | Before: before [10, 9] | After: after [9, 10] | Result: pivot index 4",
+              "action": "after [9, 10]",
+              "explanation": "pivot index 4",
+              "currentResult": "pivot index 4"
+            }
+          ]
+        },
+        {
+          "id": "p26-a1-dry2-1",
+          "title": "Worst case: already sorted [1..8] with the last element as pivot (max depth = 8)",
+          "headers": [
+            "#",
+            "Call",
+            "Before",
+            "After",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "quickSort(0, 7)  pivot = 8",
+              "before [1, 2, 3, 4, 5, 6, 7, 8]",
+              "after [1, 2, 3, 4, 5, 6, 7, 8]",
+              "pivot index 7"
+            ],
+            [
+              "2",
+              "quickSort(0, 6)  pivot = 7",
+              "before [1, 2, 3, 4, 5, 6, 7]",
+              "after [1, 2, 3, 4, 5, 6, 7]",
+              "pivot index 6"
+            ],
+            [
+              "3",
+              "quickSort(0, 5)  pivot = 6",
+              "before [1, 2, 3, 4, 5, 6]",
+              "after [1, 2, 3, 4, 5, 6]",
+              "pivot index 5"
+            ],
+            [
+              "4",
+              "quickSort(0, 4)  pivot = 5",
+              "before [1, 2, 3, 4, 5]",
+              "after [1, 2, 3, 4, 5]",
+              "pivot index 4"
+            ],
+            [
+              "5",
+              "quickSort(0, 3)  pivot = 4",
+              "before [1, 2, 3, 4]",
+              "after [1, 2, 3, 4]",
+              "pivot index 3"
+            ],
+            [
+              "6",
+              "quickSort(0, 2)  pivot = 3",
+              "before [1, 2, 3]",
+              "after [1, 2, 3]",
+              "pivot index 2"
+            ],
+            [
+              "7",
+              "quickSort(0, 1)  pivot = 2",
+              "before [1, 2]",
+              "after [1, 2]",
+              "pivot index 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "#": "1",
+                "Call": "quickSort(0, 7)  pivot = 8",
+                "Before": "before [1, 2, 3, 4, 5, 6, 7, 8]",
+                "After": "after [1, 2, 3, 4, 5, 6, 7, 8]",
+                "Result": "pivot index 7"
+              },
+              "dataStructureState": "#: 1 | Call: quickSort(0, 7)  pivot = 8 | Before: before [1, 2, 3, 4, 5, 6, 7, 8] | After: after [1, 2, 3, 4, 5, 6, 7, 8] | Result: pivot index 7",
+              "action": "after [1, 2, 3, 4, 5, 6, 7, 8]",
+              "explanation": "pivot index 7",
+              "currentResult": "pivot index 7"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "#": "2",
+                "Call": "quickSort(0, 6)  pivot = 7",
+                "Before": "before [1, 2, 3, 4, 5, 6, 7]",
+                "After": "after [1, 2, 3, 4, 5, 6, 7]",
+                "Result": "pivot index 6"
+              },
+              "dataStructureState": "#: 2 | Call: quickSort(0, 6)  pivot = 7 | Before: before [1, 2, 3, 4, 5, 6, 7] | After: after [1, 2, 3, 4, 5, 6, 7] | Result: pivot index 6",
+              "action": "after [1, 2, 3, 4, 5, 6, 7]",
+              "explanation": "pivot index 6",
+              "currentResult": "pivot index 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "#": "3",
+                "Call": "quickSort(0, 5)  pivot = 6",
+                "Before": "before [1, 2, 3, 4, 5, 6]",
+                "After": "after [1, 2, 3, 4, 5, 6]",
+                "Result": "pivot index 5"
+              },
+              "dataStructureState": "#: 3 | Call: quickSort(0, 5)  pivot = 6 | Before: before [1, 2, 3, 4, 5, 6] | After: after [1, 2, 3, 4, 5, 6] | Result: pivot index 5",
+              "action": "after [1, 2, 3, 4, 5, 6]",
+              "explanation": "pivot index 5",
+              "currentResult": "pivot index 5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "#": "4",
+                "Call": "quickSort(0, 4)  pivot = 5",
+                "Before": "before [1, 2, 3, 4, 5]",
+                "After": "after [1, 2, 3, 4, 5]",
+                "Result": "pivot index 4"
+              },
+              "dataStructureState": "#: 4 | Call: quickSort(0, 4)  pivot = 5 | Before: before [1, 2, 3, 4, 5] | After: after [1, 2, 3, 4, 5] | Result: pivot index 4",
+              "action": "after [1, 2, 3, 4, 5]",
+              "explanation": "pivot index 4",
+              "currentResult": "pivot index 4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "#": "5",
+                "Call": "quickSort(0, 3)  pivot = 4",
+                "Before": "before [1, 2, 3, 4]",
+                "After": "after [1, 2, 3, 4]",
+                "Result": "pivot index 3"
+              },
+              "dataStructureState": "#: 5 | Call: quickSort(0, 3)  pivot = 4 | Before: before [1, 2, 3, 4] | After: after [1, 2, 3, 4] | Result: pivot index 3",
+              "action": "after [1, 2, 3, 4]",
+              "explanation": "pivot index 3",
+              "currentResult": "pivot index 3"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "#": "6",
+                "Call": "quickSort(0, 2)  pivot = 3",
+                "Before": "before [1, 2, 3]",
+                "After": "after [1, 2, 3]",
+                "Result": "pivot index 2"
+              },
+              "dataStructureState": "#: 6 | Call: quickSort(0, 2)  pivot = 3 | Before: before [1, 2, 3] | After: after [1, 2, 3] | Result: pivot index 2",
+              "action": "after [1, 2, 3]",
+              "explanation": "pivot index 2",
+              "currentResult": "pivot index 2"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "#": "7",
+                "Call": "quickSort(0, 1)  pivot = 2",
+                "Before": "before [1, 2]",
+                "After": "after [1, 2]",
+                "Result": "pivot index 1"
+              },
+              "dataStructureState": "#: 7 | Call: quickSort(0, 1)  pivot = 2 | Before: before [1, 2] | After: after [1, 2] | Result: pivot index 1",
+              "action": "after [1, 2]",
+              "explanation": "pivot index 1",
+              "currentResult": "pivot index 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-26-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[10, 7, 8, 9, 1, 5] -> [1, 5, 7, 8, 9, 10], max depth = 5\n[1, 2, 3, 4, 5, 6, 7, 8] -> [1, 2, 3, 4, 5, 6, 7, 8], max depth = 8\n[8, 7, 6, 5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5, 6, 7, 8], max depth = 8\n[3, 3, 3, 3] -> [3, 3, 3, 3], max depth = 4\n[] -> [], max depth = 1\n[1] -> [1], max depth = 1\n[4, -2, 4, 0, -2] -> [-2, -2, 0, 4, 4], max depth = 4\nlarge random array (100000 elements): matches std::sort",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Median-of-three pivot (removes the sorted-input worst case)",
+      "classification": "better",
+      "sourceType": "supplementary",
+      "intuition": "Before partitioning, move the median of `arr[low]`, `arr[mid]`, `arr[high]` to `arr[high]`, then use the same Lomuto partition.",
+      "correctnessExplanation": "The median of three samples is rarely an extreme value, so partitions stay close to balanced on common inputs such as sorted data.",
+      "algorithmSteps": [
+        "If `low >= high`, return.",
+        "Order `arr[low]`, `arr[mid]`, `arr[high]` so that the median ends up at `arr[high]`.",
+        "Run the Lomuto partition and recurse as before."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint maxDepth = 0;\n\nint lomutoPartition(vector<int>& arr, int low, int high) {\n    int pivot = arr[high];\n    int i = low - 1;\n    for (int j = low; j < high; j++)\n        if (arr[j] <= pivot) swap(arr[++i], arr[j]);\n    swap(arr[i + 1], arr[high]);\n    return i + 1;\n}\n\n// Puts the median of arr[low], arr[mid], arr[high] at arr[high].\nvoid medianToEnd(vector<int>& arr, int low, int high) {\n    int mid = low + (high - low) / 2;\n    if (arr[mid] < arr[low])  swap(arr[mid], arr[low]);  // now arr[low] <= arr[mid]\n    // now arr[low] is the minimum of the three\n    if (arr[high] < arr[low]) swap(arr[high], arr[low]);\n    // arr[high] = smaller of mid/high = median\n    if (arr[mid] < arr[high]) swap(arr[mid], arr[high]);\n}\n\nvoid quickSort(vector<int>& arr, int low, int high, int depth) {\n    maxDepth = max(maxDepth, depth);\n    if (low < high) {\n        medianToEnd(arr, low, high);  // choose a good pivot first\n        int p = lomutoPartition(arr, low, high);\n        quickSort(arr, low, p - 1, depth + 1);\n        quickSort(arr, p + 1, high, depth + 1);\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint maxDepth = 0;\n\nint lomutoPartition(vector<int>& arr, int low, int high) {\n    int pivot = arr[high];\n    int i = low - 1;\n    for (int j = low; j < high; j++)\n        if (arr[j] <= pivot) swap(arr[++i], arr[j]);\n    swap(arr[i + 1], arr[high]);\n    return i + 1;\n}\n\n// Puts the median of arr[low], arr[mid], arr[high] at arr[high].\nvoid medianToEnd(vector<int>& arr, int low, int high) {\n    int mid = low + (high - low) / 2;\n    if (arr[mid] < arr[low])  swap(arr[mid], arr[low]);  // now arr[low] <= arr[mid]\n    // now arr[low] is the minimum of the three\n    if (arr[high] < arr[low]) swap(arr[high], arr[low]);\n    // arr[high] = smaller of mid/high = median\n    if (arr[mid] < arr[high]) swap(arr[mid], arr[high]);\n}\n\nvoid quickSort(vector<int>& arr, int low, int high, int depth) {\n    maxDepth = max(maxDepth, depth);\n    if (low < high) {\n        medianToEnd(arr, low, high);  // choose a good pivot first\n        int p = lomutoPartition(arr, low, high);\n        quickSort(arr, low, p - 1, depth + 1);\n        quickSort(arr, p + 1, high, depth + 1);\n    }\n}\n\nint main() {\n    vector<vector<int>> tests = {{10, 7, 8, 9, 1, 5}, {1, 2, 3, 4, 5, 6, 7, 8}, {8, 7, 6, 5, 4, 3, 2, 1},\n                                 {3, 3, 3, 3}, {}, {1}, {4, -2, 4, 0, -2}};\n    for (auto a : tests) {\n        string before = show(a);\n        maxDepth = 0;\n        quickSort(a, 0, (int)a.size() - 1, 1);\n        cout << before << \" -> \" << show(a) << \", max depth = \" << maxDepth << \"\\n\";\n    }\n    mt19937 rng(2024);\n    vector<int> big(100000);\n    for (int& x : big) x = (int)(rng() % 1000000) - 500000;\n    vector<int> expected = big;\n    sort(expected.begin(), expected.end());\n    quickSort(big, 0, (int)big.size() - 1, 1);\n    cout << \"large random array (100000 elements): \" << (big == expected ? \"matches std::sort\" : \"WRONG\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[10, 7, 8, 9, 1, 5] -> [1, 5, 7, 8, 9, 10], max depth = 3\n[1, 2, 3, 4, 5, 6, 7, 8] -> [1, 2, 3, 4, 5, 6, 7, 8], max depth = 4\n[8, 7, 6, 5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5, 6, 7, 8], max depth = 4\n[3, 3, 3, 3] -> [3, 3, 3, 3], max depth = 4\n[] -> [], max depth = 1\n[1] -> [1], max depth = 1\n[4, -2, 4, 0, -2] -> [-2, -2, 0, 4, 4], max depth = 4\nlarge random array (100000 elements): matches std::sort",
+      "codeExplanation": [
+        "The three conditional swaps first order `low <= mid`, then make `low` the minimum, then put the smaller of (`mid`, `high`) at `high`, which is the median of the three because `low` is the minimum."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N) on sorted input; O(N^2) worst case remains",
+      "spaceComplexity": "O(log N) typical stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2) for adversarial input or many equal keys"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(log N) typical, O(N) worst"
+        }
+      ],
+      "complexityExplanation": "On sorted or reverse-sorted data the middle element is the true median, so every partition is balanced and the time is O(N log N) with log N depth. Adversarial inputs can still defeat any fixed rule, and an all-equal array still degrades (equal elements all go left).",
+      "advantages": [
+        "The median of three samples is rarely an extreme value, so partitions stay close to balanced on common inputs such as sorted data."
+      ],
+      "limitations": [
+        "Not stable; does not fix inputs with many duplicates (use a 3-way partition for that); a few extra comparisons per call."
+      ],
+      "dryRuns": [
+        {
+          "id": "p26-a2-dry1",
+          "title": "arr = [1, 2, 3, 4, 5, 6, 7] (sorted input, now balanced; max depth = 3)",
+          "headers": [
+            "#",
+            "Call",
+            "Before",
+            "After",
+            "Result"
+          ],
+          "rows": [
+            [
+              "",
+              "median-of-three on indices 0, 6",
+              "values (low, mid, high) = (1, 4, 7)",
+              "median 4 moved to index 6",
+              ""
+            ],
+            [
+              "1",
+              "quickSort(0, 6)  pivot = 4",
+              "before [1, 2, 3, 7, 5, 6, 4]",
+              "after [1, 2, 3, 4, 5, 6, 7]",
+              "pivot index 3"
+            ],
+            [
+              "",
+              "median-of-three on indices 0, 2",
+              "values (low, mid, high) = (1, 2, 3)",
+              "median 2 moved to index 2",
+              ""
+            ],
+            [
+              "2",
+              "quickSort(0, 2)  pivot = 2",
+              "before [1, 3, 2]",
+              "after [1, 2, 3]",
+              "pivot index 1"
+            ],
+            [
+              "",
+              "median-of-three on indices 4, 6",
+              "values (low, mid, high) = (5, 6, 7)",
+              "median 6 moved to index 6",
+              ""
+            ],
+            [
+              "3",
+              "quickSort(4, 6)  pivot = 6",
+              "before [5, 7, 6]",
+              "after [5, 6, 7]",
+              "pivot index 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "#": "",
+                "Call": "median-of-three on indices 0, 6",
+                "Before": "values (low, mid, high) = (1, 4, 7)",
+                "After": "median 4 moved to index 6",
+                "Result": ""
+              },
+              "dataStructureState": "#:  | Call: median-of-three on indices 0, 6 | Before: values (low, mid, high) = (1, 4, 7) | After: median 4 moved to index 6 | Result: ",
+              "action": "median 4 moved to index 6",
+              "explanation": "",
+              "currentResult": ""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "#": "1",
+                "Call": "quickSort(0, 6)  pivot = 4",
+                "Before": "before [1, 2, 3, 7, 5, 6, 4]",
+                "After": "after [1, 2, 3, 4, 5, 6, 7]",
+                "Result": "pivot index 3"
+              },
+              "dataStructureState": "#: 1 | Call: quickSort(0, 6)  pivot = 4 | Before: before [1, 2, 3, 7, 5, 6, 4] | After: after [1, 2, 3, 4, 5, 6, 7] | Result: pivot index 3",
+              "action": "after [1, 2, 3, 4, 5, 6, 7]",
+              "explanation": "pivot index 3",
+              "currentResult": "pivot index 3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "#": "",
+                "Call": "median-of-three on indices 0, 2",
+                "Before": "values (low, mid, high) = (1, 2, 3)",
+                "After": "median 2 moved to index 2",
+                "Result": ""
+              },
+              "dataStructureState": "#:  | Call: median-of-three on indices 0, 2 | Before: values (low, mid, high) = (1, 2, 3) | After: median 2 moved to index 2 | Result: ",
+              "action": "median 2 moved to index 2",
+              "explanation": "",
+              "currentResult": ""
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "#": "2",
+                "Call": "quickSort(0, 2)  pivot = 2",
+                "Before": "before [1, 3, 2]",
+                "After": "after [1, 2, 3]",
+                "Result": "pivot index 1"
+              },
+              "dataStructureState": "#: 2 | Call: quickSort(0, 2)  pivot = 2 | Before: before [1, 3, 2] | After: after [1, 2, 3] | Result: pivot index 1",
+              "action": "after [1, 2, 3]",
+              "explanation": "pivot index 1",
+              "currentResult": "pivot index 1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "#": "",
+                "Call": "median-of-three on indices 4, 6",
+                "Before": "values (low, mid, high) = (5, 6, 7)",
+                "After": "median 6 moved to index 6",
+                "Result": ""
+              },
+              "dataStructureState": "#:  | Call: median-of-three on indices 4, 6 | Before: values (low, mid, high) = (5, 6, 7) | After: median 6 moved to index 6 | Result: ",
+              "action": "median 6 moved to index 6",
+              "explanation": "",
+              "currentResult": ""
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "3",
+              "variables": {
+                "#": "3",
+                "Call": "quickSort(4, 6)  pivot = 6",
+                "Before": "before [5, 7, 6]",
+                "After": "after [5, 6, 7]",
+                "Result": "pivot index 5"
+              },
+              "dataStructureState": "#: 3 | Call: quickSort(4, 6)  pivot = 6 | Before: before [5, 7, 6] | After: after [5, 6, 7] | Result: pivot index 5",
+              "action": "after [5, 6, 7]",
+              "explanation": "pivot index 5",
+              "currentResult": "pivot index 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-26-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[10, 7, 8, 9, 1, 5] -> [1, 5, 7, 8, 9, 10], max depth = 3\n[1, 2, 3, 4, 5, 6, 7, 8] -> [1, 2, 3, 4, 5, 6, 7, 8], max depth = 4\n[8, 7, 6, 5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5, 6, 7, 8], max depth = 4\n[3, 3, 3, 3] -> [3, 3, 3, 3], max depth = 4\n[] -> [], max depth = 1\n[1] -> [1], max depth = 1\n[4, -2, 4, 0, -2] -> [-2, -2, 0, 4, 4], max depth = 4\nlarge random array (100000 elements): matches std::sort",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested",
+      "note": "Other standard fixes (not coded here): a random pivot (`swap(arr[high], arr[low + rng() % (high - low + 1)])`) makes the worst case unlikely for any input, and a three-way (Dutch national flag) partition handles many duplicates in O(N log N)."
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Quick sort with Lomuto partition (last element as pivot)",
+      "time": "O(N log N) average / best, O(N^2) worst",
+      "space": "O(log N) average stack, O(N) worst",
+      "advantage": "After partition, everything left of the pivot is <= it and everything right is > it, so the pivot is final; sorting the two sides independently sorts the whole array",
+      "limitation": "Worst case O(N^2) for sorted or reverse-sorted input and for arrays with many equal elements; not stable; depth N can overflow the stack"
+    },
+    {
+      "approach": "Better (Supp.)",
+      "technique": "Median-of-three pivot (removes the sorted-input worst case)",
+      "time": "O(N log N) on sorted input; O(N^2) worst case remains",
+      "space": "O(log N) typical stack",
+      "advantage": "The median of three samples is rarely an extreme value, so partitions stay close to balanced on common inputs such as sorted data",
+      "limitation": "Not stable; does not fix inputs with many duplicates (use a 3-way partition for that); a few extra comparisons per call"
+    }
+  ],
+  "keyTakeaway": "Partition around a pivot so it lands in its final spot, then recurse on both sides: O(N log N) average, O(N^2) worst, in place, not stable.",
+  "patternClues": "\"Sort in place\", \"kth smallest\" (quickselect), \"partition around a value\", \"Dutch national flag\".",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "already sorted",
+    "all elements equal",
+    "many duplicates"
+  ],
+  "commonMistakes": [
+    "Pivot always first/last on sorted input (O(N^2) and deep recursion).",
+    "Off-by-one in the recursion bounds (`p - 1`, `p + 1`).",
+    "Forgetting to swap the pivot into place at the end of partition.",
+    "Assuming quick sort is stable."
+  ],
+  "interviewTips": [
+    "Walk through one partition, then discuss pivot choice: last element is easy but has a bad worst case; median-of-three or random pivot fixes it. Mention O(log N) average stack and not stable."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`std::swap`; the library `std::sort` is introsort (quick sort + heap sort + insertion sort)."
+  ],
+  "quickRevision": {
+    "pattern": "Divide and conquer by partitioning around a pivot",
+    "oneLineStatement": "Sort an array in place using divide and conquer: pick a pivot, partition so smaller elements are on its left and larger on its right, then sort both sides recursively.",
+    "keyObservation": "Partition around a pivot so it lands in its final spot, then recurse on both sides: O(N log N) average, O(N^2) worst, in place, not stable.",
+    "bestApproach": "Median-of-three pivot (removes the sorted-input worst case)",
+    "shortAlgorithm": "If `low >= high`, return. -> Order `arr[low]`, `arr[mid]`, `arr[high]` so that the median ends up at `arr[high]`. -> Run the Lomuto partition and recurse as before.",
+    "importantCode": "int lomutoPartition(vector<int>& arr, int low, int high) {\n    int pivot = arr[high], i = low - 1;\n    for (int j = low; j < high; j++)\n        if (arr[j] <= pivot) swap(arr[++i], arr[j]);\n    swap(arr[i + 1], arr[high]);\n    return i + 1;\n}\nvoid quickSort(vector<int>& arr, int low, int high) {\n    if (low >= high) return;\n    int p = lomutoPartition(arr, low, high);\n    quickSort(arr, low, p - 1);\n    quickSort(arr, p + 1, high);\n}",
+    "timeComplexity": "O(N log N) on sorted input; O(N^2) worst case remains",
+    "spaceComplexity": "O(log N) typical stack",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "already sorted",
+      "all elements equal"
+    ],
+    "commonMistake": "Pivot always first/last on sorted input (O(N^2) and deep recursion).",
+    "oneLineTakeaway": "Partition around the pivot (it becomes final), then quick-sort the left and right parts."
+  },
+  "relatedProblems": [
+    25
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source function name `partition` clashes with `std::partition` under `using namespace std;`. Renamed to `lomutoPartition`.",
+    "Source claims the worst case needs \"an already sorted array with a bad pivot choice\". Precisely: with the last element as the pivot, any sorted or reverse-sorted array is the worst case, and so is an array of all equal elements when the partition uses `<=`.",
+    "Recursion depth in the worst case is O(N), not O(log N); the source's space claim holds only on average."
+  ]
+}

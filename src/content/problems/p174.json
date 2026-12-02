@@ -1,0 +1,218 @@
+{
+  "id": 174,
+  "sourceNo": "23",
+  "slug": "m-coloring-problem",
+  "title": "M – Coloring Problem",
+  "originalTitle": "23. M – Coloring Problem",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Constraint Satisfaction Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Graph Vertex Coloring DFS"
+  ],
+  "sourcePageStart": 640,
+  "sourcePageEnd": 645,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 640–645",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an undirected graph with `N` vertices and `M` available colors, return whether every vertex can be assigned a color in `1..M` so no two adjacent vertices share the same color.",
+  "whatToCalculate": "`1` if M-colorable, `0` otherwise.",
+  "inputFormat": "Vertex count `N`, max colors `M`, and edge list.",
+  "outputFormat": "`1` if M-colorable, `0` otherwise.",
+  "constraints": [
+    "Always return `true` immediately as soon as vertex `N` is reached (only one valid coloring needed)",
+    "Replace non-standard C++ VLA `int color[n]` with `vector<int> color(n, 0)`!"
+  ],
+  "observations": [
+    "Assign colors `1..M` sequentially with neighbor check; reset `color[node] = 0` on backtrack."
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `N`, max colors `M`, and edge list.",
+      "output": "4-node chordal cycle (`M=3`) -> `1`; Triangle `K_3` (`M=2`) -> `0`.",
+      "explanation": "4-node chordal cycle (`M=3`) -> `1`; Triangle `K_3` (`M=2`) -> `0`."
+    }
+  ],
+  "intuition": [
+    "Assign colors `1..M` to vertices `0..N-1` sequentially via backtracking. Before assigning color `c` to `node`, verify none of `adj[node]` currently hold `c`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Backtracking Vertex-by-Vertex Coloring",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Try colors `1..M` per vertex if no neighbor uses that color; return `true` on completing all `N` vertices.",
+      "correctnessExplanation": "Pruning invalid colors at neighbor check guarantees every leaf assignment at `node == N` is a proper M-coloring.",
+      "algorithmSteps": [
+        "Build adjacency list `adj`.",
+        "At `node == n` return `true`.",
+        "Try `c = 1..m`; if safe, set `color[node]=c`, recurse `node+1`; reset `color[node]=0` on fail."
+      ],
+      "cppCode": "bool isSafeColor(int node, const vector<int>& color, const vector<vector<int>>& adj, int c) {\n    for (int nei : adj[node]) {\n        if (color[nei] == c) return false;\n    }\n    return true;\n}\n\nbool solveColoring(int node, int m, int n, vector<int>& color, const vector<vector<int>>& adj) {\n    if (node == n) return true;\n    for (int c = 1; c <= m; c++) {\n        if (isSafeColor(node, color, adj, c)) {\n            color[node] = c;\n            if (solveColoring(node + 1, m, n, color, adj)) return true;\n            color[node] = 0;\n        }\n    }\n    return false;\n}\n\nbool graphColoring(int n, int m, const vector<pair<int, int>>& edges) {\n    vector<vector<int>> adj(n);\n    for (auto [u, v] : edges) {\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    vector<int> color(n, 0);\n    return solveColoring(0, m, n, color, adj);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isSafeColor(int node, const vector<int>& color, const vector<vector<int>>& adj, int c) {\n    for (int nei : adj[node]) {\n        if (color[nei] == c) return false;\n    }\n    return true;\n}\n\nbool solveColoring(int node, int m, int n, vector<int>& color, const vector<vector<int>>& adj) {\n    if (node == n) return true;\n    for (int c = 1; c <= m; c++) {\n        if (isSafeColor(node, color, adj, c)) {\n            color[node] = c;\n            if (solveColoring(node + 1, m, n, color, adj)) return true;\n            color[node] = 0;\n        }\n    }\n    return false;\n}\n\nbool graphColoring(int n, int m, const vector<pair<int, int>>& edges) {\n    vector<vector<int>> adj(n);\n    for (auto [u, v] : edges) {\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    vector<int> color(n, 0);\n    return solveColoring(0, m, n, color, adj);\n}\n\nint main() {\n    cout << graphColoring(4, 3, {{0,1},{1,2},{2,3},{3,0},{0,2}}) << \"\\n\";\n    cout << graphColoring(3, 2, {{0,1},{1,2},{0,2}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(M^N * deg)",
+      "spaceComplexity": "O(N + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(M^N * deg)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + E)"
+        }
+      ],
+      "complexityExplanation": "Worst-case tries M choices across N vertices.",
+      "advantages": [
+        "Pruning invalid colors at neighbor check guarantees every leaf assignment at `node == N` is a proper M-coloring."
+      ],
+      "limitations": [
+        "NP-complete decision problem for general M >= 3 (M = 2 is linear BFS bipartite check!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p174-d1",
+          "title": "Triangle (N=3, M=2)",
+          "headers": [
+            "node",
+            "Neighbors Colored",
+            "Try Colors",
+            "Outcome"
+          ],
+          "rows": [
+            [
+              "0",
+              "-",
+              "1",
+              "color[0]=1"
+            ],
+            [
+              "1",
+              "1",
+              "2",
+              "color[1]=2"
+            ],
+            [
+              "2",
+              "1, 2",
+              "1(bad), 2(bad)",
+              "backtrack all -> 0 (false)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "node": "0",
+                "Neighbors Colored": "-",
+                "Try Colors": "1",
+                "Outcome": "color[0]=1"
+              },
+              "dataStructureState": "node: 0 | Neighbors Colored: - | Try Colors: 1 | Outcome: color[0]=1",
+              "action": "1",
+              "explanation": "color[0]=1",
+              "currentResult": "color[0]=1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "node": "1",
+                "Neighbors Colored": "1",
+                "Try Colors": "2",
+                "Outcome": "color[1]=2"
+              },
+              "dataStructureState": "node: 1 | Neighbors Colored: 1 | Try Colors: 2 | Outcome: color[1]=2",
+              "action": "2",
+              "explanation": "color[1]=2",
+              "currentResult": "color[1]=2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "node": "2",
+                "Neighbors Colored": "1, 2",
+                "Try Colors": "1(bad), 2(bad)",
+                "Outcome": "backtrack all -> 0 (false)"
+              },
+              "dataStructureState": "node: 2 | Neighbors Colored: 1, 2 | Try Colors: 1(bad), 2(bad) | Outcome: backtrack all -> 0 (false)",
+              "action": "1(bad), 2(bad)",
+              "explanation": "backtrack all -> 0 (false)",
+              "currentResult": "backtrack all -> 0 (false)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Backtracking Vertex-by-Vertex Coloring",
+      "time": "O(M^N * deg)",
+      "space": "O(N + E)",
+      "advantage": "Pruning invalid colors at neighbor check guarantees every leaf assignment at `node == N` is a proper M-coloring",
+      "limitation": "NP-complete decision problem for general M >= 3 (M = 2 is linear BFS bipartite check!)"
+    }
+  ],
+  "keyTakeaway": "Assign colors `1..M` sequentially with neighbor check; reset `color[node] = 0` on backtrack.",
+  "patternClues": "Decision version of graph M-coloring.",
+  "edgeCases": [
+    "M >= N -> always true",
+    "M == 2 -> bipartite graph check in O(V+E)!",
+    "Disconnected components"
+  ],
+  "commonMistakes": [
+    "Using GCC VLA `int color[n]` (fails strict ISO C++ `-pedantic`!).",
+    "Forgetting to check `adj` symmetry or uncoloring `color[node] = 0` before trying next color."
+  ],
+  "interviewTips": [
+    "Great bonus answer: `M = 2` doesn't need `2^N` backtracking — it's literally Bipartite Check in `O(V + E)`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Graph Vertex Coloring DFS",
+    "oneLineStatement": "Given an undirected graph with `N` vertices and `M` available colors, return whether every vertex can be assigned a color in `1..M` so no two adjacent vertices share the same color.",
+    "keyObservation": "Assign colors `1..M` sequentially with neighbor check; reset `color[node] = 0` on backtrack.",
+    "bestApproach": "Backtracking Vertex-by-Vertex Coloring",
+    "shortAlgorithm": "Build adjacency list `adj`. -> At `node == n` return `true`. -> Try `c = 1..m`; if safe, set `color[node]=c`, recurse `node+1`; reset `color[node]=0` on fail.",
+    "importantCode": "bool isSafeColor(int node, const vector<int>& color, const vector<vector<int>>& adj, int c) {\n    for (int nei : adj[node]) {\n        if (color[nei] == c) return false;\n    }\n    return true;\n}\n\nbool solveColoring(int node, int m, int n, vector<int>& color, const vector<vector<int>>& adj) {\n    if (node == n) return true;\n    for (int c = 1; c <= m; c++) {\n        if (isSafeColor(node, color, adj, c)) {\n            color[node] = c;\n            if (solveColoring(node + 1, m, n, color, adj)) return true;\n            color[node] = 0;\n        }\n    }\n    return false;\n}\n\nbool graphColoring(int n, int m, const vector<pair<int, int>>& edges) {\n    vector<vector<int>> adj(n);\n    for (auto [u, v] : edges) {\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    vector<int> color(n, 0);\n    return solveColoring(0, m, n, color, adj);\n}",
+    "timeComplexity": "O(M^N * deg)",
+    "spaceComplexity": "O(N + E)",
+    "edgeCases": [
+      "M >= N -> always true",
+      "M == 2 -> bipartite graph check in O(V+E)!",
+      "Disconnected components"
+    ],
+    "commonMistake": "Using GCC VLA `int color[n]` (fails strict ISO C++ `-pedantic`!).",
+    "oneLineTakeaway": "Try colors `1..M` per vertex with neighbor conflict pruning."
+  },
+  "relatedProblems": [
+    171,
+    336
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced non-standard C99 VLA `int color[n]` + fixed `101x101` matrix with standard C++17 `vector<int>` + adjacency list, and added `K_3, M=2` example."
+  ]
+}

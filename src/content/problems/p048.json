@@ -1,0 +1,606 @@
+{
+  "id": 48,
+  "sourceNo": "22",
+  "slug": "next-permutation-find-next-lexicographically-greater-permutation",
+  "title": "next_permutation: Find the Next Lexicographically Greater Permutation",
+  "originalTitle": "22. next_permutation : find next lexicographically greater permutation",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Pivot, swap with the next larger suffix element, reverse the suffix"
+  ],
+  "sourcePageStart": 111,
+  "sourcePageEnd": 116,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 111–116; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Rearrange the array into the next permutation in dictionary order. If it is already the last (non-increasing) arrangement, return the first (sorted ascending).",
+  "whatToCalculate": "the next lexicographically greater arrangement, in place",
+  "inputFormat": "array of N integers (duplicates allowed)",
+  "outputFormat": "the next lexicographically greater arrangement, in place",
+  "constraints": [
+    "`[1, 2, 3]` -> `[1, 3, 2]`; `[3, 2, 1]` -> `[1, 2, 3]` (wrap around).",
+    "With duplicates the answer is still the next **distinct** arrangement: `[1, 1, 2]` -> `[1, 2, 1]`.",
+    "C++ already provides `std::next_permutation`; it returns false when it wraps around."
+  ],
+  "observations": [
+    "Pivot = rightmost ascent; swap with the rightmost larger element in the (non-increasing) suffix; reverse the suffix."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[2, 4, 1, 7, 5, 0]` -> **`[2, 4, 5, 0, 1, 7]`**.",
+      "explanation": "`[2, 4, 1, 7, 5, 0]` -> **`[2, 4, 5, 0, 1, 7]`**."
+    }
+  ],
+  "intuition": [
+    "Brute force lists every permutation, sorts them and picks the successor of the current one: O(N! x N) time and memory, only usable for N around 8.",
+    "Think \"prefix | pivot | suffix\". Scan from the right to find the first index `i` with `a[i] < a[i+1]` (the **pivot**): everything right of it is non-increasing, i.e. already the largest arrangement of those elements, so the pivot itself must grow.",
+    "Replace the pivot with the **smallest value in the suffix that is larger than it** (scan from the right: the suffix is non-increasing, so the first element `> a[i]` found is the smallest such value), then **reverse the suffix** so it becomes the smallest possible (ascending) tail. If no pivot exists, the array is the last permutation: reverse it."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Generate all permutations, sort, pick the next",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Generate every arrangement with swap-based recursion, sort (and deduplicate) them, locate the current one and take the following one.",
+      "correctnessExplanation": "Generate every arrangement with swap-based recursion, sort (and deduplicate) them, locate the current one and take the following one.",
+      "algorithmSteps": [
+        "Generate all permutations recursively (swap, recurse, swap back).",
+        "Sort them and remove duplicates.",
+        "Find the current array in the list and return the next entry (or the first if it is the last)."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid generate(vector<vector<int>>& res, vector<int>& arr, int idx) {\n    // a full arrangement is ready\n    if (idx == (int)arr.size() - 1) { res.push_back(arr); return; }\n    for (int i = idx; i < (int)arr.size(); i++) {\n        swap(arr[idx], arr[i]);  // choose arr[i] for position idx\n        generate(res, arr, idx + 1);\n        swap(arr[idx], arr[i]);  // backtrack\n    }\n}\n\nvoid nextPermutation(vector<int>& arr) {\n    if (arr.empty()) return;\n    vector<vector<int>> res;\n    vector<int> work = arr;\n    generate(res, work, 0);\n    sort(res.begin(), res.end());\n    // duplicates in the input create repeated permutations\n    res.erase(unique(res.begin(), res.end()), res.end());\n    auto it = find(res.begin(), res.end(), arr);\n    // wrap around after the last permutation\n    arr = (it + 1 == res.end()) ? res.front() : *(it + 1);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid generate(vector<vector<int>>& res, vector<int>& arr, int idx) {\n    // a full arrangement is ready\n    if (idx == (int)arr.size() - 1) { res.push_back(arr); return; }\n    for (int i = idx; i < (int)arr.size(); i++) {\n        swap(arr[idx], arr[i]);  // choose arr[i] for position idx\n        generate(res, arr, idx + 1);\n        swap(arr[idx], arr[i]);  // backtrack\n    }\n}\n\nvoid nextPermutation(vector<int>& arr) {\n    if (arr.empty()) return;\n    vector<vector<int>> res;\n    vector<int> work = arr;\n    generate(res, work, 0);\n    sort(res.begin(), res.end());\n    // duplicates in the input create repeated permutations\n    res.erase(unique(res.begin(), res.end()), res.end());\n    auto it = find(res.begin(), res.end(), arr);\n    // wrap around after the last permutation\n    arr = (it + 1 == res.end()) ? res.front() : *(it + 1);\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 3}, {3, 2, 1}, {2, 4, 1, 7, 5, 0}, {1, 1, 5}, {1, 1, 2}, {}, {1}, {1, 3, 2},\n                                 {5, 4, 7, 5, 3, 2}, {2, 2, 2}};\n    for (auto a : tests) {\n        string before = show(a);\n        nextPermutation(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3] -> [1, 3, 2]\n[3, 2, 1] -> [1, 2, 3]\n[2, 4, 1, 7, 5, 0] -> [2, 4, 5, 0, 1, 7]\n[1, 1, 5] -> [1, 5, 1]\n[1, 1, 2] -> [1, 2, 1]\n[] -> []\n[1] -> [1]\n[1, 3, 2] -> [2, 1, 3]\n[5, 4, 7, 5, 3, 2] -> [5, 5, 2, 3, 4, 7]\n[2, 2, 2] -> [2, 2, 2]",
+      "codeExplanation": [
+        "`unique` + `erase` after sorting removes repeated permutations; the source omits this step. **Tested:** the source returns `[1, 1, 2]` unchanged for input `[1, 1, 2]` (correct: `[1, 2, 1]`)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N! x N)",
+      "spaceComplexity": "O(N! x N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N! x N log N!)  (generation N! x N, sorting the list)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N! x N)"
+        }
+      ],
+      "complexityExplanation": "There are N! arrangements (fewer with duplicates), each of N elements, produced, sorted (N! log N! comparisons of length-N vectors) and stored.",
+      "advantages": [],
+      "limitations": [
+        "Only feasible for very small N; the source version also returns the **wrong answer for arrays with duplicates** (it keeps duplicate permutations, so the \"next\" entry can be identical to the input)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p48-a1-dry1",
+          "title": "a = [1, 2, 3]",
+          "headers": [
+            "#",
+            "Permutation (sorted)",
+            "Note"
+          ],
+          "rows": [
+            [
+              "0",
+              "[1, 2, 3]",
+              "<- current"
+            ],
+            [
+              "1",
+              "[1, 3, 2]",
+              "<- answer"
+            ],
+            [
+              "2",
+              "[2, 1, 3]",
+              ""
+            ],
+            [
+              "3",
+              "[2, 3, 1]",
+              ""
+            ],
+            [
+              "4",
+              "[3, 1, 2]",
+              ""
+            ],
+            [
+              "5",
+              "[3, 2, 1]",
+              ""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "#": "0",
+                "Permutation (sorted)": "[1, 2, 3]",
+                "Note": "<- current"
+              },
+              "dataStructureState": "#: 0 | Permutation (sorted): [1, 2, 3] | Note: <- current",
+              "action": "[1, 2, 3]",
+              "explanation": "<- current",
+              "currentResult": "<- current"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "#": "1",
+                "Permutation (sorted)": "[1, 3, 2]",
+                "Note": "<- answer"
+              },
+              "dataStructureState": "#: 1 | Permutation (sorted): [1, 3, 2] | Note: <- answer",
+              "action": "[1, 3, 2]",
+              "explanation": "<- answer",
+              "currentResult": "<- answer"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "#": "2",
+                "Permutation (sorted)": "[2, 1, 3]",
+                "Note": ""
+              },
+              "dataStructureState": "#: 2 | Permutation (sorted): [2, 1, 3] | Note: ",
+              "action": "[2, 1, 3]",
+              "explanation": "",
+              "currentResult": ""
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "#": "3",
+                "Permutation (sorted)": "[2, 3, 1]",
+                "Note": ""
+              },
+              "dataStructureState": "#: 3 | Permutation (sorted): [2, 3, 1] | Note: ",
+              "action": "[2, 3, 1]",
+              "explanation": "",
+              "currentResult": ""
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "#": "4",
+                "Permutation (sorted)": "[3, 1, 2]",
+                "Note": ""
+              },
+              "dataStructureState": "#: 4 | Permutation (sorted): [3, 1, 2] | Note: ",
+              "action": "[3, 1, 2]",
+              "explanation": "",
+              "currentResult": ""
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "#": "5",
+                "Permutation (sorted)": "[3, 2, 1]",
+                "Note": ""
+              },
+              "dataStructureState": "#: 5 | Permutation (sorted): [3, 2, 1] | Note: ",
+              "action": "[3, 2, 1]",
+              "explanation": "",
+              "currentResult": ""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-48-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3] -> [1, 3, 2]\n[3, 2, 1] -> [1, 2, 3]\n[2, 4, 1, 7, 5, 0] -> [2, 4, 5, 0, 1, 7]\n[1, 1, 5] -> [1, 5, 1]\n[1, 1, 2] -> [1, 2, 1]\n[] -> []\n[1] -> [1]\n[1, 3, 2] -> [2, 1, 3]\n[5, 4, 7, 5, 3, 2] -> [5, 5, 2, 3, 4, 7]\n[2, 2, 2] -> [2, 2, 2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Pivot, successor, reverse",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Find the rightmost ascent `a[i] < a[i+1]`, swap `a[i]` with the rightmost element greater than it, reverse everything after `i`.",
+      "correctnessExplanation": "The suffix after the pivot is the largest arrangement of its elements, so the next permutation must change the pivot. Using the smallest larger suffix value and then the smallest tail gives the immediate successor, with no permutation in between.",
+      "algorithmSteps": [
+        "Find the largest `i` with `a[i] < a[i+1]`; if none, reverse the array and stop.",
+        "Find the largest `j > i` with `a[j] > a[i]`; swap `a[i]` and `a[j]`.",
+        "Reverse `a[i+1 .. n-1]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid nextPermutation(vector<int>& nums) {\n    int n = (int)nums.size();\n    int index = -1;  // pivot: rightmost position with nums[i] < nums[i+1]\n    for (int i = n - 2; i >= 0; i--) {\n        if (nums[i] < nums[i + 1]) { index = i; break; }\n    }\n    if (index == -1) {  // non-increasing: this was the last permutation\n        reverse(nums.begin(), nums.end());\n        return;\n    }\n    // suffix is non-increasing: first value > pivot from the right\n    for (int i = n - 1; i > index; i--) {\n        if (nums[i] > nums[index]) { swap(nums[i], nums[index]); break; }\n    }\n    // make the suffix the smallest (ascending) tail\n    reverse(nums.begin() + index + 1, nums.end());\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid nextPermutation(vector<int>& nums) {\n    int n = (int)nums.size();\n    int index = -1;  // pivot: rightmost position with nums[i] < nums[i+1]\n    for (int i = n - 2; i >= 0; i--) {\n        if (nums[i] < nums[i + 1]) { index = i; break; }\n    }\n    if (index == -1) {  // non-increasing: this was the last permutation\n        reverse(nums.begin(), nums.end());\n        return;\n    }\n    // suffix is non-increasing: first value > pivot from the right\n    for (int i = n - 1; i > index; i--) {\n        if (nums[i] > nums[index]) { swap(nums[i], nums[index]); break; }\n    }\n    // make the suffix the smallest (ascending) tail\n    reverse(nums.begin() + index + 1, nums.end());\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 3}, {3, 2, 1}, {2, 4, 1, 7, 5, 0}, {1, 1, 5}, {1, 1, 2}, {}, {1}, {1, 3, 2},\n                                 {5, 4, 7, 5, 3, 2}, {2, 2, 2}};\n    for (auto a : tests) {\n        string before = show(a);\n        nextPermutation(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    mt19937 rng(9);  // randomised cross-check against std::next_permutation (with duplicates)\n    bool ok = true;\n    for (int t = 0; t < 3000 && ok; t++) {\n        vector<int> a(rng() % 8);\n        for (int& x : a) x = rng() % 4;\n        vector<int> mine = a, lib = a;\n        nextPermutation(mine);\n        if (!next_permutation(lib.begin(), lib.end())) sort(lib.begin(), lib.end());\n        if (mine != lib) ok = false;\n    }\n    cout << \"random cross-check vs std::next_permutation (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3] -> [1, 3, 2]\n[3, 2, 1] -> [1, 2, 3]\n[2, 4, 1, 7, 5, 0] -> [2, 4, 5, 0, 1, 7]\n[1, 1, 5] -> [1, 5, 1]\n[1, 1, 2] -> [1, 2, 1]\n[] -> []\n[1] -> [1]\n[1, 3, 2] -> [2, 1, 3]\n[5, 4, 7, 5, 3, 2] -> [5, 5, 2, 3, 4, 7]\n[2, 2, 2] -> [2, 2, 2]\nrandom cross-check vs std::next_permutation (3000 arrays): all agree",
+      "codeExplanation": [
+        "Both comparisons are **strict** (`<` for the pivot, `>` for the successor), which is what makes duplicates work.",
+        "For an empty or one-element array the loop does not run, `index` stays -1 and `reverse` does nothing."
+      ],
+      "stlUsed": [
+        "`next_permutation(first, last)`: returns `false` (and leaves the range sorted ascending) when it wraps around."
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The pivot scan, the successor scan and the reversal each touch at most N elements: about 3N steps and no extra memory.",
+      "advantages": [
+        "The suffix after the pivot is the largest arrangement of its elements, so the next permutation must change the pivot. Using the smallest larger suffix value and then the smallest tail gives the immediate successor, with no permutation in between."
+      ],
+      "limitations": [
+        "None for this task."
+      ],
+      "dryRuns": [
+        {
+          "id": "p48-a2-dry1",
+          "title": "a = [2, 4, 1, 7, 5, 0]",
+          "headers": [
+            "Step",
+            "Test",
+            "Decision",
+            "Array"
+          ],
+          "rows": [
+            [
+              "find pivot, i = 4",
+              "5 < 0 ? no",
+              "continue left",
+              "[2, 4, 1, 7, 5, 0]"
+            ],
+            [
+              "find pivot, i = 3",
+              "7 < 5 ? no",
+              "continue left",
+              "[2, 4, 1, 7, 5, 0]"
+            ],
+            [
+              "find pivot, i = 2",
+              "1 < 7 ? yes",
+              "pivot = index 2 (value 1)",
+              "[2, 4, 1, 7, 5, 0]"
+            ],
+            [
+              "find successor, j = 5",
+              "0 > 1 ? no",
+              "continue left",
+              "[2, 4, 1, 7, 5, 0]"
+            ],
+            [
+              "find successor, j = 4",
+              "5 > 1 ? yes",
+              "swap a[2] and a[4]",
+              "[2, 4, 5, 7, 1, 0]"
+            ],
+            [
+              "reverse suffix from index 3",
+              "-",
+              "suffix was non-increasing, now the smallest tail",
+              "[2, 4, 5, 0, 1, 7]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "find pivot, i = 4",
+              "variables": {
+                "Step": "find pivot, i = 4",
+                "Test": "5 < 0 ? no",
+                "Decision": "continue left",
+                "Array": "[2, 4, 1, 7, 5, 0]"
+              },
+              "dataStructureState": "Step: find pivot, i = 4 | Test: 5 < 0 ? no | Decision: continue left | Array: [2, 4, 1, 7, 5, 0]",
+              "action": "continue left",
+              "explanation": "[2, 4, 1, 7, 5, 0]",
+              "currentResult": "[2, 4, 1, 7, 5, 0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "find pivot, i = 3",
+              "variables": {
+                "Step": "find pivot, i = 3",
+                "Test": "7 < 5 ? no",
+                "Decision": "continue left",
+                "Array": "[2, 4, 1, 7, 5, 0]"
+              },
+              "dataStructureState": "Step: find pivot, i = 3 | Test: 7 < 5 ? no | Decision: continue left | Array: [2, 4, 1, 7, 5, 0]",
+              "action": "continue left",
+              "explanation": "[2, 4, 1, 7, 5, 0]",
+              "currentResult": "[2, 4, 1, 7, 5, 0]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "find pivot, i = 2",
+              "variables": {
+                "Step": "find pivot, i = 2",
+                "Test": "1 < 7 ? yes",
+                "Decision": "pivot = index 2 (value 1)",
+                "Array": "[2, 4, 1, 7, 5, 0]"
+              },
+              "dataStructureState": "Step: find pivot, i = 2 | Test: 1 < 7 ? yes | Decision: pivot = index 2 (value 1) | Array: [2, 4, 1, 7, 5, 0]",
+              "action": "pivot = index 2 (value 1)",
+              "explanation": "[2, 4, 1, 7, 5, 0]",
+              "currentResult": "[2, 4, 1, 7, 5, 0]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "find successor, j = 5",
+              "variables": {
+                "Step": "find successor, j = 5",
+                "Test": "0 > 1 ? no",
+                "Decision": "continue left",
+                "Array": "[2, 4, 1, 7, 5, 0]"
+              },
+              "dataStructureState": "Step: find successor, j = 5 | Test: 0 > 1 ? no | Decision: continue left | Array: [2, 4, 1, 7, 5, 0]",
+              "action": "continue left",
+              "explanation": "[2, 4, 1, 7, 5, 0]",
+              "currentResult": "[2, 4, 1, 7, 5, 0]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "find successor, j = 4",
+              "variables": {
+                "Step": "find successor, j = 4",
+                "Test": "5 > 1 ? yes",
+                "Decision": "swap a[2] and a[4]",
+                "Array": "[2, 4, 5, 7, 1, 0]"
+              },
+              "dataStructureState": "Step: find successor, j = 4 | Test: 5 > 1 ? yes | Decision: swap a[2] and a[4] | Array: [2, 4, 5, 7, 1, 0]",
+              "action": "swap a[2] and a[4]",
+              "explanation": "[2, 4, 5, 7, 1, 0]",
+              "currentResult": "[2, 4, 5, 7, 1, 0]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "reverse suffix from index 3",
+              "variables": {
+                "Step": "reverse suffix from index 3",
+                "Test": "-",
+                "Decision": "suffix was non-increasing, now the smallest tail",
+                "Array": "[2, 4, 5, 0, 1, 7]"
+              },
+              "dataStructureState": "Step: reverse suffix from index 3 | Test: - | Decision: suffix was non-increasing, now the smallest tail | Array: [2, 4, 5, 0, 1, 7]",
+              "action": "suffix was non-increasing, now the smallest tail",
+              "explanation": "[2, 4, 5, 0, 1, 7]",
+              "currentResult": "[2, 4, 5, 0, 1, 7]"
+            }
+          ]
+        },
+        {
+          "id": "p48-a2-dry2-1",
+          "title": "Last permutation (a = [3, 2, 1]) and duplicates (a = [1, 1, 5])",
+          "headers": [
+            "Step",
+            "Test",
+            "Decision",
+            "Array"
+          ],
+          "rows": [
+            [
+              "find pivot, i = 1",
+              "2 < 1 ? no",
+              "continue left",
+              "[3, 2, 1]"
+            ],
+            [
+              "find pivot, i = 0",
+              "3 < 2 ? no",
+              "continue left",
+              "[3, 2, 1]"
+            ],
+            [
+              "no pivot",
+              "array is non-increasing (last permutation)",
+              "reverse the whole array",
+              "[1, 2, 3]"
+            ],
+            [
+              "find pivot, i = 1",
+              "1 < 5 ? yes",
+              "pivot = index 1 (value 1)",
+              "[1, 1, 5]"
+            ],
+            [
+              "find successor, j = 2",
+              "5 > 1 ? yes",
+              "swap a[1] and a[2]",
+              "[1, 5, 1]"
+            ],
+            [
+              "reverse suffix from index 2",
+              "-",
+              "suffix was non-increasing, now the smallest tail",
+              "[1, 5, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "find pivot, i = 1",
+              "variables": {
+                "Step": "find pivot, i = 1",
+                "Test": "2 < 1 ? no",
+                "Decision": "continue left",
+                "Array": "[3, 2, 1]"
+              },
+              "dataStructureState": "Step: find pivot, i = 1 | Test: 2 < 1 ? no | Decision: continue left | Array: [3, 2, 1]",
+              "action": "continue left",
+              "explanation": "[3, 2, 1]",
+              "currentResult": "[3, 2, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "find pivot, i = 0",
+              "variables": {
+                "Step": "find pivot, i = 0",
+                "Test": "3 < 2 ? no",
+                "Decision": "continue left",
+                "Array": "[3, 2, 1]"
+              },
+              "dataStructureState": "Step: find pivot, i = 0 | Test: 3 < 2 ? no | Decision: continue left | Array: [3, 2, 1]",
+              "action": "continue left",
+              "explanation": "[3, 2, 1]",
+              "currentResult": "[3, 2, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "no pivot",
+              "variables": {
+                "Step": "no pivot",
+                "Test": "array is non-increasing (last permutation)",
+                "Decision": "reverse the whole array",
+                "Array": "[1, 2, 3]"
+              },
+              "dataStructureState": "Step: no pivot | Test: array is non-increasing (last permutation) | Decision: reverse the whole array | Array: [1, 2, 3]",
+              "action": "reverse the whole array",
+              "explanation": "[1, 2, 3]",
+              "currentResult": "[1, 2, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "find pivot, i = 1",
+              "variables": {
+                "Step": "find pivot, i = 1",
+                "Test": "1 < 5 ? yes",
+                "Decision": "pivot = index 1 (value 1)",
+                "Array": "[1, 1, 5]"
+              },
+              "dataStructureState": "Step: find pivot, i = 1 | Test: 1 < 5 ? yes | Decision: pivot = index 1 (value 1) | Array: [1, 1, 5]",
+              "action": "pivot = index 1 (value 1)",
+              "explanation": "[1, 1, 5]",
+              "currentResult": "[1, 1, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "find successor, j = 2",
+              "variables": {
+                "Step": "find successor, j = 2",
+                "Test": "5 > 1 ? yes",
+                "Decision": "swap a[1] and a[2]",
+                "Array": "[1, 5, 1]"
+              },
+              "dataStructureState": "Step: find successor, j = 2 | Test: 5 > 1 ? yes | Decision: swap a[1] and a[2] | Array: [1, 5, 1]",
+              "action": "swap a[1] and a[2]",
+              "explanation": "[1, 5, 1]",
+              "currentResult": "[1, 5, 1]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "reverse suffix from index 2",
+              "variables": {
+                "Step": "reverse suffix from index 2",
+                "Test": "-",
+                "Decision": "suffix was non-increasing, now the smallest tail",
+                "Array": "[1, 5, 1]"
+              },
+              "dataStructureState": "Step: reverse suffix from index 2 | Test: - | Decision: suffix was non-increasing, now the smallest tail | Array: [1, 5, 1]",
+              "action": "suffix was non-increasing, now the smallest tail",
+              "explanation": "[1, 5, 1]",
+              "currentResult": "[1, 5, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-48-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3] -> [1, 3, 2]\n[3, 2, 1] -> [1, 2, 3]\n[2, 4, 1, 7, 5, 0] -> [2, 4, 5, 0, 1, 7]\n[1, 1, 5] -> [1, 5, 1]\n[1, 1, 2] -> [1, 2, 1]\n[] -> []\n[1] -> [1]\n[1, 3, 2] -> [2, 1, 3]\n[5, 4, 7, 5, 3, 2] -> [5, 5, 2, 3, 4, 7]\n[2, 2, 2] -> [2, 2, 2]\nrandom cross-check vs std::next_permutation (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Generate all permutations, sort, pick the next",
+      "time": "O(N! x N)",
+      "space": "O(N! x N)",
+      "advantage": "Generate every arrangement with swap-based recursion, sort (and deduplicate) them, locate the current one and take the following one",
+      "limitation": "Only feasible for very small N; the source version also returns the **wrong answer for arrays with duplicates** (it keeps duplicate permutations, so the \"next\" entry can be identical to the input)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Pivot, successor, reverse",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "The suffix after the pivot is the largest arrangement of its elements, so the next permutation must change the pivot",
+      "limitation": "None for this task"
+    }
+  ],
+  "keyTakeaway": "Pivot = rightmost ascent; swap with the rightmost larger element in the (non-increasing) suffix; reverse the suffix.",
+  "patternClues": "\"Next permutation\", \"next greater arrangement\", \"lexicographic order\", also `std::next_permutation`.",
+  "edgeCases": [
+    "already the last permutation",
+    "duplicates",
+    "empty / single element",
+    "all elements equal"
+  ],
+  "commonMistakes": [
+    "Generating all permutations (exponential).",
+    "Using `<=` / `>=` incorrectly with duplicates.",
+    "Forgetting to reverse the suffix (or sorting it, which wastes time).",
+    "Forgetting the wrap-around case."
+  ],
+  "interviewTips": [
+    "Describe \"prefix | pivot | suffix\" and the three steps; mention `std::next_permutation`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`next_permutation(first, last)`: returns `false` (and leaves the range sorted ascending) when it wraps around."
+  ],
+  "quickRevision": {
+    "pattern": "Pivot, swap with the next larger suffix element, reverse the suffix",
+    "oneLineStatement": "Rearrange the array into the next permutation in dictionary order. If it is already the last (non-increasing) arrangement, return the first (sorted ascending).",
+    "keyObservation": "Pivot = rightmost ascent; swap with the rightmost larger element in the (non-increasing) suffix; reverse the suffix.",
+    "bestApproach": "Pivot, successor, reverse",
+    "shortAlgorithm": "Find the largest `i` with `a[i] < a[i+1]`; if none, reverse the array and stop. -> Find the largest `j > i` with `a[j] > a[i]`; swap `a[i]` and `a[j]`. -> Reverse `a[i+1 .. n-1]`.",
+    "importantCode": "void nextPermutation(vector<int>& nums) {\n    int n = (int)nums.size(), index = -1;\n    for (int i = n - 2; i >= 0; i--) if (nums[i] < nums[i + 1]) { index = i; break; }\n    if (index == -1) { reverse(nums.begin(), nums.end()); return; }\n    for (int i = n - 1; i > index; i--) if (nums[i] > nums[index]) { swap(nums[i], nums[index]); break; }\n    reverse(nums.begin() + index + 1, nums.end());\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "already the last permutation",
+      "duplicates",
+      "empty / single element",
+      "all elements equal"
+    ],
+    "commonMistake": "Generating all permutations (exponential).",
+    "oneLineTakeaway": "Find pivot, swap with the next larger from the right, reverse the tail."
+  },
+  "relatedProblems": [
+    47
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source brute force fails on arrays with duplicates: for `[1, 1, 2]` it returns `[1, 1, 2]` instead of `[1, 2, 1]` (swap-based generation produces repeated permutations, so the entry after the first match is identical). A sort-unique step fixes it here.",
+    "The source brute force and optimal code compare `int i` with `size()` (signed/unsigned warnings); casts are used here.",
+    "Source Hinglish (\"Recursion use karenge...\") translated. The optimal algorithm in the source is correct."
+  ]
+}

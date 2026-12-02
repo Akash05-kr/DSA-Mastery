@@ -1,0 +1,805 @@
+{
+  "id": 50,
+  "sourceNo": "24",
+  "slug": "longest-consecutive-sequence-in-an-array",
+  "title": "Longest Consecutive Sequence in an Array",
+  "originalTitle": "24. Longest Consecutive Sequence in an Array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Hash set; start only at run beginnings (`x - 1` absent)"
+  ],
+  "sourcePageStart": 120,
+  "sourcePageEnd": 123,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 120–123; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an unsorted array, find the length of the longest run of consecutive integers (`x, x+1, x+2, ...`) that can be formed from its elements; order in the array does not matter, duplicates count once.",
+  "whatToCalculate": "length of the longest consecutive run of values",
+  "inputFormat": "unsorted array of integers",
+  "outputFormat": "length of the longest consecutive run of values",
+  "constraints": [
+    "The array is **not** sorted and the elements need not be adjacent: `[100, 200, 1, 2, 3, 4]` has the run `1, 2, 3, 4` (length 4).",
+    "Duplicates must not break or lengthen a run (`[1, 2, 2, 3]` -> 3).",
+    "`x + 1` and `x - 1` overflow `int` at `INT_MAX` / `INT_MIN`; the source uses `int` there, so `long long` is used here."
+  ],
+  "observations": [
+    "Hash set + start only where x - 1 is absent: every value is walked at most once."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[100, 200, 1, 2, 3, 4]` -> **4**.",
+      "explanation": "`[100, 200, 1, 2, 3, 4]` -> **4**."
+    }
+  ],
+  "intuition": [
+    "Brute force: for every element, keep searching the array for `x+1`, `x+2`, ... (a linear search per step): O(N^2) or worse.",
+    "Sorting makes consecutive values adjacent: one scan counts runs (skip duplicates): O(N log N).",
+    "Hash set: put all values in a set. Only start counting at a value whose predecessor `x - 1` is **not** in the set (a true run start); then walk `x+1, x+2, ...` while present. Every value is visited at most twice overall, so O(N) on average."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear search for x+1, x+2, ... from every element",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each element, count how far the chain `x, x+1, ...` goes by searching the array each time.",
+      "correctnessExplanation": "For each element, count how far the chain `x, x+1, ...` goes by searching the array each time.",
+      "algorithmSteps": [
+        "If empty return 0; `longest = 1`.",
+        "For each element `x`: `cnt = 1`; while `x+1` is found in the array: `x++`, `cnt++`.",
+        "Keep the maximum."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nbool contains(const vector<int>& a, long long value) {  // linear search\n    for (int x : a) if (x == value) return true;\n    return false;\n}\n\nint longestBrute(const vector<int>& a) {\n    if (a.empty()) return 0;  // the source returns 1 for an empty array\n    int longest = 1;\n    for (int start : a) {\n        long long x = start;  // long long: x + 1 must not overflow\n        int cnt = 1;\n        while (contains(a, x + 1)) { x++; cnt++; }  // follow the chain upwards\n        longest = max(longest, cnt);\n    }\n    return longest;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nbool contains(const vector<int>& a, long long value) {  // linear search\n    for (int x : a) if (x == value) return true;\n    return false;\n}\n\nint longestBrute(const vector<int>& a) {\n    if (a.empty()) return 0;  // the source returns 1 for an empty array\n    int longest = 1;\n    for (int start : a) {\n        long long x = start;  // long long: x + 1 must not overflow\n        int cnt = 1;\n        while (contains(a, x + 1)) { x++; cnt++; }  // follow the chain upwards\n        longest = max(longest, cnt);\n    }\n    return longest;\n}\n\nint main() {\n    vector<vector<int>> tests = {{100, 200, 1, 2, 3, 4}, {}, {5}, {1, 2, 2, 3}, {9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6}, {10, 5, 12},\n                                 {INT_MAX, INT_MAX - 1, INT_MIN}, {1, 2, 0, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << longestBrute(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[100, 200, 1, 2, 3, 4] -> 4\n[] -> 0\n[5] -> 1\n[1, 2, 2, 3] -> 3\n[9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6] -> 7\n[10, 5, 12] -> 1\n[2147483647, 2147483646, -2147483648] -> 2\n[1, 2, 0, 1] -> 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2) or worse",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2) typical, O(N^3) worst case (a single long run)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Every chain step is a linear search of N elements; a chain of length L from one start costs L x N, and starts inside a long run repeat the work, so the worst case (one run of N values) is O(N^3).",
+      "advantages": [],
+      "limitations": [
+        "Very slow for large N and returns 1 for an empty array in the source version."
+      ],
+      "dryRuns": [
+        {
+          "id": "p50-a1-dry1",
+          "title": "a = [100, 200, 1, 2, 3, 4]",
+          "headers": [
+            "Start value",
+            "Chain found",
+            "Length"
+          ],
+          "rows": [
+            [
+              "100",
+              "100",
+              "1"
+            ],
+            [
+              "200",
+              "200",
+              "1"
+            ],
+            [
+              "1",
+              "1 -> 2 -> 3 -> 4",
+              "4"
+            ],
+            [
+              "2",
+              "2 -> 3 -> 4",
+              "3"
+            ],
+            [
+              "3",
+              "3 -> 4",
+              "2"
+            ],
+            [
+              "4",
+              "4",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "100",
+              "variables": {
+                "Start value": "100",
+                "Chain found": "100",
+                "Length": "1"
+              },
+              "dataStructureState": "Start value: 100 | Chain found: 100 | Length: 1",
+              "action": "100",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "200",
+              "variables": {
+                "Start value": "200",
+                "Chain found": "200",
+                "Length": "1"
+              },
+              "dataStructureState": "Start value: 200 | Chain found: 200 | Length: 1",
+              "action": "200",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "Start value": "1",
+                "Chain found": "1 -> 2 -> 3 -> 4",
+                "Length": "4"
+              },
+              "dataStructureState": "Start value: 1 | Chain found: 1 -> 2 -> 3 -> 4 | Length: 4",
+              "action": "1 -> 2 -> 3 -> 4",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "Start value": "2",
+                "Chain found": "2 -> 3 -> 4",
+                "Length": "3"
+              },
+              "dataStructureState": "Start value: 2 | Chain found: 2 -> 3 -> 4 | Length: 3",
+              "action": "2 -> 3 -> 4",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "Start value": "3",
+                "Chain found": "3 -> 4",
+                "Length": "2"
+              },
+              "dataStructureState": "Start value: 3 | Chain found: 3 -> 4 | Length: 2",
+              "action": "3 -> 4",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "4",
+              "variables": {
+                "Start value": "4",
+                "Chain found": "4",
+                "Length": "1"
+              },
+              "dataStructureState": "Start value: 4 | Chain found: 4 | Length: 1",
+              "action": "4",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-50-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[100, 200, 1, 2, 3, 4] -> 4\n[] -> 0\n[5] -> 1\n[1, 2, 2, 3] -> 3\n[9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6] -> 7\n[10, 5, 12] -> 1\n[2147483647, 2147483646, -2147483648] -> 2\n[1, 2, 0, 1] -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Sort and scan",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Sort a copy and count runs where each value is exactly one more than the previous, ignoring duplicates.",
+      "correctnessExplanation": "Sort a copy and count runs where each value is exactly one more than the previous, ignoring duplicates.",
+      "algorithmSteps": [
+        "Return 0 if empty. Sort a copy.",
+        "Scan: duplicate -> ignore; previous + 1 -> extend the current run; otherwise close it and restart at 1.",
+        "Return the longest run."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint longestSort(vector<int> a) {  // by value: the caller's array keeps its order\n    if (a.empty()) return 0;\n    sort(a.begin(), a.end());\n    int longest = 1, curr = 1;\n    for (size_t i = 1; i < a.size(); i++) {\n        if (a[i] == a[i - 1]) continue;  // duplicates do not change the run\n        if ((long long)a[i] == (long long)a[i - 1] + 1) curr++;  // consecutive value\n        else { longest = max(longest, curr); curr = 1; }  // gap: start a new run\n    }\n    return max(longest, curr);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint longestSort(vector<int> a) {  // by value: the caller's array keeps its order\n    if (a.empty()) return 0;\n    sort(a.begin(), a.end());\n    int longest = 1, curr = 1;\n    for (size_t i = 1; i < a.size(); i++) {\n        if (a[i] == a[i - 1]) continue;  // duplicates do not change the run\n        if ((long long)a[i] == (long long)a[i - 1] + 1) curr++;  // consecutive value\n        else { longest = max(longest, curr); curr = 1; }  // gap: start a new run\n    }\n    return max(longest, curr);\n}\n\nint main() {\n    vector<vector<int>> tests = {{100, 200, 1, 2, 3, 4}, {}, {5}, {1, 2, 2, 3}, {9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6}, {10, 5, 12},\n                                 {INT_MAX, INT_MAX - 1, INT_MIN}, {1, 2, 0, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << longestSort(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[100, 200, 1, 2, 3, 4] -> 4\n[] -> 0\n[5] -> 1\n[1, 2, 2, 3] -> 3\n[9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6] -> 7\n[10, 5, 12] -> 1\n[2147483647, 2147483646, -2147483648] -> 2\n[1, 2, 0, 1] -> 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N) for the copy",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) with the copy (O(1) if sorting in place)"
+        }
+      ],
+      "complexityExplanation": "Sorting costs N log N and the scan is N - 1 comparisons. The source sorts the caller's array in place (O(1) extra space) but destroys its order.",
+      "advantages": [],
+      "limitations": [
+        "Sorting dominates; a hash set does the same in O(N) average."
+      ],
+      "dryRuns": [
+        {
+          "id": "p50-a2-dry1",
+          "title": "a = [9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6]",
+          "headers": [
+            "i",
+            "value",
+            "Decision",
+            "curr",
+            "longest"
+          ],
+          "rows": [
+            [
+              "sorted",
+              "[-1, -1, 0, 1, 3, 4, 5, 6, 7, 8, 9]",
+              "-",
+              "-",
+              "-"
+            ],
+            [
+              "1",
+              "-1",
+              "duplicate: ignore",
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "0",
+              "0 == -1 + 1: extend",
+              "2",
+              "1"
+            ],
+            [
+              "3",
+              "1",
+              "1 == 0 + 1: extend",
+              "3",
+              "1"
+            ],
+            [
+              "4",
+              "3",
+              "gap: close the run",
+              "1",
+              "3"
+            ],
+            [
+              "5",
+              "4",
+              "4 == 3 + 1: extend",
+              "2",
+              "3"
+            ],
+            [
+              "6",
+              "5",
+              "5 == 4 + 1: extend",
+              "3",
+              "3"
+            ],
+            [
+              "7",
+              "6",
+              "6 == 5 + 1: extend",
+              "4",
+              "3"
+            ],
+            [
+              "8",
+              "7",
+              "7 == 6 + 1: extend",
+              "5",
+              "3"
+            ],
+            [
+              "9",
+              "8",
+              "8 == 7 + 1: extend",
+              "6",
+              "3"
+            ],
+            [
+              "10",
+              "9",
+              "9 == 8 + 1: extend",
+              "7",
+              "3"
+            ],
+            [
+              "end",
+              "-",
+              "final max",
+              "7",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "sorted",
+              "variables": {
+                "i": "sorted",
+                "value": "[-1, -1, 0, 1, 3, 4, 5, 6, 7, 8, 9]",
+                "Decision": "-",
+                "curr": "-",
+                "longest": "-"
+              },
+              "dataStructureState": "i: sorted | value: [-1, -1, 0, 1, 3, 4, 5, 6, 7, 8, 9] | Decision: - | curr: - | longest: -",
+              "action": "-",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "value": "-1",
+                "Decision": "duplicate: ignore",
+                "curr": "1",
+                "longest": "1"
+              },
+              "dataStructureState": "i: 1 | value: -1 | Decision: duplicate: ignore | curr: 1 | longest: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "value": "0",
+                "Decision": "0 == -1 + 1: extend",
+                "curr": "2",
+                "longest": "1"
+              },
+              "dataStructureState": "i: 2 | value: 0 | Decision: 0 == -1 + 1: extend | curr: 2 | longest: 1",
+              "action": "2",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "value": "1",
+                "Decision": "1 == 0 + 1: extend",
+                "curr": "3",
+                "longest": "1"
+              },
+              "dataStructureState": "i: 3 | value: 1 | Decision: 1 == 0 + 1: extend | curr: 3 | longest: 1",
+              "action": "3",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "value": "3",
+                "Decision": "gap: close the run",
+                "curr": "1",
+                "longest": "3"
+              },
+              "dataStructureState": "i: 4 | value: 3 | Decision: gap: close the run | curr: 1 | longest: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "value": "4",
+                "Decision": "4 == 3 + 1: extend",
+                "curr": "2",
+                "longest": "3"
+              },
+              "dataStructureState": "i: 5 | value: 4 | Decision: 4 == 3 + 1: extend | curr: 2 | longest: 3",
+              "action": "2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "value": "5",
+                "Decision": "5 == 4 + 1: extend",
+                "curr": "3",
+                "longest": "3"
+              },
+              "dataStructureState": "i: 6 | value: 5 | Decision: 5 == 4 + 1: extend | curr: 3 | longest: 3",
+              "action": "3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "7",
+              "variables": {
+                "i": "7",
+                "value": "6",
+                "Decision": "6 == 5 + 1: extend",
+                "curr": "4",
+                "longest": "3"
+              },
+              "dataStructureState": "i: 7 | value: 6 | Decision: 6 == 5 + 1: extend | curr: 4 | longest: 3",
+              "action": "4",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "8",
+              "variables": {
+                "i": "8",
+                "value": "7",
+                "Decision": "7 == 6 + 1: extend",
+                "curr": "5",
+                "longest": "3"
+              },
+              "dataStructureState": "i: 8 | value: 7 | Decision: 7 == 6 + 1: extend | curr: 5 | longest: 3",
+              "action": "5",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "9",
+              "variables": {
+                "i": "9",
+                "value": "8",
+                "Decision": "8 == 7 + 1: extend",
+                "curr": "6",
+                "longest": "3"
+              },
+              "dataStructureState": "i: 9 | value: 8 | Decision: 8 == 7 + 1: extend | curr: 6 | longest: 3",
+              "action": "6",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "10",
+              "variables": {
+                "i": "10",
+                "value": "9",
+                "Decision": "9 == 8 + 1: extend",
+                "curr": "7",
+                "longest": "3"
+              },
+              "dataStructureState": "i: 10 | value: 9 | Decision: 9 == 8 + 1: extend | curr: 7 | longest: 3",
+              "action": "7",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "value": "-",
+                "Decision": "final max",
+                "curr": "7",
+                "longest": "7"
+              },
+              "dataStructureState": "i: end | value: - | Decision: final max | curr: 7 | longest: 7",
+              "action": "7",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-50-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[100, 200, 1, 2, 3, 4] -> 4\n[] -> 0\n[5] -> 1\n[1, 2, 2, 3] -> 3\n[9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6] -> 7\n[10, 5, 12] -> 1\n[2147483647, 2147483646, -2147483648] -> 2\n[1, 2, 0, 1] -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Hash set, count only from run starts",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Insert everything in an `unordered_set`; for each value without a predecessor, walk upwards while the next value exists.",
+      "correctnessExplanation": "Each run is entered only at its smallest element, so no value is counted in more than one walk.",
+      "algorithmSteps": [
+        "Return 0 if empty. Put all values into a set.",
+        "For each value `v` in the set: if `v - 1` is not in the set, `cnt = 1`, `x = v`.",
+        "While `x + 1` is in the set: `x++`, `cnt++`. Keep the maximum."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint longestHash(const vector<int>& a) {\n    // long long keys: v - 1 and x + 1 cannot overflow\n    unordered_set<long long> st(a.begin(), a.end());\n    int longest = 0;\n    for (long long v : st) {\n        if (st.count(v - 1)) continue;  // v is in the middle of a run: skip\n        int cnt = 1;\n        long long x = v;  // v starts a run: walk upwards\n        while (st.count(x + 1)) { x++; cnt++; }\n        longest = max(longest, cnt);\n    }\n    return longest;  // 0 for an empty set\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint longestHash(const vector<int>& a) {\n    // long long keys: v - 1 and x + 1 cannot overflow\n    unordered_set<long long> st(a.begin(), a.end());\n    int longest = 0;\n    for (long long v : st) {\n        if (st.count(v - 1)) continue;  // v is in the middle of a run: skip\n        int cnt = 1;\n        long long x = v;  // v starts a run: walk upwards\n        while (st.count(x + 1)) { x++; cnt++; }\n        longest = max(longest, cnt);\n    }\n    return longest;  // 0 for an empty set\n}\n\nint main() {\n    vector<vector<int>> tests = {{100, 200, 1, 2, 3, 4}, {}, {5}, {1, 2, 2, 3}, {9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6}, {10, 5, 12},\n                                 {INT_MAX, INT_MAX - 1, INT_MIN}, {1, 2, 0, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << longestHash(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[100, 200, 1, 2, 3, 4] -> 4\n[] -> 0\n[5] -> 1\n[1, 2, 2, 3] -> 3\n[9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6] -> 7\n[10, 5, 12] -> 1\n[2147483647, 2147483646, -2147483648] -> 2\n[1, 2, 0, 1] -> 3",
+      "codeExplanation": [
+        "`if (st.count(v - 1)) continue;` is what avoids the O(N^2) behaviour: without it every element would start its own walk."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2) with adversarial collisions (O(N log N) with `set`)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Building the set costs N insertions. Every value is either skipped (not a run start) or belongs to exactly one run that is walked once, so the inner `while` loops together make at most N steps: about 2N-3N operations (O(N) average; O(N^2) with adversarial hashing, O(N log N) with `set`).",
+      "advantages": [
+        "Each run is entered only at its smallest element, so no value is counted in more than one walk."
+      ],
+      "limitations": [
+        "O(N) extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p50-a3-dry1",
+          "title": "a = [100, 200, 1, 2, 3, 4]",
+          "headers": [
+            "value",
+            "Predecessor check",
+            "Action",
+            "best"
+          ],
+          "rows": [
+            [
+              "100",
+              "99 not in the set",
+              "start: counts 100..100 = 1",
+              "1"
+            ],
+            [
+              "200",
+              "199 not in the set",
+              "start: counts 200..200 = 1",
+              "1"
+            ],
+            [
+              "1",
+              "0 not in the set",
+              "start: counts 1..4 = 4",
+              "4"
+            ],
+            [
+              "2",
+              "1 is in the set",
+              "not a start, skip",
+              "4"
+            ],
+            [
+              "3",
+              "2 is in the set",
+              "not a start, skip",
+              "4"
+            ],
+            [
+              "4",
+              "3 is in the set",
+              "not a start, skip",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "100",
+              "variables": {
+                "value": "100",
+                "Predecessor check": "99 not in the set",
+                "Action": "start: counts 100..100 = 1",
+                "best": "1"
+              },
+              "dataStructureState": "value: 100 | Predecessor check: 99 not in the set | Action: start: counts 100..100 = 1 | best: 1",
+              "action": "start: counts 100..100 = 1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "200",
+              "variables": {
+                "value": "200",
+                "Predecessor check": "199 not in the set",
+                "Action": "start: counts 200..200 = 1",
+                "best": "1"
+              },
+              "dataStructureState": "value: 200 | Predecessor check: 199 not in the set | Action: start: counts 200..200 = 1 | best: 1",
+              "action": "start: counts 200..200 = 1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "value": "1",
+                "Predecessor check": "0 not in the set",
+                "Action": "start: counts 1..4 = 4",
+                "best": "4"
+              },
+              "dataStructureState": "value: 1 | Predecessor check: 0 not in the set | Action: start: counts 1..4 = 4 | best: 4",
+              "action": "start: counts 1..4 = 4",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "value": "2",
+                "Predecessor check": "1 is in the set",
+                "Action": "not a start, skip",
+                "best": "4"
+              },
+              "dataStructureState": "value: 2 | Predecessor check: 1 is in the set | Action: not a start, skip | best: 4",
+              "action": "not a start, skip",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "value": "3",
+                "Predecessor check": "2 is in the set",
+                "Action": "not a start, skip",
+                "best": "4"
+              },
+              "dataStructureState": "value: 3 | Predecessor check: 2 is in the set | Action: not a start, skip | best: 4",
+              "action": "not a start, skip",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "4",
+              "variables": {
+                "value": "4",
+                "Predecessor check": "3 is in the set",
+                "Action": "not a start, skip",
+                "best": "4"
+              },
+              "dataStructureState": "value: 4 | Predecessor check: 3 is in the set | Action: not a start, skip | best: 4",
+              "action": "not a start, skip",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-50-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[100, 200, 1, 2, 3, 4] -> 4\n[] -> 0\n[5] -> 1\n[1, 2, 2, 3] -> 3\n[9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6] -> 7\n[10, 5, 12] -> 1\n[2147483647, 2147483646, -2147483648] -> 2\n[1, 2, 0, 1] -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Linear search for x+1, x+2, ... from every element",
+      "time": "O(N^2) or worse",
+      "space": "O(1)",
+      "advantage": "For each element, count how far the chain `x, x+1, ...` goes by searching the array each time",
+      "limitation": "Very slow for large N and returns 1 for an empty array in the source version"
+    },
+    {
+      "approach": "Better",
+      "technique": "Sort and scan",
+      "time": "O(N log N)",
+      "space": "O(N) for the copy",
+      "advantage": "Sort a copy and count runs where each value is exactly one more than the previous, ignoring duplicates",
+      "limitation": "Sorting dominates; a hash set does the same in O(N) average"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Hash set, count only from run starts",
+      "time": "O(N) average",
+      "space": "O(N)",
+      "advantage": "Each run is entered only at its smallest element, so no value is counted in more than one walk",
+      "limitation": "O(N) extra memory"
+    }
+  ],
+  "keyTakeaway": "Hash set + start only where x - 1 is absent: every value is walked at most once.",
+  "patternClues": "\"Longest consecutive sequence in an unsorted array\", O(N) required (so no sorting).",
+  "edgeCases": [
+    "empty array",
+    "duplicates",
+    "negative numbers",
+    "INT_MAX / INT_MIN",
+    "all elements disconnected"
+  ],
+  "commonMistakes": [
+    "Counting from every element (O(N^2)).",
+    "Letting duplicates extend a run.",
+    "Returning 1 for an empty array.",
+    "`int` overflow in `x + 1` / `x - 1`."
+  ],
+  "interviewTips": [
+    "Explain the \"only start at run beginnings\" trick; it converts a nested loop into an amortised O(N)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Hash set; start only at run beginnings (`x - 1` absent)",
+    "oneLineStatement": "Given an unsorted array, find the length of the longest run of consecutive integers (`x, x+1, x+2, ...`) that can be formed from its elements; order in the array does not matter, duplicates count once.",
+    "keyObservation": "Hash set + start only where x - 1 is absent: every value is walked at most once.",
+    "bestApproach": "Hash set, count only from run starts",
+    "shortAlgorithm": "Return 0 if empty. Put all values into a set. -> For each value `v` in the set: if `v - 1` is not in the set, `cnt = 1`, `x = v`. -> While `x + 1` is in the set: `x++`, `cnt++`. Keep the maximum.",
+    "importantCode": "int longestHash(const vector<int>& a) {\n    unordered_set<long long> st(a.begin(), a.end());\n    int longest = 0;\n    for (long long v : st) {\n        if (st.count(v - 1)) continue;\n        int cnt = 1;\n        long long x = v;\n        while (st.count(x + 1)) { x++; cnt++; }\n        longest = max(longest, cnt);\n    }\n    return longest;\n}",
+    "timeComplexity": "O(N) average",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "empty array",
+      "duplicates",
+      "negative numbers",
+      "INT_MAX / INT_MIN"
+    ],
+    "commonMistake": "Counting from every element (O(N^2)).",
+    "oneLineTakeaway": "set; for v without v-1: count v, v+1, ... while present."
+  },
+  "relatedProblems": [
+    49
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source brute force returns **1** for an empty array (`longest = 1` is the initial value and there is no empty check; the sort and hash versions return 0). Fixed.",
+    "**Tested:** the source hash-set version overflows on `[INT_MAX, INT_MAX - 1]`: UBSan reports `2147483647 + 1` cannot be represented in `int` (the brute force has the same `x + 1`; `it - 1` overflows at `INT_MIN`). `long long` is used here.",
+    "The source sort version sorts the caller's array in place; a copy is sorted here. Hinglish text translated."
+  ]
+}

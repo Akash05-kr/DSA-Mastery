@@ -1,0 +1,438 @@
+{
+  "id": 428,
+  "sourceNo": "3",
+  "slug": "longest-valid-word-with-all-prefixes",
+  "title": "Longest Valid Word with All Prefixes",
+  "originalTitle": "3. Longest Valid Word with All Prefixes",
+  "topic": "Tries",
+  "topicSlug": "tries",
+  "subtopic": "Complete String Search",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Trie",
+    "Sorting",
+    "Rolling Hash"
+  ],
+  "sourcePageStart": 1923,
+  "sourcePageEnd": 1928,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1923–1928",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array `nums` of `N` lowercase strings, find the **complete string** with the maximum length—meaning a word where **every non-empty prefix** of the word is also present in `nums`. If multiple complete strings tie for maximum length, return the lexicographically smallest one; if none exists, return `\"None\"`.",
+  "whatToCalculate": "Longest complete string (tie-break: lexicographically smallest), or `\"None\"`.",
+  "inputFormat": "Vector of strings `nums` of size `N`.",
+  "outputFormat": "Longest complete string (tie-break: lexicographically smallest), or `\"None\"`.",
+  "constraints": [
+    "`1 <= N <= 10^5`; total character count across all words `<= 10^5`."
+  ],
+  "observations": [
+    "A word has all prefixes in the dictionary iff every node along its Trie path has its end-of-word flag set."
+  ],
+  "examples": [
+    {
+      "input": "Vector of strings `nums` of size `N`.",
+      "output": "**Input**: `[\"n\", \"ni\", \"nin\", \"ninj\", \"ninja\", \"ninga\"]`\n**Output**: `\"ninja\"` (`\"n\"`, `\"ni\"`, `\"nin\"`, `\"ninj\"`, `\"ninja\"` all exist; `\"ninga\"` misses `\"ning\"`).",
+      "explanation": "**Input**: `[\"n\", \"ni\", \"nin\", \"ninj\", \"ninja\", \"ninga\"]`\n**Output**: `\"ninja\"` (`\"n\"`, `\"ni\"`, `\"nin\"`, `\"ninj\"`, `\"ninja\"` all exist; `\"ninga\"` misses `\"ning\"`)."
+    }
+  ],
+  "intuition": [
+    "A word is complete if and only if walking its path in a Trie built from all words encounters `flag == true` at **every** character node along the path—no un-terminated intermediate prefixes allowed."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sorting and Prefix Binary Search",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Sort words lexicographically so binary search can test each prefix of every word.",
+      "correctnessExplanation": "Simple baseline without building a Trie or hashing data structures.",
+      "algorithmSteps": [
+        "Sort `nums` ascending.",
+        "For each word `w`, verify every prefix `w.substr(0, len)` exists via `binary_search`.",
+        "Keep the longest valid word (tie-breaking on `<`)."
+      ],
+      "cppCode": "class Solution {\npublic:\n    string completeString(vector<string>& nums) {\n        sort(nums.begin(), nums.end());\n        string ans = \"\";\n        for (const string& word : nums) {\n            bool allPresent = true;\n            for (int i = 1; i <= (int)word.size(); i++) {\n                if (!binary_search(nums.begin(), nums.end(), word.substr(0, i))) {\n                    allPresent = false;\n                    break;\n                }\n            }\n            if (allPresent) {\n                if (word.size() > ans.size() || (word.size() == ans.size() && word < ans))\n                    ans = word;\n            }\n        }\n        return ans.empty() ? \"None\" : ans;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string completeString(vector<string>& nums) {\n        sort(nums.begin(), nums.end());\n        string ans = \"\";\n        for (const string& word : nums) {\n            bool allPresent = true;\n            for (int i = 1; i <= (int)word.size(); i++) {\n                if (!binary_search(nums.begin(), nums.end(), word.substr(0, i))) {\n                    allPresent = false;\n                    break;\n                }\n            }\n            if (allPresent) {\n                if (word.size() > ans.size() || (word.size() == ans.size() && word < ans))\n                    ans = word;\n            }\n        }\n        return ans.empty() ? \"None\" : ans;\n    }\n};\n\nint main() {\n    vector<string> nums = {\"n\", \"ni\", \"nin\", \"ninj\", \"ninja\", \"ninga\"};\n    Solution sol;\n    cout << sol.completeString(nums) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "ninja",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * L^2 * log N)",
+      "spaceComplexity": "O(L) temporary substring allocation",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * L^2 * log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(L) temporary substring allocation"
+        }
+      ],
+      "complexityExplanation": "Each of `N` words checks `L` prefixes via `O(L log N)` string binary searches.",
+      "advantages": [
+        "Simple baseline without building a Trie or hashing data structures."
+      ],
+      "limitations": [
+        "Too slow for large word lengths compared to Trie or hashing."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Prefix Checks on Sorted List",
+          "headers": [
+            "Candidate",
+            "Prefixes Tested",
+            "Valid?",
+            "Best Answer"
+          ],
+          "rows": [
+            [
+              "n",
+              "n",
+              "true",
+              "n"
+            ],
+            [
+              "ninja",
+              "n, ni, nin, ninj, ninja",
+              "true",
+              "ninja"
+            ],
+            [
+              "ninga",
+              "n, ni, nin, ning(missing)",
+              "false",
+              "ninja"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "n",
+              "variables": {
+                "Candidate": "n",
+                "Prefixes Tested": "n",
+                "Valid?": "true",
+                "Best Answer": "n"
+              },
+              "dataStructureState": "Candidate: n | Prefixes Tested: n | Valid?: true | Best Answer: n",
+              "action": "true",
+              "explanation": "n",
+              "currentResult": "n"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "ninja",
+              "variables": {
+                "Candidate": "ninja",
+                "Prefixes Tested": "n, ni, nin, ninj, ninja",
+                "Valid?": "true",
+                "Best Answer": "ninja"
+              },
+              "dataStructureState": "Candidate: ninja | Prefixes Tested: n, ni, nin, ninj, ninja | Valid?: true | Best Answer: ninja",
+              "action": "true",
+              "explanation": "ninja",
+              "currentResult": "ninja"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "ninga",
+              "variables": {
+                "Candidate": "ninga",
+                "Prefixes Tested": "n, ni, nin, ning(missing)",
+                "Valid?": "false",
+                "Best Answer": "ninja"
+              },
+              "dataStructureState": "Candidate: ninga | Prefixes Tested: n, ni, nin, ning(missing) | Valid?: false | Best Answer: ninja",
+              "action": "false",
+              "explanation": "ninja",
+              "currentResult": "ninja"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "ninja",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Double Rolling Hash + Set Lookup",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Store double 64-bit hashes of all words in a sorted list / set, then check every prefix hash of each word in `O(L)` rolling updates.",
+      "correctnessExplanation": "Eliminates `O(L)` substring slicing per prefix while keeping exact verification odds overwhelming via two prime moduli.",
+      "algorithmSteps": [
+        "Compute double rolling polynomial hash `(h1, h2)` for each word and store in `unordered_set` (encoded as `uint64_t` pair or sorted vector).",
+        "For each word, advance `(h1, h2)` character by character and test membership at every step.",
+        "Track best word matching length and lexicographic rules."
+      ],
+      "cppCode": "class Solution {\n    static constexpr long long M1 = 1000000007LL;\n    static constexpr long long M2 = 1000000009LL;\n    static constexpr long long B = 31LL;\n\n    uint64_t packHash(const string& s) {\n        long long h1 = 0, h2 = 0;\n        for (char ch : s) {\n            int val = ch - 'a' + 1;\n            h1 = (h1 * B + val) % M1;\n            h2 = (h2 * B + val) % M2;\n        }\n        return (static_cast<uint64_t>(h1) << 32) | static_cast<uint64_t>(h2);\n    }\n\npublic:\n    string completeString(vector<string>& nums) {\n        unordered_set<uint64_t> seen;\n        seen.reserve(nums.size() * 2);\n        for (const string& w : nums) seen.insert(packHash(w));\n\n        string ans = \"\";\n        for (const string& w : nums) {\n            long long h1 = 0, h2 = 0;\n            bool ok = true;\n            for (char ch : w) {\n                int val = ch - 'a' + 1;\n                h1 = (h1 * B + val) % M1;\n                h2 = (h2 * B + val) % M2;\n                uint64_t key = (static_cast<uint64_t>(h1) << 32) | static_cast<uint64_t>(h2);\n                if (!seen.count(key)) {\n                    ok = false;\n                    break;\n                }\n            }\n            if (ok && (w.size() > ans.size() || (w.size() == ans.size() && w < ans))) {\n                ans = w;\n            }\n        }\n        return ans.empty() ? \"None\" : ans;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    static constexpr long long M1 = 1000000007LL;\n    static constexpr long long M2 = 1000000009LL;\n    static constexpr long long B = 31LL;\n\n    uint64_t packHash(const string& s) {\n        long long h1 = 0, h2 = 0;\n        for (char ch : s) {\n            int val = ch - 'a' + 1;\n            h1 = (h1 * B + val) % M1;\n            h2 = (h2 * B + val) % M2;\n        }\n        return (static_cast<uint64_t>(h1) << 32) | static_cast<uint64_t>(h2);\n    }\n\npublic:\n    string completeString(vector<string>& nums) {\n        unordered_set<uint64_t> seen;\n        seen.reserve(nums.size() * 2);\n        for (const string& w : nums) seen.insert(packHash(w));\n\n        string ans = \"\";\n        for (const string& w : nums) {\n            long long h1 = 0, h2 = 0;\n            bool ok = true;\n            for (char ch : w) {\n                int val = ch - 'a' + 1;\n                h1 = (h1 * B + val) % M1;\n                h2 = (h2 * B + val) % M2;\n                uint64_t key = (static_cast<uint64_t>(h1) << 32) | static_cast<uint64_t>(h2);\n                if (!seen.count(key)) {\n                    ok = false;\n                    break;\n                }\n            }\n            if (ok && (w.size() > ans.size() || (w.size() == ans.size() && w < ans))) {\n                ans = w;\n            }\n        }\n        return ans.empty() ? \"None\" : ans;\n    }\n};\n\nint main() {\n    vector<string> nums = {\"n\", \"ni\", \"nin\", \"ninj\", \"ninja\", \"ninga\"};\n    Solution sol;\n    cout << sol.completeString(nums) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "ninja",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * L)",
+      "spaceComplexity": "O(N) hash set storage",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * L)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) hash set storage"
+        }
+      ],
+      "complexityExplanation": "Rolling hash takes `O(1)` per character across all `N` words of average length `L`.",
+      "advantages": [
+        "Eliminates `O(L)` substring slicing per prefix while keeping exact verification odds overwhelming via two prime moduli."
+      ],
+      "limitations": [
+        "Theoretical hash collision possibility, though virtually zero with dual primes `10^9+7` and `10^9+9`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Rolling Hash Prefix Check",
+          "headers": [
+            "Word",
+            "Prefix Rolled",
+            "Hash In Set?",
+            "Update Best"
+          ],
+          "rows": [
+            [
+              "ninja",
+              "n -> ... -> ninja",
+              "all 5 present",
+              "ans = ninja"
+            ],
+            [
+              "ninga",
+              "n -> ni -> nin -> ning",
+              "missing at 'g'",
+              "skip"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "ninja",
+              "variables": {
+                "Word": "ninja",
+                "Prefix Rolled": "n -> ... -> ninja",
+                "Hash In Set?": "all 5 present",
+                "Update Best": "ans = ninja"
+              },
+              "dataStructureState": "Word: ninja | Prefix Rolled: n -> ... -> ninja | Hash In Set?: all 5 present | Update Best: ans = ninja",
+              "action": "all 5 present",
+              "explanation": "ans = ninja",
+              "currentResult": "ans = ninja"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "ninga",
+              "variables": {
+                "Word": "ninga",
+                "Prefix Rolled": "n -> ni -> nin -> ning",
+                "Hash In Set?": "missing at 'g'",
+                "Update Best": "skip"
+              },
+              "dataStructureState": "Word: ninga | Prefix Rolled: n -> ni -> nin -> ning | Hash In Set?: missing at 'g' | Update Best: skip",
+              "action": "missing at 'g'",
+              "explanation": "skip",
+              "currentResult": "skip"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "ninja",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Trie Complete-Prefix Validation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Insert all words into a Trie, then verify `word` by checking that every node along its root-to-end path has `isEnd() == true`.",
+      "correctnessExplanation": "Zero collisions, shares overlapping prefixes cleanly, and checks every prefix in a single downward walk.",
+      "algorithmSteps": [
+        "Insert every string in `nums` into the Trie.",
+        "Write `checkIfPrefixExists(word)` that breaks early returning `false` whenever any visited node lacks `flag == true`.",
+        "Iterate over all words in `nums`; update `longest` whenever a word passes and is longer (or equal length & lexicographically smaller)."
+      ],
+      "cppCode": "struct Node {\n    Node* links[26] = {nullptr};\n    bool flag = false;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    void setEnd() { flag = true; }\n    bool isEnd() const { return flag; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n        }\n        node->setEnd();\n    }\n\n    bool checkIfPrefixExists(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n            if (!node->isEnd()) return false;\n        }\n        return true;\n    }\n};\n\nclass Solution {\npublic:\n    string completeString(vector<string>& nums) {\n        Trie trie;\n        for (const string& word : nums) trie.insert(word);\n        string longest = \"\";\n        for (const string& word : nums) {\n            if (trie.checkIfPrefixExists(word)) {\n                if (word.size() > longest.size() ||\n                    (word.size() == longest.size() && word < longest)) {\n                    longest = word;\n                }\n            }\n        }\n        return longest.empty() ? \"None\" : longest;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    Node* links[26] = {nullptr};\n    bool flag = false;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    void setEnd() { flag = true; }\n    bool isEnd() const { return flag; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n        }\n        node->setEnd();\n    }\n\n    bool checkIfPrefixExists(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n            if (!node->isEnd()) return false;\n        }\n        return true;\n    }\n};\n\nclass Solution {\npublic:\n    string completeString(vector<string>& nums) {\n        Trie trie;\n        for (const string& word : nums) trie.insert(word);\n        string longest = \"\";\n        for (const string& word : nums) {\n            if (trie.checkIfPrefixExists(word)) {\n                if (word.size() > longest.size() ||\n                    (word.size() == longest.size() && word < longest)) {\n                    longest = word;\n                }\n            }\n        }\n        return longest.empty() ? \"None\" : longest;\n    }\n};\n\nint main() {\n    vector<string> nums = {\"n\", \"ni\", \"nin\", \"ninj\", \"ninja\", \"ninga\"};\n    Solution sol;\n    cout << sol.completeString(nums) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "ninja",
+      "codeExplanation": [
+        "Do not confuse checking `node->isEnd()` at the end only with checking it at EVERY step along the prefix path."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * L)",
+      "spaceComplexity": "O(N * L) Trie nodes",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * L)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * L) Trie nodes"
+        }
+      ],
+      "complexityExplanation": "Inserting and verifying every word touches each character at most twice.",
+      "advantages": [
+        "Zero collisions, shares overlapping prefixes cleanly, and checks every prefix in a single downward walk."
+      ],
+      "limitations": [
+        "Lowercase ASCII `'a'..'z'` assumed."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Trie Node End-Flag Path Walk",
+          "headers": [
+            "Word",
+            "Path Nodes Checked",
+            "First Missing End?",
+            "Result"
+          ],
+          "rows": [
+            [
+              "ninja",
+              "n(T)->i(T)->n(T)->j(T)->a(T)",
+              "none",
+              "valid -> ninja"
+            ],
+            [
+              "ninga",
+              "n(T)->i(T)->n(T)->g(F)",
+              "at g",
+              "rejected"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "ninja",
+              "variables": {
+                "Word": "ninja",
+                "Path Nodes Checked": "n(T)->i(T)->n(T)->j(T)->a(T)",
+                "First Missing End?": "none",
+                "Result": "valid -> ninja"
+              },
+              "dataStructureState": "Word: ninja | Path Nodes Checked: n(T)->i(T)->n(T)->j(T)->a(T) | First Missing End?: none | Result: valid -> ninja",
+              "action": "none",
+              "explanation": "valid -> ninja",
+              "currentResult": "valid -> ninja"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "ninga",
+              "variables": {
+                "Word": "ninga",
+                "Path Nodes Checked": "n(T)->i(T)->n(T)->g(F)",
+                "First Missing End?": "at g",
+                "Result": "rejected"
+              },
+              "dataStructureState": "Word: ninga | Path Nodes Checked: n(T)->i(T)->n(T)->g(F) | First Missing End?: at g | Result: rejected",
+              "action": "at g",
+              "explanation": "rejected",
+              "currentResult": "rejected"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "ninja",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Sorting and Prefix Binary Search",
+      "time": "O(N * L^2 * log N)",
+      "space": "O(L) temporary substring allocation",
+      "advantage": "Simple baseline without building a Trie or hashing data structures",
+      "limitation": "Too slow for large word lengths compared to Trie or hashing"
+    },
+    {
+      "approach": "Better",
+      "technique": "Double Rolling Hash + Set Lookup",
+      "time": "O(N * L)",
+      "space": "O(N) hash set storage",
+      "advantage": "Eliminates `O(L)` substring slicing per prefix while keeping exact verification odds overwhelming via two prime moduli",
+      "limitation": "Theoretical hash collision possibility, though virtually zero with dual primes `10^9+7` and `10^9+9`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Trie Complete-Prefix Validation",
+      "time": "O(N * L)",
+      "space": "O(N * L) Trie nodes",
+      "advantage": "Zero collisions, shares overlapping prefixes cleanly, and checks every prefix in a single downward walk",
+      "limitation": "Lowercase ASCII `'a'"
+    }
+  ],
+  "keyTakeaway": "A word has all prefixes in the dictionary iff every node along its Trie path has its end-of-word flag set.",
+  "patternClues": "Every prefix of word must also exist in array; Lexicographical tie-break",
+  "edgeCases": [
+    "No valid complete strings -> `\"None\"`",
+    "Tie in length -> return lexicographically smaller"
+  ],
+  "commonMistakes": [
+    "Only checking `search(word)` instead of every intermediate node's `isEnd()`",
+    "Forgetting `\"None\"` when answer stays empty"
+  ],
+  "interviewTips": [
+    "Remember to use `|| (word.size() == longest.size() && word < longest)` when updating the answer."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Trie, Sorting, Rolling Hash",
+    "oneLineStatement": "Given an array `nums` of `N` lowercase strings, find the **complete string** with the maximum length—meaning a word where **every non-empty prefix** of the word is also present in `nums`. If multiple complete strings tie for maximum length, return the lexicographically smallest one; if none exists, return `\"None\"`.",
+    "keyObservation": "A word has all prefixes in the dictionary iff every node along its Trie path has its end-of-word flag set.",
+    "bestApproach": "Trie Complete-Prefix Validation",
+    "shortAlgorithm": "Insert every string in `nums` into the Trie. -> Write `checkIfPrefixExists(word)` that breaks early returning `false` whenever any visited node lacks `flag == true`. -> Iterate over all words in `nums`; update `longest` whenever a word passes and is longer (or equal length & lexicographically smaller).",
+    "importantCode": "struct Node {\n    Node* links[26] = {nullptr};\n    bool flag = false;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    void setEnd() { flag = true; }\n    bool isEnd() const { return flag; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n        }\n        node->setEnd();\n    }\n\n    bool checkIfPrefixExists(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n            if (!node->isEnd()) return false;\n        }\n        return true;\n    }\n};\n\nclass Solution {\npublic:\n    string completeString(vector<string>& nums) {\n        Trie trie;\n        for (const string& word : nums) trie.insert(word);\n        string longest = \"\";\n        for (const string& word : nums) {\n            if (trie.checkIfPrefixExists(word)) {\n                if (word.size() > longest.size() ||\n                    (word.size() == longest.size() && word < longest)) {\n                    longest = word;\n                }\n            }\n        }\n        return longest.empty() ? \"None\" : longest;\n    }\n};",
+    "timeComplexity": "O(N * L)",
+    "spaceComplexity": "O(N * L) Trie nodes",
+    "edgeCases": [
+      "No valid complete strings -> `\"None\"`",
+      "Tie in length -> return lexicographically smaller"
+    ],
+    "commonMistake": "Only checking `search(word)` instead of every intermediate node's `isEnd()`",
+    "oneLineTakeaway": "Insert all words in Trie, then keep the longest (tie: smallest) word whose every prefix node has `flag == true`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

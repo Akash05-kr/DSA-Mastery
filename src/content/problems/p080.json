@@ -1,0 +1,466 @@
+{
+  "id": 80,
+  "sourceNo": "14",
+  "slug": "finding-sqrt-of-a-number-using-binary-search",
+  "title": "Finding the Square Root of a Number Using Binary Search",
+  "originalTitle": "14. Finding Sqrt of a number using Binary Search",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary search on the answer space [1, n/2]"
+  ],
+  "sourcePageStart": 242,
+  "sourcePageEnd": 243,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 242–243; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a non-negative integer `n`, return its integer square root: `sqrt(n)` if `n` is a perfect square, otherwise `floor(sqrt(n))`.",
+  "whatToCalculate": "floor(sqrt(n))",
+  "inputFormat": "integer n >= 0",
+  "outputFormat": "floor(sqrt(n))",
+  "constraints": [
+    "The answer is the **largest `x` with `x * x <= n`**, so this is \"last index where a monotone predicate holds\" on the range `[0, n]` (no array is needed: the search space is the integers).",
+    "`mid * mid` can overflow `int` for large `n` (46,341^2 > INT_MAX): compute it in `long long`.",
+    "The source says its brute force is O(N), but it stops as soon as `i * i > n`, so it makes only about sqrt(N) iterations (see the tests)."
+  ],
+  "observations": [
+    "Largest x with x * x <= n: binary search the answer space, record mid on success, go right."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`28` -> **5** (5*5 = 25 <= 28 < 36).",
+      "explanation": "`28` -> **5** (5*5 = 25 <= 28 < 36)."
+    }
+  ],
+  "intuition": [
+    "Linear search: try `i = 1, 2, 3, ...` until `i * i > n`: O(sqrt(N)).",
+    "\"Binary search on the answer\": the predicate `mid * mid <= n` is true for small `mid` and false for large `mid` (monotone). On success record `mid` and look **right** for a bigger valid value; on failure look left.",
+    "The upper end of the search range can be `n / 2` for `n >= 2` (since `sqrt(n) <= n / 2` there), which the source uses."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Try 1, 2, 3, ... until the square exceeds n",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Track the largest `i` with `i * i <= n` and stop at the first `i` that is too big.",
+      "correctnessExplanation": "Track the largest `i` with `i * i <= n` and stop at the first `i` that is too big.",
+      "algorithmSteps": [
+        "`ans = 0`.",
+        "For `i = 1, 2, ...`: if `i * i <= n`, `ans = i`; otherwise break."
+      ],
+      "cppCode": "long long iterations = 0;\n\nint floorSqrtLinear(int n) {\n    int ans = 0;\n    for (int i = 1; i <= n; i++) {\n        iterations++;\n        if (1LL * i * i <= n) ans = i;  // 64-bit product: i * i may exceed INT_MAX\n        else break;  // squares only grow: stop at the first failure\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n\nlong long iterations = 0;\n\nint floorSqrtLinear(int n) {\n    int ans = 0;\n    for (int i = 1; i <= n; i++) {\n        iterations++;\n        if (1LL * i * i <= n) ans = i;  // 64-bit product: i * i may exceed INT_MAX\n        else break;  // squares only grow: stop at the first failure\n    }\n    return ans;\n}\n\nint main() {\n    vector<int> tests = {0, 1, 2, 3, 4, 8, 9, 15, 16, 28, 36, INT_MAX, 1000000000, 46340 * 46340};\n    for (int n : tests) cout << \"sqrt(\" << n << \") -> \" << floorSqrtLinear(n) << \"\\n\";\n    iterations = 0;\n    floorSqrtLinear(1000000000);\n    cout << \"iterations of the loop for n = 1000000000: \" << iterations << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "sqrt(0) -> 0\nsqrt(1) -> 1\nsqrt(2) -> 1\nsqrt(3) -> 1\nsqrt(4) -> 2\nsqrt(8) -> 2\nsqrt(9) -> 3\nsqrt(15) -> 3\nsqrt(16) -> 4\nsqrt(28) -> 5\nsqrt(36) -> 6\nsqrt(2147483647) -> 46340\nsqrt(1000000000) -> 31622\nsqrt(2147395600) -> 46340\niterations of the loop for n = 1000000000: 31623",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(sqrt(N))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(sqrt(N))  (the source says O(N), which is too pessimistic)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The loop runs until i * i > n, i.e. floor(sqrt(n)) + 1 iterations (31,623 for n = 10^9, as measured above), not N.",
+      "advantages": [],
+      "limitations": [
+        "Still about sqrt(N) iterations; binary search needs only log N."
+      ],
+      "dryRuns": [
+        {
+          "id": "p80-a1-dry1",
+          "title": "n = 28",
+          "headers": [
+            "i",
+            "i * i",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "1*1 = 1",
+              "<= 28: ans = 1"
+            ],
+            [
+              "2",
+              "2*2 = 4",
+              "<= 28: ans = 2"
+            ],
+            [
+              "3",
+              "3*3 = 9",
+              "<= 28: ans = 3"
+            ],
+            [
+              "4",
+              "4*4 = 16",
+              "<= 28: ans = 4"
+            ],
+            [
+              "5",
+              "5*5 = 25",
+              "<= 28: ans = 5"
+            ],
+            [
+              "6",
+              "6*6 = 36",
+              "> 28: break"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "i * i": "1*1 = 1",
+                "Decision": "<= 28: ans = 1"
+              },
+              "dataStructureState": "i: 1 | i * i: 1*1 = 1 | Decision: <= 28: ans = 1",
+              "action": "1*1 = 1",
+              "explanation": "<= 28: ans = 1",
+              "currentResult": "<= 28: ans = 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "i * i": "2*2 = 4",
+                "Decision": "<= 28: ans = 2"
+              },
+              "dataStructureState": "i: 2 | i * i: 2*2 = 4 | Decision: <= 28: ans = 2",
+              "action": "2*2 = 4",
+              "explanation": "<= 28: ans = 2",
+              "currentResult": "<= 28: ans = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "i * i": "3*3 = 9",
+                "Decision": "<= 28: ans = 3"
+              },
+              "dataStructureState": "i: 3 | i * i: 3*3 = 9 | Decision: <= 28: ans = 3",
+              "action": "3*3 = 9",
+              "explanation": "<= 28: ans = 3",
+              "currentResult": "<= 28: ans = 3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "i * i": "4*4 = 16",
+                "Decision": "<= 28: ans = 4"
+              },
+              "dataStructureState": "i: 4 | i * i: 4*4 = 16 | Decision: <= 28: ans = 4",
+              "action": "4*4 = 16",
+              "explanation": "<= 28: ans = 4",
+              "currentResult": "<= 28: ans = 4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "i * i": "5*5 = 25",
+                "Decision": "<= 28: ans = 5"
+              },
+              "dataStructureState": "i: 5 | i * i: 5*5 = 25 | Decision: <= 28: ans = 5",
+              "action": "5*5 = 25",
+              "explanation": "<= 28: ans = 5",
+              "currentResult": "<= 28: ans = 5"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "i * i": "6*6 = 36",
+                "Decision": "> 28: break"
+              },
+              "dataStructureState": "i: 6 | i * i: 6*6 = 36 | Decision: > 28: break",
+              "action": "6*6 = 36",
+              "explanation": "> 28: break",
+              "currentResult": "> 28: break"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-80-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "sqrt(0) -> 0\nsqrt(1) -> 1\nsqrt(2) -> 1\nsqrt(3) -> 1\nsqrt(4) -> 2\nsqrt(8) -> 2\nsqrt(9) -> 3\nsqrt(15) -> 3\nsqrt(16) -> 4\nsqrt(28) -> 5\nsqrt(36) -> 6\nsqrt(2147483647) -> 46340\nsqrt(1000000000) -> 31622\nsqrt(2147395600) -> 46340\niterations of the loop for n = 1000000000: 31623",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search on the answer",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Search `[1, n / 2]`; keep the largest `mid` with `mid * mid <= n`.",
+      "correctnessExplanation": "Invariant: the answer lies in [ans, right] (ans is the largest valid value found so far). The predicate mid * mid <= n is monotone, so each step safely discards half of the remaining candidates.",
+      "algorithmSteps": [
+        "If `n < 2` return `n`.",
+        "`left = 1`, `right = n / 2`, `ans = 0`.",
+        "While `left <= right`: if `mid * mid <= n` then `ans = mid`, `left = mid + 1`; else `right = mid - 1`."
+      ],
+      "cppCode": "int floorSqrt(int n) {\n    if (n < 2) return n;  // sqrt(0) = 0, sqrt(1) = 1\n    int left = 1, right = n / 2, ans = 0;  // for n >= 2 the root is at most n / 2\n    while (left <= right) {\n        long long mid = left + (right - left) / 2;\n        if (mid * mid <= n) {  // 64-bit square: no overflow\n            ans = (int)mid;  // mid is a valid root ...\n            left = (int)mid + 1;  // ... look for a larger one\n        } else {\n            right = (int)mid - 1;  // mid is too big\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n\nint floorSqrt(int n) {\n    if (n < 2) return n;  // sqrt(0) = 0, sqrt(1) = 1\n    int left = 1, right = n / 2, ans = 0;  // for n >= 2 the root is at most n / 2\n    while (left <= right) {\n        long long mid = left + (right - left) / 2;\n        if (mid * mid <= n) {  // 64-bit square: no overflow\n            ans = (int)mid;  // mid is a valid root ...\n            left = (int)mid + 1;  // ... look for a larger one\n        } else {\n            right = (int)mid - 1;  // mid is too big\n        }\n    }\n    return ans;\n}\n\nint main() {\n    vector<int> tests = {0, 1, 2, 3, 4, 8, 9, 15, 16, 28, 36, INT_MAX, 1000000000, 46340 * 46340};\n    for (int n : tests) cout << \"sqrt(\" << n << \") -> \" << floorSqrt(n) << \"\\n\";\n    mt19937 rng(27);  // randomised cross-check against sqrtl\n    bool ok = true;\n    for (int trial = 0; trial < 5000 && ok; trial++) {\n        int n = (int)(rng() % 2147483648u);\n        long long expected = (long long)sqrtl((long double)n);\n        // fix possible rounding of the floating-point reference\n        while (expected * expected > n) expected--;\n        while ((expected + 1) * (expected + 1) <= n) expected++;\n        if (floorSqrt(n) != expected) ok = false;\n    }\n    cout << \"random cross-check vs sqrtl (5000 values): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "sqrt(0) -> 0\nsqrt(1) -> 1\nsqrt(2) -> 1\nsqrt(3) -> 1\nsqrt(4) -> 2\nsqrt(8) -> 2\nsqrt(9) -> 3\nsqrt(15) -> 3\nsqrt(16) -> 4\nsqrt(28) -> 5\nsqrt(36) -> 6\nsqrt(2147483647) -> 46340\nsqrt(1000000000) -> 31622\nsqrt(2147395600) -> 46340\nrandom cross-check vs sqrtl (5000 values): all agree",
+      "codeExplanation": [
+        "`long long mid` makes `mid * mid` safe; with `int` the square overflows once mid exceeds 46,340.",
+        "The final answer for 2147483647 is 46340 (46340^2 = 2,147,395,600 <= INT_MAX < 46341^2)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The search range [1, n/2] halves each iteration, so about log2(n/2) <= 30 iterations for a 32-bit n.",
+      "advantages": [
+        "Invariant: the answer lies in [ans, right] (ans is the largest valid value found so far). The predicate mid * mid <= n is monotone, so each step safely discards half of the remaining candidates."
+      ],
+      "limitations": [
+        "None for this task."
+      ],
+      "dryRuns": [
+        {
+          "id": "p80-a2-dry1",
+          "title": "n = 28",
+          "headers": [
+            "left",
+            "right",
+            "mid",
+            "mid * mid",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "1",
+              "14",
+              "7",
+              "7*7 = 49",
+              "> 28: right = 6",
+              "0"
+            ],
+            [
+              "1",
+              "6",
+              "3",
+              "3*3 = 9",
+              "<= 28: ans = 3, left = 4",
+              "3"
+            ],
+            [
+              "4",
+              "6",
+              "5",
+              "5*5 = 25",
+              "<= 28: ans = 5, left = 6",
+              "5"
+            ],
+            [
+              "6",
+              "6",
+              "6",
+              "6*6 = 36",
+              "> 28: right = 5",
+              "5"
+            ],
+            [
+              "6",
+              "5",
+              "-",
+              "-",
+              "return 5",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "left": "1",
+                "right": "14",
+                "mid": "7",
+                "mid * mid": "7*7 = 49",
+                "Decision": "> 28: right = 6",
+                "ans": "0"
+              },
+              "dataStructureState": "left: 1 | right: 14 | mid: 7 | mid * mid: 7*7 = 49 | Decision: > 28: right = 6 | ans: 0",
+              "action": "> 28: right = 6",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "left": "1",
+                "right": "6",
+                "mid": "3",
+                "mid * mid": "3*3 = 9",
+                "Decision": "<= 28: ans = 3, left = 4",
+                "ans": "3"
+              },
+              "dataStructureState": "left: 1 | right: 6 | mid: 3 | mid * mid: 3*3 = 9 | Decision: <= 28: ans = 3, left = 4 | ans: 3",
+              "action": "<= 28: ans = 3, left = 4",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "left": "4",
+                "right": "6",
+                "mid": "5",
+                "mid * mid": "5*5 = 25",
+                "Decision": "<= 28: ans = 5, left = 6",
+                "ans": "5"
+              },
+              "dataStructureState": "left: 4 | right: 6 | mid: 5 | mid * mid: 5*5 = 25 | Decision: <= 28: ans = 5, left = 6 | ans: 5",
+              "action": "<= 28: ans = 5, left = 6",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "6",
+              "variables": {
+                "left": "6",
+                "right": "6",
+                "mid": "6",
+                "mid * mid": "6*6 = 36",
+                "Decision": "> 28: right = 5",
+                "ans": "5"
+              },
+              "dataStructureState": "left: 6 | right: 6 | mid: 6 | mid * mid: 6*6 = 36 | Decision: > 28: right = 5 | ans: 5",
+              "action": "> 28: right = 5",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "6",
+              "variables": {
+                "left": "6",
+                "right": "5",
+                "mid": "-",
+                "mid * mid": "-",
+                "Decision": "return 5",
+                "ans": "5"
+              },
+              "dataStructureState": "left: 6 | right: 5 | mid: - | mid * mid: - | Decision: return 5 | ans: 5",
+              "action": "return 5",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-80-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "sqrt(0) -> 0\nsqrt(1) -> 1\nsqrt(2) -> 1\nsqrt(3) -> 1\nsqrt(4) -> 2\nsqrt(8) -> 2\nsqrt(9) -> 3\nsqrt(15) -> 3\nsqrt(16) -> 4\nsqrt(28) -> 5\nsqrt(36) -> 6\nsqrt(2147483647) -> 46340\nsqrt(1000000000) -> 31622\nsqrt(2147395600) -> 46340\nrandom cross-check vs sqrtl (5000 values): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Try 1, 2, 3, ... until the square exceeds n",
+      "time": "O(sqrt(N))",
+      "space": "O(1)",
+      "advantage": "Track the largest `i` with `i * i <= n` and stop at the first `i` that is too big",
+      "limitation": "Still about sqrt(N) iterations; binary search needs only log N"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search on the answer",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "Invariant: the answer lies in [ans, right] (ans is the largest valid value found so far)",
+      "limitation": "None for this task"
+    }
+  ],
+  "keyTakeaway": "Largest x with x * x <= n: binary search the answer space, record mid on success, go right.",
+  "patternClues": "\"Integer square root\", \"largest x with f(x) <= n\" for monotone f: binary search on the answer.",
+  "edgeCases": [
+    "n = 0, 1",
+    "perfect squares",
+    "n = INT_MAX",
+    "n = 2, 3"
+  ],
+  "commonMistakes": [
+    "`int` overflow in `mid * mid`.",
+    "Using `sqrt()` from `<cmath>` (floating-point rounding at large n).",
+    "Returning `left`/`right` instead of the recorded answer."
+  ],
+  "interviewTips": [
+    "Frame it as \"binary search on the answer\" and state the monotone predicate."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary search on the answer space [1, n/2]",
+    "oneLineStatement": "Given a non-negative integer `n`, return its integer square root: `sqrt(n)` if `n` is a perfect square, otherwise `floor(sqrt(n))`.",
+    "keyObservation": "Largest x with x * x <= n: binary search the answer space, record mid on success, go right.",
+    "bestApproach": "Binary search on the answer",
+    "shortAlgorithm": "If `n < 2` return `n`. -> `left = 1`, `right = n / 2`, `ans = 0`. -> While `left <= right`: if `mid * mid <= n` then `ans = mid`, `left = mid + 1`; else `right = mid - 1`.",
+    "importantCode": "int floorSqrt(int n) {\n    if (n < 2) return n;\n    int left = 1, right = n / 2, ans = 0;\n    while (left <= right) {\n        long long mid = left + (right - left) / 2;\n        if (mid * mid <= n) { ans = (int)mid; left = (int)mid + 1; }\n        else right = (int)mid - 1;\n    }\n    return ans;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n = 0, 1",
+      "perfect squares",
+      "n = INT_MAX",
+      "n = 2, 3"
+    ],
+    "commonMistake": "`int` overflow in `mid * mid`.",
+    "oneLineTakeaway": "if (mid*mid <= n) { ans = mid; left = mid + 1; } else right = mid - 1;"
+  },
+  "relatedProblems": [
+    79
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source labels its brute force \"O(N)\" time, but its loop breaks when `i * i > n`; for n = 10^9 it ran only 31,623 iterations, i.e. O(sqrt(N)). Corrected here.",
+    "The source binary search is correct (it already uses a `long long` mid). Hinglish text translated."
+  ],
+  "flag": "No code detected - verify"
+}

@@ -1,0 +1,584 @@
+{
+  "id": 73,
+  "sourceNo": "7",
+  "slug": "count-occurrences-in-sorted-array",
+  "title": "Count Occurrences in a Sorted Array",
+  "originalTitle": "7. Count Occurrences in Sorted Array",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 1: Basics, Bounds, Rotated Arrays",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "First occurrence + last occurrence = block length"
+  ],
+  "sourcePageStart": 217,
+  "sourcePageEnd": 220,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 217–220; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a sorted array and a value `x`, count how many times `x` occurs.",
+  "whatToCalculate": "number of occurrences of x",
+  "inputFormat": "sorted array (duplicates allowed), x",
+  "outputFormat": "number of occurrences of x",
+  "constraints": [
+    "Occurrences of `x` form one contiguous block, so `count = last - first + 1` (0 if `x` is absent).",
+    "Two binary searches: the first occurrence (go left after a hit) and the last occurrence (go right after a hit).",
+    "STL equivalent: `equal_range(x)` or `upper_bound(x) - lower_bound(x)`."
+  ],
+  "observations": [
+    "count = lastOccurrence - firstOccurrence + 1, each by binary search (continue left / right after a hit)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[2, 2, 3, 3, 3, 3, 4]`, x = 3 -> **4**.",
+      "explanation": "`[2, 2, 3, 3, 3, 3, 4]`, x = 3 -> **4**."
+    }
+  ],
+  "intuition": [
+    "Counting with a loop is O(N). But the array is sorted, so only the **two ends** of the block of `x` matter.",
+    "First occurrence: on a hit store `mid` and continue left. Last occurrence: on a hit store `mid` and continue right. The block length is `last - first + 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Count with a loop",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Traverse the array and count elements equal to `x`.",
+      "correctnessExplanation": "Traverse the array and count elements equal to `x`.",
+      "algorithmSteps": [
+        "`cnt = 0`; for each element: if `== x`, `cnt++`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint countLinear(const vector<int>& arr, int x) {\n    int cnt = 0;\n    for (int v : arr)\n        if (v == x) cnt++;\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint countLinear(const vector<int>& arr, int x) {\n    int cnt = 0;\n    for (int v : arr)\n        if (v == x) cnt++;\n    return cnt;\n}\n\nint main() {\n    vector<int> base = {2, 2, 3, 3, 3, 3, 4};\n    vector<pair<vector<int>, int>> tests = {{base, 3}, {base, 2}, {base, 4}, {base, 5}, {base, 1}, {{}, 5}, {{7, 7, 7}, 7}, {{1, 2, 3}, 2}};\n    for (const auto& [a, x] : tests) cout << show(a) << \", x = \" << x << \" -> \" << countLinear(a, x) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 2, 3, 3, 3, 3, 4], x = 3 -> 4\n[2, 2, 3, 3, 3, 3, 4], x = 2 -> 2\n[2, 2, 3, 3, 3, 3, 4], x = 4 -> 1\n[2, 2, 3, 3, 3, 3, 4], x = 5 -> 0\n[2, 2, 3, 3, 3, 3, 4], x = 1 -> 0\n[], x = 5 -> 0\n[7, 7, 7], x = 7 -> 3\n[1, 2, 3], x = 2 -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Always N comparisons (the whole array is inspected).",
+      "advantages": [],
+      "limitations": [
+        "Linear even though the array is sorted."
+      ],
+      "dryRuns": [
+        {
+          "id": "p73-a1-dry1",
+          "title": "a = [2, 2, 3, 3, 3, 3, 4], x = 3",
+          "headers": [
+            "i",
+            "a[i]",
+            "Match?",
+            "count"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "-",
+              "0"
+            ],
+            [
+              "1",
+              "2",
+              "-",
+              "0"
+            ],
+            [
+              "2",
+              "3",
+              "match",
+              "1"
+            ],
+            [
+              "3",
+              "3",
+              "match",
+              "2"
+            ],
+            [
+              "4",
+              "3",
+              "match",
+              "3"
+            ],
+            [
+              "5",
+              "3",
+              "match",
+              "4"
+            ],
+            [
+              "6",
+              "4",
+              "-",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "2",
+                "Match?": "-",
+                "count": "0"
+              },
+              "dataStructureState": "i: 0 | a[i]: 2 | Match?: - | count: 0",
+              "action": "-",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "2",
+                "Match?": "-",
+                "count": "0"
+              },
+              "dataStructureState": "i: 1 | a[i]: 2 | Match?: - | count: 0",
+              "action": "-",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "3",
+                "Match?": "match",
+                "count": "1"
+              },
+              "dataStructureState": "i: 2 | a[i]: 3 | Match?: match | count: 1",
+              "action": "match",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "3",
+                "Match?": "match",
+                "count": "2"
+              },
+              "dataStructureState": "i: 3 | a[i]: 3 | Match?: match | count: 2",
+              "action": "match",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "3",
+                "Match?": "match",
+                "count": "3"
+              },
+              "dataStructureState": "i: 4 | a[i]: 3 | Match?: match | count: 3",
+              "action": "match",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "a[i]": "3",
+                "Match?": "match",
+                "count": "4"
+              },
+              "dataStructureState": "i: 5 | a[i]: 3 | Match?: match | count: 4",
+              "action": "match",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "a[i]": "4",
+                "Match?": "-",
+                "count": "4"
+              },
+              "dataStructureState": "i: 6 | a[i]: 4 | Match?: - | count: 4",
+              "action": "-",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-73-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 2, 3, 3, 3, 3, 4], x = 3 -> 4\n[2, 2, 3, 3, 3, 3, 4], x = 2 -> 2\n[2, 2, 3, 3, 3, 3, 4], x = 4 -> 1\n[2, 2, 3, 3, 3, 3, 4], x = 5 -> 0\n[2, 2, 3, 3, 3, 3, 4], x = 1 -> 0\n[], x = 5 -> 0\n[7, 7, 7], x = 7 -> 3\n[1, 2, 3], x = 2 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "First and last occurrence by binary search",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Find the leftmost and rightmost index of `x`; the count is their difference plus one.",
+      "correctnessExplanation": "In a sorted array all copies of x are adjacent, so their count equals the distance between the first and the last index plus one.",
+      "algorithmSteps": [
+        "`first` = leftmost index of `x` (continue left after a hit); if -1 return 0.",
+        "`last` = rightmost index of `x` (continue right after a hit).",
+        "Return `last - first + 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint firstOccurrence(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, first = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == x) { first = mid; high = mid - 1; }  // keep looking left\n        else if (arr[mid] < x) low = mid + 1;\n        else high = mid - 1;\n    }\n    return first;\n}\n\nint lastOccurrence(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, last = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == x) { last = mid; low = mid + 1; }  // keep looking right\n        else if (arr[mid] < x) low = mid + 1;\n        else high = mid - 1;\n    }\n    return last;\n}\n\nint countOccurrences(const vector<int>& arr, int x) {\n    int first = firstOccurrence(arr, x);\n    if (first == -1) return 0;  // x is not present\n    return lastOccurrence(arr, x) - first + 1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint firstOccurrence(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, first = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == x) { first = mid; high = mid - 1; }  // keep looking left\n        else if (arr[mid] < x) low = mid + 1;\n        else high = mid - 1;\n    }\n    return first;\n}\n\nint lastOccurrence(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, last = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] == x) { last = mid; low = mid + 1; }  // keep looking right\n        else if (arr[mid] < x) low = mid + 1;\n        else high = mid - 1;\n    }\n    return last;\n}\n\nint countOccurrences(const vector<int>& arr, int x) {\n    int first = firstOccurrence(arr, x);\n    if (first == -1) return 0;  // x is not present\n    return lastOccurrence(arr, x) - first + 1;\n}\n\nint main() {\n    vector<int> base = {2, 2, 3, 3, 3, 3, 4};\n    vector<pair<vector<int>, int>> tests = {{base, 3}, {base, 2}, {base, 4}, {base, 5}, {base, 1}, {{}, 5}, {{7, 7, 7}, 7}, {{1, 2, 3}, 2}};\n    for (const auto& [a, x] : tests) cout << show(a) << \", x = \" << x << \" -> \" << countOccurrences(a, x) << \"\\n\";\n    mt19937 rng(9);  // randomised cross-check against std::count\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        vector<int> a(rng() % 14);\n        for (int& v : a) v = (int)(rng() % 6);\n        sort(a.begin(), a.end());\n        int x = (int)(rng() % 8) - 1;\n        if (countOccurrences(a, x) != (int)count(a.begin(), a.end(), x)) ok = false;\n    }\n    cout << \"random cross-check vs std::count (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 2, 3, 3, 3, 3, 4], x = 3 -> 4\n[2, 2, 3, 3, 3, 3, 4], x = 2 -> 2\n[2, 2, 3, 3, 3, 3, 4], x = 4 -> 1\n[2, 2, 3, 3, 3, 3, 4], x = 5 -> 0\n[2, 2, 3, 3, 3, 3, 4], x = 1 -> 0\n[], x = 5 -> 0\n[7, 7, 7], x = 7 -> 3\n[1, 2, 3], x = 2 -> 1\nrandom cross-check vs std::count (3000 arrays): all agree",
+      "codeExplanation": [],
+      "stlUsed": [
+        "`equal_range(first, last, x)` returns `[lower_bound, upper_bound)`; its length is the count."
+      ],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two binary searches of O(log N) each: O(2 log N) = O(log N). Only a few integers are stored.",
+      "advantages": [
+        "In a sorted array all copies of x are adjacent, so their count equals the distance between the first and the last index plus one."
+      ],
+      "limitations": [
+        "Needs a sorted array; for a one-off count on unsorted data a linear count is the only option."
+      ],
+      "dryRuns": [
+        {
+          "id": "p73-a2-dry1",
+          "title": "a = [2, 2, 3, 3, 3, 3, 4], x = 3: first occurrence",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "Decision",
+            "first"
+          ],
+          "rows": [
+            [
+              "0",
+              "6",
+              "3",
+              "3",
+              "== x: first = 3, high = 2",
+              "3"
+            ],
+            [
+              "0",
+              "2",
+              "1",
+              "2",
+              "< x: low = 2",
+              "3"
+            ],
+            [
+              "2",
+              "2",
+              "2",
+              "3",
+              "== x: first = 2, high = 1",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "-",
+              "-",
+              "return 2",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "6",
+                "mid": "3",
+                "a[mid]": "3",
+                "Decision": "== x: first = 3, high = 2",
+                "first": "3"
+              },
+              "dataStructureState": "low: 0 | high: 6 | mid: 3 | a[mid]: 3 | Decision: == x: first = 3, high = 2 | first: 3",
+              "action": "== x: first = 3, high = 2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "2",
+                "mid": "1",
+                "a[mid]": "2",
+                "Decision": "< x: low = 2",
+                "first": "3"
+              },
+              "dataStructureState": "low: 0 | high: 2 | mid: 1 | a[mid]: 2 | Decision: < x: low = 2 | first: 3",
+              "action": "< x: low = 2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "2",
+                "mid": "2",
+                "a[mid]": "3",
+                "Decision": "== x: first = 2, high = 1",
+                "first": "2"
+              },
+              "dataStructureState": "low: 2 | high: 2 | mid: 2 | a[mid]: 3 | Decision: == x: first = 2, high = 1 | first: 2",
+              "action": "== x: first = 2, high = 1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "1",
+                "mid": "-",
+                "a[mid]": "-",
+                "Decision": "return 2",
+                "first": "2"
+              },
+              "dataStructureState": "low: 2 | high: 1 | mid: - | a[mid]: - | Decision: return 2 | first: 2",
+              "action": "return 2",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        },
+        {
+          "id": "p73-a2-dry2",
+          "title": "a = [2, 2, 3, 3, 3, 3, 4], x = 3: first occurrence",
+          "headers": [
+            "start",
+            "end",
+            "mid",
+            "a[mid]",
+            "Decision",
+            "last"
+          ],
+          "rows": [
+            [
+              "0",
+              "6",
+              "3",
+              "3",
+              "== key: res = 3, start = 4",
+              "3"
+            ],
+            [
+              "4",
+              "6",
+              "5",
+              "3",
+              "== key: res = 5, start = 6",
+              "5"
+            ],
+            [
+              "6",
+              "6",
+              "6",
+              "4",
+              "key < 4: end = 5",
+              "5"
+            ],
+            [
+              "6",
+              "5",
+              "-",
+              "-",
+              "start > end: return 5",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "start": "0",
+                "end": "6",
+                "mid": "3",
+                "a[mid]": "3",
+                "Decision": "== key: res = 3, start = 4",
+                "last": "3"
+              },
+              "dataStructureState": "start: 0 | end: 6 | mid: 3 | a[mid]: 3 | Decision: == key: res = 3, start = 4 | last: 3",
+              "action": "== key: res = 3, start = 4",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "start": "4",
+                "end": "6",
+                "mid": "5",
+                "a[mid]": "3",
+                "Decision": "== key: res = 5, start = 6",
+                "last": "5"
+              },
+              "dataStructureState": "start: 4 | end: 6 | mid: 5 | a[mid]: 3 | Decision: == key: res = 5, start = 6 | last: 5",
+              "action": "== key: res = 5, start = 6",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "start": "6",
+                "end": "6",
+                "mid": "6",
+                "a[mid]": "4",
+                "Decision": "key < 4: end = 5",
+                "last": "5"
+              },
+              "dataStructureState": "start: 6 | end: 6 | mid: 6 | a[mid]: 4 | Decision: key < 4: end = 5 | last: 5",
+              "action": "key < 4: end = 5",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "6",
+              "variables": {
+                "start": "6",
+                "end": "5",
+                "mid": "-",
+                "a[mid]": "-",
+                "Decision": "start > end: return 5",
+                "last": "5"
+              },
+              "dataStructureState": "start: 6 | end: 5 | mid: - | a[mid]: - | Decision: start > end: return 5 | last: 5",
+              "action": "start > end: return 5",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-73-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 2, 3, 3, 3, 3, 4], x = 3 -> 4\n[2, 2, 3, 3, 3, 3, 4], x = 2 -> 2\n[2, 2, 3, 3, 3, 3, 4], x = 4 -> 1\n[2, 2, 3, 3, 3, 3, 4], x = 5 -> 0\n[2, 2, 3, 3, 3, 3, 4], x = 1 -> 0\n[], x = 5 -> 0\n[7, 7, 7], x = 7 -> 3\n[1, 2, 3], x = 2 -> 1\nrandom cross-check vs std::count (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Count with a loop",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Traverse the array and count elements equal to `x`",
+      "limitation": "Linear even though the array is sorted"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "First and last occurrence by binary search",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "In a sorted array all copies of x are adjacent, so their count equals the distance between the first and the last index plus one",
+      "limitation": "Needs a sorted array; for a one-off count on unsorted data a linear count is the only option"
+    }
+  ],
+  "keyTakeaway": "count = lastOccurrence - firstOccurrence + 1, each by binary search (continue left / right after a hit).",
+  "patternClues": "\"How many times does x appear in the sorted array\", \"frequency in O(log N)\".",
+  "edgeCases": [
+    "x absent",
+    "single element",
+    "all elements equal",
+    "x at the ends"
+  ],
+  "commonMistakes": [
+    "Forgetting the \"absent\" case (first == -1).",
+    "Using the same direction for both searches.",
+    "Linear counting when logarithmic is required."
+  ],
+  "interviewTips": [
+    "Say \"two binary searches for the two ends of the block\"; mention `equal_range`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`equal_range(first, last, x)` returns `[lower_bound, upper_bound)`; its length is the count."
+  ],
+  "quickRevision": {
+    "pattern": "First occurrence + last occurrence = block length",
+    "oneLineStatement": "Given a sorted array and a value `x`, count how many times `x` occurs.",
+    "keyObservation": "count = lastOccurrence - firstOccurrence + 1, each by binary search (continue left / right after a hit).",
+    "bestApproach": "First and last occurrence by binary search",
+    "shortAlgorithm": "`first` = leftmost index of `x` (continue left after a hit); if -1 return 0. -> `last` = rightmost index of `x` (continue right after a hit). -> Return `last - first + 1`.",
+    "importantCode": "int countOccurrences(const vector<int>& arr, int x) {\n    int first = firstOccurrence(arr, x);\n    if (first == -1) return 0;\n    return lastOccurrence(arr, x) - first + 1;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "x absent",
+      "single element",
+      "all elements equal",
+      "x at the ends"
+    ],
+    "commonMistake": "Forgetting the \"absent\" case (first == -1).",
+    "oneLineTakeaway": "first: hit -> high = mid-1; last: hit -> low = mid+1; count = last - first + 1."
+  },
+  "relatedProblems": [
+    72
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source passes `n` separately; `arr.size()` is used. No logic errors found; Hinglish text translated."
+  ]
+}

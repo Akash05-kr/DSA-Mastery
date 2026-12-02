@@ -1,0 +1,282 @@
+{
+  "id": 89,
+  "sourceNo": "23",
+  "slug": "split-array-largest-sum",
+  "title": "Split Array – Largest Sum",
+  "originalTitle": "23. Split Array – Largest Sum",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on Answer Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search on Answer",
+    "Contiguous Partitioning"
+  ],
+  "sourcePageStart": 274,
+  "sourcePageEnd": 277,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 274–277",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Split an integer array `A` of size `N` into `K` non-empty contiguous subarrays so that the **largest sum** among the subarrays is minimized.",
+  "whatToCalculate": "Minimized largest subarray sum.",
+  "inputFormat": "Vector `A` of N non-negative integers and integer `K`.",
+  "outputFormat": "Minimum possible largest subarray sum.",
+  "constraints": [
+    "Subarrays must be non-empty and contiguous",
+    "Sum can exceed 32-bit `int` -> use `long long`"
+  ],
+  "observations": [
+    "Identical mathematical structure to Book Allocation (#88).",
+    "Search range is `[max(A), sum(A)]`."
+  ],
+  "examples": [
+    {
+      "input": "A = [1, 2, 3, 4, 5], K = 3",
+      "output": "6",
+      "explanation": "[1, 2, 3] | [4] | [5] gives sums 6, 4, 5; max is 6."
+    }
+  ],
+  "intuition": [
+    "Recognize this as the exact same monotonic partitioning problem as Allocate Minimum Number of Pages (#88).",
+    "For any candidate max subarray sum `mid`, greedily count the minimum contiguous partitions needed; shrink `high` whenever `partitions <= k`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Binary Search on Maximum Subarray Sum",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Binary search maxSum in [max(A), sum(A)] using greedy partition counting.",
+      "correctnessExplanation": "Monotonic feasibility: a larger cap never requires more partitions.",
+      "algorithmSteps": [
+        "Guard invalid k.",
+        "low = max(A), high = sum(A).",
+        "While low <= high: if countPartitions(mid) > k then low = mid + 1 else high = mid - 1.",
+        "Return low."
+      ],
+      "cppCode": "int countPartitions(const vector<int>& a, long long maxSum) {\n    int parts = 1;\n    long long cur = 0;\n    for (int x : a) {\n        if (cur + x <= maxSum) cur += x;\n        else { parts++; cur = x; }\n    }\n    return parts;\n}\n\nlong long splitArray(const vector<int>& a, int k) {\n    if (a.empty() || k <= 0 || k > (int)a.size()) return -1;\n    long long low = *max_element(a.begin(), a.end());\n    long long high = accumulate(a.begin(), a.end(), 0LL);\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countPartitions(a, mid) > k) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countPartitions(const vector<int>& a, long long maxSum) {\n    int parts = 1;\n    long long cur = 0;\n    for (int x : a) {\n        if (cur + x <= maxSum) cur += x;\n        else { parts++; cur = x; }\n    }\n    return parts;\n}\n\nlong long splitArray(const vector<int>& a, int k) {\n    if (a.empty() || k <= 0 || k > (int)a.size()) return -1;\n    long long low = *max_element(a.begin(), a.end());\n    long long high = accumulate(a.begin(), a.end(), 0LL);\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countPartitions(a, mid) > k) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}\n\nint main() {\n    cout << splitArray({1, 2, 3, 4, 5}, 3) << \"\\n\";\n    cout << splitArray({3, 5, 1}, 3) << \"\\n\";\n    cout << splitArray({7, 2, 5, 10, 8}, 2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6\n5\n18",
+      "codeExplanation": [
+        "`long long` bounds and `0LL` accumulate prevent overflow."
+      ],
+      "stlUsed": [
+        "max_element",
+        "accumulate"
+      ],
+      "timeComplexity": "O(N log(sum - max))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log(sum - max))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Logarithmic binary search steps times O(N) greedy check.",
+      "advantages": [
+        "O(1) auxiliary space, optimal for non-negative arrays."
+      ],
+      "limitations": [
+        "Assumes non-negative array values."
+      ],
+      "dryRuns": [
+        {
+          "id": "p89-a1-d1",
+          "title": "A=[1,2,3,4,5], k=3",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "Partitions",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "5",
+              "15",
+              "10",
+              "2 <= 3 students",
+              "feasible, hi=9"
+            ],
+            [
+              "5",
+              "9",
+              "7",
+              "3 <= 3 students",
+              "feasible, hi=6"
+            ],
+            [
+              "5",
+              "6",
+              "5",
+              "4 > 3 students",
+              "too small, lo=6"
+            ],
+            [
+              "6",
+              "6",
+              "6",
+              "3 <= 3 students",
+              "feasible, hi=5"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "loop ends at lo=6",
+              "return 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "low": "5",
+                "high": "15",
+                "mid": "10",
+                "Partitions": "2 <= 3 students",
+                "Decision": "feasible, hi=9"
+              },
+              "dataStructureState": "low: 5 | high: 15 | mid: 10 | Partitions: 2 <= 3 students | Decision: feasible, hi=9",
+              "action": "2 <= 3 students",
+              "explanation": "feasible, hi=9",
+              "currentResult": "feasible, hi=9"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "low": "5",
+                "high": "9",
+                "mid": "7",
+                "Partitions": "3 <= 3 students",
+                "Decision": "feasible, hi=6"
+              },
+              "dataStructureState": "low: 5 | high: 9 | mid: 7 | Partitions: 3 <= 3 students | Decision: feasible, hi=6",
+              "action": "3 <= 3 students",
+              "explanation": "feasible, hi=6",
+              "currentResult": "feasible, hi=6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "low": "5",
+                "high": "6",
+                "mid": "5",
+                "Partitions": "4 > 3 students",
+                "Decision": "too small, lo=6"
+              },
+              "dataStructureState": "low: 5 | high: 6 | mid: 5 | Partitions: 4 > 3 students | Decision: too small, lo=6",
+              "action": "4 > 3 students",
+              "explanation": "too small, lo=6",
+              "currentResult": "too small, lo=6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "6",
+                "mid": "6",
+                "Partitions": "3 <= 3 students",
+                "Decision": "feasible, hi=5"
+              },
+              "dataStructureState": "low: 6 | high: 6 | mid: 6 | Partitions: 3 <= 3 students | Decision: feasible, hi=5",
+              "action": "3 <= 3 students",
+              "explanation": "feasible, hi=5",
+              "currentResult": "feasible, hi=5"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "end",
+              "variables": {
+                "low": "end",
+                "high": "-",
+                "mid": "-",
+                "Partitions": "loop ends at lo=6",
+                "Decision": "return 6"
+              },
+              "dataStructureState": "low: end | high: - | mid: - | Partitions: loop ends at lo=6 | Decision: return 6",
+              "action": "loop ends at lo=6",
+              "explanation": "return 6",
+              "currentResult": "return 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-89-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "6\n5\n18",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Binary Search on Answer",
+      "time": "O(N log(sum - max))",
+      "space": "O(1)",
+      "advantage": "Minimal space & fast",
+      "limitation": "Requires non-negative values"
+    }
+  ],
+  "keyTakeaway": "Split Array Largest Sum is identical to Book Allocation: binary search [max(A), sum(A)].",
+  "patternClues": "Split array into K contiguous subarrays minimizing the maximum sum.",
+  "edgeCases": [
+    "k == 1",
+    "k == N",
+    "Zero elements in array",
+    "Sum > INT_MAX"
+  ],
+  "commonMistakes": [
+    "Using int instead of long long for `high`",
+    "Allowing k > N without guard"
+  ],
+  "interviewTips": [
+    "Point out the direct equivalence to Book Allocation (#88) and Painter's Partition (#90)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "max_element",
+    "accumulate"
+  ],
+  "quickRevision": {
+    "pattern": "Binary Search on Answer (Contiguous Partitioning)",
+    "oneLineStatement": "Split array into K contiguous subarrays minimizing maximum subarray sum.",
+    "keyObservation": "Same predicate as Book Allocation: greedy partitions <= K.",
+    "bestApproach": "Binary Search on [max(A), sum(A)]",
+    "shortAlgorithm": "lo=max, hi=sum -> countPartitions(mid) > k ? lo=mid+1 : hi=mid-1",
+    "importantCode": "int countPartitions(const vector<int>& a, long long maxSum) {\n    int parts = 1;\n    long long cur = 0;\n    for (int x : a) {\n        if (cur + x <= maxSum) cur += x;\n        else { parts++; cur = x; }\n    }\n    return parts;\n}\n\nlong long splitArray(const vector<int>& a, int k) {\n    if (a.empty() || k <= 0 || k > (int)a.size()) return -1;\n    long long low = *max_element(a.begin(), a.end());\n    long long high = accumulate(a.begin(), a.end(), 0LL);\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countPartitions(a, mid) > k) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}",
+    "timeComplexity": "O(N log(sum - max))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "k == 1",
+      "k == N",
+      "Overflow in accumulate"
+    ],
+    "commonMistake": "Using 32-bit accumulate(a.begin(), a.end(), 0).",
+    "oneLineTakeaway": "BS in [max, sum] with greedy partition counter."
+  },
+  "relatedProblems": [
+    88,
+    90
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source uses `int high = accumulate(..., 0);` (32-bit overflow risk) and omits `k > a.size()` / empty guards. Fixed with `long long` and boundary checks."
+  ]
+}

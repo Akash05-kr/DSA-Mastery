@@ -1,0 +1,385 @@
+{
+  "id": 245,
+  "sourceNo": "8",
+  "slug": "replace-elements-by-its-rank-in-the-array",
+  "title": "Replace Elements by Its Rank in the Array",
+  "originalTitle": "8. Replace Elements by Its Rank in the Array",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Sorting & Coordinate Compression",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort + Rank Map",
+    "Min-Heap Coordinate Compression"
+  ],
+  "sourcePageStart": 977,
+  "sourcePageEnd": 983,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 977–983",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Replace every element of `arr` with its 1-based rank in sorted order, assigning identical values the exact same rank.",
+  "whatToCalculate": "Array of 1-based ranks.",
+  "inputFormat": "Integer array `arr`.",
+  "outputFormat": "Array of 1-based ranks.",
+  "constraints": [
+    "Equal values MUST receive the SAME rank (`[1, 5, 8, 15, 8, 25, 9] -> [1, 2, 3, 5, 3, 6, 4]`!)"
+  ],
+  "observations": [
+    "Sort or Min-Heap `(val, idx)`, incrementing rank ONLY on new distinct values (coordinate compression)."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr`.",
+      "output": "`{20, 15, 26, 2, 98, 6} -> 4 3 5 1 6 2`; `{1, 5, 8, 15, 8, 25, 9} -> 1 2 3 5 3 6 4`.",
+      "explanation": "`{20, 15, 26, 2, 98, 6} -> 4 3 5 1 6 2`; `{1, 5, 8, 15, 8, 25, 9} -> 1 2 3 5 3 6 4`."
+    }
+  ],
+  "intuition": [
+    "Sort a copy of `arr` (or pop from a `(val, origIdx)` Min-Heap), incrementing `rank` ONLY when encountering a strictly new distinct value!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Count Smaller Distinct Elements per Item",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Insert strictly smaller values into a hash set per index; rank = `set.size() + 1`.",
+      "correctnessExplanation": "Counts distinct elements strictly less than `arr[i]`.",
+      "algorithmSteps": [
+        "Nested scan with `unordered_set`."
+      ],
+      "cppCode": "vector<int> rankBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n);\n    for (int i = 0; i < n; i++) {\n        unordered_set<int> smaller;\n        for (int j = 0; j < n; j++) if (arr[j] < arr[i]) smaller.insert(arr[j]);\n        ans[i] = (int)smaller.size() + 1;\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> rankBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n);\n    for (int i = 0; i < n; i++) {\n        unordered_set<int> smaller;\n        for (int j = 0; j < n; j++) if (arr[j] < arr[i]) smaller.insert(arr[j]);\n        ans[i] = (int)smaller.size() + 1;\n    }\n    return ans;\n}\n\nint main() {\n    auto r = rankBrute({20, 15, 26, 2, 98, 6});\n    for (size_t i = 0; i < r.size(); i++) cout << (i ? \" \" : \"\") << r[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 3 5 1 6 2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_set"
+      ],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Nested loop per element.",
+      "advantages": [
+        "Counts distinct elements strictly less than `arr[i]`."
+      ],
+      "limitations": [
+        "Quadratic time."
+      ],
+      "dryRuns": [
+        {
+          "id": "p245-a1-d1",
+          "title": "arr[0]=20",
+          "headers": [
+            "Smaller distinct"
+          ],
+          "rows": [
+            [
+              "{2,6,15} size=3 -> rank 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "{2,6,15} size=3 -> rank 4",
+              "variables": {
+                "Smaller distinct": "{2,6,15} size=3 -> rank 4"
+              },
+              "dataStructureState": "Smaller distinct: {2,6,15} size=3 -> rank 4",
+              "action": "{2,6,15} size=3 -> rank 4",
+              "explanation": "{2,6,15} size=3 -> rank 4",
+              "currentResult": "{2,6,15} size=3 -> rank 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 3 5 1 6 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Sort Copy + Rank Map (Coordinate Compression)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort a copy, map each distinct value to incrementing rank `1..D`, and substitute original array.",
+      "correctnessExplanation": "Preserves duplicates' equal ranks via `!rankMap.count(x)`.",
+      "algorithmSteps": [
+        "Sort copy.",
+        "Assign `rankMap[x] = r++` on first sight.",
+        "Map original items."
+      ],
+      "cppCode": "vector<int> replaceWithRank(const vector<int>& arr) {\n    vector<int> sorted = arr;\n    sort(sorted.begin(), sorted.end());\n    unordered_map<int, int> rankMap;\n    int r = 1;\n    for (int x : sorted) {\n        if (!rankMap.count(x)) rankMap[x] = r++;\n    }\n    vector<int> res;\n    res.reserve(arr.size());\n    for (int x : arr) res.push_back(rankMap[x]);\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> replaceWithRank(const vector<int>& arr) {\n    vector<int> sorted = arr;\n    sort(sorted.begin(), sorted.end());\n    unordered_map<int, int> rankMap;\n    int r = 1;\n    for (int x : sorted) {\n        if (!rankMap.count(x)) rankMap[x] = r++;\n    }\n    vector<int> res;\n    res.reserve(arr.size());\n    for (int x : arr) res.push_back(rankMap[x]);\n    return res;\n}\n\nint main() {\n    auto r1 = replaceWithRank({20, 15, 26, 2, 98, 6});\n    for (size_t i = 0; i < r1.size(); i++) cout << (i ? \" \" : \"\") << r1[i];\n    cout << \"\\n\";\n    auto r2 = replaceWithRank({1, 5, 8, 15, 8, 25, 9});\n    for (size_t i = 0; i < r2.size(); i++) cout << (i ? \" \" : \"\") << r2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 3 5 1 6 2\n1 2 3 5 3 6 4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort",
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Single sort + linear rank assignment.",
+      "advantages": [
+        "Preserves duplicates' equal ranks via `!rankMap.count(x)`."
+      ],
+      "limitations": [
+        "Also solvable via `sort` + `unique` + `lower_bound` without hash map."
+      ],
+      "dryRuns": [
+        {
+          "id": "p245-a2-d1",
+          "title": "[1,5,8,15,8,25,9]",
+          "headers": [
+            "sorted",
+            "rankMap"
+          ],
+          "rows": [
+            [
+              "1,5,8,8,9,15,25",
+              "1:1, 5:2, 8:3, 9:4, 15:5, 25:6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1,5,8,8,9,15,25",
+              "variables": {
+                "sorted": "1,5,8,8,9,15,25",
+                "rankMap": "1:1, 5:2, 8:3, 9:4, 15:5, 25:6"
+              },
+              "dataStructureState": "sorted: 1,5,8,8,9,15,25 | rankMap: 1:1, 5:2, 8:3, 9:4, 15:5, 25:6",
+              "action": "1,5,8,8,9,15,25",
+              "explanation": "1:1, 5:2, 8:3, 9:4, 15:5, 25:6",
+              "currentResult": "1:1, 5:2, 8:3, 9:4, 15:5, 25:6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 3 5 1 6 2\n1 2 3 5 3 6 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Min-Heap `(val, origIdx)` Streaming Rank",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Pop `(val, origIdx)` in ascending order, incrementing `rank` only when `val != prevVal`.",
+      "correctnessExplanation": "Assigns ranks directly to `origIdx` without an auxiliary hash map!",
+      "algorithmSteps": [
+        "Push `{arr[i], i}` into Min-Heap.",
+        "Pop while incrementing `r` ONLY when `val != prevVal` and assign `res[idx] = r`."
+      ],
+      "cppCode": "vector<int> rankMinHeap(const vector<int>& arr) {\n    int n = (int)arr.size();\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;\n    for (int i = 0; i < n; i++) pq.push({arr[i], i});\n    vector<int> res(n);\n    int r = 0, prevVal = 0;\n    bool hasPrev = false;\n    while (!pq.empty()) {\n        auto [val, idx] = pq.top();\n        pq.pop();\n        if (!hasPrev || val != prevVal) { r++; prevVal = val; hasPrev = true; }\n        res[idx] = r;\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> rankMinHeap(const vector<int>& arr) {\n    int n = (int)arr.size();\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;\n    for (int i = 0; i < n; i++) pq.push({arr[i], i});\n    vector<int> res(n);\n    int r = 0, prevVal = 0;\n    bool hasPrev = false;\n    while (!pq.empty()) {\n        auto [val, idx] = pq.top();\n        pq.pop();\n        if (!hasPrev || val != prevVal) { r++; prevVal = val; hasPrev = true; }\n        res[idx] = r;\n    }\n    return res;\n}\n\nint main() {\n    auto r2 = rankMinHeap({1, 5, 8, 15, 8, 25, 9});\n    for (size_t i = 0; i < r2.size(); i++) cout << (i ? \" \" : \"\") << r2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 5 3 6 4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Replaces hash map with Min-Heap + 1 scalar `prevVal`.",
+      "advantages": [
+        "Assigns ranks directly to `origIdx` without an auxiliary hash map!"
+      ],
+      "limitations": [
+        "Source Approach 3 blindly decremented `rank--` (broken on duplicates!); fixed with `val != prevVal`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p245-a3-d1",
+          "title": "[1, 5, 8, 15, 8, 25, 9]",
+          "headers": [
+            "Popped (val,idx)",
+            "val==prev?",
+            "rank"
+          ],
+          "rows": [
+            [
+              "(8, 2)",
+              "no",
+              "3"
+            ],
+            [
+              "(8, 4)",
+              "yes (same rank!)",
+              "3"
+            ],
+            [
+              "(9, 6)",
+              "no",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(8, 2)",
+              "variables": {
+                "Popped (val,idx)": "(8, 2)",
+                "val==prev?": "no",
+                "rank": "3"
+              },
+              "dataStructureState": "Popped (val,idx): (8, 2) | val==prev?: no | rank: 3",
+              "action": "no",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(8, 4)",
+              "variables": {
+                "Popped (val,idx)": "(8, 4)",
+                "val==prev?": "yes (same rank!)",
+                "rank": "3"
+              },
+              "dataStructureState": "Popped (val,idx): (8, 4) | val==prev?: yes (same rank!) | rank: 3",
+              "action": "yes (same rank!)",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(9, 6)",
+              "variables": {
+                "Popped (val,idx)": "(9, 6)",
+                "val==prev?": "no",
+                "rank": "4"
+              },
+              "dataStructureState": "Popped (val,idx): (9, 6) | val==prev?: no | rank: 4",
+              "action": "no",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 5 3 6 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Count Smaller Distinct Elements per Item",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Counts distinct elements strictly less than `arr[i]`",
+      "limitation": "Quadratic time"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Sort Copy + Rank Map (Coordinate Compression)",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Preserves duplicates' equal ranks via `!rankMap",
+      "limitation": "Also solvable via `sort` + `unique` + `lower_bound` without hash map"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Min-Heap `(val, origIdx)` Streaming Rank",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Assigns ranks directly to `origIdx` without an auxiliary hash map!",
+      "limitation": "Source Approach 3 blindly decremented `rank--` (broken on duplicates!); fixed with `val != prevVal`"
+    }
+  ],
+  "keyTakeaway": "Sort or Min-Heap `(val, idx)`, incrementing rank ONLY on new distinct values (coordinate compression).",
+  "patternClues": "Coordinate compression / rank transform preserving duplicate ties.",
+  "edgeCases": [
+    "Duplicates MUST tie on identical rank",
+    "Negative values (`hasPrev` boolean avoids `prevVal = -1` collision!)"
+  ],
+  "commonMistakes": [
+    "Source PDF Approach 3 (`MaxHeap`) unconditionally executed `rank--` per pop, which assigns DIFFERENT ranks to duplicate elements (`[1, 5, 8, 8]` -> `[1, 2, 4, 3]`)!"
+  ],
+  "interviewTips": [
+    "Mention STL Coordinate Compression idiom (`b = arr; sort + unique + lower_bound`) alongside Min-Heap."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue",
+    "sort",
+    "unordered_map",
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Sort + Rank Map, Min-Heap Coordinate Compression",
+    "oneLineStatement": "Replace every element of `arr` with its 1-based rank in sorted order, assigning identical values the exact same rank.",
+    "keyObservation": "Sort or Min-Heap `(val, idx)`, incrementing rank ONLY on new distinct values (coordinate compression).",
+    "bestApproach": "Min-Heap `(val, origIdx)` Streaming Rank",
+    "shortAlgorithm": "Push `{arr[i], i}` into Min-Heap. -> Pop while incrementing `r` ONLY when `val != prevVal` and assign `res[idx] = r`.",
+    "importantCode": "vector<int> rankMinHeap(const vector<int>& arr) {\n    int n = (int)arr.size();\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;\n    for (int i = 0; i < n; i++) pq.push({arr[i], i});\n    vector<int> res(n);\n    int r = 0, prevVal = 0;\n    bool hasPrev = false;\n    while (!pq.empty()) {\n        auto [val, idx] = pq.top();\n        pq.pop();\n        if (!hasPrev || val != prevVal) { r++; prevVal = val; hasPrev = true; }\n        res[idx] = r;\n    }\n    return res;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Duplicates MUST tie on identical rank",
+      "Negative values (`hasPrev` boolean avoids `prevVal = -1` collision!)"
+    ],
+    "commonMistake": "Source PDF Approach 3 (`MaxHeap`) unconditionally executed `rank--` per pop, which assigns DIFFERENT ranks to duplicate elements (`[1, 5, 8, 8]` -> `[1, 2, 4, 3]`)!",
+    "oneLineTakeaway": "Assign 1-based rank on sorted values/heap pops, advancing rank only when `val != prevVal`."
+  },
+  "relatedProblems": [
+    242
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed source Approach 3 duplicate-ranking bug (`rank--` on every pop broke ties) using Min-Heap + `val != prevVal` tracking."
+  ]
+}

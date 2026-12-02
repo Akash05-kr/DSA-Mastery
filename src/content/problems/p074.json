@@ -1,0 +1,540 @@
+{
+  "id": 74,
+  "sourceNo": "8",
+  "slug": "search-element-in-a-rotated-sorted-array",
+  "title": "Search an Element in a Rotated Sorted Array",
+  "originalTitle": "8. Search Element in a Rotated Sorted Array",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 1: Basics, Bounds, Rotated Arrays",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "At least one half is always sorted; test if k lies in it"
+  ],
+  "sourcePageStart": 221,
+  "sourcePageEnd": 223,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 221–223; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "A sorted array of **distinct** integers has been rotated at an unknown pivot (for example `[1,2,3,4,5]` -> `[4,5,1,2,3]`). Return the index of target `k`, or -1.",
+  "whatToCalculate": "index of k, or -1",
+  "inputFormat": "rotated sorted array of distinct integers, k",
+  "outputFormat": "index of k, or -1",
+  "constraints": [
+    "After a rotation the array is two sorted pieces; the elements are distinct (the duplicate case is the next entry).",
+    "The pivot position is unknown, so a plain binary search on the whole array is invalid.",
+    "An array that was rotated by 0 (or n) is simply sorted and must also work."
+  ],
+  "observations": [
+    "One half is always sorted; if k lies in its range search it, else the other half."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[7, 8, 9, 1, 2, 3, 4, 5, 6]`, k = 1 -> **3**.",
+      "explanation": "`[7, 8, 9, 1, 2, 3, 4, 5, 6]`, k = 1 -> **3**."
+    }
+  ],
+  "intuition": [
+    "Linear search always works: O(N).",
+    "**At every step at least one half of `[low, high]` is sorted** (the pivot can lie in only one of them). Test which one: if `a[low] <= a[mid]` the left half is sorted, else the right half is. Then check whether `k` lies inside the sorted half's value range; if yes search there, otherwise search the other half.",
+    "That is binary search with a smarter way of deciding which half to discard: O(log N)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear search",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Scan the array for `k`.",
+      "correctnessExplanation": "Scan the array for `k`.",
+      "algorithmSteps": [
+        "For each index: if `a[i] == k` return `i`.",
+        "Return -1."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint searchLinear(const vector<int>& a, int k) {\n    for (int i = 0; i < (int)a.size(); i++)\n        if (a[i] == k) return i;\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint searchLinear(const vector<int>& a, int k) {\n    for (int i = 0; i < (int)a.size(); i++)\n        if (a[i] == k) return i;\n    return -1;\n}\n\nint main() {\n    vector<int> r = {7, 8, 9, 1, 2, 3, 4, 5, 6};\n    vector<pair<vector<int>, int>> tests = {{r, 1}, {r, 7}, {r, 6}, {r, 10}, {{4, 5, 6, 7, 0, 1, 2}, 0}, {{1}, 1}, {{1}, 0}, {{}, 5},\n                                            {{3, 1}, 1}, {{5, 1, 3}, 3}, {{1, 2, 3, 4, 5}, 4}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << searchLinear(a, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 1 -> 3\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 7 -> 0\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 6 -> 8\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 10 -> -1\n[4, 5, 6, 7, 0, 1, 2], k = 0 -> 4\n[1], k = 1 -> 0\n[1], k = 0 -> -1\n[], k = 5 -> -1\n[3, 1], k = 1 -> 1\n[5, 1, 3], k = 3 -> 2\n[1, 2, 3, 4, 5], k = 4 -> 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Worst case scans the whole array.",
+      "advantages": [],
+      "limitations": [
+        "Ignores the sorted structure."
+      ],
+      "dryRuns": [
+        {
+          "id": "p74-a1-dry1",
+          "title": "a = [7, 8, 9, 1, 2, 3, 4, 5, 6], k = 1",
+          "headers": [
+            "i",
+            "a[i]",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "7",
+              "no"
+            ],
+            [
+              "1",
+              "8",
+              "no"
+            ],
+            [
+              "2",
+              "9",
+              "no"
+            ],
+            [
+              "3",
+              "1",
+              "1 == 1: return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "7",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | a[i]: 7 | Result: no",
+              "action": "7",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "8",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 1 | a[i]: 8 | Result: no",
+              "action": "8",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "9",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 2 | a[i]: 9 | Result: no",
+              "action": "9",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "1",
+                "Result": "1 == 1: return 3"
+              },
+              "dataStructureState": "i: 3 | a[i]: 1 | Result: 1 == 1: return 3",
+              "action": "1",
+              "explanation": "1 == 1: return 3",
+              "currentResult": "1 == 1: return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-74-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 1 -> 3\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 7 -> 0\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 6 -> 8\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 10 -> -1\n[4, 5, 6, 7, 0, 1, 2], k = 0 -> 4\n[1], k = 1 -> 0\n[1], k = 0 -> -1\n[], k = 5 -> -1\n[3, 1], k = 1 -> 1\n[5, 1, 3], k = 3 -> 2\n[1, 2, 3, 4, 5], k = 4 -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search: find the sorted half",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Identify the sorted half; keep it if `k` falls in its range, otherwise keep the other half.",
+      "correctnessExplanation": "If a[low] <= a[mid] the pivot is not between low and mid, so [low..mid] is sorted and its value range is [a[low], a[mid]]; k outside that range can only be in the other half (and symmetrically).",
+      "algorithmSteps": [
+        "`mid`; if `a[mid] == k` return `mid`.",
+        "If `a[low] <= a[mid]` (left sorted): if `a[low] <= k < a[mid]` then `high = mid - 1` else `low = mid + 1`.",
+        "Else (right sorted): if `a[mid] < k <= a[high]` then `low = mid + 1` else `high = mid - 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint searchInRotated(const vector<int>& a, int k) {  // all elements distinct\n    int low = 0, high = (int)a.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == k) return mid;\n        if (a[low] <= a[mid]) {  // left half [low..mid] is sorted\n            // k lies inside the sorted left half\n            if (a[low] <= k && k < a[mid]) high = mid - 1;\n            else low = mid + 1;\n        } else {  // right half [mid..high] is sorted\n            // k lies inside the sorted right half\n            if (a[mid] < k && k <= a[high]) low = mid + 1;\n            else high = mid - 1;\n        }\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint searchInRotated(const vector<int>& a, int k) {  // all elements distinct\n    int low = 0, high = (int)a.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == k) return mid;\n        if (a[low] <= a[mid]) {  // left half [low..mid] is sorted\n            // k lies inside the sorted left half\n            if (a[low] <= k && k < a[mid]) high = mid - 1;\n            else low = mid + 1;\n        } else {  // right half [mid..high] is sorted\n            // k lies inside the sorted right half\n            if (a[mid] < k && k <= a[high]) low = mid + 1;\n            else high = mid - 1;\n        }\n    }\n    return -1;\n}\n\nint main() {\n    vector<int> r = {7, 8, 9, 1, 2, 3, 4, 5, 6};\n    vector<pair<vector<int>, int>> tests = {{r, 1}, {r, 7}, {r, 6}, {r, 10}, {{4, 5, 6, 7, 0, 1, 2}, 0}, {{1}, 1}, {{1}, 0}, {{}, 5},\n                                            {{3, 1}, 1}, {{5, 1, 3}, 3}, {{1, 2, 3, 4, 5}, 4}};\n    for (const auto& [a, k] : tests) cout << show(a) << \", k = \" << k << \" -> \" << searchInRotated(a, k) << \"\\n\";\n    mt19937 rng(11);  // randomised cross-check against a linear search on rotated arrays\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        set<int> s;\n        int n = rng() % 12;\n        while ((int)s.size() < n) s.insert((int)(rng() % 30));\n        vector<int> a(s.begin(), s.end());\n        if (!a.empty()) rotate(a.begin(), a.begin() + rng() % a.size(), a.end());\n        int k = (int)(rng() % 32) - 1;\n        int expected = -1;\n        for (int i = 0; i < (int)a.size(); i++) if (a[i] == k) expected = i;\n        if (searchInRotated(a, k) != expected) ok = false;\n    }\n    cout << \"random cross-check vs linear search (3000 rotated arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 1 -> 3\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 7 -> 0\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 6 -> 8\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 10 -> -1\n[4, 5, 6, 7, 0, 1, 2], k = 0 -> 4\n[1], k = 1 -> 0\n[1], k = 0 -> -1\n[], k = 5 -> -1\n[3, 1], k = 1 -> 1\n[5, 1, 3], k = 3 -> 2\n[1, 2, 3, 4, 5], k = 4 -> 3\nrandom cross-check vs linear search (3000 rotated arrays): all agree",
+      "codeExplanation": [
+        "`a[low] <= a[mid]` (with `=`) matters when the range has two elements: `low == mid` means the \"left half\" is the single element `a[low]`.",
+        "The range tests use `<` on one side and `<=` on the other because `a[mid]` was already compared with `k`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each iteration discards one half of the range, so at most floor(log2 N) + 1 iterations with O(1) work each. Three integers are stored.",
+      "advantages": [
+        "If a[low] <= a[mid] the pivot is not between low and mid, so [low..mid] is sorted and its value range is [a[low], a[mid]]; k outside that range can only be in the other half (and symmetrically)."
+      ],
+      "limitations": [
+        "Requires distinct elements (with duplicates the sorted-half test can be ambiguous: next entry)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p74-a2-dry1",
+          "title": "a = [7, 8, 9, 1, 2, 3, 4, 5, 6], k = 1",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "Sorted half and test",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "8",
+              "4",
+              "2",
+              "right [4..8] sorted; 1 not inside",
+              "high = 3"
+            ],
+            [
+              "0",
+              "3",
+              "1",
+              "8",
+              "left [0..1] sorted; 1 not inside",
+              "low = 2"
+            ],
+            [
+              "2",
+              "3",
+              "2",
+              "9",
+              "left [2..2] sorted; 1 not inside",
+              "low = 3"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "1",
+              "found",
+              "return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "8",
+                "mid": "4",
+                "a[mid]": "2",
+                "Sorted half and test": "right [4..8] sorted; 1 not inside",
+                "Decision": "high = 3"
+              },
+              "dataStructureState": "low: 0 | high: 8 | mid: 4 | a[mid]: 2 | Sorted half and test: right [4..8] sorted; 1 not inside | Decision: high = 3",
+              "action": "right [4..8] sorted; 1 not inside",
+              "explanation": "high = 3",
+              "currentResult": "high = 3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "3",
+                "mid": "1",
+                "a[mid]": "8",
+                "Sorted half and test": "left [0..1] sorted; 1 not inside",
+                "Decision": "low = 2"
+              },
+              "dataStructureState": "low: 0 | high: 3 | mid: 1 | a[mid]: 8 | Sorted half and test: left [0..1] sorted; 1 not inside | Decision: low = 2",
+              "action": "left [0..1] sorted; 1 not inside",
+              "explanation": "low = 2",
+              "currentResult": "low = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "3",
+                "mid": "2",
+                "a[mid]": "9",
+                "Sorted half and test": "left [2..2] sorted; 1 not inside",
+                "Decision": "low = 3"
+              },
+              "dataStructureState": "low: 2 | high: 3 | mid: 2 | a[mid]: 9 | Sorted half and test: left [2..2] sorted; 1 not inside | Decision: low = 3",
+              "action": "left [2..2] sorted; 1 not inside",
+              "explanation": "low = 3",
+              "currentResult": "low = 3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "3",
+                "mid": "3",
+                "a[mid]": "1",
+                "Sorted half and test": "found",
+                "Decision": "return 3"
+              },
+              "dataStructureState": "low: 3 | high: 3 | mid: 3 | a[mid]: 1 | Sorted half and test: found | Decision: return 3",
+              "action": "found",
+              "explanation": "return 3",
+              "currentResult": "return 3"
+            }
+          ]
+        },
+        {
+          "id": "p74-a2-dry2-1",
+          "title": "Target absent (k = 10)",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "Sorted half and test",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "8",
+              "4",
+              "2",
+              "right [4..8] sorted; 10 not inside",
+              "high = 3"
+            ],
+            [
+              "0",
+              "3",
+              "1",
+              "8",
+              "left [0..1] sorted; 10 not inside",
+              "low = 2"
+            ],
+            [
+              "2",
+              "3",
+              "2",
+              "9",
+              "left [2..2] sorted; 10 not inside",
+              "low = 3"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "1",
+              "left [3..3] sorted; 10 not inside",
+              "low = 4"
+            ],
+            [
+              "4",
+              "3",
+              "-",
+              "-",
+              "range empty",
+              "return -1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "8",
+                "mid": "4",
+                "a[mid]": "2",
+                "Sorted half and test": "right [4..8] sorted; 10 not inside",
+                "Decision": "high = 3"
+              },
+              "dataStructureState": "low: 0 | high: 8 | mid: 4 | a[mid]: 2 | Sorted half and test: right [4..8] sorted; 10 not inside | Decision: high = 3",
+              "action": "right [4..8] sorted; 10 not inside",
+              "explanation": "high = 3",
+              "currentResult": "high = 3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "3",
+                "mid": "1",
+                "a[mid]": "8",
+                "Sorted half and test": "left [0..1] sorted; 10 not inside",
+                "Decision": "low = 2"
+              },
+              "dataStructureState": "low: 0 | high: 3 | mid: 1 | a[mid]: 8 | Sorted half and test: left [0..1] sorted; 10 not inside | Decision: low = 2",
+              "action": "left [0..1] sorted; 10 not inside",
+              "explanation": "low = 2",
+              "currentResult": "low = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "3",
+                "mid": "2",
+                "a[mid]": "9",
+                "Sorted half and test": "left [2..2] sorted; 10 not inside",
+                "Decision": "low = 3"
+              },
+              "dataStructureState": "low: 2 | high: 3 | mid: 2 | a[mid]: 9 | Sorted half and test: left [2..2] sorted; 10 not inside | Decision: low = 3",
+              "action": "left [2..2] sorted; 10 not inside",
+              "explanation": "low = 3",
+              "currentResult": "low = 3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "3",
+                "mid": "3",
+                "a[mid]": "1",
+                "Sorted half and test": "left [3..3] sorted; 10 not inside",
+                "Decision": "low = 4"
+              },
+              "dataStructureState": "low: 3 | high: 3 | mid: 3 | a[mid]: 1 | Sorted half and test: left [3..3] sorted; 10 not inside | Decision: low = 4",
+              "action": "left [3..3] sorted; 10 not inside",
+              "explanation": "low = 4",
+              "currentResult": "low = 4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "3",
+                "mid": "-",
+                "a[mid]": "-",
+                "Sorted half and test": "range empty",
+                "Decision": "return -1"
+              },
+              "dataStructureState": "low: 4 | high: 3 | mid: - | a[mid]: - | Sorted half and test: range empty | Decision: return -1",
+              "action": "range empty",
+              "explanation": "return -1",
+              "currentResult": "return -1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-74-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 1 -> 3\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 7 -> 0\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 6 -> 8\n[7, 8, 9, 1, 2, 3, 4, 5, 6], k = 10 -> -1\n[4, 5, 6, 7, 0, 1, 2], k = 0 -> 4\n[1], k = 1 -> 0\n[1], k = 0 -> -1\n[], k = 5 -> -1\n[3, 1], k = 1 -> 1\n[5, 1, 3], k = 3 -> 2\n[1, 2, 3, 4, 5], k = 4 -> 3\nrandom cross-check vs linear search (3000 rotated arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Linear search",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Scan the array for `k`",
+      "limitation": "Ignores the sorted structure"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search: find the sorted half",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "If a[low] <= a[mid] the pivot is not between low and mid, so [low..mid] is sorted and its value range is [a[low], a[mid]]; k outside that range can only be in the other half (and symmetrically)",
+      "limitation": "Requires distinct elements (with duplicates the sorted-half test can be ambiguous: next entry)"
+    }
+  ],
+  "keyTakeaway": "One half is always sorted; if k lies in its range search it, else the other half.",
+  "patternClues": "\"Sorted array rotated at an unknown pivot\", find an element / the pivot / the minimum.",
+  "edgeCases": [
+    "array not rotated",
+    "single / two elements",
+    "target absent",
+    "target at the pivot"
+  ],
+  "commonMistakes": [
+    "Assuming the array is globally sorted.",
+    "Wrong boundary comparisons (`<` vs `<=`).",
+    "Using the algorithm with duplicates."
+  ],
+  "interviewTips": [
+    "Say \"one half is always sorted\": identify it, test the range, discard the other half."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "At least one half is always sorted; test if k lies in it",
+    "oneLineStatement": "A sorted array of **distinct** integers has been rotated at an unknown pivot (for example `[1,2,3,4,5]` -> `[4,5,1,2,3]`). Return the index of target `k`, or -1.",
+    "keyObservation": "One half is always sorted; if k lies in its range search it, else the other half.",
+    "bestApproach": "Binary search: find the sorted half",
+    "shortAlgorithm": "`mid`; if `a[mid] == k` return `mid`. -> If `a[low] <= a[mid]` (left sorted): if `a[low] <= k < a[mid]` then `high = mid - 1` else `low = mid + 1`. -> Else (right sorted): if `a[mid] < k <= a[high]` then `low = mid + 1` else `high = mid - 1`.",
+    "importantCode": "int searchInRotated(const vector<int>& a, int k) {\n    int low = 0, high = (int)a.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == k) return mid;\n        if (a[low] <= a[mid]) {\n            if (a[low] <= k && k < a[mid]) high = mid - 1; else low = mid + 1;\n        } else {\n            if (a[mid] < k && k <= a[high]) low = mid + 1; else high = mid - 1;\n        }\n    }\n    return -1;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "array not rotated",
+      "single / two elements",
+      "target absent",
+      "target at the pivot"
+    ],
+    "commonMistake": "Assuming the array is globally sorted.",
+    "oneLineTakeaway": "if (a[low] <= a[mid]) { if (a[low] <= k && k < a[mid]) high = mid-1; else low = mid+1; } else {...}"
+  },
+  "relatedProblems": [
+    73
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "No logic errors found: the source code matched a linear search on 3,000 random rotated arrays in this handbook's re-implementation. Hinglish text translated."
+  ]
+}

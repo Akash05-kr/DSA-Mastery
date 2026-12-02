@@ -1,0 +1,331 @@
+{
+  "id": 191,
+  "sourceNo": "15",
+  "slug": "all-divisors-of-a-number",
+  "title": "All Divisors of a Number",
+  "originalTitle": "15. All Divisors of a Number",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "Bit-Math & Number Theory",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Paired Divisors up to sqrt(N)"
+  ],
+  "sourcePageStart": 689,
+  "sourcePageEnd": 691,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 689–691",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Return all positive divisors of integer `n` in ascending order.",
+  "whatToCalculate": "Sorted list of all divisors.",
+  "inputFormat": "Positive integer `n`.",
+  "outputFormat": "Sorted list of all divisors.",
+  "constraints": [
+    "Divisors pair up as `(i, n / i)` with `i <= sqrt(n)`",
+    "Guard `if (i != n / i)` so a perfect square (like `6` in `36`) is only added once!"
+  ],
+  "observations": [
+    "Iterate `1LL * i * i <= n`, push `i` and `n / i` (only once if `i == n / i`), then sort."
+  ],
+  "examples": [
+    {
+      "input": "Positive integer `n`.",
+      "output": "`36 -> 1 2 3 4 6 9 12 18 36`; `8 -> 1 2 4 8`.",
+      "explanation": "`36 -> 1 2 3 4 6 9 12 18 36`; `8 -> 1 2 4 8`."
+    }
+  ],
+  "intuition": [
+    "Every divisor `i <= sqrt(n)` pairs with a larger divisor `n / i >= sqrt(n)`. Collecting both in one `O(sqrt(n))` pass (skipping duplicates at `i == n / i`) then sorting gives all divisors rapidly."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear Scan `1..n`",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Test `n % i == 0` for all `i` from `1` to `n`.",
+      "correctnessExplanation": "Checks every divisor.",
+      "algorithmSteps": [
+        "Push `i` whenever `n % i == 0`."
+      ],
+      "cppCode": "vector<int> divisorsBrute(int n) {\n    vector<int> ans;\n    for (int i = 1; i <= n; i++) if (n % i == 0) ans.push_back(i);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> divisorsBrute(int n) {\n    vector<int> ans;\n    for (int i = 1; i <= n; i++) if (n % i == 0) ans.push_back(i);\n    return ans;\n}\n\nint main() {\n    for (int x : divisorsBrute(6)) cout << x << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(d(N))",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(d(N))"
+        }
+      ],
+      "complexityExplanation": "Checks N candidates.",
+      "advantages": [
+        "Checks every divisor."
+      ],
+      "limitations": [
+        "Too slow for `n = 10^9`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p191-a1-d1",
+          "title": "n=6",
+          "headers": [
+            "Divisors"
+          ],
+          "rows": [
+            [
+              "1, 2, 3, 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1, 2, 3, 6",
+              "variables": {
+                "Divisors": "1, 2, 3, 6"
+              },
+              "dataStructureState": "Divisors: 1, 2, 3, 6",
+              "action": "1, 2, 3, 6",
+              "explanation": "1, 2, 3, 6",
+              "currentResult": "1, 2, 3, 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Square-Root Paired Divisors + Sort",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Loop `i * i <= n`; when `n % i == 0`, add `i` and (if distinct) `n / i`, then sort.",
+      "correctnessExplanation": "Every factor pair `(i, n/i)` has `min(i, n/i) <= sqrt(n)`.",
+      "algorithmSteps": [
+        "Guard `n <= 0`.",
+        "For `i = 1` while `i * i <= n`: add `i`, and `n / i` if `i != n / i`.",
+        "Sort and return."
+      ],
+      "cppCode": "vector<int> divisorsSqrt(int n) {\n    vector<int> ans;\n    if (n <= 0) return ans;\n    for (long long i = 1; i * i <= n; i++) {\n        if (n % i == 0) {\n            ans.push_back((int)i);\n            if (i != n / i) ans.push_back((int)(n / i));\n        }\n    }\n    sort(ans.begin(), ans.end());\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> divisorsSqrt(int n) {\n    vector<int> ans;\n    if (n <= 0) return ans;\n    for (long long i = 1; i * i <= n; i++) {\n        if (n % i == 0) {\n            ans.push_back((int)i);\n            if (i != n / i) ans.push_back((int)(n / i));\n        }\n    }\n    sort(ans.begin(), ans.end());\n    return ans;\n}\n\nint main() {\n    auto d1 = divisorsSqrt(36);\n    for (size_t i = 0; i < d1.size(); i++) cout << (i ? \" \" : \"\") << d1[i];\n    cout << \"\\n\";\n    auto d2 = divisorsSqrt(8);\n    for (size_t i = 0; i < d2.size(); i++) cout << (i ? \" \" : \"\") << d2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 4 6 9 12 18 36\n1 2 4 8",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(sqrt(N) + d(N) log d(N))",
+      "spaceComplexity": "O(d(N))",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(sqrt(N) + d(N) log d(N))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(d(N))"
+        }
+      ],
+      "complexityExplanation": "At most `sqrt(N)` checks and `d(N) ~ O(N^(1/3))` divisors.",
+      "advantages": [
+        "Every factor pair `(i, n/i)` has `min(i, n/i) <= sqrt(n)`."
+      ],
+      "limitations": [
+        "Requires sorting (or two separate small/large vectors to merge in `O(d(N))`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p191-a2-d1",
+          "title": "n = 36",
+          "headers": [
+            "i",
+            "36 % i == 0?",
+            "Added"
+          ],
+          "rows": [
+            [
+              "1",
+              "yes",
+              "1, 36"
+            ],
+            [
+              "2",
+              "yes",
+              "2, 18"
+            ],
+            [
+              "3",
+              "yes",
+              "3, 12"
+            ],
+            [
+              "4",
+              "yes",
+              "4, 9"
+            ],
+            [
+              "6",
+              "yes (6==36/6)",
+              "6 (once!)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "36 % i == 0?": "yes",
+                "Added": "1, 36"
+              },
+              "dataStructureState": "i: 1 | 36 % i == 0?: yes | Added: 1, 36",
+              "action": "yes",
+              "explanation": "1, 36",
+              "currentResult": "1, 36"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "36 % i == 0?": "yes",
+                "Added": "2, 18"
+              },
+              "dataStructureState": "i: 2 | 36 % i == 0?: yes | Added: 2, 18",
+              "action": "yes",
+              "explanation": "2, 18",
+              "currentResult": "2, 18"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "36 % i == 0?": "yes",
+                "Added": "3, 12"
+              },
+              "dataStructureState": "i: 3 | 36 % i == 0?: yes | Added: 3, 12",
+              "action": "yes",
+              "explanation": "3, 12",
+              "currentResult": "3, 12"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "36 % i == 0?": "yes",
+                "Added": "4, 9"
+              },
+              "dataStructureState": "i: 4 | 36 % i == 0?: yes | Added: 4, 9",
+              "action": "yes",
+              "explanation": "4, 9",
+              "currentResult": "4, 9"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "36 % i == 0?": "yes (6==36/6)",
+                "Added": "6 (once!)"
+              },
+              "dataStructureState": "i: 6 | 36 % i == 0?: yes (6==36/6) | Added: 6 (once!)",
+              "action": "yes (6==36/6)",
+              "explanation": "6 (once!)",
+              "currentResult": "6 (once!)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 4 6 9 12 18 36\n1 2 4 8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Linear Scan `1..n`",
+      "time": "O(N)",
+      "space": "O(d(N))",
+      "advantage": "Checks every divisor",
+      "limitation": "Too slow for `n = 10^9`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Square-Root Paired Divisors + Sort",
+      "time": "O(sqrt(N) + d(N) log d(N))",
+      "space": "O(d(N))",
+      "advantage": "Every factor pair `(i, n/i)` has `min(i, n/i) <= sqrt(n)`",
+      "limitation": "Requires sorting (or two separate small/large vectors to merge in `O(d(N))`)"
+    }
+  ],
+  "keyTakeaway": "Iterate `1LL * i * i <= n`, push `i` and `n / i` (only once if `i == n / i`), then sort.",
+  "patternClues": "All divisors of integer N in sorted order.",
+  "edgeCases": [
+    "Perfect square `n = 36`",
+    "Prime `n = 13`",
+    "n == 1 -> [1]"
+  ],
+  "commonMistakes": [
+    "Duplicating `sqrt(n)` on perfect squares (forgetting `i != n / i`).",
+    "Calling `sqrt(n)` floating-point on huge integers vs exact `i * i <= n`."
+  ],
+  "interviewTips": [
+    "Mention you can even avoid `std::sort` by pushing `i` to `small` and `n / i` to `large` and reversing `large`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Paired Divisors up to sqrt(N)",
+    "oneLineStatement": "Return all positive divisors of integer `n` in ascending order.",
+    "keyObservation": "Iterate `1LL * i * i <= n`, push `i` and `n / i` (only once if `i == n / i`), then sort.",
+    "bestApproach": "Square-Root Paired Divisors + Sort",
+    "shortAlgorithm": "Guard `n <= 0`. -> For `i = 1` while `i * i <= n`: add `i`, and `n / i` if `i != n / i`. -> Sort and return.",
+    "importantCode": "vector<int> divisorsSqrt(int n) {\n    vector<int> ans;\n    if (n <= 0) return ans;\n    for (long long i = 1; i * i <= n; i++) {\n        if (n % i == 0) {\n            ans.push_back((int)i);\n            if (i != n / i) ans.push_back((int)(n / i));\n        }\n    }\n    sort(ans.begin(), ans.end());\n    return ans;\n}",
+    "timeComplexity": "O(sqrt(N) + d(N) log d(N))",
+    "spaceComplexity": "O(d(N))",
+    "edgeCases": [
+      "Perfect square `n = 36`",
+      "Prime `n = 13`",
+      "n == 1 -> [1]"
+    ],
+    "commonMistake": "Duplicating `sqrt(n)` on perfect squares (forgetting `i != n / i`).",
+    "oneLineTakeaway": "Loop `i*i <= n`, push `i` and distinct `n/i`, sort."
+  },
+  "relatedProblems": [
+    190
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used exact `long long i * i <= n` loop instead of floating-point `sqrt(n)` and added `n <= 0` guard."
+  ]
+}

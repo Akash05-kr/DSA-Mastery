@@ -1,0 +1,211 @@
+{
+  "id": 257,
+  "sourceNo": "4",
+  "slug": "lemonade-change",
+  "title": "Lemonade Change",
+  "originalTitle": "4. Lemonade Change",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Canonical Coin Change Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Preserve Flexible `$5` Bills"
+  ],
+  "sourcePageStart": 1048,
+  "sourcePageEnd": 1050,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1048–1050",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Each lemonade costs `$5` and customers pay sequentially with `$5`, `$10`, or `$20` bills starting from empty cash register. Determine whether exact change can be returned to every customer.",
+  "whatToCalculate": "`true` or `false`.",
+  "inputFormat": "Sequential array `bills` in `{5, 10, 20}`.",
+  "outputFormat": "`true` or `false`.",
+  "constraints": [
+    "When returning `$15` change for a `$20` bill, ALWAYS prefer giving `1 x $10 + 1 x $5` instead of `3 x $5` because `$5` bills are strictly more versatile (they can make change for BOTH `$10` and `$20`, whereas `$10` only helps `$20`!)"
+  ],
+  "observations": [
+    "For `$20`, spend `$10 + $5` BEFORE `3 x $5` because `$5` bills can serve `$10` customers too."
+  ],
+  "examples": [
+    {
+      "input": "Sequential array `bills` in `{5, 10, 20}`.",
+      "output": "`{5,5,5,10,20} -> true`; `{5,5,10,10,20} -> false`.",
+      "explanation": "`{5,5,5,10,20} -> true`; `{5,5,10,10,20} -> false`."
+    }
+  ],
+  "intuition": [
+    "Track only `five` and `ten` bill counts (`$20` bills are never used as change). On `$10`, give `$5`; on `$20`, greedily preserve `$5`s by spending `$10 + $5` whenever available."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Greedy Register Counter (`$5` / `$10`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain `five` and `ten`; on `$20`, spend `ten + five` before falling back to `3 * five`.",
+      "correctnessExplanation": "Because `$5` is strictly more flexible than `$10` for future customers, hoarding `$5` dominates.",
+      "algorithmSteps": [
+        "`5`: `five++`.",
+        "`10`: need `five--`, `ten++`.",
+        "`20`: if `ten > 0 && five > 0`, `ten--, five--`; else if `five >= 3`, `five -= 3`; else `false`."
+      ],
+      "cppCode": "bool lemonadeChange(const vector<int>& bills) {\n    int five = 0, ten = 0;\n    for (int bill : bills) {\n        if (bill == 5) {\n            five++;\n        } else if (bill == 10) {\n            if (five == 0) return false;\n            five--;\n            ten++;\n        } else { // bill == 20: prefer giving 10 + 5 over 5 + 5 + 5!\n            if (ten > 0 && five > 0) { ten--; five--; }\n            else if (five >= 3) five -= 3;\n            else return false;\n        }\n    }\n    return true;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool lemonadeChange(const vector<int>& bills) {\n    int five = 0, ten = 0;\n    for (int bill : bills) {\n        if (bill == 5) {\n            five++;\n        } else if (bill == 10) {\n            if (five == 0) return false;\n            five--;\n            ten++;\n        } else { // bill == 20: prefer giving 10 + 5 over 5 + 5 + 5!\n            if (ten > 0 && five > 0) { ten--; five--; }\n            else if (five >= 3) five -= 3;\n            else return false;\n        }\n    }\n    return true;\n}\n\nint main() {\n    cout << boolalpha << lemonadeChange({5, 5, 5, 10, 20}) << \"\\n\";\n    cout << boolalpha << lemonadeChange({5, 5, 10, 10, 20}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true\nfalse",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single linear scan with two integer counters.",
+      "advantages": [
+        "Because `$5` is strictly more flexible than `$10` for future customers, hoarding `$5` dominates."
+      ],
+      "limitations": [
+        "Fixed denominations `{5, 10, 20}`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p257-d1",
+          "title": "[5, 5, 5, 10, 20]",
+          "headers": [
+            "bill",
+            "five",
+            "ten",
+            "Action"
+          ],
+          "rows": [
+            [
+              "5,5,5",
+              "3",
+              "0",
+              "collect"
+            ],
+            [
+              "10",
+              "2",
+              "1",
+              "give 5"
+            ],
+            [
+              "20",
+              "1",
+              "0",
+              "give 10+5 -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5,5,5",
+              "variables": {
+                "bill": "5,5,5",
+                "five": "3",
+                "ten": "0",
+                "Action": "collect"
+              },
+              "dataStructureState": "bill: 5,5,5 | five: 3 | ten: 0 | Action: collect",
+              "action": "0",
+              "explanation": "collect",
+              "currentResult": "collect"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "10",
+              "variables": {
+                "bill": "10",
+                "five": "2",
+                "ten": "1",
+                "Action": "give 5"
+              },
+              "dataStructureState": "bill: 10 | five: 2 | ten: 1 | Action: give 5",
+              "action": "1",
+              "explanation": "give 5",
+              "currentResult": "give 5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "20",
+              "variables": {
+                "bill": "20",
+                "five": "1",
+                "ten": "0",
+                "Action": "give 10+5 -> true"
+              },
+              "dataStructureState": "bill: 20 | five: 1 | ten: 0 | Action: give 10+5 -> true",
+              "action": "0",
+              "explanation": "give 10+5 -> true",
+              "currentResult": "give 10+5 -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\nfalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Greedy Register Counter (`$5` / `$10`)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Because `$5` is strictly more flexible than `$10` for future customers, hoarding `$5` dominates",
+      "limitation": "Fixed denominations `{5, 10, 20}`"
+    }
+  ],
+  "keyTakeaway": "For `$20`, spend `$10 + $5` BEFORE `3 x $5` because `$5` bills can serve `$10` customers too.",
+  "patternClues": "Sequential change simulation saving smaller flexible bills.",
+  "edgeCases": [
+    "First customer pays 10 or 20 -> false immediately",
+    "Empty bills -> true"
+  ],
+  "commonMistakes": [
+    "Giving `3 x $5` on `$20` first (fails `[5, 5, 5, 20, 10]`!) or trying to store `$20` count needlessly."
+  ],
+  "interviewTips": [
+    "Note why `twenty` doesn't even need a counter — `$20` is never given back as change for a `$5` item!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Preserve Flexible `$5` Bills",
+    "oneLineStatement": "Each lemonade costs `$5` and customers pay sequentially with `$5`, `$10`, or `$20` bills starting from empty cash register. Determine whether exact change can be returned to every customer.",
+    "keyObservation": "For `$20`, spend `$10 + $5` BEFORE `3 x $5` because `$5` bills can serve `$10` customers too.",
+    "bestApproach": "Greedy Register Counter (`$5` / `$10`)",
+    "shortAlgorithm": "`5`: `five++`. -> `10`: need `five--`, `ten++`. -> `20`: if `ten > 0 && five > 0`, `ten--, five--`; else if `five >= 3`, `five -= 3`; else `false`.",
+    "importantCode": "bool lemonadeChange(const vector<int>& bills) {\n    int five = 0, ten = 0;\n    for (int bill : bills) {\n        if (bill == 5) {\n            five++;\n        } else if (bill == 10) {\n            if (five == 0) return false;\n            five--;\n            ten++;\n        } else { // bill == 20: prefer giving 10 + 5 over 5 + 5 + 5!\n            if (ten > 0 && five > 0) { ten--; five--; }\n            else if (five >= 3) five -= 3;\n            else return false;\n        }\n    }\n    return true;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "First customer pays 10 or 20 -> false immediately",
+      "Empty bills -> true"
+    ],
+    "commonMistake": "Giving `3 x $5` on `$20` first (fails `[5, 5, 5, 20, 10]`!) or trying to store `$20` count needlessly.",
+    "oneLineTakeaway": "Track `five` & `ten`; on `$20`, prioritize spending `ten + five` over `3 * five`."
+  },
+  "relatedProblems": [
+    256
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

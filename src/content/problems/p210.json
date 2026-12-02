@@ -1,0 +1,330 @@
+{
+  "id": 210,
+  "sourceNo": "16",
+  "slug": "next-greater-element-2",
+  "title": "Next Greater Element – 2",
+  "originalTitle": "16. Next Greater Element – 2",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Monotonic Stack",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Doubled-Array Monotonic Stack (`2n - 1`)"
+  ],
+  "sourcePageStart": 764,
+  "sourcePageEnd": 768,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 764–768",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a circular integer array, find the next greater element clockwise for every position (wrapping around past `n - 1`), or `-1` if none exists.",
+  "whatToCalculate": "Array of circular next greater elements.",
+  "inputFormat": "Circular integer array `arr`.",
+  "outputFormat": "Array of circular next greater elements.",
+  "constraints": [
+    "Conceptually double the array by iterating `i = 2*n - 1` down to `0` and indexing `arr[i % n]`!",
+    "Only record `ans[idx]` on the actual left pass (`if (i < n)`)"
+  ],
+  "observations": [
+    "Simulate doubled array with `i = 2*n - 1 .. 0` and `i % n`; record answers when `i < n`."
+  ],
+  "examples": [
+    {
+      "input": "Circular integer array `arr`.",
+      "output": "`[5, 7, 1, 7, 6, 0]` -> `7 -1 7 -1 7 5`.",
+      "explanation": "`[5, 7, 1, 7, 6, 0]` -> `7 -1 7 -1 7 5`."
+    }
+  ],
+  "intuition": [
+    "Virtually duplicating `arr` (`[arr, arr]`) gives every element its full circular horizon to the right. Run #209 right-to-left from `2n - 1` down to `0`, saving answers once `i < n`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Modulo Forward Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each `i`, check `(i + step) % n` up to `n - 1` steps.",
+      "correctnessExplanation": "Checks entire circular suffix per element.",
+      "algorithmSteps": [
+        "Break on first `arr[(i+step)%n] > arr[i]`."
+      ],
+      "cppCode": "vector<int> nextGreaterCircularBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n, -1);\n    for (int i = 0; i < n; i++) {\n        for (int step = 1; step < n; step++) {\n            int j = (i + step) % n;\n            if (arr[j] > arr[i]) { ans[i] = arr[j]; break; }\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> nextGreaterCircularBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n, -1);\n    for (int i = 0; i < n; i++) {\n        for (int step = 1; step < n; step++) {\n            int j = (i + step) % n;\n            if (arr[j] > arr[i]) { ans[i] = arr[j]; break; }\n        }\n    }\n    return ans;\n}\n\nint main() {\n    for (int x : nextGreaterCircularBrute({5, 7, 1, 7, 6, 0})) cout << x << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7 -1 7 -1 7 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Scans up to N-1 positions per element.",
+      "advantages": [
+        "Checks entire circular suffix per element."
+      ],
+      "limitations": [
+        "Quadratic worst-case on uniform arrays."
+      ],
+      "dryRuns": [
+        {
+          "id": "p210-a1-d1",
+          "title": "[5,7,1,7,6,0]",
+          "headers": [
+            "idx 5 (0)",
+            "step=1 -> idx 0 (5)"
+          ],
+          "rows": [
+            [
+              "wrap",
+              "5 > 0 -> ans=5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "wrap",
+              "variables": {
+                "idx 5 (0)": "wrap",
+                "step=1 -> idx 0 (5)": "5 > 0 -> ans=5"
+              },
+              "dataStructureState": "idx 5 (0): wrap | step=1 -> idx 0 (5): 5 > 0 -> ans=5",
+              "action": "wrap",
+              "explanation": "5 > 0 -> ans=5",
+              "currentResult": "5 > 0 -> ans=5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7 -1 7 -1 7 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Virtual Doubled Array Monotonic Stack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Iterate `2n - 1` down to `0` using `arr[i % n]`, maintaining decreasing stack and writing `ans` when `i < n`.",
+      "correctnessExplanation": "Pass `2n-1 .. n` pre-warms the monotonic stack with wrap-around elements.",
+      "algorithmSteps": [
+        "Init `ans(n, -1)`.",
+        "For `i = 2n - 1` down to `0`: pop `<= arr[i%n]`; if `i < n && !st.empty()` `ans[i%n] = st.top()`; push `arr[i%n]`."
+      ],
+      "cppCode": "vector<int> nextGreaterCircular(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n, -1);\n    stack<int> st;\n    for (int i = 2 * n - 1; i >= 0; i--) {\n        int idx = i % n;\n        while (!st.empty() && st.top() <= arr[idx]) st.pop();\n        if (i < n && !st.empty()) ans[idx] = st.top();\n        st.push(arr[idx]);\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> nextGreaterCircular(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n, -1);\n    stack<int> st;\n    for (int i = 2 * n - 1; i >= 0; i--) {\n        int idx = i % n;\n        while (!st.empty() && st.top() <= arr[idx]) st.pop();\n        if (i < n && !st.empty()) ans[idx] = st.top();\n        st.push(arr[idx]);\n    }\n    return ans;\n}\n\nint main() {\n    auto res = nextGreaterCircular({5, 7, 1, 7, 6, 0});\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7 -1 7 -1 7 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(4N) = O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(4N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Virtual double pass makes `<= 2N` pushes and pops.",
+      "advantages": [
+        "Pass `2n-1 .. n` pre-warms the monotonic stack with wrap-around elements."
+      ],
+      "limitations": [
+        "Stack can hold up to 2N entries (or cap at N by clearing before `n-1`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p210-a2-d1",
+          "title": "[1, 2, 1] (n=3)",
+          "headers": [
+            "i",
+            "idx=i%3",
+            "val",
+            "Stack",
+            "ans"
+          ],
+          "rows": [
+            [
+              "5..3",
+              "2,1,0",
+              "1,2,1",
+              "[2, 1]",
+              "warm-up only"
+            ],
+            [
+              "2",
+              "2",
+              "1",
+              "[2]",
+              "ans[2]=2"
+            ],
+            [
+              "1",
+              "1",
+              "2",
+              "[2]",
+              "ans[1]=-1"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "[2, 1]",
+              "ans[0]=2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5..3",
+              "variables": {
+                "i": "5..3",
+                "idx=i%3": "2,1,0",
+                "val": "1,2,1",
+                "Stack": "[2, 1]",
+                "ans": "warm-up only"
+              },
+              "dataStructureState": "i: 5..3 | idx=i%3: 2,1,0 | val: 1,2,1 | Stack: [2, 1] | ans: warm-up only",
+              "action": "[2, 1]",
+              "explanation": "warm-up only",
+              "currentResult": "warm-up only"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "idx=i%3": "2",
+                "val": "1",
+                "Stack": "[2]",
+                "ans": "ans[2]=2"
+              },
+              "dataStructureState": "i: 2 | idx=i%3: 2 | val: 1 | Stack: [2] | ans: ans[2]=2",
+              "action": "[2]",
+              "explanation": "ans[2]=2",
+              "currentResult": "ans[2]=2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "idx=i%3": "1",
+                "val": "2",
+                "Stack": "[2]",
+                "ans": "ans[1]=-1"
+              },
+              "dataStructureState": "i: 1 | idx=i%3: 1 | val: 2 | Stack: [2] | ans: ans[1]=-1",
+              "action": "[2]",
+              "explanation": "ans[1]=-1",
+              "currentResult": "ans[1]=-1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "idx=i%3": "0",
+                "val": "1",
+                "Stack": "[2, 1]",
+                "ans": "ans[0]=2"
+              },
+              "dataStructureState": "i: 0 | idx=i%3: 0 | val: 1 | Stack: [2, 1] | ans: ans[0]=2",
+              "action": "[2, 1]",
+              "explanation": "ans[0]=2",
+              "currentResult": "ans[0]=2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7 -1 7 -1 7 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Modulo Forward Scan",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Checks entire circular suffix per element",
+      "limitation": "Quadratic worst-case on uniform arrays"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Virtual Doubled Array Monotonic Stack",
+      "time": "O(4N) = O(N)",
+      "space": "O(N)",
+      "advantage": "Pass `2n-1 ",
+      "limitation": "Stack can hold up to 2N entries (or cap at N by clearing before `n-1`)"
+    }
+  ],
+  "keyTakeaway": "Simulate doubled array with `i = 2*n - 1 .. 0` and `i % n`; record answers when `i < n`.",
+  "patternClues": "Circular Next Greater Element in O(N).",
+  "edgeCases": [
+    "All equal `[3, 3, 3] -> [-1, -1, -1]`",
+    "Single element `[9] -> [-1]`"
+  ],
+  "commonMistakes": [
+    "Actually copying the array into size `2n` instead of using `i % n` in `O(1)` extra space."
+  ],
+  "interviewTips": [
+    "No need to allocate a `2N` vector — `i % n` indexes the circular copy directly!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Doubled-Array Monotonic Stack (`2n - 1`)",
+    "oneLineStatement": "Given a circular integer array, find the next greater element clockwise for every position (wrapping around past `n - 1`), or `-1` if none exists.",
+    "keyObservation": "Simulate doubled array with `i = 2*n - 1 .. 0` and `i % n`; record answers when `i < n`.",
+    "bestApproach": "Virtual Doubled Array Monotonic Stack",
+    "shortAlgorithm": "Init `ans(n, -1)`. -> For `i = 2n - 1` down to `0`: pop `<= arr[i%n]`; if `i < n && !st.empty()` `ans[i%n] = st.top()`; push `arr[i%n]`.",
+    "importantCode": "vector<int> nextGreaterCircular(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n, -1);\n    stack<int> st;\n    for (int i = 2 * n - 1; i >= 0; i--) {\n        int idx = i % n;\n        while (!st.empty() && st.top() <= arr[idx]) st.pop();\n        if (i < n && !st.empty()) ans[idx] = st.top();\n        st.push(arr[idx]);\n    }\n    return ans;\n}",
+    "timeComplexity": "O(4N) = O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "All equal `[3, 3, 3] -> [-1, -1, -1]`",
+      "Single element `[9] -> [-1]`"
+    ],
+    "commonMistake": "Actually copying the array into size `2n` instead of using `i % n` in `O(1)` extra space.",
+    "oneLineTakeaway": "Iterate `2n-1..0` with `i%n` on monotonic decreasing stack; write `ans` for `i < n`."
+  },
+  "relatedProblems": [
+    209
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cleaned trailing space in `a2` output and matched #209 output helper cleanly."
+  ]
+}

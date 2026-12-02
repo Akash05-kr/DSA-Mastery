@@ -1,0 +1,213 @@
+{
+  "id": 364,
+  "sourceNo": "45",
+  "slug": "accounts-merge-dsu-g-50",
+  "title": "Accounts Merge – DSU: G-50",
+  "originalTitle": "45. Accounts Merge – DSU: G-50",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Disjoint Set Union (DSU)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Email-to-Account-ID DSU Merging"
+  ],
+  "sourcePageStart": 1568,
+  "sourcePageEnd": 1571,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1568–1571",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `n` user accounts `[name, email1, email2, ...]`, merge all accounts sharing at least one common email (same person even across chains `A-B` & `B-C`), returning `[name, sorted unique emails...]`.",
+  "whatToCalculate": "Merged accounts with sorted unique emails.",
+  "inputFormat": "Vector of accounts `[name, emails...]`.",
+  "outputFormat": "Merged accounts with sorted unique emails.",
+  "constraints": [
+    "Assign each account index `0..n-1` as a DSU vertex, NOT the person's name (different people can share the same name `'John'`!)",
+    "Map `email -> firstSeenAccountIdx`; subsequent appearances union `currIdx` with `mailToNode[email]`!"
+  ],
+  "observations": [
+    "DSU over account INDICES `0..n-1`: map `email -> firstIdx`, union duplicates, collect via `mailToNode` into `findUPar`, sort & prepend `details[i][0]`!"
+  ],
+  "examples": [
+    {
+      "input": "Vector of accounts `[name, emails...]`.",
+      "output": "John#0 + John#3 share `j1@com` -> `[John j1 j2 j3 j5]`; John#1 stays separate `[John j4]`; Raj#2 + Raj#4 merge `[Raj r1 r2 r3]`; Mary#5 separate.",
+      "explanation": "John#0 + John#3 share `j1@com` -> `[John j1 j2 j3 j5]`; John#1 stays separate `[John j4]`; Raj#2 + Raj#4 merge `[Raj r1 r2 r3]`; Mary#5 separate."
+    }
+  ],
+  "intuition": [
+    "Iterating `mailToNode` (which already deduplicates identical emails!) rather than raw `details` automatically outputs unique emails, pushes each email to its ultimate parent account bucket `mergedMail[ds.findUPar(owner)]`, and skips merged-away buckets (`empty()`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "DSU on Account Indices via `mailToNode` (`O(E log E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Map each email to first account index (unioning repeats in DSU), collect emails under `findUPar`, sort per owner, and prepend account name.",
+      "correctnessExplanation": "Iterating unique `mailToNode` entries naturally deduplicates emails before grouping by `findUPar`.",
+      "algorithmSteps": [
+        "Allocate `DisjointSet ds(n)` and `unordered_map<string, int> mailToNode`.",
+        "For every email of account `i`: insert `email -> i` or `ds.unionBySize(i, mailToNode[email])`.",
+        "Regroup each `(email, owner)` into `mergedMail[ds.findUPar(owner)]`.",
+        "Sort non-empty `mergedMail[i]` and prepend `details[i][0]`."
+      ],
+      "cppCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nvector<vector<string>> accountsMerge(const vector<vector<string>>& details) {\n    int n = (int)details.size();\n    DisjointSet ds(n);\n    unordered_map<string, int> mailToNode;\n    for (int i = 0; i < n; i++) {\n        for (int j = 1; j < (int)details[i].size(); j++) {\n            const string& mail = details[i][j];\n            auto it = mailToNode.find(mail);\n            if (it == mailToNode.end()) mailToNode[mail] = i;\n            else ds.unionBySize(i, it->second);\n        }\n    }\n    vector<vector<string>> mergedMail(n);\n    for (const auto& [mail, ownerIdx] : mailToNode) {\n        mergedMail[ds.findUPar(ownerIdx)].push_back(mail);\n    }\n    vector<vector<string>> ans;\n    for (int i = 0; i < n; i++) {\n        if (mergedMail[i].empty()) continue;\n        sort(mergedMail[i].begin(), mergedMail[i].end());\n        vector<string> acc;\n        acc.reserve(mergedMail[i].size() + 1);\n        acc.push_back(details[i][0]);\n        for (const string& m : mergedMail[i]) acc.push_back(m);\n        ans.push_back(move(acc));\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nvector<vector<string>> accountsMerge(const vector<vector<string>>& details) {\n    int n = (int)details.size();\n    DisjointSet ds(n);\n    unordered_map<string, int> mailToNode;\n    for (int i = 0; i < n; i++) {\n        for (int j = 1; j < (int)details[i].size(); j++) {\n            const string& mail = details[i][j];\n            auto it = mailToNode.find(mail);\n            if (it == mailToNode.end()) mailToNode[mail] = i;\n            else ds.unionBySize(i, it->second);\n        }\n    }\n    vector<vector<string>> mergedMail(n);\n    for (const auto& [mail, ownerIdx] : mailToNode) {\n        mergedMail[ds.findUPar(ownerIdx)].push_back(mail);\n    }\n    vector<vector<string>> ans;\n    for (int i = 0; i < n; i++) {\n        if (mergedMail[i].empty()) continue;\n        sort(mergedMail[i].begin(), mergedMail[i].end());\n        vector<string> acc;\n        acc.reserve(mergedMail[i].size() + 1);\n        acc.push_back(details[i][0]);\n        for (const string& m : mergedMail[i]) acc.push_back(m);\n        ans.push_back(move(acc));\n    }\n    return ans;\n}\n\nint main() {\n    vector<vector<string>> accounts = {\n        {\"John\",\"j1@com\",\"j2@com\",\"j3@com\"},\n        {\"John\",\"j4@com\"},\n        {\"Raj\",\"r1@com\",\"r2@com\"},\n        {\"John\",\"j1@com\",\"j5@com\"},\n        {\"Raj\",\"r2@com\",\"r3@com\"},\n        {\"Mary\",\"m1@com\"}\n    };\n    auto res = accountsMerge(accounts);\n    sort(res.begin(), res.end());\n    for (const auto& acc : res) {\n        for (size_t i = 0; i < acc.size(); i++) cout << (i ? \" \" : \"\") << acc[i];\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "John j1@com j2@com j3@com j5@com\nJohn j4@com\nMary m1@com\nRaj r1@com r2@com r3@com",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map",
+        "sort"
+      ],
+      "timeComplexity": "O(N + E * alpha(N) + E log E)",
+      "spaceComplexity": "O(N + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + E * alpha(N) + E log E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + E)"
+        }
+      ],
+      "complexityExplanation": "DSU unions linear in emails; sorting merged emails dominates worst case (`E` total emails).",
+      "advantages": [
+        "Iterating unique `mailToNode` entries naturally deduplicates emails before grouping by `findUPar`."
+      ],
+      "limitations": [
+        "Always index DSU by account row `i`, NEVER by `name` string!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p364-d1",
+          "title": "6 accounts (2 John clusters, 1 Raj, 1 Mary)",
+          "headers": [
+            "Account i",
+            "Shared Email",
+            "DSU Merge"
+          ],
+          "rows": [
+            [
+              "0 (John)",
+              "j1..j3",
+              "mailToNode owner=0"
+            ],
+            [
+              "3 (John)",
+              "j1@com matches 0!",
+              "union(3, 0) -> j5 joins {0,3}!"
+            ],
+            [
+              "4 (Raj)",
+              "r2@com matches 2!",
+              "union(4, 2) -> r3 joins {2,4}!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (John)",
+              "variables": {
+                "Account i": "0 (John)",
+                "Shared Email": "j1..j3",
+                "DSU Merge": "mailToNode owner=0"
+              },
+              "dataStructureState": "Account i: 0 (John) | Shared Email: j1..j3 | DSU Merge: mailToNode owner=0",
+              "action": "j1..j3",
+              "explanation": "mailToNode owner=0",
+              "currentResult": "mailToNode owner=0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 (John)",
+              "variables": {
+                "Account i": "3 (John)",
+                "Shared Email": "j1@com matches 0!",
+                "DSU Merge": "union(3, 0) -> j5 joins {0,3}!"
+              },
+              "dataStructureState": "Account i: 3 (John) | Shared Email: j1@com matches 0! | DSU Merge: union(3, 0) -> j5 joins {0,3}!",
+              "action": "j1@com matches 0!",
+              "explanation": "union(3, 0) -> j5 joins {0,3}!",
+              "currentResult": "union(3, 0) -> j5 joins {0,3}!"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4 (Raj)",
+              "variables": {
+                "Account i": "4 (Raj)",
+                "Shared Email": "r2@com matches 2!",
+                "DSU Merge": "union(4, 2) -> r3 joins {2,4}!"
+              },
+              "dataStructureState": "Account i: 4 (Raj) | Shared Email: r2@com matches 2! | DSU Merge: union(4, 2) -> r3 joins {2,4}!",
+              "action": "r2@com matches 2!",
+              "explanation": "union(4, 2) -> r3 joins {2,4}!",
+              "currentResult": "union(4, 2) -> r3 joins {2,4}!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "John j1@com j2@com j3@com j5@com\nJohn j4@com\nMary m1@com\nRaj r1@com r2@com r3@com",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "DSU on Account Indices via `mailToNode` (`O(E log E)`)",
+      "time": "O(N + E * alpha(N) + E log E)",
+      "space": "O(N + E)",
+      "advantage": "Iterating unique `mailToNode` entries naturally deduplicates emails before grouping by `findUPar`",
+      "limitation": "Always index DSU by account row `i`, NEVER by `name` string!"
+    }
+  ],
+  "keyTakeaway": "DSU over account INDICES `0..n-1`: map `email -> firstIdx`, union duplicates, collect via `mailToNode` into `findUPar`, sort & prepend `details[i][0]`!",
+  "patternClues": "Merge user accounts connected transitively by shared emails.",
+  "edgeCases": [
+    "Single account with duplicate emails inside itself -> deduplicated cleanly by `mailToNode`!"
+  ],
+  "commonMistakes": [
+    "Keying components by `name` (merges unrelated `'John'`s with zero common emails!) or iterating raw `details` during assembly (keeps duplicate emails!)."
+  ],
+  "interviewTips": [
+    "Point out WHY grouping from `mailToNode` rather than `details` gives automatic email deduplication in 0 extra code!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort",
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "Email-to-Account-ID DSU Merging",
+    "oneLineStatement": "Given `n` user accounts `[name, email1, email2, ...]`, merge all accounts sharing at least one common email (same person even across chains `A-B` & `B-C`), returning `[name, sorted unique emails...]`.",
+    "keyObservation": "DSU over account INDICES `0..n-1`: map `email -> firstIdx`, union duplicates, collect via `mailToNode` into `findUPar`, sort & prepend `details[i][0]`!",
+    "bestApproach": "DSU on Account Indices via `mailToNode` (`O(E log E)`)",
+    "shortAlgorithm": "Allocate `DisjointSet ds(n)` and `unordered_map<string, int> mailToNode`. -> For every email of account `i`: insert `email -> i` or `ds.unionBySize(i, mailToNode[email])`. -> Regroup each `(email, owner)` into `mergedMail[ds.findUPar(owner)]`. -> Sort non-empty `mergedMail[i]` and prepend `details[i][0]`.",
+    "importantCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nvector<vector<string>> accountsMerge(const vector<vector<string>>& details) {\n    int n = (int)details.size();\n    DisjointSet ds(n);\n    unordered_map<string, int> mailToNode;\n    for (int i = 0; i < n; i++) {\n        for (int j = 1; j < (int)details[i].size(); j++) {\n            const string& mail = details[i][j];\n            auto it = mailToNode.find(mail);\n            if (it == mailToNode.end()) mailToNode[mail] = i;\n            else ds.unionBySize(i, it->second);\n        }\n    }\n    vector<vector<string>> mergedMail(n);\n    for (const auto& [mail, ownerIdx] : mailToNode) {\n        mergedMail[ds.findUPar(ownerIdx)].push_back(mail);\n    }\n    vector<vector<string>> ans;\n    for (int i = 0; i < n; i++) {\n        if (mergedMail[i].empty()) continue;\n        sort(mergedMail[i].begin(), mergedMail[i].end());\n        vector<string> acc;\n        acc.reserve(mergedMail[i].size() + 1);\n        acc.push_back(details[i][0]);\n        for (const string& m : mergedMail[i]) acc.push_back(m);\n        ans.push_back(move(acc));\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N + E * alpha(N) + E log E)",
+    "spaceComplexity": "O(N + E)",
+    "edgeCases": [
+      "Single account with duplicate emails inside itself -> deduplicated cleanly by `mailToNode`!"
+    ],
+    "commonMistake": "Keying components by `name` (merges unrelated `'John'`s with zero common emails!) or iterating raw `details` during assembly (keeps duplicate emails!).",
+    "oneLineTakeaway": "Map `email -> accIdx`, union collisions in DSU, bucket `mailToNode` by `findUPar`, sort & prepend name."
+  },
+  "relatedProblems": [
+    360,
+    363
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Sorted final test output deterministically in `main()` because `unordered_map` order is unspecified, and used `const` refs."
+  ]
+}

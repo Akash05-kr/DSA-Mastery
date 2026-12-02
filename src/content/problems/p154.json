@@ -1,0 +1,193 @@
+{
+  "id": 154,
+  "sourceNo": "3",
+  "slug": "count-good-numbers",
+  "title": "Count Good Numbers",
+  "originalTitle": "3. Count Good Numbers",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Mathematical Recursion",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Modular Binary Exponentiation",
+    "Combinatorics"
+  ],
+  "sourcePageStart": 546,
+  "sourcePageEnd": 548,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 546–548",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the number of digit strings of length `n` (modulo `10^9 + 7`) where 0-based even indices hold even digits (`{0,2,4,6,8}`, 5 choices) and odd indices hold prime digits (`{2,3,5,7}`, 4 choices).",
+  "whatToCalculate": "Count modulo `10^9 + 7`.",
+  "inputFormat": "Long integer `n` (`1 <= n <= 10^15`).",
+  "outputFormat": "Count modulo `10^9 + 7`.",
+  "constraints": [
+    "Number of even indices = `(n + 1) / 2`, odd indices = `n / 2`",
+    "Take `% MOD` after every multiplication to prevent 64-bit overflow"
+  ],
+  "observations": [
+    "There are `(n+1)/2` even indices (5 choices) and `n/2` odd indices (4 choices) -> `5^even * 4^odd % MOD`."
+  ],
+  "examples": [
+    {
+      "input": "Long integer `n` (`1 <= n <= 10^15`).",
+      "output": "`n = 1 -> 5`, `n = 2 -> 20`, `n = 4 -> 400`, `n = 50 -> 564908303`.",
+      "explanation": "`n = 1 -> 5`, `n = 2 -> 20`, `n = 4 -> 400`, `n = 50 -> 564908303`."
+    }
+  ],
+  "intuition": [
+    "Indices are independent! Multiply `5^((n+1)/2) * 4^(n/2) (mod 10^9+7)` using modular binary exponentiation since `n` can reach `10^15`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Modular Binary Exponentiation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute `(modPow(5, (n+1)/2) * modPow(4, n/2)) % MOD` in O(log n).",
+      "correctnessExplanation": "Independent digit choices multiply cleanly and modular exponentiation evaluates powers of size 10^15 in <= 50 steps.",
+      "algorithmSteps": [
+        "Compute `evenCount = (n + 1) / 2` and `oddCount = n / 2`.",
+        "Compute `modPow(5, evenCount)` and `modPow(4, oddCount)`.",
+        "Multiply modulo `1000000007`."
+      ],
+      "cppCode": "static const long long MOD = 1000000007LL;\n\nlong long modPow(long long base, long long exp) {\n    long long res = 1;\n    base %= MOD;\n    while (exp > 0) {\n        if (exp & 1LL) res = (res * base) % MOD;\n        base = (base * base) % MOD;\n        exp >>= 1LL;\n    }\n    return res;\n}\n\nlong long countGoodNumbers(long long n) {\n    long long evenCount = (n + 1) / 2;\n    long long oddCount = n / 2;\n    return (modPow(5, evenCount) * modPow(4, oddCount)) % MOD;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstatic const long long MOD = 1000000007LL;\n\nlong long modPow(long long base, long long exp) {\n    long long res = 1;\n    base %= MOD;\n    while (exp > 0) {\n        if (exp & 1LL) res = (res * base) % MOD;\n        base = (base * base) % MOD;\n        exp >>= 1LL;\n    }\n    return res;\n}\n\nlong long countGoodNumbers(long long n) {\n    long long evenCount = (n + 1) / 2;\n    long long oddCount = n / 2;\n    return (modPow(5, evenCount) * modPow(4, oddCount)) % MOD;\n}\n\nint main() {\n    cout << countGoodNumbers(1) << \"\\n\";\n    cout << countGoodNumbers(2) << \"\\n\";\n    cout << countGoodNumbers(4) << \"\\n\";\n    cout << countGoodNumbers(50) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5\n20\n400\n564908303",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Iterative binary exponentiation takes O(log n) multiplications.",
+      "advantages": [
+        "Independent digit choices multiply cleanly and modular exponentiation evaluates powers of size 10^15 in <= 50 steps."
+      ],
+      "limitations": [
+        "Iterative `modPow` avoids recursion overhead completely."
+      ],
+      "dryRuns": [
+        {
+          "id": "p154-d1",
+          "title": "n = 4",
+          "headers": [
+            "Position Type",
+            "Count",
+            "Choices^Count",
+            "Product % MOD"
+          ],
+          "rows": [
+            [
+              "Even (0, 2)",
+              "(4+1)/2 = 2",
+              "5^2 = 25",
+              "25"
+            ],
+            [
+              "Odd (1, 3)",
+              "4/2 = 2",
+              "4^2 = 16",
+              "25 * 16 = 400"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Even (0, 2)",
+              "variables": {
+                "Position Type": "Even (0, 2)",
+                "Count": "(4+1)/2 = 2",
+                "Choices^Count": "5^2 = 25",
+                "Product % MOD": "25"
+              },
+              "dataStructureState": "Position Type: Even (0, 2) | Count: (4+1)/2 = 2 | Choices^Count: 5^2 = 25 | Product % MOD: 25",
+              "action": "5^2 = 25",
+              "explanation": "25",
+              "currentResult": "25"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Odd (1, 3)",
+              "variables": {
+                "Position Type": "Odd (1, 3)",
+                "Count": "4/2 = 2",
+                "Choices^Count": "4^2 = 16",
+                "Product % MOD": "25 * 16 = 400"
+              },
+              "dataStructureState": "Position Type: Odd (1, 3) | Count: 4/2 = 2 | Choices^Count: 4^2 = 16 | Product % MOD: 25 * 16 = 400",
+              "action": "4^2 = 16",
+              "explanation": "25 * 16 = 400",
+              "currentResult": "25 * 16 = 400"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5\n20\n400\n564908303",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Modular Binary Exponentiation",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "advantage": "Independent digit choices multiply cleanly and modular exponentiation evaluates powers of size 10^15 in <= 50 steps",
+      "limitation": "Iterative `modPow` avoids recursion overhead completely"
+    }
+  ],
+  "keyTakeaway": "There are `(n+1)/2` even indices (5 choices) and `n/2` odd indices (4 choices) -> `5^even * 4^odd % MOD`.",
+  "patternClues": "Combinatorics product with large exponent modulo `10^9 + 7`.",
+  "edgeCases": [
+    "n == 1 -> 5",
+    "n ~ 10^15 (requires `long long` exponent)"
+  ],
+  "commonMistakes": [
+    "Using `pow(5, n)` floating point (loses precision for n > 20!) or overflowing 64-bit `long long` without `% MOD`."
+  ],
+  "interviewTips": [
+    "Explain why `std::pow` fails both precision and modulo requirements for `n <= 10^15`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Modular Binary Exponentiation, Combinatorics",
+    "oneLineStatement": "Count the number of digit strings of length `n` (modulo `10^9 + 7`) where 0-based even indices hold even digits (`{0,2,4,6,8}`, 5 choices) and odd indices hold prime digits (`{2,3,5,7}`, 4 choices).",
+    "keyObservation": "There are `(n+1)/2` even indices (5 choices) and `n/2` odd indices (4 choices) -> `5^even * 4^odd % MOD`.",
+    "bestApproach": "Modular Binary Exponentiation",
+    "shortAlgorithm": "Compute `evenCount = (n + 1) / 2` and `oddCount = n / 2`. -> Compute `modPow(5, evenCount)` and `modPow(4, oddCount)`. -> Multiply modulo `1000000007`.",
+    "importantCode": "static const long long MOD = 1000000007LL;\n\nlong long modPow(long long base, long long exp) {\n    long long res = 1;\n    base %= MOD;\n    while (exp > 0) {\n        if (exp & 1LL) res = (res * base) % MOD;\n        base = (base * base) % MOD;\n        exp >>= 1LL;\n    }\n    return res;\n}\n\nlong long countGoodNumbers(long long n) {\n    long long evenCount = (n + 1) / 2;\n    long long oddCount = n / 2;\n    return (modPow(5, evenCount) * modPow(4, oddCount)) % MOD;\n}",
+    "timeComplexity": "O(log n)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n == 1 -> 5",
+      "n ~ 10^15 (requires `long long` exponent)"
+    ],
+    "commonMistake": "Using `pow(5, n)` floating point (loses precision for n > 20!) or overflowing 64-bit `long long` without `% MOD`.",
+    "oneLineTakeaway": "`(modPow(5, (n+1)/2) * modPow(4, n/2)) % MOD` in O(log n), O(1)."
+  },
+  "relatedProblems": [
+    153
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

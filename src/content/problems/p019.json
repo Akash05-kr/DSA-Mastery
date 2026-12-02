@@ -1,0 +1,517 @@
+{
+  "id": 19,
+  "sourceNo": "19",
+  "slug": "find-the-highest-lowest-frequency-element",
+  "title": "Find the Highest / Lowest Frequency Element",
+  "originalTitle": "19. Find the Highest / Lowest Frequency Element",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part C: Hashing",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Frequency table + single scan for max / min"
+  ],
+  "sourcePageStart": 23,
+  "sourcePageEnd": 24,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 23–24; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array, find the element with the **highest** frequency and the element with the **lowest** frequency.",
+  "whatToCalculate": "the most frequent and the least frequent element",
+  "inputFormat": "non-empty array of N integers",
+  "outputFormat": "the most frequent and the least frequent element",
+  "constraints": [
+    "The source says any answer is fine when there are ties. Because `unordered_map` order is unspecified, that makes output unpredictable, so we fix a rule: **ties go to the smaller value**.",
+    "The array must be non-empty (otherwise there is no answer).",
+    "If all elements are equally frequent, highest and lowest are both the smallest value."
+  ],
+  "observations": [
+    "Count with a hash map, then one scan for max count and min count (decide the tie rule up front)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 1, 2, 2, 2, 3]` -> highest `2` (3 times), lowest `3` (1 time).",
+      "explanation": "`[1, 1, 2, 2, 2, 3]` -> highest `2` (3 times), lowest `3` (1 time)."
+    }
+  ],
+  "intuition": [
+    "This is \"Counting Frequencies\" plus a scan: build `value -> count`, then walk the table tracking the best (largest count) and worst (smallest count) so far.",
+    "Do the tracking in one scan over the map. The tie rule makes the answer independent of the map's iteration order.",
+    "Brute force recounts each element by scanning the array again (O(N^2))."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recount every element",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "For each element count its occurrences with an inner loop and update max / min.",
+      "correctnessExplanation": "For each element count its occurrences with an inner loop and update max / min.",
+      "algorithmSteps": [
+        "For each `x`: count occurrences by scanning the whole array.",
+        "Update the highest-frequency record (ties: smaller value).",
+        "Update the lowest-frequency record (ties: smaller value)."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"{\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"}\";\n}\n\npair<int, int> highestLowestBrute(const vector<int>& a) {  // a must be non-empty\n    int maxFreq = 0, minFreq = INT_MAX, maxEl = 0, minEl = 0;\n    for (int x : a) {\n        int c = 0;\n        for (int y : a) if (y == x) c++;  // recount x from scratch\n        if (c > maxFreq || (c == maxFreq && x < maxEl)) { maxFreq = c; maxEl = x; }\n        if (c < minFreq || (c == minFreq && x < minEl)) { minFreq = c; minEl = x; }\n    }\n    return {maxEl, minEl};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"{\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"}\";\n}\n\npair<int, int> highestLowestBrute(const vector<int>& a) {  // a must be non-empty\n    int maxFreq = 0, minFreq = INT_MAX, maxEl = 0, minEl = 0;\n    for (int x : a) {\n        int c = 0;\n        for (int y : a) if (y == x) c++;  // recount x from scratch\n        if (c > maxFreq || (c == maxFreq && x < maxEl)) { maxFreq = c; maxEl = x; }\n        if (c < minFreq || (c == minFreq && x < minEl)) { minFreq = c; minEl = x; }\n    }\n    return {maxEl, minEl};\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 1, 2, 2, 2, 3}, {4, 4, 5, 5}, {5, 3, 3, 5, 7, 7, 9}, {42}, {-1, -1, 2}};\n    for (const auto& a : tests) {\n        auto [hi, lo] = highestLowestBrute(a);\n        cout << show(a) << \" -> highest \" << hi << \", lowest \" << lo << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "{1, 1, 2, 2, 2, 3} -> highest 2, lowest 3\n{4, 4, 5, 5} -> highest 4, lowest 4\n{5, 3, 3, 5, 7, 7, 9} -> highest 3, lowest 9\n{42} -> highest 42, lowest 42\n{-1, -1, 2} -> highest -1, lowest 2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Every element triggers a full scan of N elements, so N x N comparisons regardless of the data.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic; also repeats work for equal elements."
+      ],
+      "dryRuns": [
+        {
+          "id": "p19-a1-dry1",
+          "title": "arr = [1, 1, 2, 2, 2, 3]",
+          "headers": [
+            "x",
+            "count(x)",
+            "Highest record",
+            "Lowest record"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "maxFreq=2, maxEl=1",
+              "minFreq=2, minEl=1"
+            ],
+            [
+              "1",
+              "2",
+              "maxFreq=2, maxEl=1",
+              "minFreq=2, minEl=1"
+            ],
+            [
+              "2",
+              "3",
+              "maxFreq=3, maxEl=2",
+              "minFreq=2, minEl=1"
+            ],
+            [
+              "2",
+              "3",
+              "maxFreq=3, maxEl=2",
+              "minFreq=2, minEl=1"
+            ],
+            [
+              "2",
+              "3",
+              "maxFreq=3, maxEl=2",
+              "minFreq=2, minEl=1"
+            ],
+            [
+              "3",
+              "1",
+              "maxFreq=3, maxEl=2",
+              "minFreq=1, minEl=3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "x": "1",
+                "count(x)": "2",
+                "Highest record": "maxFreq=2, maxEl=1",
+                "Lowest record": "minFreq=2, minEl=1"
+              },
+              "dataStructureState": "x: 1 | count(x): 2 | Highest record: maxFreq=2, maxEl=1 | Lowest record: minFreq=2, minEl=1",
+              "action": "maxFreq=2, maxEl=1",
+              "explanation": "minFreq=2, minEl=1",
+              "currentResult": "minFreq=2, minEl=1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "x": "1",
+                "count(x)": "2",
+                "Highest record": "maxFreq=2, maxEl=1",
+                "Lowest record": "minFreq=2, minEl=1"
+              },
+              "dataStructureState": "x: 1 | count(x): 2 | Highest record: maxFreq=2, maxEl=1 | Lowest record: minFreq=2, minEl=1",
+              "action": "maxFreq=2, maxEl=1",
+              "explanation": "minFreq=2, minEl=1",
+              "currentResult": "minFreq=2, minEl=1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "x": "2",
+                "count(x)": "3",
+                "Highest record": "maxFreq=3, maxEl=2",
+                "Lowest record": "minFreq=2, minEl=1"
+              },
+              "dataStructureState": "x: 2 | count(x): 3 | Highest record: maxFreq=3, maxEl=2 | Lowest record: minFreq=2, minEl=1",
+              "action": "maxFreq=3, maxEl=2",
+              "explanation": "minFreq=2, minEl=1",
+              "currentResult": "minFreq=2, minEl=1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "x": "2",
+                "count(x)": "3",
+                "Highest record": "maxFreq=3, maxEl=2",
+                "Lowest record": "minFreq=2, minEl=1"
+              },
+              "dataStructureState": "x: 2 | count(x): 3 | Highest record: maxFreq=3, maxEl=2 | Lowest record: minFreq=2, minEl=1",
+              "action": "maxFreq=3, maxEl=2",
+              "explanation": "minFreq=2, minEl=1",
+              "currentResult": "minFreq=2, minEl=1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "2",
+              "variables": {
+                "x": "2",
+                "count(x)": "3",
+                "Highest record": "maxFreq=3, maxEl=2",
+                "Lowest record": "minFreq=2, minEl=1"
+              },
+              "dataStructureState": "x: 2 | count(x): 3 | Highest record: maxFreq=3, maxEl=2 | Lowest record: minFreq=2, minEl=1",
+              "action": "maxFreq=3, maxEl=2",
+              "explanation": "minFreq=2, minEl=1",
+              "currentResult": "minFreq=2, minEl=1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "3",
+              "variables": {
+                "x": "3",
+                "count(x)": "1",
+                "Highest record": "maxFreq=3, maxEl=2",
+                "Lowest record": "minFreq=1, minEl=3"
+              },
+              "dataStructureState": "x: 3 | count(x): 1 | Highest record: maxFreq=3, maxEl=2 | Lowest record: minFreq=1, minEl=3",
+              "action": "maxFreq=3, maxEl=2",
+              "explanation": "minFreq=1, minEl=3",
+              "currentResult": "minFreq=1, minEl=3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-19-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "{1, 1, 2, 2, 2, 3} -> highest 2, lowest 3\n{4, 4, 5, 5} -> highest 4, lowest 4\n{5, 3, 3, 5, 7, 7, 9} -> highest 3, lowest 9\n{42} -> highest 42, lowest 42\n{-1, -1, 2} -> highest -1, lowest 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Frequency map + one scan",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Count with `unordered_map`, then scan its entries once tracking the maximum and minimum frequency.",
+      "correctnessExplanation": "The highest and lowest frequency over all values can be found in one pass over the table, since each value's final count is already known.",
+      "algorithmSteps": [
+        "Build `freq[value] = count`.",
+        "Initialise `maxFreq = INT_MIN`, `minFreq = INT_MAX`.",
+        "For each `(value, f)` in the map: update the max record and the min record (ties: smaller value).",
+        "Return both elements."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"{\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"}\";\n}\n\npair<int, int> highestLowest(const vector<int>& a) {  // a must be non-empty\n    unordered_map<int, int> freq;\n    for (int x : a) freq[x]++;  // O(N) counting pass\n\n    int maxFreq = INT_MIN, minFreq = INT_MAX;\n    int maxEl = -1, minEl = -1;\n    for (const auto& [value, f] : freq) {  // C++17 structured bindings\n        if (f > maxFreq || (f == maxFreq && value < maxEl)) { maxFreq = f; maxEl = value; }\n        if (f < minFreq || (f == minFreq && value < minEl)) { minFreq = f; minEl = value; }\n    }\n    return {maxEl, minEl};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"{\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"}\";\n}\n\npair<int, int> highestLowest(const vector<int>& a) {  // a must be non-empty\n    unordered_map<int, int> freq;\n    for (int x : a) freq[x]++;  // O(N) counting pass\n\n    int maxFreq = INT_MIN, minFreq = INT_MAX;\n    int maxEl = -1, minEl = -1;\n    for (const auto& [value, f] : freq) {  // C++17 structured bindings\n        if (f > maxFreq || (f == maxFreq && value < maxEl)) { maxFreq = f; maxEl = value; }\n        if (f < minFreq || (f == minFreq && value < minEl)) { minFreq = f; minEl = value; }\n    }\n    return {maxEl, minEl};\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 1, 2, 2, 2, 3}, {4, 4, 5, 5}, {5, 3, 3, 5, 7, 7, 9}, {42}, {-1, -1, 2}};\n    for (const auto& a : tests) {\n        auto [hi, lo] = highestLowest(a);\n        cout << show(a) << \" -> highest \" << hi << \", lowest \" << lo << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "{1, 1, 2, 2, 2, 3} -> highest 2, lowest 3\n{4, 4, 5, 5} -> highest 4, lowest 4\n{5, 3, 3, 5, 7, 7, 9} -> highest 3, lowest 9\n{42} -> highest 42, lowest 42\n{-1, -1, 2} -> highest -1, lowest 2",
+      "codeExplanation": [
+        "`value < maxEl` in the tie rule: the initial `maxEl = -1` is never compared against, because `f == maxFreq` cannot hold while `maxFreq` is still `INT_MIN`.",
+        "The tie rule makes the result independent of the unspecified iteration order of `unordered_map`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(D)",
+      "complexityCases": [
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2) with pathological collisions"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(D)"
+        }
+      ],
+      "complexityExplanation": "N updates to build the table, then D <= N map entries are scanned once. Space is one entry per distinct value.",
+      "advantages": [
+        "The highest and lowest frequency over all values can be found in one pass over the table, since each value's final count is already known."
+      ],
+      "limitations": [
+        "Needs O(D) extra memory; hash-table worst case is O(N^2) only with adversarial collisions. Requires a non-empty array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p19-a2-dry1",
+          "title": "arr = [1, 1, 2, 2, 2, 3] (map visited in first-occurrence order)",
+          "headers": [
+            "value",
+            "f",
+            "Highest record",
+            "Lowest record"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "maxFreq=2, maxEl=1",
+              "minFreq=2, minEl=1"
+            ],
+            [
+              "2",
+              "3",
+              "maxFreq=3, maxEl=2",
+              "minFreq=2, minEl=1"
+            ],
+            [
+              "3",
+              "1",
+              "maxFreq=3, maxEl=2",
+              "minFreq=1, minEl=3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "value": "1",
+                "f": "2",
+                "Highest record": "maxFreq=2, maxEl=1",
+                "Lowest record": "minFreq=2, minEl=1"
+              },
+              "dataStructureState": "value: 1 | f: 2 | Highest record: maxFreq=2, maxEl=1 | Lowest record: minFreq=2, minEl=1",
+              "action": "maxFreq=2, maxEl=1",
+              "explanation": "minFreq=2, minEl=1",
+              "currentResult": "minFreq=2, minEl=1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "value": "2",
+                "f": "3",
+                "Highest record": "maxFreq=3, maxEl=2",
+                "Lowest record": "minFreq=2, minEl=1"
+              },
+              "dataStructureState": "value: 2 | f: 3 | Highest record: maxFreq=3, maxEl=2 | Lowest record: minFreq=2, minEl=1",
+              "action": "maxFreq=3, maxEl=2",
+              "explanation": "minFreq=2, minEl=1",
+              "currentResult": "minFreq=2, minEl=1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "value": "3",
+                "f": "1",
+                "Highest record": "maxFreq=3, maxEl=2",
+                "Lowest record": "minFreq=1, minEl=3"
+              },
+              "dataStructureState": "value: 3 | f: 1 | Highest record: maxFreq=3, maxEl=2 | Lowest record: minFreq=1, minEl=3",
+              "action": "maxFreq=3, maxEl=2",
+              "explanation": "minFreq=1, minEl=3",
+              "currentResult": "minFreq=1, minEl=3"
+            }
+          ]
+        },
+        {
+          "id": "p19-a2-dry2-1",
+          "title": "Tie handling (arr = [5, 3, 3, 5, 7, 7, 9]): 5, 3 and 7 all occur twice, the smallest value 3 wins",
+          "headers": [
+            "value",
+            "f",
+            "Highest record",
+            "Lowest record"
+          ],
+          "rows": [
+            [
+              "5",
+              "2",
+              "maxFreq=2, maxEl=5",
+              "minFreq=2, minEl=5"
+            ],
+            [
+              "3",
+              "2",
+              "maxFreq=2, maxEl=3",
+              "minFreq=2, minEl=3"
+            ],
+            [
+              "7",
+              "2",
+              "maxFreq=2, maxEl=3",
+              "minFreq=2, minEl=3"
+            ],
+            [
+              "9",
+              "1",
+              "maxFreq=2, maxEl=3",
+              "minFreq=1, minEl=9"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "value": "5",
+                "f": "2",
+                "Highest record": "maxFreq=2, maxEl=5",
+                "Lowest record": "minFreq=2, minEl=5"
+              },
+              "dataStructureState": "value: 5 | f: 2 | Highest record: maxFreq=2, maxEl=5 | Lowest record: minFreq=2, minEl=5",
+              "action": "maxFreq=2, maxEl=5",
+              "explanation": "minFreq=2, minEl=5",
+              "currentResult": "minFreq=2, minEl=5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "value": "3",
+                "f": "2",
+                "Highest record": "maxFreq=2, maxEl=3",
+                "Lowest record": "minFreq=2, minEl=3"
+              },
+              "dataStructureState": "value: 3 | f: 2 | Highest record: maxFreq=2, maxEl=3 | Lowest record: minFreq=2, minEl=3",
+              "action": "maxFreq=2, maxEl=3",
+              "explanation": "minFreq=2, minEl=3",
+              "currentResult": "minFreq=2, minEl=3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "7",
+              "variables": {
+                "value": "7",
+                "f": "2",
+                "Highest record": "maxFreq=2, maxEl=3",
+                "Lowest record": "minFreq=2, minEl=3"
+              },
+              "dataStructureState": "value: 7 | f: 2 | Highest record: maxFreq=2, maxEl=3 | Lowest record: minFreq=2, minEl=3",
+              "action": "maxFreq=2, maxEl=3",
+              "explanation": "minFreq=2, minEl=3",
+              "currentResult": "minFreq=2, minEl=3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "9",
+              "variables": {
+                "value": "9",
+                "f": "1",
+                "Highest record": "maxFreq=2, maxEl=3",
+                "Lowest record": "minFreq=1, minEl=9"
+              },
+              "dataStructureState": "value: 9 | f: 1 | Highest record: maxFreq=2, maxEl=3 | Lowest record: minFreq=1, minEl=9",
+              "action": "maxFreq=2, maxEl=3",
+              "explanation": "minFreq=1, minEl=9",
+              "currentResult": "minFreq=1, minEl=9"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-19-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "{1, 1, 2, 2, 2, 3} -> highest 2, lowest 3\n{4, 4, 5, 5} -> highest 4, lowest 4\n{5, 3, 3, 5, 7, 7, 9} -> highest 3, lowest 9\n{42} -> highest 42, lowest 42\n{-1, -1, 2} -> highest -1, lowest 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Recount every element",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "For each element count its occurrences with an inner loop and update max / min",
+      "limitation": "Quadratic; also repeats work for equal elements"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Frequency map + one scan",
+      "time": "O(N) average",
+      "space": "O(D)",
+      "advantage": "The highest and lowest frequency over all values can be found in one pass over the table, since each value's final count is already known",
+      "limitation": "Needs O(D) extra memory; hash-table worst case is O(N^2) only with adversarial collisions"
+    }
+  ],
+  "keyTakeaway": "Count with a hash map, then one scan for max count and min count (decide the tie rule up front).",
+  "patternClues": "\"Most frequent\", \"least frequent\", \"majority\", \"top-K frequent\" (the latter later uses heaps).",
+  "edgeCases": [
+    "ties",
+    "single element",
+    "all elements equal",
+    "all elements distinct",
+    "negative numbers"
+  ],
+  "commonMistakes": [
+    "Ignoring ties, so the output depends on hash-map order.",
+    "Initialising `maxFreq = 0` and `minFreq = 0` (min never updates).",
+    "Empty input."
+  ],
+  "interviewTips": [
+    "Ask \"what should happen on ties?\" before coding; it shows you noticed the ambiguity."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Frequency table + single scan for max / min",
+    "oneLineStatement": "Given an array, find the element with the **highest** frequency and the element with the **lowest** frequency.",
+    "keyObservation": "Count with a hash map, then one scan for max count and min count (decide the tie rule up front).",
+    "bestApproach": "Frequency map + one scan",
+    "shortAlgorithm": "Build `freq[value] = count`. -> Initialise `maxFreq = INT_MIN`, `minFreq = INT_MAX`. -> For each `(value, f)` in the map: update the max record and the min record (ties: smaller value). -> Return both elements.",
+    "importantCode": "for (const auto& [value, f] : freq) {\n    if (f > maxFreq || (f == maxFreq && value < maxEl)) { maxFreq = f; maxEl = value; }\n    if (f < minFreq || (f == minFreq && value < minEl)) { minFreq = f; minEl = value; }\n}",
+    "timeComplexity": "O(N) average",
+    "spaceComplexity": "O(D)",
+    "edgeCases": [
+      "ties",
+      "single element",
+      "all elements equal",
+      "all elements distinct"
+    ],
+    "commonMistake": "Ignoring ties, so the output depends on hash-map order.",
+    "oneLineTakeaway": "freq map, then track best/worst with a deterministic tie rule."
+  },
+  "relatedProblems": [
+    18
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source: ties are resolved by `unordered_map` iteration order, which is unspecified, so the answer can vary between compilers. Added the tie rule \"smaller value wins\".",
+    "Source hard-codes the array; rewritten as a reusable function over `vector<int>` and documented the non-empty precondition."
+  ]
+}

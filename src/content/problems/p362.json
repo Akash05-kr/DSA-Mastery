@@ -1,0 +1,208 @@
+{
+  "id": 362,
+  "sourceNo": "43",
+  "slug": "number-of-operations-to-make-network-connected-dsu-g-49",
+  "title": "Number of Operations to Make Network Connected – DSU: G-49",
+  "originalTitle": "43. Number of Operations to Make Network Connected – DSU: G-49",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Disjoint Set Union (DSU)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "DSU Redundant-Edge Component Counting"
+  ],
+  "sourcePageStart": 1559,
+  "sourcePageEnd": 1563,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1559–1563",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `n` computers (`0..n-1`) and existing cables `connections[i] = [u, v]`, you may disconnect any redundant cable and reconnect two computers. Return the **minimum operations** needed to connect all `n` computers, or `-1` if impossible.",
+  "whatToCalculate": "Minimum operations `(components - 1)`, or `-1`.",
+  "inputFormat": "`n` and edge list `connections`.",
+  "outputFormat": "Minimum operations `(components - 1)`, or `-1`.",
+  "constraints": [
+    "Connecting `n` computers minimally requires **at least `n - 1` total edges**!",
+    "Whenever `connections.size() >= n - 1`, there are AUTOMATICALLY enough extra cycle edges (`E - (n - C) >= C - 1`) to connect all `C` components in exactly **`components - 1`** operations!"
+  ],
+  "observations": [
+    "If `edges.size() < n - 1` return `-1`; else answer is ALWAYS `(components - 1)` via DSU!"
+  ],
+  "examples": [
+    {
+      "input": "`n` and edge list `connections`.",
+      "output": "`n=6, 4 edges -> -1`; `n=6, [[0,1],[0,2],[0,3],[1,2],[1,3]]` (`3` components `{0,1,2,3}, {4}, {5}`, `5 >= 5` cables) -> `2` ops.",
+      "explanation": "`n=6, 4 edges -> -1`; `n=6, [[0,1],[0,2],[0,3],[1,2],[1,3]]` (`3` components `{0,1,2,3}, {4}, {5}`, `5 >= 5` cables) -> `2` ops."
+    }
+  ],
+  "intuition": [
+    "To connect `C` components, we need `C - 1` bridges. Each tree inside those `C` components consumes `(size_i - 1)` edges, leaving `totalEdges - sum(size_i - 1) = totalEdges - (n - C)` redundant edges. Requiring `redundant >= C - 1` algebraically simplifies to simply **`totalEdges >= n - 1`**! When that holds, the exact minimum moves equals `C - 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Pigeonhole Edge Check + DSU Component Count (`O(N + E * alpha(N))`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "If `(int)connections.size() < n - 1` return `-1`; otherwise union all edges tracking `components` and return `components - 1`.",
+      "correctnessExplanation": "Since spanning edges cost `n - C` and extra edges are `E - (n - C)`, `E >= n - 1` guarantees `extra >= C - 1` always!",
+      "algorithmSteps": [
+        "Guard `if ((int)connections.size() < n - 1) return -1;`.",
+        "Start `components = n`; decrement `components--` whenever two distinct roots merge.",
+        "Return `components - 1`."
+      ],
+      "cppCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nint makeConnected(int n, const vector<vector<int>>& connections) {\n    if ((int)connections.size() < n - 1) return -1;\n    DisjointSet ds(n);\n    int components = n;\n    for (const auto& edge : connections) {\n        if (ds.findUPar(edge[0]) != ds.findUPar(edge[1])) {\n            ds.unionBySize(edge[0], edge[1]);\n            components--;\n        }\n    }\n    return components - 1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nint makeConnected(int n, const vector<vector<int>>& connections) {\n    if ((int)connections.size() < n - 1) return -1;\n    DisjointSet ds(n);\n    int components = n;\n    for (const auto& edge : connections) {\n        if (ds.findUPar(edge[0]) != ds.findUPar(edge[1])) {\n            ds.unionBySize(edge[0], edge[1]);\n            components--;\n        }\n    }\n    return components - 1;\n}\n\nint main() {\n    cout << makeConnected(6, {{0,1},{0,2},{0,3},{1,4}}) << \"\\n\"; // 4 < 5 edges -> -1\n    cout << makeConnected(6, {{0,1},{0,2},{0,3},{1,2},{1,3}}) << \"\\n\"; // 3 comps, extra edges >= 2 -> 2\n    return 0;\n}",
+      "expectedOutput": "-1\n2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + M * alpha(N))",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M * alpha(N))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Tracks component count cleanly in `O(1)` without needing an `unordered_set`.",
+      "advantages": [
+        "Since spanning edges cost `n - C` and extra edges are `E - (n - C)`, `E >= n - 1` guarantees `extra >= C - 1` always!"
+      ],
+      "limitations": [
+        "Even simpler than PDF's `unordered_set` pass because decrementing `components` on successful unions runs in one pass!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p362-d1",
+          "title": "n=6, 5 edges (3 comps)",
+          "headers": [
+            "Edge",
+            "Merged?",
+            "components"
+          ],
+          "rows": [
+            [
+              "(0,1), (0,2), (0,3)",
+              "Yes x3",
+              "3"
+            ],
+            [
+              "(1,2), (1,3)",
+              "No (extra cycle edges!)",
+              "3"
+            ],
+            [
+              "Result",
+              "3 - 1 = 2 extra cables moved!",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0,1), (0,2), (0,3)",
+              "variables": {
+                "Edge": "(0,1), (0,2), (0,3)",
+                "Merged?": "Yes x3",
+                "components": "3"
+              },
+              "dataStructureState": "Edge: (0,1), (0,2), (0,3) | Merged?: Yes x3 | components: 3",
+              "action": "Yes x3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(1,2), (1,3)",
+              "variables": {
+                "Edge": "(1,2), (1,3)",
+                "Merged?": "No (extra cycle edges!)",
+                "components": "3"
+              },
+              "dataStructureState": "Edge: (1,2), (1,3) | Merged?: No (extra cycle edges!) | components: 3",
+              "action": "No (extra cycle edges!)",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Result",
+              "variables": {
+                "Edge": "Result",
+                "Merged?": "3 - 1 = 2 extra cables moved!",
+                "components": "2"
+              },
+              "dataStructureState": "Edge: Result | Merged?: 3 - 1 = 2 extra cables moved! | components: 2",
+              "action": "3 - 1 = 2 extra cables moved!",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "-1\n2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Pigeonhole Edge Check + DSU Component Count (`O(N + E * alpha(N))`)",
+      "time": "O(N + M * alpha(N))",
+      "space": "O(N)",
+      "advantage": "Since spanning edges cost `n - C` and extra edges are `E - (n - C)`, `E >= n - 1` guarantees `extra >= C - 1` always!",
+      "limitation": "Even simpler than PDF's `unordered_set` pass because decrementing `components` on successful unions runs in one pass!"
+    }
+  ],
+  "keyTakeaway": "If `edges.size() < n - 1` return `-1`; else answer is ALWAYS `(components - 1)` via DSU!",
+  "patternClues": "Reconnect network components by relocating existing cables.",
+  "edgeCases": [
+    "Already 1 component -> `components - 1 = 0` operations",
+    "`edges.size() < n - 1` -> `-1` immediately"
+  ],
+  "commonMistakes": [
+    "Forgetting that `edges.size() >= n - 1` mathematically guarantees enough redundant edges exist — checking both `extra` and `components` works identically!"
+  ],
+  "interviewTips": [
+    "Prove the 1-line algebra `extra = E - (N - C) >= C - 1 <=> E >= N - 1` in your interview — instant clarity!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "DSU Redundant-Edge Component Counting",
+    "oneLineStatement": "Given `n` computers (`0..n-1`) and existing cables `connections[i] = [u, v]`, you may disconnect any redundant cable and reconnect two computers. Return the **minimum operations** needed to connect all `n` computers, or `-1` if impossible.",
+    "keyObservation": "If `edges.size() < n - 1` return `-1`; else answer is ALWAYS `(components - 1)` via DSU!",
+    "bestApproach": "Pigeonhole Edge Check + DSU Component Count (`O(N + E * alpha(N))`)",
+    "shortAlgorithm": "Guard `if ((int)connections.size() < n - 1) return -1;`. -> Start `components = n`; decrement `components--` whenever two distinct roots merge. -> Return `components - 1`.",
+    "importantCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nint makeConnected(int n, const vector<vector<int>>& connections) {\n    if ((int)connections.size() < n - 1) return -1;\n    DisjointSet ds(n);\n    int components = n;\n    for (const auto& edge : connections) {\n        if (ds.findUPar(edge[0]) != ds.findUPar(edge[1])) {\n            ds.unionBySize(edge[0], edge[1]);\n            components--;\n        }\n    }\n    return components - 1;\n}",
+    "timeComplexity": "O(N + M * alpha(N))",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Already 1 component -> `components - 1 = 0` operations",
+      "`edges.size() < n - 1` -> `-1` immediately"
+    ],
+    "commonMistake": "Forgetting that `edges.size() >= n - 1` mathematically guarantees enough redundant edges exist — checking both `extra` and `components` works identically!",
+    "oneLineTakeaway": "Check `edges.size() >= n - 1`; DSU unions decrement `components = n` -> return `components - 1`."
+  },
+  "relatedProblems": [
+    360,
+    361
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `components--` inside union check (skipping PDF's extra `unordered_set` scan) and added reachable-solution test case cleanly."
+  ]
+}

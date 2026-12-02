@@ -1,0 +1,408 @@
+{
+  "id": 420,
+  "sourceNo": "50",
+  "slug": "burst-balloons-partition-dp-dp-51",
+  "title": "Burst Balloons | Partition DP | (DP - 51)",
+  "originalTitle": "Burst Balloons | Partition DP | (DP - 51)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Reverse Thinking Partition DP (Last Element Burst)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Reverse Partition DP",
+    "Boundary Padding (1)",
+    "Independent Subproblems"
+  ],
+  "sourcePageStart": 1879,
+  "sourcePageEnd": 1884,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1879–1884",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `n` balloons indexed `0..n-1` with values `nums[]`, bursting balloon `k` earns `nums[left] * nums[k] * nums[right]` (using `1` outside boundaries) and removes balloon `k` (so its left and right neighbors become adjacent!). Return **maximum coins** obtainable.",
+  "whatToCalculate": "Maximum total coins.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "Maximum total coins.",
+  "constraints": [
+    "`1 <= nums.length <= 300`; `0 <= nums[i] <= 100`."
+  ],
+  "observations": [
+    "Pick the **LAST** balloon `k` to burst in `[i..j]` so its remaining neighbors are cleanly `nums[i-1]` and `nums[j+1]`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "**Input**: `nums = [3, 1, 5, 8]`\n**Output**: `167` (`burst 1 -> 5 -> 3 -> 8`: `15 + 40 + 24 + 88?` -> `3*1*5 + 3*5*8 + 1*3*8 + 1*8*1 = 15 + 120 + 24 + 8 = 167`).",
+      "explanation": "**Input**: `nums = [3, 1, 5, 8]`\n**Output**: `167` (`burst 1 -> 5 -> 3 -> 8`: `15 + 40 + 24 + 88?` -> `3*1*5 + 3*5*8 + 1*3*8 + 1*8*1 = 15 + 120 + 24 + 8 = 167`)."
+    }
+  ],
+  "intuition": [
+    "**Think in reverse: choose the LAST balloon `k` to burst in `[i..j]`**, NOT the first! If `k` is burst *last* inside `[i..j]`, then every balloon in `[i..k-1]` and `[k+1..j]` is already gone—so `k`'s adjacent neighbors are **guaranteed to be `nums[i - 1]` and `nums[j + 1]`**, making left and right subproblems completely independent!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Pure Reverse-Partition Recursion",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Pad `1` on both ends and pick last-burst balloon `k in [i..j]` earning `nums[i-1] * nums[k] * nums[j+1]` plus independent subintervals.",
+      "correctnessExplanation": "Establishes why reverse-order thinking isolates `[i..k-1]` and `[k+1..j]`.",
+      "algorithmSteps": [
+        "Insert `1` at beginning and end of `nums`.",
+        "Base case: `if (i > j) return 0;`.",
+        "Try every `k = i..j` as last burst in `[i..j]` maximizing coins."
+      ],
+      "cppCode": "class Solution {\n    int solve(int i, int j, const vector<int>& nums) {\n        if (i > j) return 0;\n        int maxi = INT_MIN;\n        for (int k = i; k <= j; k++) {\n            int coins = nums[i - 1] * nums[k] * nums[j + 1] + solve(i, k - 1, nums) + solve(k + 1, j, nums);\n            maxi = max(maxi, coins);\n        }\n        return maxi;\n    }\npublic:\n    int maxCoins(vector<int> nums) {\n        int n = nums.size();\n        nums.insert(nums.begin(), 1);\n        nums.push_back(1);\n        return solve(1, n, nums);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int solve(int i, int j, const vector<int>& nums) {\n        if (i > j) return 0;\n        int maxi = INT_MIN;\n        for (int k = i; k <= j; k++) {\n            int coins = nums[i - 1] * nums[k] * nums[j + 1] + solve(i, k - 1, nums) + solve(k + 1, j, nums);\n            maxi = max(maxi, coins);\n        }\n        return maxi;\n    }\npublic:\n    int maxCoins(vector<int> nums) {\n        int n = nums.size();\n        nums.insert(nums.begin(), 1);\n        nums.push_back(1);\n        return solve(1, n, nums);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.maxCoins({3, 1, 5, 8}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "167",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "Exponential `O(2^N)`",
+      "spaceComplexity": "O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "Exponential `O(2^N)`"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Redundantly computes overlapping ranges.",
+      "advantages": [
+        "Establishes why reverse-order thinking isolates `[i..k-1]` and `[k+1..j]`."
+      ],
+      "limitations": [
+        "Too slow without DP table."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Last-Burst Choice on [1, 3, 1, 5, 8, 1]",
+          "headers": [
+            "Interval (i,j)",
+            "Last k (val)",
+            "Boundary Neighbors",
+            "Max Coins"
+          ],
+          "rows": [
+            [
+              "(1, 4)",
+              "k=4 (8)",
+              "1 and 1 -> 1*8*1 = 8",
+              "8 + left(159) = 167"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 4)",
+              "variables": {
+                "Interval (i,j)": "(1, 4)",
+                "Last k (val)": "k=4 (8)",
+                "Boundary Neighbors": "1 and 1 -> 1*8*1 = 8",
+                "Max Coins": "8 + left(159) = 167"
+              },
+              "dataStructureState": "Interval (i,j): (1, 4) | Last k (val): k=4 (8) | Boundary Neighbors: 1 and 1 -> 1*8*1 = 8 | Max Coins: 8 + left(159) = 167",
+              "action": "1 and 1 -> 1*8*1 = 8",
+              "explanation": "8 + left(159) = 167",
+              "currentResult": "8 + left(159) = 167"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "167",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Top-Down Memoization",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Cache `solve(i, j)` in a `(n + 2) x (n + 2)` DP matrix.",
+      "correctnessExplanation": "Runs in `O(N^3)` time.",
+      "algorithmSteps": [
+        "Pad `1` at front and back.",
+        "Memoize `(i, j)` in `dp[n+2][n+2]`."
+      ],
+      "cppCode": "class Solution {\n    int solve(int i, int j, const vector<int>& nums, vector<vector<int>>& dp) {\n        if (i > j) return 0;\n        if (dp[i][j] != -1) return dp[i][j];\n        int maxi = INT_MIN;\n        for (int k = i; k <= j; k++) {\n            int coins = nums[i - 1] * nums[k] * nums[j + 1] + solve(i, k - 1, nums, dp) + solve(k + 1, j, nums, dp);\n            maxi = max(maxi, coins);\n        }\n        return dp[i][j] = maxi;\n    }\npublic:\n    int maxCoins(vector<int> nums) {\n        int n = nums.size();\n        if (n == 0) return 0;\n        nums.insert(nums.begin(), 1);\n        nums.push_back(1);\n        vector<vector<int>> dp(n + 2, vector<int>(n + 2, -1));\n        return solve(1, n, nums, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int solve(int i, int j, const vector<int>& nums, vector<vector<int>>& dp) {\n        if (i > j) return 0;\n        if (dp[i][j] != -1) return dp[i][j];\n        int maxi = INT_MIN;\n        for (int k = i; k <= j; k++) {\n            int coins = nums[i - 1] * nums[k] * nums[j + 1] + solve(i, k - 1, nums, dp) + solve(k + 1, j, nums, dp);\n            maxi = max(maxi, coins);\n        }\n        return dp[i][j] = maxi;\n    }\npublic:\n    int maxCoins(vector<int> nums) {\n        int n = nums.size();\n        if (n == 0) return 0;\n        nums.insert(nums.begin(), 1);\n        nums.push_back(1);\n        vector<vector<int>> dp(n + 2, vector<int>(n + 2, -1));\n        return solve(1, n, nums, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.maxCoins({3, 1, 5, 8}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "167",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(N^2) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "`N^2` ranges x `N` last-burst candidates.",
+      "advantages": [
+        "Runs in `O(N^3)` time."
+      ],
+      "limitations": [
+        "Recursion stack depth `O(N)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Memoized Subranges",
+          "headers": [
+            "(i, j)",
+            "dp[i][j]"
+          ],
+          "rows": [
+            [
+              "(2, 2) [val 1]",
+              "15"
+            ],
+            [
+              "(1, 3) [3,1,5]",
+              "159"
+            ],
+            [
+              "(1, 4) [3,1,5,8]",
+              "167"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(2, 2) [val 1]",
+              "variables": {
+                "(i, j)": "(2, 2) [val 1]",
+                "dp[i][j]": "15"
+              },
+              "dataStructureState": "(i, j): (2, 2) [val 1] | dp[i][j]: 15",
+              "action": "(2, 2) [val 1]",
+              "explanation": "15",
+              "currentResult": "15"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(1, 3) [3,1,5]",
+              "variables": {
+                "(i, j)": "(1, 3) [3,1,5]",
+                "dp[i][j]": "159"
+              },
+              "dataStructureState": "(i, j): (1, 3) [3,1,5] | dp[i][j]: 159",
+              "action": "(1, 3) [3,1,5]",
+              "explanation": "159",
+              "currentResult": "159"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(1, 4) [3,1,5,8]",
+              "variables": {
+                "(i, j)": "(1, 4) [3,1,5,8]",
+                "dp[i][j]": "167"
+              },
+              "dataStructureState": "(i, j): (1, 4) [3,1,5,8] | dp[i][j]: 167",
+              "action": "(1, 4) [3,1,5,8]",
+              "explanation": "167",
+              "currentResult": "167"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "167",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Bottom-Up Tabulation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sweep `i` backward (`n..1`) and `j` forward (`i..n`) on `(n + 2) x (n + 2)` DP table.",
+      "correctnessExplanation": "Eliminates recursion overhead and handles boundary ranges cleanly.",
+      "algorithmSteps": [
+        "Guard `n == 0 -> 0` and pad `1` on both ends.",
+        "Sweep `i = n..1, j = i..n` computing `max` over `ind = i..j`.",
+        "Return `dp[1][n]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int maxCoins(vector<int> nums) {\n        int n = nums.size();\n        if (n == 0) return 0;\n        nums.insert(nums.begin(), 1);\n        nums.push_back(1);\n        vector<vector<int>> dp(n + 2, vector<int>(n + 2, 0));\n        for (int i = n; i >= 1; i--) {\n            for (int j = i; j <= n; j++) {\n                int maxi = INT_MIN;\n                for (int ind = i; ind <= j; ind++) {\n                    int coins = nums[i - 1] * nums[ind] * nums[j + 1] + dp[i][ind - 1] + dp[ind + 1][j];\n                    maxi = max(maxi, coins);\n                }\n                dp[i][j] = maxi;\n            }\n        }\n        return dp[1][n];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maxCoins(vector<int> nums) {\n        int n = nums.size();\n        if (n == 0) return 0;\n        nums.insert(nums.begin(), 1);\n        nums.push_back(1);\n        vector<vector<int>> dp(n + 2, vector<int>(n + 2, 0));\n        for (int i = n; i >= 1; i--) {\n            for (int j = i; j <= n; j++) {\n                int maxi = INT_MIN;\n                for (int ind = i; ind <= j; ind++) {\n                    int coins = nums[i - 1] * nums[ind] * nums[j + 1] + dp[i][ind - 1] + dp[ind + 1][j];\n                    maxi = max(maxi, coins);\n                }\n                dp[i][j] = maxi;\n            }\n        }\n        return dp[1][n];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.maxCoins({3, 1, 5, 8}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "167",
+      "codeExplanation": [
+        "Bursting the **FIRST** balloon merges two neighbor-dependent halves (`arr[k]` still shares boundaries with both sides!); bursting the **LAST** balloon `k` decouples `[i..k-1]` and `[k+1..j]` cleanly!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Three nested loops without recursion.",
+      "advantages": [
+        "Eliminates recursion overhead and handles boundary ranges cleanly."
+      ],
+      "limitations": [
+        "Remember why `i` loops backward (`n..1`) and `j` forward (`i..n`): both `[i..ind-1]` (smaller `j`) and `[ind+1..j]` (larger `i`) are already finalized!"
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Tabulation dp[i][j]",
+          "headers": [
+            "i \\ j",
+            "1 (3)",
+            "2 (1)",
+            "3 (5)",
+            "4 (8)"
+          ],
+          "rows": [
+            [
+              "4",
+              "-",
+              "-",
+              "-",
+              "40"
+            ],
+            [
+              "1",
+              "3",
+              "30",
+              "159",
+              "167"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "i \\ j": "4",
+                "1 (3)": "-",
+                "2 (1)": "-",
+                "3 (5)": "-",
+                "4 (8)": "40"
+              },
+              "dataStructureState": "i \\ j: 4 | 1 (3): - | 2 (1): - | 3 (5): - | 4 (8): 40",
+              "action": "-",
+              "explanation": "40",
+              "currentResult": "40"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i \\ j": "1",
+                "1 (3)": "3",
+                "2 (1)": "30",
+                "3 (5)": "159",
+                "4 (8)": "167"
+              },
+              "dataStructureState": "i \\ j: 1 | 1 (3): 3 | 2 (1): 30 | 3 (5): 159 | 4 (8): 167",
+              "action": "159",
+              "explanation": "167",
+              "currentResult": "167"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "167",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Pure Reverse-Partition Recursion",
+      "time": "Exponential `O(2^N)`",
+      "space": "O(N) stack",
+      "advantage": "Establishes why reverse-order thinking isolates `[i",
+      "limitation": "Too slow without DP table"
+    },
+    {
+      "approach": "Better",
+      "technique": "Top-Down Memoization",
+      "time": "O(N^3)",
+      "space": "O(N^2) + O(N) stack",
+      "advantage": "Runs in `O(N^3)` time",
+      "limitation": "Recursion stack depth `O(N)`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N^3)",
+      "space": "O(N^2)",
+      "advantage": "Eliminates recursion overhead and handles boundary ranges cleanly",
+      "limitation": "Remember why `i` loops backward (`n"
+    }
+  ],
+  "keyTakeaway": "Pick the **LAST** balloon `k` to burst in `[i..j]` so its remaining neighbors are cleanly `nums[i-1]` and `nums[j+1]`.",
+  "patternClues": "Burst balloons maximizing coins; Removing element makes neighbors adjacent",
+  "edgeCases": [
+    "Single balloon `[7]` -> `7`",
+    "Zero-valued balloons -> burst safely"
+  ],
+  "commonMistakes": [
+    "Splitting on the FIRST balloon to burst (subproblems stay coupled!)",
+    "Forgetting `1` boundary padding"
+  ],
+  "interviewTips": [
+    "Note `if (j = i; j <= n)` cleanly skips `i > j` instead of checking `if (i > j) continue;`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Reverse Partition DP, Boundary Padding (1), Independent Subproblems",
+    "oneLineStatement": "Given `n` balloons indexed `0..n-1` with values `nums[]`, bursting balloon `k` earns `nums[left] * nums[k] * nums[right]` (using `1` outside boundaries) and removes balloon `k` (so its left and right neighbors become adjacent!). Return **maximum coins** obtainable.",
+    "keyObservation": "Pick the **LAST** balloon `k` to burst in `[i..j]` so its remaining neighbors are cleanly `nums[i-1]` and `nums[j+1]`.",
+    "bestApproach": "Bottom-Up Tabulation",
+    "shortAlgorithm": "Guard `n == 0 -> 0` and pad `1` on both ends. -> Sweep `i = n..1, j = i..n` computing `max` over `ind = i..j`. -> Return `dp[1][n]`.",
+    "importantCode": "class Solution {\npublic:\n    int maxCoins(vector<int> nums) {\n        int n = nums.size();\n        if (n == 0) return 0;\n        nums.insert(nums.begin(), 1);\n        nums.push_back(1);\n        vector<vector<int>> dp(n + 2, vector<int>(n + 2, 0));\n        for (int i = n; i >= 1; i--) {\n            for (int j = i; j <= n; j++) {\n                int maxi = INT_MIN;\n                for (int ind = i; ind <= j; ind++) {\n                    int coins = nums[i - 1] * nums[ind] * nums[j + 1] + dp[i][ind - 1] + dp[ind + 1][j];\n                    maxi = max(maxi, coins);\n                }\n                dp[i][j] = maxi;\n            }\n        }\n        return dp[1][n];\n    }\n};",
+    "timeComplexity": "O(N^3)",
+    "spaceComplexity": "O(N^2)",
+    "edgeCases": [
+      "Single balloon `[7]` -> `7`",
+      "Zero-valued balloons -> burst safely"
+    ],
+    "commonMistake": "Splitting on the FIRST balloon to burst (subproblems stay coupled!)",
+    "oneLineTakeaway": "Pad `1` at ends, decide LAST balloon `ind` in `[i..j]` earning `nums[i-1]*nums[ind]*nums[j+1]`, tabulate `i=n..1, j=i..n`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

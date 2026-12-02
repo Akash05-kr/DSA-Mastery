@@ -1,0 +1,728 @@
+{
+  "id": 41,
+  "sourceNo": "14",
+  "slug": "longest-subarray-with-sum-k-postives-and-negatives",
+  "title": "Longest Subarray with Sum K (Positives and Negatives)",
+  "originalTitle": "14. Longest Subarray with sum K | [Postives and Negatives]",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Prefix sum + hash map of first occurrences"
+  ],
+  "sourcePageStart": 81,
+  "sourcePageEnd": 84,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 81–84; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array that may contain **negative numbers** (and zeros) and a number `K`, find the length of the longest contiguous subarray with sum `K`.",
+  "whatToCalculate": "length of the longest subarray with sum K (0 if none)",
+  "inputFormat": "array of integers (any sign) and K",
+  "outputFormat": "length of the longest subarray with sum K (0 if none)",
+  "constraints": [
+    "With negative numbers the sliding window fails: removing an element can make the sum **larger**, so the window cannot decide whether to expand or shrink.",
+    "Prefix sums + a hash map of the **first** index of every prefix sum still solve it in O(N).",
+    "The source uses `int` for sums and for K; large inputs overflow, so `long long` is used here."
+  ],
+  "observations": [
+    "Prefix sums make the sign of the elements irrelevant: look for `prefix - K` among earlier prefixes (first occurrence)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[-1, 1, 1]`, K = 1 -> **3** (the whole array).",
+      "explanation": "`[-1, 1, 1]`, K = 1 -> **3** (the whole array)."
+    }
+  ],
+  "intuition": [
+    "Brute force (three loops) and the running-sum version (two loops) are the same as in the positives problem.",
+    "Prefix-sum idea: `sum(i+1..j) = prefix[j] - prefix[i]`. At index `j` we want an earlier prefix equal to `prefix[j] - K`; to get the **longest** subarray we want the **earliest** such prefix, so we store only the first index for each prefix sum.",
+    "Because the sign of the elements is irrelevant to this identity, the same code handles negatives, zeros and positives."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Three loops",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Enumerate every subarray and add its elements.",
+      "correctnessExplanation": "Enumerate every subarray and add its elements.",
+      "algorithmSteps": [
+        "For every `(i, j)`: `s = sum of a[i..j]`.",
+        "If `s == k`, update the best length."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint threeLoops(const vector<int>& a, long long k) {\n    int n = (int)a.size(), best = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) {\n            long long s = 0;\n            for (int t = i; t <= j; t++) s += a[t];\n            if (s == k) best = max(best, j - i + 1);\n        }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint threeLoops(const vector<int>& a, long long k) {\n    int n = (int)a.size(), best = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i; j < n; j++) {\n            long long s = 0;\n            for (int t = i; t <= j; t++) s += a[t];\n            if (s == k) best = max(best, j - i + 1);\n        }\n    return best;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{-1, 1, 1}, 1}, {{1, -1, 5, -2, 3}, 3}, {{-2, -1, 2, 1}, 1}, {{}, 0},\n        {{0, 0, 0}, 0}, {{1, 2, 3}, 7}, {{10, 5, 2, 7, 1, 9}, 15}, {{3, -3, 3, -3}, 0}};\n    for (const auto& [a, k] : tests)\n        cout << show(a) << \", k = \" << k << \" -> \" << threeLoops(a, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-1, 1, 1], k = 1 -> 3\n[1, -1, 5, -2, 3], k = 3 -> 4\n[-2, -1, 2, 1], k = 1 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 3\n[1, 2, 3], k = 7 -> 0\n[10, 5, 2, 7, 1, 9], k = 15 -> 4\n[3, -3, 3, -3], k = 0 -> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "About N^3/6 additions in total.",
+      "advantages": [],
+      "limitations": [
+        "Cubic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p41-a1-dry1",
+          "title": "a = [-1, 1, 1], k = 1",
+          "headers": [
+            "i",
+            "j",
+            "Subarray",
+            "Sum",
+            "Equals K?"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "[-1]",
+              "-1",
+              "no"
+            ],
+            [
+              "0",
+              "1",
+              "[-1, 1]",
+              "0",
+              "no"
+            ],
+            [
+              "0",
+              "2",
+              "[-1, 1, 1]",
+              "1",
+              "yes"
+            ],
+            [
+              "1",
+              "1",
+              "[1]",
+              "1",
+              "yes"
+            ],
+            [
+              "1",
+              "2",
+              "[1, 1]",
+              "2",
+              "no"
+            ],
+            [
+              "2",
+              "2",
+              "[1]",
+              "1",
+              "yes"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "0",
+                "Subarray": "[-1]",
+                "Sum": "-1",
+                "Equals K?": "no"
+              },
+              "dataStructureState": "i: 0 | j: 0 | Subarray: [-1] | Sum: -1 | Equals K?: no",
+              "action": "-1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "1",
+                "Subarray": "[-1, 1]",
+                "Sum": "0",
+                "Equals K?": "no"
+              },
+              "dataStructureState": "i: 0 | j: 1 | Subarray: [-1, 1] | Sum: 0 | Equals K?: no",
+              "action": "0",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "2",
+                "Subarray": "[-1, 1, 1]",
+                "Sum": "1",
+                "Equals K?": "yes"
+              },
+              "dataStructureState": "i: 0 | j: 2 | Subarray: [-1, 1, 1] | Sum: 1 | Equals K?: yes",
+              "action": "1",
+              "explanation": "yes",
+              "currentResult": "yes"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "1",
+                "Subarray": "[1]",
+                "Sum": "1",
+                "Equals K?": "yes"
+              },
+              "dataStructureState": "i: 1 | j: 1 | Subarray: [1] | Sum: 1 | Equals K?: yes",
+              "action": "1",
+              "explanation": "yes",
+              "currentResult": "yes"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "2",
+                "Subarray": "[1, 1]",
+                "Sum": "2",
+                "Equals K?": "no"
+              },
+              "dataStructureState": "i: 1 | j: 2 | Subarray: [1, 1] | Sum: 2 | Equals K?: no",
+              "action": "2",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "2",
+                "Subarray": "[1]",
+                "Sum": "1",
+                "Equals K?": "yes"
+              },
+              "dataStructureState": "i: 2 | j: 2 | Subarray: [1] | Sum: 1 | Equals K?: yes",
+              "action": "1",
+              "explanation": "yes",
+              "currentResult": "yes"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-41-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-1, 1, 1], k = 1 -> 3\n[1, -1, 5, -2, 3], k = 3 -> 4\n[-2, -1, 2, 1], k = 1 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 3\n[1, 2, 3], k = 7 -> 0\n[10, 5, 2, 7, 1, 9], k = 15 -> 4\n[3, -3, 3, -3], k = 0 -> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two loops with a running sum",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Fix the start and extend the end with a running sum.",
+      "correctnessExplanation": "Fix the start and extend the end with a running sum.",
+      "algorithmSteps": [
+        "For each `i`: `s = 0`.",
+        "For `j = i..n-1`: `s += a[j]`; if `s == k`, update the best length."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint twoLoops(const vector<int>& a, long long k) {\n    int n = (int)a.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        long long s = 0;\n        for (int j = i; j < n; j++) {\n            s += a[j];\n            if (s == k) best = max(best, j - i + 1);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint twoLoops(const vector<int>& a, long long k) {\n    int n = (int)a.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        long long s = 0;\n        for (int j = i; j < n; j++) {\n            s += a[j];\n            if (s == k) best = max(best, j - i + 1);\n        }\n    }\n    return best;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{-1, 1, 1}, 1}, {{1, -1, 5, -2, 3}, 3}, {{-2, -1, 2, 1}, 1}, {{}, 0},\n        {{0, 0, 0}, 0}, {{1, 2, 3}, 7}, {{10, 5, 2, 7, 1, 9}, 15}, {{3, -3, 3, -3}, 0}};\n    for (const auto& [a, k] : tests)\n        cout << show(a) << \", k = \" << k << \" -> \" << twoLoops(a, k) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-1, 1, 1], k = 1 -> 3\n[1, -1, 5, -2, 3], k = 3 -> 4\n[-2, -1, 2, 1], k = 1 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 3\n[1, 2, 3], k = 7 -> 0\n[10, 5, 2, 7, 1, 9], k = 15 -> 4\n[3, -3, 3, -3], k = 0 -> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N(N+1)/2 additions.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p41-a2-dry1",
+          "title": "a = [-1, 1, 1], k = 1",
+          "headers": [
+            "i",
+            "Running sums for j = i, i+1, ...",
+            "Result",
+            "best"
+          ],
+          "rows": [
+            [
+              "0",
+              "j=0: -1; j=1: 0; j=2: 1",
+              "length 3 found",
+              "3"
+            ],
+            [
+              "1",
+              "j=1: 1; j=2: 2",
+              "length 1 found",
+              "3"
+            ],
+            [
+              "2",
+              "j=2: 1",
+              "length 1 found",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Running sums for j = i, i+1, ...": "j=0: -1; j=1: 0; j=2: 1",
+                "Result": "length 3 found",
+                "best": "3"
+              },
+              "dataStructureState": "i: 0 | Running sums for j = i, i+1, ...: j=0: -1; j=1: 0; j=2: 1 | Result: length 3 found | best: 3",
+              "action": "length 3 found",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Running sums for j = i, i+1, ...": "j=1: 1; j=2: 2",
+                "Result": "length 1 found",
+                "best": "3"
+              },
+              "dataStructureState": "i: 1 | Running sums for j = i, i+1, ...: j=1: 1; j=2: 2 | Result: length 1 found | best: 3",
+              "action": "length 1 found",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Running sums for j = i, i+1, ...": "j=2: 1",
+                "Result": "length 1 found",
+                "best": "3"
+              },
+              "dataStructureState": "i: 2 | Running sums for j = i, i+1, ...: j=2: 1 | Result: length 1 found | best: 3",
+              "action": "length 1 found",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-41-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-1, 1, 1], k = 1 -> 3\n[1, -1, 5, -2, 3], k = 3 -> 4\n[-2, -1, 2, 1], k = 1 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 3\n[1, 2, 3], k = 7 -> 0\n[10, 5, 2, 7, 1, 9], k = 15 -> 4\n[3, -3, 3, -3], k = 0 -> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Prefix sum + hash map (first occurrence)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "At each index look for an earlier prefix equal to `sum - K`; store each prefix sum's first index.",
+      "correctnessExplanation": "sum(i+1..j) = prefix[j] - prefix[i] regardless of signs; keeping the earliest index of every prefix sum maximises j - i.",
+      "algorithmSteps": [
+        "Set `sum = 0`, `best = 0`, empty map `firstIndex`.",
+        "For each `i`: `sum += a[i]`; if `sum == k`, `best = i + 1`.",
+        "If `sum - k` is in the map, `best = max(best, i - firstIndex[sum - k])`.",
+        "If `sum` is new, store `firstIndex[sum] = i`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint prefixMap(const vector<int>& a, long long k) {\n    map<long long, int> firstIndex;  // prefix sum -> first index where it appears\n    long long sum = 0;\n    int best = 0;\n    for (int i = 0; i < (int)a.size(); i++) {\n        sum += a[i];\n        if (sum == k) best = max(best, i + 1);  // subarray a[0..i]\n        auto it = firstIndex.find(sum - k);\n        if (it != firstIndex.end()) best = max(best, i - it->second);\n        // only the FIRST occurrence: it gives the longest subarray\n        if (!firstIndex.count(sum)) firstIndex[sum] = i;\n    }\n    return best;\n}\n\nint twoLoops(const vector<int>& a, long long k) {  // reference solution for the cross-check\n    int n = (int)a.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        long long s = 0;\n        for (int j = i; j < n; j++) { s += a[j]; if (s == k) best = max(best, j - i + 1); }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint prefixMap(const vector<int>& a, long long k) {\n    map<long long, int> firstIndex;  // prefix sum -> first index where it appears\n    long long sum = 0;\n    int best = 0;\n    for (int i = 0; i < (int)a.size(); i++) {\n        sum += a[i];\n        if (sum == k) best = max(best, i + 1);  // subarray a[0..i]\n        auto it = firstIndex.find(sum - k);\n        if (it != firstIndex.end()) best = max(best, i - it->second);\n        // only the FIRST occurrence: it gives the longest subarray\n        if (!firstIndex.count(sum)) firstIndex[sum] = i;\n    }\n    return best;\n}\n\nint twoLoops(const vector<int>& a, long long k) {  // reference solution for the cross-check\n    int n = (int)a.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        long long s = 0;\n        for (int j = i; j < n; j++) { s += a[j]; if (s == k) best = max(best, j - i + 1); }\n    }\n    return best;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{-1, 1, 1}, 1}, {{1, -1, 5, -2, 3}, 3}, {{-2, -1, 2, 1}, 1}, {{}, 0},\n        {{0, 0, 0}, 0}, {{1, 2, 3}, 7}, {{10, 5, 2, 7, 1, 9}, 15}, {{3, -3, 3, -3}, 0}};\n    for (const auto& [a, k] : tests)\n        cout << show(a) << \", k = \" << k << \" -> \" << prefixMap(a, k) << \"\\n\";\n    // randomised cross-check against the O(N^2) version (values may be negative)\n    mt19937 rng(11);\n    bool ok = true;\n    for (int t = 0; t < 2000 && ok; t++) {\n        vector<int> a(rng() % 12);\n        for (int& x : a) x = (int)(rng() % 11) - 5;\n        long long k = (int)(rng() % 15) - 7;\n        if (prefixMap(a, k) != twoLoops(a, k)) ok = false;\n    }\n    cout << \"random cross-check (2000 arrays, negatives allowed): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-1, 1, 1], k = 1 -> 3\n[1, -1, 5, -2, 3], k = 3 -> 4\n[-2, -1, 2, 1], k = 1 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 3\n[1, 2, 3], k = 7 -> 0\n[10, 5, 2, 7, 1, 9], k = 15 -> 4\n[3, -3, 3, -3], k = 0 -> 4\nrandom cross-check (2000 arrays, negatives allowed): all agree",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N) with map (O(N) average with unordered_map)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N) ordered map / O(N) average unordered_map"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One pass with a constant number of map operations per element: O(log N) each for `map`, O(1) average for `unordered_map` (worst case O(N) per operation under adversarial hashing). The map holds up to N prefix sums.",
+      "advantages": [
+        "sum(i+1..j) = prefix[j] - prefix[i] regardless of signs; keeping the earliest index of every prefix sum maximises j - i."
+      ],
+      "limitations": [
+        "O(N) extra memory; no O(1)-space method exists for arbitrary signs."
+      ],
+      "dryRuns": [
+        {
+          "id": "p41-a3-dry1",
+          "title": "a = [1, -1, 5, -2, 3], k = 3",
+          "headers": [
+            "i",
+            "a[i]",
+            "sum",
+            "rem = sum - k",
+            "Check",
+            "best",
+            "map (prefix:first index)"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "-2",
+              "nothing",
+              "0",
+              "{1:0}"
+            ],
+            [
+              "1",
+              "-1",
+              "0",
+              "-3",
+              "nothing",
+              "0",
+              "{1:0, 0:1}"
+            ],
+            [
+              "2",
+              "5",
+              "5",
+              "2",
+              "nothing",
+              "0",
+              "{1:0, 0:1, 5:2}"
+            ],
+            [
+              "3",
+              "-2",
+              "3",
+              "0",
+              "sum == k: length 4; rem 0 seen at index 1: length 2",
+              "4",
+              "{1:0, 0:1, 5:2, 3:3}"
+            ],
+            [
+              "4",
+              "3",
+              "6",
+              "3",
+              "rem 3 seen at index 3: length 1",
+              "4",
+              "{1:0, 0:1, 5:2, 3:3, 6:4}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "1",
+                "sum": "1",
+                "rem = sum - k": "-2",
+                "Check": "nothing",
+                "best": "0",
+                "map (prefix:first index)": "{1:0}"
+              },
+              "dataStructureState": "i: 0 | a[i]: 1 | sum: 1 | rem = sum - k: -2 | Check: nothing | best: 0 | map (prefix:first index): {1:0}",
+              "action": "0",
+              "explanation": "{1:0}",
+              "currentResult": "{1:0}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "-1",
+                "sum": "0",
+                "rem = sum - k": "-3",
+                "Check": "nothing",
+                "best": "0",
+                "map (prefix:first index)": "{1:0, 0:1}"
+              },
+              "dataStructureState": "i: 1 | a[i]: -1 | sum: 0 | rem = sum - k: -3 | Check: nothing | best: 0 | map (prefix:first index): {1:0, 0:1}",
+              "action": "0",
+              "explanation": "{1:0, 0:1}",
+              "currentResult": "{1:0, 0:1}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "5",
+                "sum": "5",
+                "rem = sum - k": "2",
+                "Check": "nothing",
+                "best": "0",
+                "map (prefix:first index)": "{1:0, 0:1, 5:2}"
+              },
+              "dataStructureState": "i: 2 | a[i]: 5 | sum: 5 | rem = sum - k: 2 | Check: nothing | best: 0 | map (prefix:first index): {1:0, 0:1, 5:2}",
+              "action": "0",
+              "explanation": "{1:0, 0:1, 5:2}",
+              "currentResult": "{1:0, 0:1, 5:2}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "-2",
+                "sum": "3",
+                "rem = sum - k": "0",
+                "Check": "sum == k: length 4; rem 0 seen at index 1: length 2",
+                "best": "4",
+                "map (prefix:first index)": "{1:0, 0:1, 5:2, 3:3}"
+              },
+              "dataStructureState": "i: 3 | a[i]: -2 | sum: 3 | rem = sum - k: 0 | Check: sum == k: length 4; rem 0 seen at index 1: length 2 | best: 4 | map (prefix:first index): {1:0, 0:1, 5:2, 3:3}",
+              "action": "4",
+              "explanation": "{1:0, 0:1, 5:2, 3:3}",
+              "currentResult": "{1:0, 0:1, 5:2, 3:3}"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "3",
+                "sum": "6",
+                "rem = sum - k": "3",
+                "Check": "rem 3 seen at index 3: length 1",
+                "best": "4",
+                "map (prefix:first index)": "{1:0, 0:1, 5:2, 3:3, 6:4}"
+              },
+              "dataStructureState": "i: 4 | a[i]: 3 | sum: 6 | rem = sum - k: 3 | Check: rem 3 seen at index 3: length 1 | best: 4 | map (prefix:first index): {1:0, 0:1, 5:2, 3:3, 6:4}",
+              "action": "4",
+              "explanation": "{1:0, 0:1, 5:2, 3:3, 6:4}",
+              "currentResult": "{1:0, 0:1, 5:2, 3:3, 6:4}"
+            }
+          ]
+        },
+        {
+          "id": "p41-a3-dry2-1",
+          "title": "Zeros and equal prefix sums (a = [0, 0, 0], k = 0): why only the first index is stored",
+          "headers": [
+            "i",
+            "a[i]",
+            "sum",
+            "rem = sum - k",
+            "Check",
+            "best",
+            "map (prefix:first index)"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "sum == k: length 1",
+              "1",
+              "{0:0}"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0",
+              "sum == k: length 2; rem 0 seen at index 0: length 1",
+              "2",
+              "{0:0}"
+            ],
+            [
+              "2",
+              "0",
+              "0",
+              "0",
+              "sum == k: length 3; rem 0 seen at index 0: length 2",
+              "3",
+              "{0:0}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "0",
+                "sum": "0",
+                "rem = sum - k": "0",
+                "Check": "sum == k: length 1",
+                "best": "1",
+                "map (prefix:first index)": "{0:0}"
+              },
+              "dataStructureState": "i: 0 | a[i]: 0 | sum: 0 | rem = sum - k: 0 | Check: sum == k: length 1 | best: 1 | map (prefix:first index): {0:0}",
+              "action": "1",
+              "explanation": "{0:0}",
+              "currentResult": "{0:0}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "0",
+                "sum": "0",
+                "rem = sum - k": "0",
+                "Check": "sum == k: length 2; rem 0 seen at index 0: length 1",
+                "best": "2",
+                "map (prefix:first index)": "{0:0}"
+              },
+              "dataStructureState": "i: 1 | a[i]: 0 | sum: 0 | rem = sum - k: 0 | Check: sum == k: length 2; rem 0 seen at index 0: length 1 | best: 2 | map (prefix:first index): {0:0}",
+              "action": "2",
+              "explanation": "{0:0}",
+              "currentResult": "{0:0}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "0",
+                "sum": "0",
+                "rem = sum - k": "0",
+                "Check": "sum == k: length 3; rem 0 seen at index 0: length 2",
+                "best": "3",
+                "map (prefix:first index)": "{0:0}"
+              },
+              "dataStructureState": "i: 2 | a[i]: 0 | sum: 0 | rem = sum - k: 0 | Check: sum == k: length 3; rem 0 seen at index 0: length 2 | best: 3 | map (prefix:first index): {0:0}",
+              "action": "3",
+              "explanation": "{0:0}",
+              "currentResult": "{0:0}"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-41-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-1, 1, 1], k = 1 -> 3\n[1, -1, 5, -2, 3], k = 3 -> 4\n[-2, -1, 2, 1], k = 1 -> 2\n[], k = 0 -> 0\n[0, 0, 0], k = 0 -> 3\n[1, 2, 3], k = 7 -> 0\n[10, 5, 2, 7, 1, 9], k = 15 -> 4\n[3, -3, 3, -3], k = 0 -> 4\nrandom cross-check (2000 arrays, negatives allowed): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested",
+      "note": "Why not a sliding window? On the test inputs the positives-only window gives wrong answers for negatives: [1, -1, 5, -2, 3], k = 3: correct 4, sliding window gives 0; [-2, -1, 2, 1], k = 1: correct 2, sliding window gives 0; [3, -3, 3, -3], k = 0: correct 4, sliding window gives 2. (Computed by simulating the source's positives-only window code.)"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Three loops",
+      "time": "O(N^3)",
+      "space": "O(1)",
+      "advantage": "Enumerate every subarray and add its elements",
+      "limitation": "Cubic"
+    },
+    {
+      "approach": "Better",
+      "technique": "Two loops with a running sum",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Fix the start and extend the end with a running sum",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Prefix sum + hash map (first occurrence)",
+      "time": "O(N log N) with map (O(N) average with unordered_map)",
+      "space": "O(N)",
+      "advantage": "sum(i+1..j) = prefix[j] - prefix[i] regardless of signs; keeping the earliest index of every prefix sum maximises j - i",
+      "limitation": "O(N) extra memory; no O(1)-space method exists for arbitrary signs"
+    }
+  ],
+  "keyTakeaway": "Prefix sums make the sign of the elements irrelevant: look for `prefix - K` among earlier prefixes (first occurrence).",
+  "patternClues": "\"Subarray with sum K\" and negatives are allowed -> prefix sum + hash map (sliding window is invalid).",
+  "edgeCases": [
+    "empty array",
+    "all zeros with k = 0",
+    "whole array is the answer",
+    "no valid subarray",
+    "negative K"
+  ],
+  "commonMistakes": [
+    "Sliding window with negatives.",
+    "Overwriting an existing prefix sum with a later index (shortens the answer).",
+    "`int` overflow in the running sum.",
+    "Forgetting the case `sum == k` (subarray starting at index 0)."
+  ],
+  "interviewTips": [
+    "Explain in one sentence why the sliding window breaks with negatives, then derive the prefix-sum identity."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Prefix sum + hash map of first occurrences",
+    "oneLineStatement": "Given an array that may contain **negative numbers** (and zeros) and a number `K`, find the length of the longest contiguous subarray with sum `K`.",
+    "keyObservation": "Prefix sums make the sign of the elements irrelevant: look for `prefix - K` among earlier prefixes (first occurrence).",
+    "bestApproach": "Prefix sum + hash map (first occurrence)",
+    "shortAlgorithm": "Set `sum = 0`, `best = 0`, empty map `firstIndex`. -> For each `i`: `sum += a[i]`; if `sum == k`, `best = i + 1`. -> If `sum - k` is in the map, `best = max(best, i - firstIndex[sum - k])`. -> If `sum` is new, store `firstIndex[sum] = i`.",
+    "importantCode": "int prefixMap(const vector<int>& a, long long k) {\n    map<long long, int> firstIndex;\n    long long sum = 0;\n    int best = 0;\n    for (int i = 0; i < (int)a.size(); i++) {\n        sum += a[i];\n        if (sum == k) best = max(best, i + 1);\n        auto it = firstIndex.find(sum - k);\n        if (it != firstIndex.end()) best = max(best, i - it->second);\n        if (!firstIndex.count(sum)) firstIndex[sum] = i;\n    }\n    return best;\n}",
+    "timeComplexity": "O(N log N) with map (O(N) average with unordered_map)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "empty array",
+      "all zeros with k = 0",
+      "whole array is the answer",
+      "no valid subarray"
+    ],
+    "commonMistake": "Sliding window with negatives.",
+    "oneLineTakeaway": "rem = prefix - K; look up its first index; keep only first occurrences."
+  },
+  "relatedProblems": [
+    40
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source uses `int s`, `int sum` and `int k`; large values overflow. Replaced with `long long`.",
+    "Source text is partly Hinglish (\"Brute force se thoda behtar\" = \"a little better than brute force\"); translated.",
+    "Source Approach 3 uses `map`, so it is O(N log N); the source notes that `unordered_map` gives O(N) average."
+  ]
+}

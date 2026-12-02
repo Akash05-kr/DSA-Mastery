@@ -1,0 +1,247 @@
+{
+  "id": 265,
+  "sourceNo": "12",
+  "slug": "shortest-job-first-or-sjf-cpu-scheduling",
+  "title": "Shortest Job First (or SJF) CPU Scheduling",
+  "originalTitle": "12. Shortest Job First (or SJF) CPU Scheduling",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Scheduling Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Shortest Processing Time First (SJF)"
+  ],
+  "sourcePageStart": 1084,
+  "sourcePageEnd": 1086,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1084–1086",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given burst durations of `N` non-preemptive CPU jobs all arriving at time `0`, schedule them via Shortest Job First (SJF) and return the average waiting time.",
+  "whatToCalculate": "Average waiting time (`double`).",
+  "inputFormat": "Integer durations `jobs[]`.",
+  "outputFormat": "Average waiting time (`double`).",
+  "constraints": [
+    "Each job's duration delays EVERY job queued behind it -> putting shorter jobs first minimizes total waiting time by exchange argument!",
+    "Use `long long` for `waitSum` / `elapsed` to prevent overflow on large burst lists"
+  ],
+  "observations": [
+    "Sort burst times ascending (`O(N log N)`) and average prefix sums (`waitSum / N`) using `long long`."
+  ],
+  "examples": [
+    {
+      "input": "Integer durations `jobs[]`.",
+      "output": "`{3,1,4,2,5} -> 4`; `{4,3,7,1,2} -> 4`.",
+      "explanation": "`{3,1,4,2,5} -> 4`; `{4,3,7,1,2} -> 4`."
+    }
+  ],
+  "intuition": [
+    "Sort durations ascending. Track running `elapsed` completion time: each job waits `elapsed` before starting, then adds its duration to `elapsed`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort Ascending + Prefix Waiting Time",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort durations ascending, accumulate `waitSum += elapsed; elapsed += dur;`, divide by `N`.",
+      "correctnessExplanation": "Because `job[k]` waits for `sum(job[0..k-1])`, weighting earlier items by `(N - 1 - k)` is minimized strictly by sorting smallest first.",
+      "algorithmSteps": [
+        "Guard `jobs.empty()`.",
+        "Sort ascending.",
+        "Sum `elapsed` before adding each `dur`; return `(double)waitSum / jobs.size()`."
+      ],
+      "cppCode": "double averageWaitingTimeSJF(vector<int> jobs) {\n    if (jobs.empty()) return 0.0;\n    sort(jobs.begin(), jobs.end());\n    long long waitSum = 0, elapsed = 0;\n    for (int dur : jobs) {\n        waitSum += elapsed;\n        elapsed += dur;\n    }\n    return (double)waitSum / jobs.size();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\ndouble averageWaitingTimeSJF(vector<int> jobs) {\n    if (jobs.empty()) return 0.0;\n    sort(jobs.begin(), jobs.end());\n    long long waitSum = 0, elapsed = 0;\n    for (int dur : jobs) {\n        waitSum += elapsed;\n        elapsed += dur;\n    }\n    return (double)waitSum / jobs.size();\n}\n\nint main() {\n    cout << averageWaitingTimeSJF({3, 1, 4, 2, 5}) << \"\\n\";\n    cout << averageWaitingTimeSJF({4, 3, 7, 1, 2}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4\n4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Sorting dominates linear prefix accumulation.",
+      "advantages": [
+        "Because `job[k]` waits for `sum(job[0..k-1])`, weighting earlier items by `(N - 1 - k)` is minimized strictly by sorting smallest first."
+      ],
+      "limitations": [
+        "Assumes all jobs arrive at `t = 0` (nonzero arrival times require a Min-Heap by duration!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p265-d1",
+          "title": "sorted [1, 2, 3, 4, 5]",
+          "headers": [
+            "dur",
+            "Wait (elapsed)",
+            "elapsed after"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "2",
+              "1",
+              "3"
+            ],
+            [
+              "3",
+              "3",
+              "6"
+            ],
+            [
+              "4",
+              "6",
+              "10"
+            ],
+            [
+              "5",
+              "10",
+              "15 -> avg 20/5 = 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "dur": "1",
+                "Wait (elapsed)": "0",
+                "elapsed after": "1"
+              },
+              "dataStructureState": "dur: 1 | Wait (elapsed): 0 | elapsed after: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "dur": "2",
+                "Wait (elapsed)": "1",
+                "elapsed after": "3"
+              },
+              "dataStructureState": "dur: 2 | Wait (elapsed): 1 | elapsed after: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "dur": "3",
+                "Wait (elapsed)": "3",
+                "elapsed after": "6"
+              },
+              "dataStructureState": "dur: 3 | Wait (elapsed): 3 | elapsed after: 6",
+              "action": "3",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "dur": "4",
+                "Wait (elapsed)": "6",
+                "elapsed after": "10"
+              },
+              "dataStructureState": "dur: 4 | Wait (elapsed): 6 | elapsed after: 10",
+              "action": "6",
+              "explanation": "10",
+              "currentResult": "10"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "dur": "5",
+                "Wait (elapsed)": "10",
+                "elapsed after": "15 -> avg 20/5 = 4"
+              },
+              "dataStructureState": "dur: 5 | Wait (elapsed): 10 | elapsed after: 15 -> avg 20/5 = 4",
+              "action": "10",
+              "explanation": "15 -> avg 20/5 = 4",
+              "currentResult": "15 -> avg 20/5 = 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Sort Ascending + Prefix Waiting Time",
+      "time": "O(N log N)",
+      "space": "O(1) aux",
+      "advantage": "Because `job[k]` waits for `sum(job[0",
+      "limitation": "Assumes all jobs arrive at `t = 0` (nonzero arrival times require a Min-Heap by duration!)"
+    }
+  ],
+  "keyTakeaway": "Sort burst times ascending (`O(N log N)`) and average prefix sums (`waitSum / N`) using `long long`.",
+  "patternClues": "Minimize average waiting time in non-preemptive scheduling.",
+  "edgeCases": [
+    "Empty jobs -> 0.0",
+    "Large sums -> `long long` + `double`"
+  ],
+  "commonMistakes": [
+    "Dividing `int waitTime / n` (integer truncation!) or using 32-bit `int` / `float` precision for huge sums."
+  ],
+  "interviewTips": [
+    "Mention what changes if jobs have different *arrival times*: use a Min-Heap of `(burst, id)` feeding available jobs as `currentTime` advances!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Shortest Processing Time First (SJF)",
+    "oneLineStatement": "Given burst durations of `N` non-preemptive CPU jobs all arriving at time `0`, schedule them via Shortest Job First (SJF) and return the average waiting time.",
+    "keyObservation": "Sort burst times ascending (`O(N log N)`) and average prefix sums (`waitSum / N`) using `long long`.",
+    "bestApproach": "Sort Ascending + Prefix Waiting Time",
+    "shortAlgorithm": "Guard `jobs.empty()`. -> Sort ascending. -> Sum `elapsed` before adding each `dur`; return `(double)waitSum / jobs.size()`.",
+    "importantCode": "double averageWaitingTimeSJF(vector<int> jobs) {\n    if (jobs.empty()) return 0.0;\n    sort(jobs.begin(), jobs.end());\n    long long waitSum = 0, elapsed = 0;\n    for (int dur : jobs) {\n        waitSum += elapsed;\n        elapsed += dur;\n    }\n    return (double)waitSum / jobs.size();\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(1) aux",
+    "edgeCases": [
+      "Empty jobs -> 0.0",
+      "Large sums -> `long long` + `double`"
+    ],
+    "commonMistake": "Dividing `int waitTime / n` (integer truncation!) or using 32-bit `int` / `float` precision for huge sums.",
+    "oneLineTakeaway": "Sort bursts ascending, sum prefix `elapsed` times, divide by `N`."
+  },
+  "relatedProblems": [
+    254
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded `float`/`int` accumulators to `long long` + `double` and guarded empty `jobs` against divide-by-zero."
+  ]
+}

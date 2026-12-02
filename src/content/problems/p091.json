@@ -1,0 +1,870 @@
+{
+  "id": 91,
+  "sourceNo": "25",
+  "slug": "minimise-maximum-distance-between-gas-stations",
+  "title": "Minimise Maximum Distance between Gas Stations",
+  "originalTitle": "25. Minimise Maximum Distance between Gas Stations",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on Answer Space (Real Values)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search on Answer",
+    "Greedy / Priority Queue"
+  ],
+  "sourcePageStart": 282,
+  "sourcePageEnd": 285,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 282–285",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a sorted array `arr` of existing gas station positions and `k` new gas stations to place anywhere (including non-integer positions), minimize the **maximum distance** between adjacent gas stations.",
+  "whatToCalculate": "Minimum achievable maximum adjacent gap (to 1e-6 precision).",
+  "inputFormat": "Sorted array `arr` of N positions and integer `k` new stations.",
+  "outputFormat": "Floating-point minimum maximum adjacent distance.",
+  "constraints": [
+    "`arr` is sorted in ascending order",
+    "Stations can be placed at real coordinates",
+    "Tolerance: `1e-6`"
+  ],
+  "observations": [
+    "Adding stations inside a gap of length L splits it into `(count + 1)` equal sub-gaps of length `L / (count + 1)`.",
+    "Binary search runs on continuous `long double` values with stopping condition `high - low > 1e-6`."
+  ],
+  "examples": [
+    {
+      "input": "arr = [1, 2, 3, 4, 5], k = 4",
+      "output": "0.5",
+      "explanation": "Place 1 station at the midpoint of each of the 4 gaps -> all gaps become 0.5."
+    }
+  ],
+  "intuition": [
+    "A greedy priority queue always splits the current largest gap evenly, taking O((N + K) log N) — great when K is small, slow when K is huge.",
+    "Instead, guess maximum allowed gap `D` via binary search: each existing gap `g` needs `ceil(g / D) - 1` new stations."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Max-Heap Greedy Placement (Supplementary)",
+      "classification": "better",
+      "sourceType": "supplementary",
+      "intuition": "Always add the next station to the interval currently having the largest sub-segment length.",
+      "correctnessExplanation": "Dividing a gap of length L among c+1 equal parts minimizes its maximum sub-segment.",
+      "algorithmSteps": [
+        "Push (gap, index) for all N-1 intervals into max-heap.",
+        "Repeat k times: pop largest interval, increment count[idx], push L / (count[idx]+1).",
+        "Return top length."
+      ],
+      "cppCode": "double minimiseMaxDistanceHeap(const vector<int>& arr, int k) {\n    int n = (int)arr.size();\n    if (n <= 1) return 0.0;\n    vector<int> howMany(n - 1, 0);\n    priority_queue<pair<long double, int>> pq;\n    for (int i = 0; i < n - 1; i++) {\n        pq.push({(long double)(arr[i + 1] - arr[i]), i});\n    }\n    for (int gas = 0; gas < k; gas++) {\n        auto top = pq.top();\n        pq.pop();\n        int idx = top.second;\n        howMany[idx]++;\n        long double iniDiff = (long double)(arr[idx + 1] - arr[idx]);\n        long double newLen = iniDiff / (long double)(howMany[idx] + 1);\n        pq.push({newLen, idx});\n    }\n    return (double)pq.top().first;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\ndouble minimiseMaxDistanceHeap(const vector<int>& arr, int k) {\n    int n = (int)arr.size();\n    if (n <= 1) return 0.0;\n    vector<int> howMany(n - 1, 0);\n    priority_queue<pair<long double, int>> pq;\n    for (int i = 0; i < n - 1; i++) {\n        pq.push({(long double)(arr[i + 1] - arr[i]), i});\n    }\n    for (int gas = 0; gas < k; gas++) {\n        auto top = pq.top();\n        pq.pop();\n        int idx = top.second;\n        howMany[idx]++;\n        long double iniDiff = (long double)(arr[idx + 1] - arr[idx]);\n        long double newLen = iniDiff / (long double)(howMany[idx] + 1);\n        pq.push({newLen, idx});\n    }\n    return (double)pq.top().first;\n}\n\nint main() {\n    cout << fixed << setprecision(6);\n    cout << minimiseMaxDistanceHeap({1, 2, 3, 4, 5}, 4) << \"\\n\";\n    cout << minimiseMaxDistanceHeap({1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0.500000\n1.000000",
+      "codeExplanation": [
+        "`howMany[idx]` tracks stations added to interval `idx` without ever losing precision from repeated divisions."
+      ],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N log N + K log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O((N + K) log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Heap stores N-1 intervals and performs K pop+push operations.",
+      "advantages": [
+        "Exact rational splits without precision tuning."
+      ],
+      "limitations": [
+        "Uses O(N) extra space and TLEs if K is very large (e.g., 10^9)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p91-a1-d1",
+          "title": "arr=[1,2,3,4,5], k=4",
+          "headers": [
+            "Step",
+            "low",
+            "high",
+            "mid",
+            "Stations Needed",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.0000",
+              "1.0000",
+              "0.5000",
+              "4",
+              "4 <= 4, hi=0.5000"
+            ],
+            [
+              "2",
+              "0.0000",
+              "0.5000",
+              "0.2500",
+              "12",
+              "12 > 4, lo=0.2500"
+            ],
+            [
+              "3",
+              "0.2500",
+              "0.5000",
+              "0.3750",
+              "8",
+              "8 > 4, lo=0.3750"
+            ],
+            [
+              "4",
+              "0.3750",
+              "0.5000",
+              "0.4375",
+              "8",
+              "8 > 4, lo=0.4375"
+            ],
+            [
+              "5",
+              "0.4375",
+              "0.5000",
+              "0.4688",
+              "8",
+              "8 > 4, lo=0.4688"
+            ],
+            [
+              "6",
+              "0.4688",
+              "0.5000",
+              "0.4844",
+              "8",
+              "8 > 4, lo=0.4844"
+            ],
+            [
+              "7",
+              "0.4844",
+              "0.5000",
+              "0.4922",
+              "8",
+              "8 > 4, lo=0.4922"
+            ],
+            [
+              "8",
+              "0.4922",
+              "0.5000",
+              "0.4961",
+              "8",
+              "8 > 4, lo=0.4961"
+            ],
+            [
+              "9",
+              "0.4961",
+              "0.5000",
+              "0.4980",
+              "8",
+              "8 > 4, lo=0.4980"
+            ],
+            [
+              "10",
+              "0.4980",
+              "0.5000",
+              "0.4990",
+              "8",
+              "8 > 4, lo=0.4990"
+            ],
+            [
+              "11",
+              "0.4990",
+              "0.5000",
+              "0.4995",
+              "8",
+              "8 > 4, lo=0.4995"
+            ],
+            [
+              "12",
+              "0.4995",
+              "0.5000",
+              "0.4998",
+              "8",
+              "8 > 4, lo=0.4998"
+            ],
+            [
+              "...",
+              "0.499756",
+              "0.500000",
+              "-",
+              "-",
+              "converges to 0.500000"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "low": "0.0000",
+                "high": "1.0000",
+                "mid": "0.5000",
+                "Stations Needed": "4",
+                "Action": "4 <= 4, hi=0.5000"
+              },
+              "dataStructureState": "Step: 1 | low: 0.0000 | high: 1.0000 | mid: 0.5000 | Stations Needed: 4 | Action: 4 <= 4, hi=0.5000",
+              "action": "4",
+              "explanation": "4 <= 4, hi=0.5000",
+              "currentResult": "4 <= 4, hi=0.5000"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "low": "0.0000",
+                "high": "0.5000",
+                "mid": "0.2500",
+                "Stations Needed": "12",
+                "Action": "12 > 4, lo=0.2500"
+              },
+              "dataStructureState": "Step: 2 | low: 0.0000 | high: 0.5000 | mid: 0.2500 | Stations Needed: 12 | Action: 12 > 4, lo=0.2500",
+              "action": "12",
+              "explanation": "12 > 4, lo=0.2500",
+              "currentResult": "12 > 4, lo=0.2500"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "low": "0.2500",
+                "high": "0.5000",
+                "mid": "0.3750",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.3750"
+              },
+              "dataStructureState": "Step: 3 | low: 0.2500 | high: 0.5000 | mid: 0.3750 | Stations Needed: 8 | Action: 8 > 4, lo=0.3750",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.3750",
+              "currentResult": "8 > 4, lo=0.3750"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Step": "4",
+                "low": "0.3750",
+                "high": "0.5000",
+                "mid": "0.4375",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4375"
+              },
+              "dataStructureState": "Step: 4 | low: 0.3750 | high: 0.5000 | mid: 0.4375 | Stations Needed: 8 | Action: 8 > 4, lo=0.4375",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4375",
+              "currentResult": "8 > 4, lo=0.4375"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Step": "5",
+                "low": "0.4375",
+                "high": "0.5000",
+                "mid": "0.4688",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4688"
+              },
+              "dataStructureState": "Step: 5 | low: 0.4375 | high: 0.5000 | mid: 0.4688 | Stations Needed: 8 | Action: 8 > 4, lo=0.4688",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4688",
+              "currentResult": "8 > 4, lo=0.4688"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "Step": "6",
+                "low": "0.4688",
+                "high": "0.5000",
+                "mid": "0.4844",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4844"
+              },
+              "dataStructureState": "Step: 6 | low: 0.4688 | high: 0.5000 | mid: 0.4844 | Stations Needed: 8 | Action: 8 > 4, lo=0.4844",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4844",
+              "currentResult": "8 > 4, lo=0.4844"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "Step": "7",
+                "low": "0.4844",
+                "high": "0.5000",
+                "mid": "0.4922",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4922"
+              },
+              "dataStructureState": "Step: 7 | low: 0.4844 | high: 0.5000 | mid: 0.4922 | Stations Needed: 8 | Action: 8 > 4, lo=0.4922",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4922",
+              "currentResult": "8 > 4, lo=0.4922"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "Step": "8",
+                "low": "0.4922",
+                "high": "0.5000",
+                "mid": "0.4961",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4961"
+              },
+              "dataStructureState": "Step: 8 | low: 0.4922 | high: 0.5000 | mid: 0.4961 | Stations Needed: 8 | Action: 8 > 4, lo=0.4961",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4961",
+              "currentResult": "8 > 4, lo=0.4961"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "9",
+              "variables": {
+                "Step": "9",
+                "low": "0.4961",
+                "high": "0.5000",
+                "mid": "0.4980",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4980"
+              },
+              "dataStructureState": "Step: 9 | low: 0.4961 | high: 0.5000 | mid: 0.4980 | Stations Needed: 8 | Action: 8 > 4, lo=0.4980",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4980",
+              "currentResult": "8 > 4, lo=0.4980"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "10",
+              "variables": {
+                "Step": "10",
+                "low": "0.4980",
+                "high": "0.5000",
+                "mid": "0.4990",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4990"
+              },
+              "dataStructureState": "Step: 10 | low: 0.4980 | high: 0.5000 | mid: 0.4990 | Stations Needed: 8 | Action: 8 > 4, lo=0.4990",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4990",
+              "currentResult": "8 > 4, lo=0.4990"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "11",
+              "variables": {
+                "Step": "11",
+                "low": "0.4990",
+                "high": "0.5000",
+                "mid": "0.4995",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4995"
+              },
+              "dataStructureState": "Step: 11 | low: 0.4990 | high: 0.5000 | mid: 0.4995 | Stations Needed: 8 | Action: 8 > 4, lo=0.4995",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4995",
+              "currentResult": "8 > 4, lo=0.4995"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "12",
+              "variables": {
+                "Step": "12",
+                "low": "0.4995",
+                "high": "0.5000",
+                "mid": "0.4998",
+                "Stations Needed": "8",
+                "Action": "8 > 4, lo=0.4998"
+              },
+              "dataStructureState": "Step: 12 | low: 0.4995 | high: 0.5000 | mid: 0.4998 | Stations Needed: 8 | Action: 8 > 4, lo=0.4998",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4998",
+              "currentResult": "8 > 4, lo=0.4998"
+            },
+            {
+              "stepNumber": 13,
+              "iteration": "...",
+              "variables": {
+                "Step": "...",
+                "low": "0.499756",
+                "high": "0.500000",
+                "mid": "-",
+                "Stations Needed": "-",
+                "Action": "converges to 0.500000"
+              },
+              "dataStructureState": "Step: ... | low: 0.499756 | high: 0.500000 | mid: - | Stations Needed: - | Action: converges to 0.500000",
+              "action": "-",
+              "explanation": "converges to 0.500000",
+              "currentResult": "converges to 0.500000"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-91-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "0.500000\n1.000000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary Search on Real Answer Space",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Binary search continuous distance D in [0, maxGap] until high - low <= 1e-6.",
+      "correctnessExplanation": "For a given D, stations needed per gap is floor(gap / D) (minus 1 if exactly divisible).",
+      "algorithmSteps": [
+        "low = 0, high = max adjacent gap.",
+        "While high - low > 1e-6: mid = (low + high) / 2; if required(mid) > k then low = mid else high = mid.",
+        "Return high."
+      ],
+      "cppCode": "int numberOfGasStationsRequired(long double dist, const vector<int>& arr) {\n    int cnt = 0;\n    for (size_t i = 1; i < arr.size(); i++) {\n        long double gap = (long double)arr[i] - arr[i - 1];\n        int stations = (int)(gap / dist);\n        if (gap == dist * stations) stations--;\n        cnt += max(0, stations);\n    }\n    return cnt;\n}\n\ndouble minimiseMaxDistance(const vector<int>& arr, int k) {\n    int n = (int)arr.size();\n    if (n <= 1) return 0.0;\n    long double low = 0, high = 0;\n    for (int i = 0; i < n - 1; i++) {\n        high = max(high, (long double)(arr[i + 1] - arr[i]));\n    }\n    const long double precision = 1e-6;\n    while (high - low > precision) {\n        long double mid = (low + high) / 2.0L;\n        if (numberOfGasStationsRequired(mid, arr) > k) low = mid;\n        else high = mid;\n    }\n    return (double)high;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint numberOfGasStationsRequired(long double dist, const vector<int>& arr) {\n    int cnt = 0;\n    for (size_t i = 1; i < arr.size(); i++) {\n        long double gap = (long double)arr[i] - arr[i - 1];\n        int stations = (int)(gap / dist);\n        if (gap == dist * stations) stations--;\n        cnt += max(0, stations);\n    }\n    return cnt;\n}\n\ndouble minimiseMaxDistance(const vector<int>& arr, int k) {\n    int n = (int)arr.size();\n    if (n <= 1) return 0.0;\n    long double low = 0, high = 0;\n    for (int i = 0; i < n - 1; i++) {\n        high = max(high, (long double)(arr[i + 1] - arr[i]));\n    }\n    const long double precision = 1e-6;\n    while (high - low > precision) {\n        long double mid = (low + high) / 2.0L;\n        if (numberOfGasStationsRequired(mid, arr) > k) low = mid;\n        else high = mid;\n    }\n    return (double)high;\n}\n\nint main() {\n    cout << fixed << setprecision(6);\n    cout << minimiseMaxDistance({1, 2, 3, 4, 5}, 4) << \"\\n\";\n    cout << minimiseMaxDistance({1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0.500000\n1.000000",
+      "codeExplanation": [
+        "Uses `low = mid` and `high = mid` (never `mid +/- 1` on continuous reals!) and guards `n <= 1`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log(maxGap / 1e-6))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log(maxGap / eps))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "~40-60 iterations of O(N) counting regardless of how huge K is.",
+      "advantages": [
+        "O(1) space and independent of K."
+      ],
+      "limitations": [
+        "Requires careful floating-point termination condition (`high - low > 1e-6`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p91-a2-d1",
+          "title": "arr=[1,2,3,4,5], k=4",
+          "headers": [
+            "Iter",
+            "low",
+            "high",
+            "mid",
+            "Stations",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "0.0000",
+              "1.0000",
+              "0.5000",
+              "4",
+              "4 <= 4, hi=0.5000"
+            ],
+            [
+              "2",
+              "0.0000",
+              "0.5000",
+              "0.2500",
+              "12",
+              "12 > 4, lo=0.2500"
+            ],
+            [
+              "3",
+              "0.2500",
+              "0.5000",
+              "0.3750",
+              "8",
+              "8 > 4, lo=0.3750"
+            ],
+            [
+              "4",
+              "0.3750",
+              "0.5000",
+              "0.4375",
+              "8",
+              "8 > 4, lo=0.4375"
+            ],
+            [
+              "5",
+              "0.4375",
+              "0.5000",
+              "0.4688",
+              "8",
+              "8 > 4, lo=0.4688"
+            ],
+            [
+              "6",
+              "0.4688",
+              "0.5000",
+              "0.4844",
+              "8",
+              "8 > 4, lo=0.4844"
+            ],
+            [
+              "7",
+              "0.4844",
+              "0.5000",
+              "0.4922",
+              "8",
+              "8 > 4, lo=0.4922"
+            ],
+            [
+              "8",
+              "0.4922",
+              "0.5000",
+              "0.4961",
+              "8",
+              "8 > 4, lo=0.4961"
+            ],
+            [
+              "9",
+              "0.4961",
+              "0.5000",
+              "0.4980",
+              "8",
+              "8 > 4, lo=0.4980"
+            ],
+            [
+              "10",
+              "0.4980",
+              "0.5000",
+              "0.4990",
+              "8",
+              "8 > 4, lo=0.4990"
+            ],
+            [
+              "11",
+              "0.4990",
+              "0.5000",
+              "0.4995",
+              "8",
+              "8 > 4, lo=0.4995"
+            ],
+            [
+              "12",
+              "0.4995",
+              "0.5000",
+              "0.4998",
+              "8",
+              "8 > 4, lo=0.4998"
+            ],
+            [
+              "...",
+              "0.499756",
+              "0.500000",
+              "-",
+              "-",
+              "converges to 0.500000"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Iter": "1",
+                "low": "0.0000",
+                "high": "1.0000",
+                "mid": "0.5000",
+                "Stations": "4",
+                "Decision": "4 <= 4, hi=0.5000"
+              },
+              "dataStructureState": "Iter: 1 | low: 0.0000 | high: 1.0000 | mid: 0.5000 | Stations: 4 | Decision: 4 <= 4, hi=0.5000",
+              "action": "4",
+              "explanation": "4 <= 4, hi=0.5000",
+              "currentResult": "4 <= 4, hi=0.5000"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Iter": "2",
+                "low": "0.0000",
+                "high": "0.5000",
+                "mid": "0.2500",
+                "Stations": "12",
+                "Decision": "12 > 4, lo=0.2500"
+              },
+              "dataStructureState": "Iter: 2 | low: 0.0000 | high: 0.5000 | mid: 0.2500 | Stations: 12 | Decision: 12 > 4, lo=0.2500",
+              "action": "12",
+              "explanation": "12 > 4, lo=0.2500",
+              "currentResult": "12 > 4, lo=0.2500"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Iter": "3",
+                "low": "0.2500",
+                "high": "0.5000",
+                "mid": "0.3750",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.3750"
+              },
+              "dataStructureState": "Iter: 3 | low: 0.2500 | high: 0.5000 | mid: 0.3750 | Stations: 8 | Decision: 8 > 4, lo=0.3750",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.3750",
+              "currentResult": "8 > 4, lo=0.3750"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Iter": "4",
+                "low": "0.3750",
+                "high": "0.5000",
+                "mid": "0.4375",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4375"
+              },
+              "dataStructureState": "Iter: 4 | low: 0.3750 | high: 0.5000 | mid: 0.4375 | Stations: 8 | Decision: 8 > 4, lo=0.4375",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4375",
+              "currentResult": "8 > 4, lo=0.4375"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Iter": "5",
+                "low": "0.4375",
+                "high": "0.5000",
+                "mid": "0.4688",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4688"
+              },
+              "dataStructureState": "Iter: 5 | low: 0.4375 | high: 0.5000 | mid: 0.4688 | Stations: 8 | Decision: 8 > 4, lo=0.4688",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4688",
+              "currentResult": "8 > 4, lo=0.4688"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "Iter": "6",
+                "low": "0.4688",
+                "high": "0.5000",
+                "mid": "0.4844",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4844"
+              },
+              "dataStructureState": "Iter: 6 | low: 0.4688 | high: 0.5000 | mid: 0.4844 | Stations: 8 | Decision: 8 > 4, lo=0.4844",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4844",
+              "currentResult": "8 > 4, lo=0.4844"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "Iter": "7",
+                "low": "0.4844",
+                "high": "0.5000",
+                "mid": "0.4922",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4922"
+              },
+              "dataStructureState": "Iter: 7 | low: 0.4844 | high: 0.5000 | mid: 0.4922 | Stations: 8 | Decision: 8 > 4, lo=0.4922",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4922",
+              "currentResult": "8 > 4, lo=0.4922"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "Iter": "8",
+                "low": "0.4922",
+                "high": "0.5000",
+                "mid": "0.4961",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4961"
+              },
+              "dataStructureState": "Iter: 8 | low: 0.4922 | high: 0.5000 | mid: 0.4961 | Stations: 8 | Decision: 8 > 4, lo=0.4961",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4961",
+              "currentResult": "8 > 4, lo=0.4961"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "9",
+              "variables": {
+                "Iter": "9",
+                "low": "0.4961",
+                "high": "0.5000",
+                "mid": "0.4980",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4980"
+              },
+              "dataStructureState": "Iter: 9 | low: 0.4961 | high: 0.5000 | mid: 0.4980 | Stations: 8 | Decision: 8 > 4, lo=0.4980",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4980",
+              "currentResult": "8 > 4, lo=0.4980"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "10",
+              "variables": {
+                "Iter": "10",
+                "low": "0.4980",
+                "high": "0.5000",
+                "mid": "0.4990",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4990"
+              },
+              "dataStructureState": "Iter: 10 | low: 0.4980 | high: 0.5000 | mid: 0.4990 | Stations: 8 | Decision: 8 > 4, lo=0.4990",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4990",
+              "currentResult": "8 > 4, lo=0.4990"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "11",
+              "variables": {
+                "Iter": "11",
+                "low": "0.4990",
+                "high": "0.5000",
+                "mid": "0.4995",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4995"
+              },
+              "dataStructureState": "Iter: 11 | low: 0.4990 | high: 0.5000 | mid: 0.4995 | Stations: 8 | Decision: 8 > 4, lo=0.4995",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4995",
+              "currentResult": "8 > 4, lo=0.4995"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "12",
+              "variables": {
+                "Iter": "12",
+                "low": "0.4995",
+                "high": "0.5000",
+                "mid": "0.4998",
+                "Stations": "8",
+                "Decision": "8 > 4, lo=0.4998"
+              },
+              "dataStructureState": "Iter: 12 | low: 0.4995 | high: 0.5000 | mid: 0.4998 | Stations: 8 | Decision: 8 > 4, lo=0.4998",
+              "action": "8",
+              "explanation": "8 > 4, lo=0.4998",
+              "currentResult": "8 > 4, lo=0.4998"
+            },
+            {
+              "stepNumber": 13,
+              "iteration": "...",
+              "variables": {
+                "Iter": "...",
+                "low": "0.499756",
+                "high": "0.500000",
+                "mid": "-",
+                "Stations": "-",
+                "Decision": "converges to 0.500000"
+              },
+              "dataStructureState": "Iter: ... | low: 0.499756 | high: 0.500000 | mid: - | Stations: - | Decision: converges to 0.500000",
+              "action": "-",
+              "explanation": "converges to 0.500000",
+              "currentResult": "converges to 0.500000"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-91-2",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "0.500000\n1.000000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better (Supp.)",
+      "technique": "Max-Heap Greedy",
+      "time": "O((N + K) log N)",
+      "space": "O(N)",
+      "advantage": "No floating-point loop termination issues",
+      "limitation": "O(N) space; slow for large K"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Real-Valued Binary Search",
+      "time": "O(N log(range/eps))",
+      "space": "O(1)",
+      "advantage": "O(1) space and K-independent",
+      "limitation": "Floating-point precision boundary"
+    }
+  ],
+  "keyTakeaway": "Binary search continuous distance D with `low = mid` / `high = mid` until `high - low <= 1e-6`.",
+  "patternClues": "Minimize maximum gap after inserting K points on a real line.",
+  "edgeCases": [
+    "n <= 1 (no gaps -> 0.0)",
+    "k == 0",
+    "Exact integer divisibility of gap by mid"
+  ],
+  "commonMistakes": [
+    "Doing `low = mid + 1` on floating-point binary search",
+    "Unsigned underflow `arr.size() - 1` when `arr` is empty"
+  ],
+  "interviewTips": [
+    "Explain both the max-heap intuition and why binary search eliminates dependence on K and O(N) heap space."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Continuous Binary Search on Answer",
+    "oneLineStatement": "Add k gas stations on real line to minimize max adjacent gap.",
+    "keyObservation": "Never use mid +/- 1 on continuous reals; shrink until high - low <= 1e-6.",
+    "bestApproach": "Binary Search on [0, maxGap]",
+    "shortAlgorithm": "while (high - low > 1e-6) { mid = (low+high)/2; if req(mid)>k lo=mid; else hi=mid; }",
+    "importantCode": "int numberOfGasStationsRequired(long double dist, const vector<int>& arr) {\n    int cnt = 0;\n    for (size_t i = 1; i < arr.size(); i++) {\n        long double gap = (long double)arr[i] - arr[i - 1];\n        int stations = (int)(gap / dist);\n        if (gap == dist * stations) stations--;\n        cnt += max(0, stations);\n    }\n    return cnt;\n}\n\ndouble minimiseMaxDistance(const vector<int>& arr, int k) {\n    int n = (int)arr.size();\n    if (n <= 1) return 0.0;\n    long double low = 0, high = 0;\n    for (int i = 0; i < n - 1; i++) {\n        high = max(high, (long double)(arr[i + 1] - arr[i]));\n    }\n    const long double precision = 1e-6;\n    while (high - low > precision) {\n        long double mid = (low + high) / 2.0L;\n        if (numberOfGasStationsRequired(mid, arr) > k) low = mid;\n        else high = mid;\n    }\n    return (double)high;\n}",
+    "timeComplexity": "O(N log(maxGap / eps))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n <= 1",
+      "k == 0",
+      "Exact division gap == dist * stations"
+    ],
+    "commonMistake": "Using mid + 1 / mid - 1 on floating-point search.",
+    "oneLineTakeaway": "Continuous BS: low = mid, high = mid, stop when high - low <= 1e-6."
+  },
+  "relatedProblems": [
+    87,
+    88
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `n <= 1` guard to prevent `arr.size() - 1` unsigned underflow, and fixed signed/unsigned loop variable."
+  ]
+}

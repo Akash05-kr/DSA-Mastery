@@ -1,0 +1,458 @@
+{
+  "id": 122,
+  "sourceNo": "24",
+  "slug": "count-palindromic-subsequence-in-given-string",
+  "title": "Count Palindromic Subsequence in Given String",
+  "originalTitle": "24. Count Palindromic Subsequence in Given String",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "String Dynamic Programming",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Interval DP"
+  ],
+  "sourcePageStart": 417,
+  "sourcePageEnd": 422,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 417–422",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Count all non-empty palindromic subsequences in string `s` (note: see Source Review regarding duplicate-counting vs distinct subsequences).",
+  "whatToCalculate": "Total count of non-empty palindromic subsequences (`long long`).",
+  "inputFormat": "String `s`.",
+  "outputFormat": "Total count of non-empty palindromic subsequences (`long long`).",
+  "constraints": [
+    "Counts grow exponentially -> use `long long` (or modulo 1e9+7 in large constraints)",
+    "Empty string returns `0`"
+  ],
+  "observations": [
+    "`s[i] == s[j] -> dp[i+1][j] + dp[i][j-1] + 1`; else subtract `dp[i+1][j-1]`."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "`\"aab\"` -> `4` (`\"a\"`, `\"a\"`, `\"b\"`, `\"aa\"`).",
+      "explanation": "`\"aab\"` -> `4` (`\"a\"`, `\"a\"`, `\"b\"`, `\"aa\"`)."
+    }
+  ],
+  "intuition": [
+    "For substring `[i..j]`, inclusion-exclusion combines `[i+1..j]` and `[i..j-1]`.",
+    "When `s[i] == s[j]`, the `dp[i+1][j-1]` overlap cancels against wrapped palindromes formed with `(s[i], s[j])`, leaving `+ 1` for the new pair `s[i]s[j]`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive Subsequence Enumeration",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Generate all 2^N subsequences and count palindromes.",
+      "correctnessExplanation": "Direct definition check.",
+      "algorithmSteps": [
+        "Include/exclude each index.",
+        "Check palindrome at base case."
+      ],
+      "cppCode": "bool isPal(const string& s) {\n    int l = 0, r = (int)s.size() - 1;\n    while (l < r) if (s[l++] != s[r--]) return false;\n    return true;\n}\n\nlong long countRec(const string& s, string& cur, int idx) {\n    if (idx == (int)s.size()) return (!cur.empty() && isPal(cur)) ? 1 : 0;\n    cur.push_back(s[idx]);\n    long long inc = countRec(s, cur, idx + 1);\n    cur.pop_back();\n    long long exc = countRec(s, cur, idx + 1);\n    return inc + exc;\n}\n\nlong long countPalSubseqBrute(const string& s) {\n    string cur;\n    return countRec(s, cur, 0);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPal(const string& s) {\n    int l = 0, r = (int)s.size() - 1;\n    while (l < r) if (s[l++] != s[r--]) return false;\n    return true;\n}\n\nlong long countRec(const string& s, string& cur, int idx) {\n    if (idx == (int)s.size()) return (!cur.empty() && isPal(cur)) ? 1 : 0;\n    cur.push_back(s[idx]);\n    long long inc = countRec(s, cur, idx + 1);\n    cur.pop_back();\n    long long exc = countRec(s, cur, idx + 1);\n    return inc + exc;\n}\n\nlong long countPalSubseqBrute(const string& s) {\n    string cur;\n    return countRec(s, cur, 0);\n}\n\nint main() {\n    cout << countPalSubseqBrute(\"aab\") << \"\\n\";\n    cout << countPalSubseqBrute(\"abcd\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4\n4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * 2^N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "2^N subsequences, each checked in O(N).",
+      "advantages": [
+        "Direct definition check."
+      ],
+      "limitations": [
+        "Exponential time."
+      ],
+      "dryRuns": [
+        {
+          "id": "p122-a1-d1",
+          "title": "s=\"aab\"",
+          "headers": [
+            "Subsequence",
+            "Palindrome?",
+            "Count"
+          ],
+          "rows": [
+            [
+              "\"a\" (idx 0), \"a\" (idx 1), \"b\" (idx 2)",
+              "yes",
+              "3"
+            ],
+            [
+              "\"aa\"",
+              "yes",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "\"a\" (idx 0), \"a\" (idx 1), \"b\" (idx 2)",
+              "variables": {
+                "Subsequence": "\"a\" (idx 0), \"a\" (idx 1), \"b\" (idx 2)",
+                "Palindrome?": "yes",
+                "Count": "3"
+              },
+              "dataStructureState": "Subsequence: \"a\" (idx 0), \"a\" (idx 1), \"b\" (idx 2) | Palindrome?: yes | Count: 3",
+              "action": "yes",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "\"aa\"",
+              "variables": {
+                "Subsequence": "\"aa\"",
+                "Palindrome?": "yes",
+                "Count": "4"
+              },
+              "dataStructureState": "Subsequence: \"aa\" | Palindrome?: yes | Count: 4",
+              "action": "yes",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Top-Down Range DP (Memoization)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Memoize `dp[i][j]` over substring intervals `[i..j]`.",
+      "correctnessExplanation": "Avoids recomputing overlapping subintervals.",
+      "algorithmSteps": [
+        "Base: `i > j -> 0`, `i == j -> 1`.",
+        "Transition based on `s[i] == s[j]`."
+      ],
+      "cppCode": "long long solveMemo(const string& s, int i, int j, vector<vector<long long>>& dp) {\n    if (i > j) return 0;\n    if (i == j) return 1;\n    if (dp[i][j] != -1) return dp[i][j];\n    if (s[i] == s[j]) {\n        return dp[i][j] = solveMemo(s, i + 1, j, dp) + solveMemo(s, i, j - 1, dp) + 1;\n    }\n    return dp[i][j] = solveMemo(s, i + 1, j, dp) + solveMemo(s, i, j - 1, dp) - solveMemo(s, i + 1, j - 1, dp);\n}\n\nlong long countPalSubseqMemo(const string& s) {\n    int n = (int)s.size();\n    if (n == 0) return 0;\n    vector<vector<long long>> dp(n, vector<long long>(n, -1));\n    return solveMemo(s, 0, n - 1, dp);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long solveMemo(const string& s, int i, int j, vector<vector<long long>>& dp) {\n    if (i > j) return 0;\n    if (i == j) return 1;\n    if (dp[i][j] != -1) return dp[i][j];\n    if (s[i] == s[j]) {\n        return dp[i][j] = solveMemo(s, i + 1, j, dp) + solveMemo(s, i, j - 1, dp) + 1;\n    }\n    return dp[i][j] = solveMemo(s, i + 1, j, dp) + solveMemo(s, i, j - 1, dp) - solveMemo(s, i + 1, j - 1, dp);\n}\n\nlong long countPalSubseqMemo(const string& s) {\n    int n = (int)s.size();\n    if (n == 0) return 0;\n    vector<vector<long long>> dp(n, vector<long long>(n, -1));\n    return solveMemo(s, 0, n - 1, dp);\n}\n\nint main() {\n    cout << countPalSubseqMemo(\"aab\") << \"\\n\";\n    cout << countPalSubseqMemo(\"abcd\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4\n4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "N^2 states, O(1) each.",
+      "advantages": [
+        "Avoids recomputing overlapping subintervals."
+      ],
+      "limitations": [
+        "Uses recursion stack."
+      ],
+      "dryRuns": [
+        {
+          "id": "p122-a2-d1",
+          "title": "s=\"aab\"",
+          "headers": [
+            "State [i,j]",
+            "Match?",
+            "Value"
+          ],
+          "rows": [
+            [
+              "[0,0],[1,1],[2,2]",
+              "base",
+              "1, 1, 1"
+            ],
+            [
+              "[0,1] (aa)",
+              "a==a",
+              "1+1+1 = 3"
+            ],
+            [
+              "[1,2] (ab)",
+              "a!=b",
+              "1+1-0 = 2"
+            ],
+            [
+              "[0,2] (aab)",
+              "a!=b",
+              "2+3-1 = 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[0,0],[1,1],[2,2]",
+              "variables": {
+                "State [i,j]": "[0,0],[1,1],[2,2]",
+                "Match?": "base",
+                "Value": "1, 1, 1"
+              },
+              "dataStructureState": "State [i,j]: [0,0],[1,1],[2,2] | Match?: base | Value: 1, 1, 1",
+              "action": "base",
+              "explanation": "1, 1, 1",
+              "currentResult": "1, 1, 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[0,1] (aa)",
+              "variables": {
+                "State [i,j]": "[0,1] (aa)",
+                "Match?": "a==a",
+                "Value": "1+1+1 = 3"
+              },
+              "dataStructureState": "State [i,j]: [0,1] (aa) | Match?: a==a | Value: 1+1+1 = 3",
+              "action": "a==a",
+              "explanation": "1+1+1 = 3",
+              "currentResult": "1+1+1 = 3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "[1,2] (ab)",
+              "variables": {
+                "State [i,j]": "[1,2] (ab)",
+                "Match?": "a!=b",
+                "Value": "1+1-0 = 2"
+              },
+              "dataStructureState": "State [i,j]: [1,2] (ab) | Match?: a!=b | Value: 1+1-0 = 2",
+              "action": "a!=b",
+              "explanation": "1+1-0 = 2",
+              "currentResult": "1+1-0 = 2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "[0,2] (aab)",
+              "variables": {
+                "State [i,j]": "[0,2] (aab)",
+                "Match?": "a!=b",
+                "Value": "2+3-1 = 4"
+              },
+              "dataStructureState": "State [i,j]: [0,2] (aab) | Match?: a!=b | Value: 2+3-1 = 4",
+              "action": "a!=b",
+              "explanation": "2+3-1 = 4",
+              "currentResult": "2+3-1 = 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Bottom-Up Interval DP (Tabulation)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Fill `dp[i][j]` by increasing interval length `len = 2..n`.",
+      "correctnessExplanation": "Bottom-up order ensures shorter subintervals are ready before `len`.",
+      "algorithmSteps": [
+        "Initialize `dp[i][i] = 1`.",
+        "Loop `len = 2..n`, `i = 0..n-len`, `j = i+len-1`.",
+        "Return `dp[0][n-1]`."
+      ],
+      "cppCode": "long long countPalSubseqTab(const string& s) {\n    int n = (int)s.size();\n    if (n == 0) return 0;\n    vector<vector<long long>> dp(n, vector<long long>(n, 0));\n    for (int i = 0; i < n; i++) dp[i][i] = 1;\n    for (int len = 2; len <= n; len++) {\n        for (int i = 0; i <= n - len; i++) {\n            int j = i + len - 1;\n            if (s[i] == s[j]) dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1;\n            else dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1];\n        }\n    }\n    return dp[0][n - 1];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long countPalSubseqTab(const string& s) {\n    int n = (int)s.size();\n    if (n == 0) return 0;\n    vector<vector<long long>> dp(n, vector<long long>(n, 0));\n    for (int i = 0; i < n; i++) dp[i][i] = 1;\n    for (int len = 2; len <= n; len++) {\n        for (int i = 0; i <= n - len; i++) {\n            int j = i + len - 1;\n            if (s[i] == s[j]) dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1;\n            else dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1];\n        }\n    }\n    return dp[0][n - 1];\n}\n\nint main() {\n    cout << countPalSubseqTab(\"aab\") << \"\\n\";\n    cout << countPalSubseqTab(\"abcd\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4\n4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Double loop over intervals of size up to N.",
+      "advantages": [
+        "Bottom-up order ensures shorter subintervals are ready before `len`."
+      ],
+      "limitations": [
+        "Requires O(N^2) DP table."
+      ],
+      "dryRuns": [
+        {
+          "id": "p122-a3-d1",
+          "title": "s=\"aab\" DP table",
+          "headers": [
+            "len",
+            "Interval",
+            "dp[i][j]"
+          ],
+          "rows": [
+            [
+              "1",
+              "[0,0],[1,1],[2,2]",
+              "1, 1, 1"
+            ],
+            [
+              "2",
+              "[0,1]=3, [1,2]=2",
+              "3, 2"
+            ],
+            [
+              "3",
+              "[0,2]",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "len": "1",
+                "Interval": "[0,0],[1,1],[2,2]",
+                "dp[i][j]": "1, 1, 1"
+              },
+              "dataStructureState": "len: 1 | Interval: [0,0],[1,1],[2,2] | dp[i][j]: 1, 1, 1",
+              "action": "[0,0],[1,1],[2,2]",
+              "explanation": "1, 1, 1",
+              "currentResult": "1, 1, 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "len": "2",
+                "Interval": "[0,1]=3, [1,2]=2",
+                "dp[i][j]": "3, 2"
+              },
+              "dataStructureState": "len: 2 | Interval: [0,1]=3, [1,2]=2 | dp[i][j]: 3, 2",
+              "action": "[0,1]=3, [1,2]=2",
+              "explanation": "3, 2",
+              "currentResult": "3, 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "len": "3",
+                "Interval": "[0,2]",
+                "dp[i][j]": "4"
+              },
+              "dataStructureState": "len: 3 | Interval: [0,2] | dp[i][j]: 4",
+              "action": "[0,2]",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Recursive Subsequence Enumeration",
+      "time": "O(N * 2^N)",
+      "space": "O(N)",
+      "advantage": "Direct definition check",
+      "limitation": "Exponential time"
+    },
+    {
+      "approach": "Better",
+      "technique": "Top-Down Range DP (Memoization)",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Avoids recomputing overlapping subintervals",
+      "limitation": "Uses recursion stack"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Interval DP (Tabulation)",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Bottom-up order ensures shorter subintervals are ready before `len`",
+      "limitation": "Requires O(N^2) DP table"
+    }
+  ],
+  "keyTakeaway": "`s[i] == s[j] -> dp[i+1][j] + dp[i][j-1] + 1`; else subtract `dp[i+1][j-1]`.",
+  "patternClues": "Count palindromic subsequences on `[i..j]`.",
+  "edgeCases": [
+    "Empty string -> 0",
+    "All unique chars -> N",
+    "Overflow without `long long`"
+  ],
+  "commonMistakes": [
+    "Confusing *all* palindromic subsequences (GFG classic, handled by this recurrence) with *distinct* palindromic subsequences (LeetCode 730)."
+  ],
+  "interviewTips": [
+    "Clarify immediately with the interviewer whether duplicate subsequences at different indices should be counted separately or deduplicated."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Interval DP",
+    "oneLineStatement": "Count all non-empty palindromic subsequences in string `s` (note: see Source Review regarding duplicate-counting vs distinct subsequences).",
+    "keyObservation": "`s[i] == s[j] -> dp[i+1][j] + dp[i][j-1] + 1`; else subtract `dp[i+1][j-1]`.",
+    "bestApproach": "Bottom-Up Interval DP (Tabulation)",
+    "shortAlgorithm": "Initialize `dp[i][i] = 1`. -> Loop `len = 2..n`, `i = 0..n-len`, `j = i+len-1`. -> Return `dp[0][n-1]`.",
+    "importantCode": "long long countPalSubseqTab(const string& s) {\n    int n = (int)s.size();\n    if (n == 0) return 0;\n    vector<vector<long long>> dp(n, vector<long long>(n, 0));\n    for (int i = 0; i < n; i++) dp[i][i] = 1;\n    for (int len = 2; len <= n; len++) {\n        for (int i = 0; i <= n - len; i++) {\n            int j = i + len - 1;\n            if (s[i] == s[j]) dp[i][j] = dp[i + 1][j] + dp[i][j - 1] + 1;\n            else dp[i][j] = dp[i + 1][j] + dp[i][j - 1] - dp[i + 1][j - 1];\n        }\n    }\n    return dp[0][n - 1];\n}",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N^2)",
+    "edgeCases": [
+      "Empty string -> 0",
+      "All unique chars -> N",
+      "Overflow without `long long`"
+    ],
+    "commonMistake": "Confusing *all* palindromic subsequences (GFG classic, handled by this recurrence) with *distinct* palindromic subsequences (LeetCode 730).",
+    "oneLineTakeaway": "Interval DP: equal ends add `dp[i+1][j] + dp[i][j-1] + 1`; unequal subtracts `dp[i+1][j-1]`."
+  },
+  "relatedProblems": [
+    111
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source prompt text says 'distinct palindromic subsequences' with example `'bccb' -> 6`, whereas all three source C++ implementations count ALL palindromic subsequences (including duplicates, `'aab' -> 4`, `'bccb' -> 9`). Preserved the source recurrence cleanly in `long long` and flagged this distinction honestly."
+  ]
+}

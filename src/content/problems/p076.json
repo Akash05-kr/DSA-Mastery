@@ -1,0 +1,622 @@
+{
+  "id": 76,
+  "sourceNo": "10",
+  "slug": "minimum-in-rotated-sorted-array",
+  "title": "Minimum in Rotated Sorted Array",
+  "originalTitle": "10. Minimum in Rotated Sorted Array",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 1: Basics, Bounds, Rotated Arrays",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Compare mid with the right end; the minimum is the rotation point"
+  ],
+  "sourcePageStart": 229,
+  "sourcePageEnd": 231,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 229–231; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the minimum element of a sorted array of **distinct** integers that has been rotated at an unknown pivot.",
+  "whatToCalculate": "the minimum element",
+  "inputFormat": "rotated sorted array of distinct integers (non-empty)",
+  "outputFormat": "the minimum element",
+  "constraints": [
+    "The minimum is the rotation point: the only element smaller than its predecessor (or `a[0]` if the array was not rotated).",
+    "The array must be non-empty (the source reads `nums[low]` after the loop, undefined for an empty vector).",
+    "Distinct values are required: with duplicates the comparison with `a[high]` can be misleading (see the demonstration below)."
+  ],
+  "observations": [
+    "Compare mid with the right end: a[mid] > a[high] means the minimum is to the right; else it is at mid or left."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[4, 5, 6, 7, 0, 1, 2]` -> **0**.   `[3, 4, 5, 1, 2]` -> **1**.",
+      "explanation": "`[4, 5, 6, 7, 0, 1, 2]` -> **0**.   `[3, 4, 5, 1, 2]` -> **1**."
+    }
+  ],
+  "intuition": [
+    "Linear scan for the smallest value: O(N).",
+    "Compare `a[mid]` with the **right end** `a[high]`: if `a[mid] > a[high]` the pivot (and so the minimum) is strictly to the right of `mid`: `low = mid + 1`. Otherwise `a[mid] <= a[high]` means `[mid..high]` is sorted, so the minimum is at `mid` or to its left: `high = mid` (keep `mid`, it may be the minimum).",
+    "Stop when `low == high`: that index holds the minimum. Note the loop is `while (low < high)` and one branch sets `high = mid` (not `mid - 1`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear scan for the minimum",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Track the smallest value seen.",
+      "correctnessExplanation": "Track the smallest value seen.",
+      "algorithmSteps": [
+        "`ans = INT_MAX`; for each `x`: `ans = min(ans, x)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint findMinLinear(const vector<int>& nums) {\n    int ans = INT_MAX;\n    for (int x : nums) ans = min(ans, x);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint findMinLinear(const vector<int>& nums) {\n    int ans = INT_MAX;\n    for (int x : nums) ans = min(ans, x);\n    return ans;\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 5, 6, 7, 0, 1, 2}, {3, 4, 5, 1, 2}, {1, 2, 3, 4, 5}, {2, 1}, {1}, {5, 1, 2, 3, 4}, {2, 3, 4, 5, 1}, {11, 13, 15, 17}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << findMinLinear(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 5, 6, 7, 0, 1, 2] -> 0\n[3, 4, 5, 1, 2] -> 1\n[1, 2, 3, 4, 5] -> 1\n[2, 1] -> 1\n[1] -> 1\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 1\n[11, 13, 15, 17] -> 11",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass over all N elements.",
+      "advantages": [],
+      "limitations": [
+        "Linear."
+      ],
+      "dryRuns": [
+        {
+          "id": "p76-a1-dry1",
+          "title": "a = [4, 5, 6, 7, 0, 1, 2]",
+          "headers": [
+            "i",
+            "a[i]",
+            "min so far"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "4"
+            ],
+            [
+              "1",
+              "5",
+              "4"
+            ],
+            [
+              "2",
+              "6",
+              "4"
+            ],
+            [
+              "3",
+              "7",
+              "4"
+            ],
+            [
+              "4",
+              "0",
+              "0"
+            ],
+            [
+              "5",
+              "1",
+              "0"
+            ],
+            [
+              "6",
+              "2",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "4",
+                "min so far": "4"
+              },
+              "dataStructureState": "i: 0 | a[i]: 4 | min so far: 4",
+              "action": "4",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "5",
+                "min so far": "4"
+              },
+              "dataStructureState": "i: 1 | a[i]: 5 | min so far: 4",
+              "action": "5",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "6",
+                "min so far": "4"
+              },
+              "dataStructureState": "i: 2 | a[i]: 6 | min so far: 4",
+              "action": "6",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "7",
+                "min so far": "4"
+              },
+              "dataStructureState": "i: 3 | a[i]: 7 | min so far: 4",
+              "action": "7",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "0",
+                "min so far": "0"
+              },
+              "dataStructureState": "i: 4 | a[i]: 0 | min so far: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "a[i]": "1",
+                "min so far": "0"
+              },
+              "dataStructureState": "i: 5 | a[i]: 1 | min so far: 0",
+              "action": "1",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "a[i]": "2",
+                "min so far": "0"
+              },
+              "dataStructureState": "i: 6 | a[i]: 2 | min so far: 0",
+              "action": "2",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-76-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 5, 6, 7, 0, 1, 2] -> 0\n[3, 4, 5, 1, 2] -> 1\n[1, 2, 3, 4, 5] -> 1\n[2, 1] -> 1\n[1] -> 1\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 1\n[11, 13, 15, 17] -> 11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search against the right end",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "If `nums[mid] > nums[high]` go right of `mid`, else keep `mid` and go left; stop when the range has one element.",
+      "correctnessExplanation": "Invariant: the minimum lies in [low, high]. If a[mid] > a[high] the sequence drops somewhere between mid and high, so the minimum is right of mid. Otherwise [mid..high] has no drop, so the minimum is at mid or left of it.",
+      "algorithmSteps": [
+        "`low = 0`, `high = n - 1`.",
+        "While `low < high`: `mid = low + (high - low) / 2`.",
+        "If `nums[mid] > nums[high]`: `low = mid + 1`; else `high = mid`.",
+        "Return `nums[low]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint findMin(const vector<int>& nums) {  // non-empty, distinct elements\n    int low = 0, high = (int)nums.size() - 1;\n    while (low < high) {  // stop when one candidate remains\n        int mid = low + (high - low) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;  // mid is in the left sorted part: minimum is to the right\n        } else {\n            high = mid;  // [mid..high] is sorted: minimum is at mid or to its left\n        }\n    }\n    return nums[low];  // low == high\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint findMin(const vector<int>& nums) {  // non-empty, distinct elements\n    int low = 0, high = (int)nums.size() - 1;\n    while (low < high) {  // stop when one candidate remains\n        int mid = low + (high - low) / 2;\n        if (nums[mid] > nums[high]) {\n            low = mid + 1;  // mid is in the left sorted part: minimum is to the right\n        } else {\n            high = mid;  // [mid..high] is sorted: minimum is at mid or to its left\n        }\n    }\n    return nums[low];  // low == high\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 5, 6, 7, 0, 1, 2}, {3, 4, 5, 1, 2}, {1, 2, 3, 4, 5}, {2, 1}, {1}, {5, 1, 2, 3, 4}, {2, 3, 4, 5, 1}, {11, 13, 15, 17}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << findMin(a) << \"\\n\";\n    cout << \"duplicates break it (known limitation): [3, 3, 1, 3] -> \" << findMin(vector<int>{3, 3, 1, 3}) << \" (true minimum 1)\\n\";\n    mt19937 rng(15);  // randomised cross-check against std::min_element on rotated arrays\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        set<int> s;\n        int n = 1 + rng() % 12;\n        while ((int)s.size() < n) s.insert((int)(rng() % 40) - 10);\n        vector<int> a(s.begin(), s.end());\n        rotate(a.begin(), a.begin() + rng() % a.size(), a.end());\n        if (findMin(a) != *min_element(a.begin(), a.end())) ok = false;\n    }\n    cout << \"random cross-check vs min_element (3000 rotated arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 5, 6, 7, 0, 1, 2] -> 0\n[3, 4, 5, 1, 2] -> 1\n[1, 2, 3, 4, 5] -> 1\n[2, 1] -> 1\n[1] -> 1\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 1\n[11, 13, 15, 17] -> 11\nduplicates break it (known limitation): [3, 3, 1, 3] -> 3 (true minimum 1)\nrandom cross-check vs min_element (3000 rotated arrays): all agree",
+      "codeExplanation": [
+        "Comparing with `nums[high]` (not `nums[low]`) is what makes the not-rotated case work without special handling.",
+        "`high = mid` (not `mid - 1`) because `mid` itself may be the minimum; `low < high` guarantees progress since `mid < high`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The range shrinks by about half each iteration (`low = mid + 1` or `high = mid` with mid at the centre), so O(log N) iterations; only three integers are stored.",
+      "advantages": [
+        "Invariant: the minimum lies in [low, high]. If a[mid] > a[high] the sequence drops somewhere between mid and high, so the minimum is right of mid. Otherwise [mid..high] has no drop, so the minimum is at mid or left of it."
+      ],
+      "limitations": [
+        "Needs distinct elements; with duplicates it can return a non-minimum (shown above for [3, 3, 1, 3])."
+      ],
+      "dryRuns": [
+        {
+          "id": "p76-a2-dry1",
+          "title": "a = [4, 5, 6, 7, 0, 1, 2]",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "a[high]",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "6",
+              "3",
+              "7",
+              "2",
+              "7 > 2: minimum is right of mid, low = 4"
+            ],
+            [
+              "4",
+              "6",
+              "5",
+              "1",
+              "2",
+              "1 <= 2: minimum is at mid or left, high = 5"
+            ],
+            [
+              "4",
+              "5",
+              "4",
+              "0",
+              "1",
+              "0 <= 1: minimum is at mid or left, high = 4"
+            ],
+            [
+              "4",
+              "4",
+              "-",
+              "-",
+              "-",
+              "low == high: return a[4] = 0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "6",
+                "mid": "3",
+                "a[mid]": "7",
+                "a[high]": "2",
+                "Decision": "7 > 2: minimum is right of mid, low = 4"
+              },
+              "dataStructureState": "low: 0 | high: 6 | mid: 3 | a[mid]: 7 | a[high]: 2 | Decision: 7 > 2: minimum is right of mid, low = 4",
+              "action": "2",
+              "explanation": "7 > 2: minimum is right of mid, low = 4",
+              "currentResult": "7 > 2: minimum is right of mid, low = 4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "6",
+                "mid": "5",
+                "a[mid]": "1",
+                "a[high]": "2",
+                "Decision": "1 <= 2: minimum is at mid or left, high = 5"
+              },
+              "dataStructureState": "low: 4 | high: 6 | mid: 5 | a[mid]: 1 | a[high]: 2 | Decision: 1 <= 2: minimum is at mid or left, high = 5",
+              "action": "2",
+              "explanation": "1 <= 2: minimum is at mid or left, high = 5",
+              "currentResult": "1 <= 2: minimum is at mid or left, high = 5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "5",
+                "mid": "4",
+                "a[mid]": "0",
+                "a[high]": "1",
+                "Decision": "0 <= 1: minimum is at mid or left, high = 4"
+              },
+              "dataStructureState": "low: 4 | high: 5 | mid: 4 | a[mid]: 0 | a[high]: 1 | Decision: 0 <= 1: minimum is at mid or left, high = 4",
+              "action": "1",
+              "explanation": "0 <= 1: minimum is at mid or left, high = 4",
+              "currentResult": "0 <= 1: minimum is at mid or left, high = 4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "4",
+                "mid": "-",
+                "a[mid]": "-",
+                "a[high]": "-",
+                "Decision": "low == high: return a[4] = 0"
+              },
+              "dataStructureState": "low: 4 | high: 4 | mid: - | a[mid]: - | a[high]: - | Decision: low == high: return a[4] = 0",
+              "action": "-",
+              "explanation": "low == high: return a[4] = 0",
+              "currentResult": "low == high: return a[4] = 0"
+            }
+          ]
+        },
+        {
+          "id": "p76-a2-dry2-1",
+          "title": "Not rotated ([1, 2, 3, 4, 5]) and two elements ([2, 1])",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "a[high]",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "2",
+              "3",
+              "5",
+              "3 <= 5: minimum is at mid or left, high = 2"
+            ],
+            [
+              "0",
+              "2",
+              "1",
+              "2",
+              "3",
+              "2 <= 3: minimum is at mid or left, high = 1"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "1",
+              "2",
+              "1 <= 2: minimum is at mid or left, high = 0"
+            ],
+            [
+              "0",
+              "0",
+              "-",
+              "-",
+              "-",
+              "low == high: return a[0] = 1"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "2",
+              "1",
+              "2 > 1: minimum is right of mid, low = 1"
+            ],
+            [
+              "1",
+              "1",
+              "-",
+              "-",
+              "-",
+              "low == high: return a[1] = 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "4",
+                "mid": "2",
+                "a[mid]": "3",
+                "a[high]": "5",
+                "Decision": "3 <= 5: minimum is at mid or left, high = 2"
+              },
+              "dataStructureState": "low: 0 | high: 4 | mid: 2 | a[mid]: 3 | a[high]: 5 | Decision: 3 <= 5: minimum is at mid or left, high = 2",
+              "action": "5",
+              "explanation": "3 <= 5: minimum is at mid or left, high = 2",
+              "currentResult": "3 <= 5: minimum is at mid or left, high = 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "2",
+                "mid": "1",
+                "a[mid]": "2",
+                "a[high]": "3",
+                "Decision": "2 <= 3: minimum is at mid or left, high = 1"
+              },
+              "dataStructureState": "low: 0 | high: 2 | mid: 1 | a[mid]: 2 | a[high]: 3 | Decision: 2 <= 3: minimum is at mid or left, high = 1",
+              "action": "3",
+              "explanation": "2 <= 3: minimum is at mid or left, high = 1",
+              "currentResult": "2 <= 3: minimum is at mid or left, high = 1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "1",
+                "mid": "0",
+                "a[mid]": "1",
+                "a[high]": "2",
+                "Decision": "1 <= 2: minimum is at mid or left, high = 0"
+              },
+              "dataStructureState": "low: 0 | high: 1 | mid: 0 | a[mid]: 1 | a[high]: 2 | Decision: 1 <= 2: minimum is at mid or left, high = 0",
+              "action": "2",
+              "explanation": "1 <= 2: minimum is at mid or left, high = 0",
+              "currentResult": "1 <= 2: minimum is at mid or left, high = 0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "0",
+                "mid": "-",
+                "a[mid]": "-",
+                "a[high]": "-",
+                "Decision": "low == high: return a[0] = 1"
+              },
+              "dataStructureState": "low: 0 | high: 0 | mid: - | a[mid]: - | a[high]: - | Decision: low == high: return a[0] = 1",
+              "action": "-",
+              "explanation": "low == high: return a[0] = 1",
+              "currentResult": "low == high: return a[0] = 1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "1",
+                "mid": "0",
+                "a[mid]": "2",
+                "a[high]": "1",
+                "Decision": "2 > 1: minimum is right of mid, low = 1"
+              },
+              "dataStructureState": "low: 0 | high: 1 | mid: 0 | a[mid]: 2 | a[high]: 1 | Decision: 2 > 1: minimum is right of mid, low = 1",
+              "action": "1",
+              "explanation": "2 > 1: minimum is right of mid, low = 1",
+              "currentResult": "2 > 1: minimum is right of mid, low = 1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "1",
+                "mid": "-",
+                "a[mid]": "-",
+                "a[high]": "-",
+                "Decision": "low == high: return a[1] = 1"
+              },
+              "dataStructureState": "low: 1 | high: 1 | mid: - | a[mid]: - | a[high]: - | Decision: low == high: return a[1] = 1",
+              "action": "-",
+              "explanation": "low == high: return a[1] = 1",
+              "currentResult": "low == high: return a[1] = 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-76-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 5, 6, 7, 0, 1, 2] -> 0\n[3, 4, 5, 1, 2] -> 1\n[1, 2, 3, 4, 5] -> 1\n[2, 1] -> 1\n[1] -> 1\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 1\n[11, 13, 15, 17] -> 11\nduplicates break it (known limitation): [3, 3, 1, 3] -> 3 (true minimum 1)\nrandom cross-check vs min_element (3000 rotated arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Linear scan for the minimum",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Track the smallest value seen",
+      "limitation": "Linear"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search against the right end",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "Invariant: the minimum lies in [low, high]",
+      "limitation": "Needs distinct elements; with duplicates it can return a non-minimum (shown above for [3, 3, 1, 3])"
+    }
+  ],
+  "keyTakeaway": "Compare mid with the right end: a[mid] > a[high] means the minimum is to the right; else it is at mid or left.",
+  "patternClues": "\"Minimum of a rotated sorted array\", \"find the rotation point\", number of rotations (next entry).",
+  "edgeCases": [
+    "not rotated",
+    "two elements",
+    "single element",
+    "minimum at the last position",
+    "duplicates (unsupported)"
+  ],
+  "commonMistakes": [
+    "`high = mid - 1` (can skip the minimum).",
+    "Comparing with `nums[low]` (breaks for non-rotated arrays).",
+    "Using it with duplicates.",
+    "Reading `nums[0]` of an empty vector."
+  ],
+  "interviewTips": [
+    "Explain the invariant and why `high = mid` while `low = mid + 1`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Compare mid with the right end; the minimum is the rotation point",
+    "oneLineStatement": "Find the minimum element of a sorted array of **distinct** integers that has been rotated at an unknown pivot.",
+    "keyObservation": "Compare mid with the right end: a[mid] > a[high] means the minimum is to the right; else it is at mid or left.",
+    "bestApproach": "Binary search against the right end",
+    "shortAlgorithm": "`low = 0`, `high = n - 1`. -> While `low < high`: `mid = low + (high - low) / 2`. -> If `nums[mid] > nums[high]`: `low = mid + 1`; else `high = mid`. -> Return `nums[low]`.",
+    "importantCode": "int findMin(const vector<int>& nums) {\n    int low = 0, high = (int)nums.size() - 1;\n    while (low < high) {\n        int mid = low + (high - low) / 2;\n        if (nums[mid] > nums[high]) low = mid + 1;\n        else high = mid;\n    }\n    return nums[low];\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "not rotated",
+      "two elements",
+      "single element",
+      "minimum at the last position"
+    ],
+    "commonMistake": "`high = mid - 1` (can skip the minimum).",
+    "oneLineTakeaway": "while (low < high) { mid; if (a[mid] > a[high]) low = mid+1; else high = mid; } return a[low];"
+  },
+  "relatedProblems": [
+    75
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source reads `nums[low]` after the loop even for an empty vector (undefined behaviour); non-empty input is documented as a precondition.",
+    "The source explanation says \"Right half is sorted when nums[mid] <= nums[high]\", which is correct; its warning \"distinct values\" is essential: this handbook demonstrates (by running the code) that `[3, 3, 1, 3]` returns 3 instead of 1.",
+    "Hinglish text translated; the source code otherwise matches the algorithm verified on 3,000 random rotated arrays."
+  ]
+}

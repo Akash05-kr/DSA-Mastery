@@ -1,0 +1,922 @@
+{
+  "id": 66,
+  "sourceNo": "40",
+  "slug": "maximum-product-subarray-in-an-array",
+  "title": "Maximum Product Subarray",
+  "originalTitle": "40. Maximum Product Subarray in an Array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 4: k-Sum, Prefix Maps, Intervals, Inversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Max/min running products (or prefix and suffix products with zero reset)"
+  ],
+  "sourcePageStart": 192,
+  "sourcePageEnd": 197,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 192–197; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the maximum product of a contiguous non-empty subarray (the array may contain negative numbers and zeros).",
+  "whatToCalculate": "largest product of any contiguous subarray",
+  "inputFormat": "non-empty array of integers",
+  "outputFormat": "largest product of any contiguous subarray",
+  "constraints": [
+    "Unlike sums, a product can flip sign: two negatives make a positive, so the best subarray may end at a very negative running product. A zero resets everything.",
+    "Products grow fast: 31 twos already give 2^31, which does not fit in `int`. The source uses `int` in all three versions; `long long` is used here (the problem guarantees the answer fits, intermediate values may not).",
+    "The array must be non-empty (the source reads `nums[0]`)."
+  ],
+  "observations": [
+    "Track max and min product ending here; swap on a negative. Or prefix/suffix products with zero reset."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[2, 3, -2, 4]` -> **6** (`[2, 3]`).   `[-2, 3, -4]` -> **24** (the whole array).",
+      "explanation": "`[2, 3, -2, 4]` -> **6** (`[2, 3]`).   `[-2, 3, -4]` -> **24** (the whole array)."
+    }
+  ],
+  "intuition": [
+    "Brute force: for every start keep a running product and record the best: O(N^2).",
+    "**Prefix and suffix products:** if there is an even number of negatives (and no zeros) the whole array is the answer. With an odd number you must drop **either everything up to and including the first negative, or everything from the last negative on** — exactly what the best prefix product or the best suffix product achieves. Zeros split the array into independent pieces: reset the running product to 1 after a zero.",
+    "**Kadane-style DP:** track both the maximum and the minimum product ending at the current index; a negative element swaps their roles (the most negative product times a negative becomes the largest)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Two loops with a running product",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each start `i` extend `j` and multiply; track the maximum.",
+      "correctnessExplanation": "For each start `i` extend `j` and multiply; track the maximum.",
+      "algorithmSteps": [
+        "`best = nums[0]`.",
+        "For each `i`: `prod = 1`; for `j = i..n-1`: `prod *= nums[j]`; `best = max(best, prod)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long maxProductBrute(const vector<int>& nums) {  // nums must be non-empty\n    long long best = nums[0];\n    for (size_t i = 0; i < nums.size(); i++) {\n        long long prod = 1;\n        for (size_t j = i; j < nums.size(); j++) {\n            prod *= nums[j];  // carry the product forward instead of recomputing\n            best = max(best, prod);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long maxProductBrute(const vector<int>& nums) {  // nums must be non-empty\n    long long best = nums[0];\n    for (size_t i = 0; i < nums.size(); i++) {\n        long long prod = 1;\n        for (size_t j = i; j < nums.size(); j++) {\n            prod *= nums[j];  // carry the product forward instead of recomputing\n            best = max(best, prod);\n        }\n    }\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{2, 3, -2, 4}, {-2, 0, -1}, {0, -2, -3, 0, -2, -4}, {-2}, {-2, 3, -4}, {0}, {-3, -1, -1}, {1, -2, -3, 4}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << maxProductBrute(a) << \"\\n\";\n    vector<int> twos(31, 2);  // 2^31 does not fit in int\n    cout << \"[2 x 31] -> \" << maxProductBrute(twos) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 3, -2, 4] -> 6\n[-2, 0, -1] -> 0\n[0, -2, -3, 0, -2, -4] -> 8\n[-2] -> -2\n[-2, 3, -4] -> 24\n[0] -> 0\n[-3, -1, -1] -> 3\n[1, -2, -3, 4] -> 24\n[2 x 31] -> 2147483648",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N(N+1)/2 multiplications.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic; the source uses an `int` product that overflows."
+      ],
+      "dryRuns": [
+        {
+          "id": "p66-a1-dry1",
+          "title": "a = [2, 3, -2, 4]",
+          "headers": [
+            "i",
+            "Running products for j = i, i+1, ...",
+            "best"
+          ],
+          "rows": [
+            [
+              "0",
+              "2, 6, -12, -48",
+              "6"
+            ],
+            [
+              "1",
+              "3, -6, -24",
+              "6"
+            ],
+            [
+              "2",
+              "-2, -8",
+              "6"
+            ],
+            [
+              "3",
+              "4",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Running products for j = i, i+1, ...": "2, 6, -12, -48",
+                "best": "6"
+              },
+              "dataStructureState": "i: 0 | Running products for j = i, i+1, ...: 2, 6, -12, -48 | best: 6",
+              "action": "2, 6, -12, -48",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Running products for j = i, i+1, ...": "3, -6, -24",
+                "best": "6"
+              },
+              "dataStructureState": "i: 1 | Running products for j = i, i+1, ...: 3, -6, -24 | best: 6",
+              "action": "3, -6, -24",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Running products for j = i, i+1, ...": "-2, -8",
+                "best": "6"
+              },
+              "dataStructureState": "i: 2 | Running products for j = i, i+1, ...: -2, -8 | best: 6",
+              "action": "-2, -8",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Running products for j = i, i+1, ...": "4",
+                "best": "6"
+              },
+              "dataStructureState": "i: 3 | Running products for j = i, i+1, ...: 4 | best: 6",
+              "action": "4",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-66-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 3, -2, 4] -> 6\n[-2, 0, -1] -> 0\n[0, -2, -3, 0, -2, -4] -> 8\n[-2] -> -2\n[-2, 3, -4] -> 24\n[0] -> 0\n[-3, -1, -1] -> 3\n[1, -2, -3, 4] -> 24\n[2 x 31] -> 2147483648",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Prefix and suffix products (reset at zeros)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Multiply from the left and from the right at the same time, resetting a running product to 1 after it becomes 0; the answer is the largest product seen.",
+      "correctnessExplanation": "In a zero-free block with an odd number of negatives the best subarray either excludes the first negative and everything before it or the last negative and everything after it; those candidates are exactly some suffix product (scanning from the right) or prefix product (scanning from the left). With an even number of negatives the full block (a prefix and a suffix product at the end) is the answer.",
+      "algorithmSteps": [
+        "`pre = suf = 1`, `ans = -infinity`.",
+        "For `i = 0..n-1`: if `pre == 0` set `pre = 1`; if `suf == 0` set `suf = 1`.",
+        "`pre *= a[i]`, `suf *= a[n-1-i]`, `ans = max(ans, pre, suf)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxProductPrefixSuffix(const vector<int>& a) {  // a must be non-empty\n    int n = (int)a.size();\n    long long pre = 1, suf = 1, ans = LLONG_MIN;\n    for (int i = 0; i < n; i++) {\n        if (pre == 0) pre = 1;  // a zero ends a block: start a fresh product\n        if (suf == 0) suf = 1;\n        pre *= a[i];  // product of the prefix block ending at i\n        suf *= a[n - 1 - i];  // product of the suffix block starting at n-1-i\n        ans = max(ans, max(pre, suf));\n    }\n    return ans;\n}\n\nlong long maxProductBrute(const vector<int>& nums) {  // nums must be non-empty\n    long long best = nums[0];\n    for (size_t i = 0; i < nums.size(); i++) {\n        long long prod = 1;\n        for (size_t j = i; j < nums.size(); j++) {\n            prod *= nums[j];  // carry the product forward instead of recomputing\n            best = max(best, prod);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxProductPrefixSuffix(const vector<int>& a) {  // a must be non-empty\n    int n = (int)a.size();\n    long long pre = 1, suf = 1, ans = LLONG_MIN;\n    for (int i = 0; i < n; i++) {\n        if (pre == 0) pre = 1;  // a zero ends a block: start a fresh product\n        if (suf == 0) suf = 1;\n        pre *= a[i];  // product of the prefix block ending at i\n        suf *= a[n - 1 - i];  // product of the suffix block starting at n-1-i\n        ans = max(ans, max(pre, suf));\n    }\n    return ans;\n}\n\nlong long maxProductBrute(const vector<int>& nums) {  // nums must be non-empty\n    long long best = nums[0];\n    for (size_t i = 0; i < nums.size(); i++) {\n        long long prod = 1;\n        for (size_t j = i; j < nums.size(); j++) {\n            prod *= nums[j];  // carry the product forward instead of recomputing\n            best = max(best, prod);\n        }\n    }\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{2, 3, -2, 4}, {-2, 0, -1}, {0, -2, -3, 0, -2, -4}, {-2}, {-2, 3, -4}, {0}, {-3, -1, -1}, {1, -2, -3, 4}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << maxProductPrefixSuffix(a) << \"\\n\";\n    vector<int> twos(31, 2);  // 2^31 does not fit in int\n    cout << \"[2 x 31] -> \" << maxProductPrefixSuffix(twos) << \"\\n\";\n    mt19937 rng(71);\n    bool ok = true;\n    for (int t = 0; t < 3000 && ok; t++) {\n        vector<int> a(1 + rng() % 10);\n        for (int& x : a) x = (int)(rng() % 7) - 3;\n        if (maxProductPrefixSuffix(a) != maxProductBrute(a)) ok = false;\n    }\n    cout << \"random cross-check (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 3, -2, 4] -> 6\n[-2, 0, -1] -> 0\n[0, -2, -3, 0, -2, -4] -> 8\n[-2] -> -2\n[-2, 3, -4] -> 24\n[0] -> 0\n[-3, -1, -1] -> 3\n[1, -2, -3, 4] -> 24\n[2 x 31] -> 2147483648\nrandom cross-check (3000 arrays): all agree",
+      "codeExplanation": [
+        "Resetting to 1 (not 0) after a zero treats the next element as the start of a new block.",
+        "Both scans happen in one loop (`a[i]` and `a[n-1-i]`), which is why the loop runs only N times."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "A single loop of N iterations doing two multiplications and two comparisons each; four scalar variables.",
+      "advantages": [
+        "In a zero-free block with an odd number of negatives the best subarray either excludes the first negative and everything before it or the last negative and everything after it; those candidates are exactly some suffix product (scanning from the right) or prefix product (scanning from the left). With an even number of negatives the full block (a prefix and a suffix product at the end) is the answer."
+      ],
+      "limitations": [
+        "The correctness argument (odd number of negatives -> drop a prefix or a suffix) is less obvious than the DP; products must be 64-bit."
+      ],
+      "dryRuns": [
+        {
+          "id": "p66-a2-dry1",
+          "title": "a = [0, -2, -3, 0, -2, -4]",
+          "headers": [
+            "i",
+            "prefix element",
+            "suffix element",
+            "pre",
+            "suf",
+            "Reset",
+            "ans"
+          ],
+          "rows": [
+            [
+              "0",
+              "a[0] = 0",
+              "a[5] = -4",
+              "0",
+              "-4",
+              "-",
+              "0"
+            ],
+            [
+              "1",
+              "a[1] = -2",
+              "a[4] = -2",
+              "-2",
+              "8",
+              "pre reset to 1",
+              "8"
+            ],
+            [
+              "2",
+              "a[2] = -3",
+              "a[3] = 0",
+              "6",
+              "0",
+              "-",
+              "8"
+            ],
+            [
+              "3",
+              "a[3] = 0",
+              "a[2] = -3",
+              "0",
+              "-3",
+              "suf reset to 1",
+              "8"
+            ],
+            [
+              "4",
+              "a[4] = -2",
+              "a[1] = -2",
+              "-2",
+              "6",
+              "pre reset to 1",
+              "8"
+            ],
+            [
+              "5",
+              "a[5] = -4",
+              "a[0] = 0",
+              "8",
+              "0",
+              "-",
+              "8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "prefix element": "a[0] = 0",
+                "suffix element": "a[5] = -4",
+                "pre": "0",
+                "suf": "-4",
+                "Reset": "-",
+                "ans": "0"
+              },
+              "dataStructureState": "i: 0 | prefix element: a[0] = 0 | suffix element: a[5] = -4 | pre: 0 | suf: -4 | Reset: - | ans: 0",
+              "action": "-",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "prefix element": "a[1] = -2",
+                "suffix element": "a[4] = -2",
+                "pre": "-2",
+                "suf": "8",
+                "Reset": "pre reset to 1",
+                "ans": "8"
+              },
+              "dataStructureState": "i: 1 | prefix element: a[1] = -2 | suffix element: a[4] = -2 | pre: -2 | suf: 8 | Reset: pre reset to 1 | ans: 8",
+              "action": "pre reset to 1",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "prefix element": "a[2] = -3",
+                "suffix element": "a[3] = 0",
+                "pre": "6",
+                "suf": "0",
+                "Reset": "-",
+                "ans": "8"
+              },
+              "dataStructureState": "i: 2 | prefix element: a[2] = -3 | suffix element: a[3] = 0 | pre: 6 | suf: 0 | Reset: - | ans: 8",
+              "action": "-",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "prefix element": "a[3] = 0",
+                "suffix element": "a[2] = -3",
+                "pre": "0",
+                "suf": "-3",
+                "Reset": "suf reset to 1",
+                "ans": "8"
+              },
+              "dataStructureState": "i: 3 | prefix element: a[3] = 0 | suffix element: a[2] = -3 | pre: 0 | suf: -3 | Reset: suf reset to 1 | ans: 8",
+              "action": "suf reset to 1",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "prefix element": "a[4] = -2",
+                "suffix element": "a[1] = -2",
+                "pre": "-2",
+                "suf": "6",
+                "Reset": "pre reset to 1",
+                "ans": "8"
+              },
+              "dataStructureState": "i: 4 | prefix element: a[4] = -2 | suffix element: a[1] = -2 | pre: -2 | suf: 6 | Reset: pre reset to 1 | ans: 8",
+              "action": "pre reset to 1",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "prefix element": "a[5] = -4",
+                "suffix element": "a[0] = 0",
+                "pre": "8",
+                "suf": "0",
+                "Reset": "-",
+                "ans": "8"
+              },
+              "dataStructureState": "i: 5 | prefix element: a[5] = -4 | suffix element: a[0] = 0 | pre: 8 | suf: 0 | Reset: - | ans: 8",
+              "action": "-",
+              "explanation": "8",
+              "currentResult": "8"
+            }
+          ]
+        },
+        {
+          "id": "p66-a2-dry2-1",
+          "title": "The source example [2, 3, -2, 4]",
+          "headers": [
+            "i",
+            "prefix element",
+            "suffix element",
+            "pre",
+            "suf",
+            "Reset",
+            "ans"
+          ],
+          "rows": [
+            [
+              "0",
+              "a[0] = 2",
+              "a[3] = 4",
+              "2",
+              "4",
+              "-",
+              "4"
+            ],
+            [
+              "1",
+              "a[1] = 3",
+              "a[2] = -2",
+              "6",
+              "-8",
+              "-",
+              "6"
+            ],
+            [
+              "2",
+              "a[2] = -2",
+              "a[1] = 3",
+              "-12",
+              "-24",
+              "-",
+              "6"
+            ],
+            [
+              "3",
+              "a[3] = 4",
+              "a[0] = 2",
+              "-48",
+              "-48",
+              "-",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "prefix element": "a[0] = 2",
+                "suffix element": "a[3] = 4",
+                "pre": "2",
+                "suf": "4",
+                "Reset": "-",
+                "ans": "4"
+              },
+              "dataStructureState": "i: 0 | prefix element: a[0] = 2 | suffix element: a[3] = 4 | pre: 2 | suf: 4 | Reset: - | ans: 4",
+              "action": "-",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "prefix element": "a[1] = 3",
+                "suffix element": "a[2] = -2",
+                "pre": "6",
+                "suf": "-8",
+                "Reset": "-",
+                "ans": "6"
+              },
+              "dataStructureState": "i: 1 | prefix element: a[1] = 3 | suffix element: a[2] = -2 | pre: 6 | suf: -8 | Reset: - | ans: 6",
+              "action": "-",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "prefix element": "a[2] = -2",
+                "suffix element": "a[1] = 3",
+                "pre": "-12",
+                "suf": "-24",
+                "Reset": "-",
+                "ans": "6"
+              },
+              "dataStructureState": "i: 2 | prefix element: a[2] = -2 | suffix element: a[1] = 3 | pre: -12 | suf: -24 | Reset: - | ans: 6",
+              "action": "-",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "prefix element": "a[3] = 4",
+                "suffix element": "a[0] = 2",
+                "pre": "-48",
+                "suf": "-48",
+                "Reset": "-",
+                "ans": "6"
+              },
+              "dataStructureState": "i: 3 | prefix element: a[3] = 4 | suffix element: a[0] = 2 | pre: -48 | suf: -48 | Reset: - | ans: 6",
+              "action": "-",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-66-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 3, -2, 4] -> 6\n[-2, 0, -1] -> 0\n[0, -2, -3, 0, -2, -4] -> 8\n[-2] -> -2\n[-2, 3, -4] -> 24\n[0] -> 0\n[-3, -1, -1] -> 3\n[1, -2, -3, 4] -> 24\n[2 x 31] -> 2147483648\nrandom cross-check (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Dynamic programming with max and min products",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Keep the maximum and minimum product of a subarray ending at the current index; a negative element swaps them.",
+      "correctnessExplanation": "Invariant: maxProd / minProd are the largest / smallest products of subarrays ending at i. Multiplying by a negative maps the largest to the smallest and vice versa, so swapping first and then taking max/min with cur (a fresh start) keeps the invariant; zeros automatically restart via `cur`.",
+      "algorithmSteps": [
+        "`maxProd = minProd = res = nums[0]`.",
+        "For each next `cur`: if `cur < 0` swap `maxProd` and `minProd`.",
+        "`maxProd = max(cur, maxProd * cur)`, `minProd = min(cur, minProd * cur)`, `res = max(res, maxProd)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxProductDP(const vector<int>& nums) {  // nums must be non-empty\n    long long res = nums[0], maxProd = nums[0], minProd = nums[0];\n    for (size_t i = 1; i < nums.size(); i++) {\n        long long cur = nums[i];\n        // a negative factor turns the smallest product into the largest\n        if (cur < 0) swap(maxProd, minProd);\n        // extend the previous subarray or start fresh at cur\n        maxProd = max(cur, maxProd * cur);\n        minProd = min(cur, minProd * cur);\n        res = max(res, maxProd);\n    }\n    return res;\n}\n\nlong long maxProductBrute(const vector<int>& nums) {  // nums must be non-empty\n    long long best = nums[0];\n    for (size_t i = 0; i < nums.size(); i++) {\n        long long prod = 1;\n        for (size_t j = i; j < nums.size(); j++) {\n            prod *= nums[j];  // carry the product forward instead of recomputing\n            best = max(best, prod);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxProductDP(const vector<int>& nums) {  // nums must be non-empty\n    long long res = nums[0], maxProd = nums[0], minProd = nums[0];\n    for (size_t i = 1; i < nums.size(); i++) {\n        long long cur = nums[i];\n        // a negative factor turns the smallest product into the largest\n        if (cur < 0) swap(maxProd, minProd);\n        // extend the previous subarray or start fresh at cur\n        maxProd = max(cur, maxProd * cur);\n        minProd = min(cur, minProd * cur);\n        res = max(res, maxProd);\n    }\n    return res;\n}\n\nlong long maxProductBrute(const vector<int>& nums) {  // nums must be non-empty\n    long long best = nums[0];\n    for (size_t i = 0; i < nums.size(); i++) {\n        long long prod = 1;\n        for (size_t j = i; j < nums.size(); j++) {\n            prod *= nums[j];  // carry the product forward instead of recomputing\n            best = max(best, prod);\n        }\n    }\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{2, 3, -2, 4}, {-2, 0, -1}, {0, -2, -3, 0, -2, -4}, {-2}, {-2, 3, -4}, {0}, {-3, -1, -1}, {1, -2, -3, 4}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << maxProductDP(a) << \"\\n\";\n    vector<int> twos(31, 2);  // 2^31 does not fit in int\n    cout << \"[2 x 31] -> \" << maxProductDP(twos) << \"\\n\";\n    mt19937 rng(71);\n    bool ok = true;\n    for (int t = 0; t < 3000 && ok; t++) {\n        vector<int> a(1 + rng() % 10);\n        for (int& x : a) x = (int)(rng() % 7) - 3;\n        if (maxProductDP(a) != maxProductBrute(a)) ok = false;\n    }\n    cout << \"random cross-check (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 3, -2, 4] -> 6\n[-2, 0, -1] -> 0\n[0, -2, -3, 0, -2, -4] -> 8\n[-2] -> -2\n[-2, 3, -4] -> 24\n[0] -> 0\n[-3, -1, -1] -> 3\n[1, -2, -3, 4] -> 24\n[2 x 31] -> 2147483648\nrandom cross-check (3000 arrays): all agree",
+      "codeExplanation": [
+        "`maxProd = max(cur, maxProd * cur)` handles zeros: after a zero `maxProd * cur = 0`, so a positive `cur` restarts the product at `cur`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass with constant work per element and three stored products.",
+      "advantages": [
+        "Invariant: maxProd / minProd are the largest / smallest products of subarrays ending at i. Multiplying by a negative maps the largest to the smallest and vice versa, so swapping first and then taking max/min with cur (a fresh start) keeps the invariant; zeros automatically restart via `cur`."
+      ],
+      "limitations": [
+        "Needs the \"swap on negative\" idea; products still need 64 bits."
+      ],
+      "dryRuns": [
+        {
+          "id": "p66-a3-dry1",
+          "title": "a = [2, 3, -2, 4]",
+          "headers": [
+            "i",
+            "a[i]",
+            "maxProd",
+            "minProd",
+            "res",
+            "Note"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "2",
+              "2",
+              "2",
+              "start"
+            ],
+            [
+              "1",
+              "3",
+              "6",
+              "3",
+              "6",
+              "-"
+            ],
+            [
+              "2",
+              "-2",
+              "-2",
+              "-12",
+              "6",
+              "negative: swap max and min"
+            ],
+            [
+              "3",
+              "4",
+              "4",
+              "-48",
+              "6",
+              "-"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "2",
+                "maxProd": "2",
+                "minProd": "2",
+                "res": "2",
+                "Note": "start"
+              },
+              "dataStructureState": "i: 0 | a[i]: 2 | maxProd: 2 | minProd: 2 | res: 2 | Note: start",
+              "action": "2",
+              "explanation": "start",
+              "currentResult": "start"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "3",
+                "maxProd": "6",
+                "minProd": "3",
+                "res": "6",
+                "Note": "-"
+              },
+              "dataStructureState": "i: 1 | a[i]: 3 | maxProd: 6 | minProd: 3 | res: 6 | Note: -",
+              "action": "6",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "-2",
+                "maxProd": "-2",
+                "minProd": "-12",
+                "res": "6",
+                "Note": "negative: swap max and min"
+              },
+              "dataStructureState": "i: 2 | a[i]: -2 | maxProd: -2 | minProd: -12 | res: 6 | Note: negative: swap max and min",
+              "action": "6",
+              "explanation": "negative: swap max and min",
+              "currentResult": "negative: swap max and min"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "4",
+                "maxProd": "4",
+                "minProd": "-48",
+                "res": "6",
+                "Note": "-"
+              },
+              "dataStructureState": "i: 3 | a[i]: 4 | maxProd: 4 | minProd: -48 | res: 6 | Note: -",
+              "action": "6",
+              "explanation": "-",
+              "currentResult": "-"
+            }
+          ]
+        },
+        {
+          "id": "p66-a3-dry2-1",
+          "title": "Zeros and negatives: [-2, 0, -1] and [-2, 3, -4]",
+          "headers": [
+            "i",
+            "a[i]",
+            "maxProd",
+            "minProd",
+            "res",
+            "Note"
+          ],
+          "rows": [
+            [
+              "0",
+              "-2",
+              "-2",
+              "-2",
+              "-2",
+              "start"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0",
+              "-"
+            ],
+            [
+              "2",
+              "-1",
+              "0",
+              "-1",
+              "0",
+              "negative: swap max and min"
+            ],
+            [
+              "0",
+              "-2",
+              "-2",
+              "-2",
+              "-2",
+              "start"
+            ],
+            [
+              "1",
+              "3",
+              "3",
+              "-6",
+              "3",
+              "-"
+            ],
+            [
+              "2",
+              "-4",
+              "24",
+              "-12",
+              "24",
+              "negative: swap max and min"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "-2",
+                "maxProd": "-2",
+                "minProd": "-2",
+                "res": "-2",
+                "Note": "start"
+              },
+              "dataStructureState": "i: 0 | a[i]: -2 | maxProd: -2 | minProd: -2 | res: -2 | Note: start",
+              "action": "-2",
+              "explanation": "start",
+              "currentResult": "start"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "0",
+                "maxProd": "0",
+                "minProd": "0",
+                "res": "0",
+                "Note": "-"
+              },
+              "dataStructureState": "i: 1 | a[i]: 0 | maxProd: 0 | minProd: 0 | res: 0 | Note: -",
+              "action": "0",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "-1",
+                "maxProd": "0",
+                "minProd": "-1",
+                "res": "0",
+                "Note": "negative: swap max and min"
+              },
+              "dataStructureState": "i: 2 | a[i]: -1 | maxProd: 0 | minProd: -1 | res: 0 | Note: negative: swap max and min",
+              "action": "0",
+              "explanation": "negative: swap max and min",
+              "currentResult": "negative: swap max and min"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "-2",
+                "maxProd": "-2",
+                "minProd": "-2",
+                "res": "-2",
+                "Note": "start"
+              },
+              "dataStructureState": "i: 0 | a[i]: -2 | maxProd: -2 | minProd: -2 | res: -2 | Note: start",
+              "action": "-2",
+              "explanation": "start",
+              "currentResult": "start"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "3",
+                "maxProd": "3",
+                "minProd": "-6",
+                "res": "3",
+                "Note": "-"
+              },
+              "dataStructureState": "i: 1 | a[i]: 3 | maxProd: 3 | minProd: -6 | res: 3 | Note: -",
+              "action": "3",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "-4",
+                "maxProd": "24",
+                "minProd": "-12",
+                "res": "24",
+                "Note": "negative: swap max and min"
+              },
+              "dataStructureState": "i: 2 | a[i]: -4 | maxProd: 24 | minProd: -12 | res: 24 | Note: negative: swap max and min",
+              "action": "24",
+              "explanation": "negative: swap max and min",
+              "currentResult": "negative: swap max and min"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-66-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 3, -2, 4] -> 6\n[-2, 0, -1] -> 0\n[0, -2, -3, 0, -2, -4] -> 8\n[-2] -> -2\n[-2, 3, -4] -> 24\n[0] -> 0\n[-3, -1, -1] -> 3\n[1, -2, -3, 4] -> 24\n[2 x 31] -> 2147483648\nrandom cross-check (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Two loops with a running product",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "For each start `i` extend `j` and multiply; track the maximum",
+      "limitation": "Quadratic; the source uses an `int` product that overflows"
+    },
+    {
+      "approach": "Better",
+      "technique": "Prefix and suffix products (reset at zeros)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "In a zero-free block with an odd number of negatives the best subarray either excludes the first negative and everything before it or the last negative and everything after it; those candidates are exactly some suffix product (scanning from the right) or prefix product (scanning from the left)",
+      "limitation": "The correctness argument (odd number of negatives -> drop a prefix or a suffix) is less obvious than the DP; products must be 64-bit"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Dynamic programming with max and min products",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: maxProd / minProd are the largest / smallest products of subarrays ending at i",
+      "limitation": "Needs the \"swap on negative\" idea; products still need 64 bits"
+    }
+  ],
+  "keyTakeaway": "Track max and min product ending here; swap on a negative. Or prefix/suffix products with zero reset.",
+  "patternClues": "\"Maximum product subarray\", running products with sign flips, Kadane variants.",
+  "edgeCases": [
+    "single element",
+    "all negative",
+    "zeros",
+    "odd / even number of negatives",
+    "long runs (overflow)"
+  ],
+  "commonMistakes": [
+    "Tracking only the maximum (a negative minimum can become the maximum).",
+    "Not swapping on negatives.",
+    "`int` products overflow.",
+    "Forgetting zeros reset the product."
+  ],
+  "interviewTips": [
+    "Say \"like Kadane, but the minimum matters because of negatives\"; then the prefix/suffix trick as the alternative."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Max/min running products (or prefix and suffix products with zero reset)",
+    "oneLineStatement": "Find the maximum product of a contiguous non-empty subarray (the array may contain negative numbers and zeros).",
+    "keyObservation": "Track max and min product ending here; swap on a negative. Or prefix/suffix products with zero reset.",
+    "bestApproach": "Dynamic programming with max and min products",
+    "shortAlgorithm": "`maxProd = minProd = res = nums[0]`. -> For each next `cur`: if `cur < 0` swap `maxProd` and `minProd`. -> `maxProd = max(cur, maxProd * cur)`, `minProd = min(cur, minProd * cur)`, `res = max(res, maxProd)`.",
+    "importantCode": "long long maxProductDP(const vector<int>& nums) {\n    long long res = nums[0], maxProd = nums[0], minProd = nums[0];\n    for (size_t i = 1; i < nums.size(); i++) {\n        long long cur = nums[i];\n        if (cur < 0) swap(maxProd, minProd);\n        maxProd = max(cur, maxProd * cur);\n        minProd = min(cur, minProd * cur);\n        res = max(res, maxProd);\n    }\n    return res;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "single element",
+      "all negative",
+      "zeros",
+      "odd / even number of negatives"
+    ],
+    "commonMistake": "Tracking only the maximum (a negative minimum can become the maximum).",
+    "oneLineTakeaway": "max/min product ending at i; swap them when a[i] < 0."
+  },
+  "relatedProblems": [
+    65
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source brute force, prefix-suffix and DP versions all use `int` products. A run of 31 twos has product 2^31 (does not fit in `int`; signed overflow is undefined behaviour); `long long` is used here (the products of the tests stay in range).",
+    "The source reads `nums[0]` and `arr[0]` without an empty check; non-empty input is documented as a precondition.",
+    "The source marks the DP approach \"IGNORE\"; it is kept here as the optimal, standard solution. The prefix-suffix algorithm, as implemented in this book, matched the brute force on 3,000 random arrays (the source version itself was not run)."
+  ]
+}

@@ -1,0 +1,628 @@
+{
+  "id": 42,
+  "sourceNo": "15",
+  "slug": "two-sum-check-if-a-pair-with-given-sum-exists-in-array",
+  "title": "Two Sum: Check if a Pair with a Given Sum Exists",
+  "originalTitle": "15. Two Sum : Check if a pair with given sum exists in Array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Complement lookup (hash map) / two pointers on sorted data"
+  ],
+  "sourcePageStart": 85,
+  "sourcePageEnd": 90,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 85–90; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array and a target, (variant 1) say whether two **different** elements add up to the target, or (variant 2) return their indices.",
+  "whatToCalculate": "variant 1: yes/no; variant 2: indices of the two elements",
+  "inputFormat": "array of integers and a target",
+  "outputFormat": "variant 1: yes/no; variant 2: indices of the two elements",
+  "constraints": [
+    "The two elements must be at different positions (a value cannot pair with itself unless it occurs twice).",
+    "Sums and differences of `int`s can overflow: `a[i] + a[j]` and `target - a[i]` should be computed in `long long`. In the tests, `[-2e9, -2e9, 294967296]` with target 294967296 has **no** pair, but `-2e9 + -2e9` wraps around to exactly 294967296 in 32-bit arithmetic.",
+    "The source's two-pointer version sorts the caller's array, which destroys the indices (so it only answers variant 1)."
+  ],
+  "observations": [
+    "For each x look for target - x among earlier elements (hash map) in one pass."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[2, 6, 5, 8, 11]`, target 14 -> **yes** (6 + 8, indices 1 and 3).",
+      "explanation": "`[2, 6, 5, 8, 11]`, target 14 -> **yes** (6 + 8, indices 1 and 3)."
+    }
+  ],
+  "intuition": [
+    "Brute force checks every pair: O(N^2).",
+    "Hash map: for each element `x`, the partner we need is `target - x`. Look it up among the elements **before** the current one; if it is there we are done, otherwise remember `x`. One pass, O(N) average.",
+    "Two pointers: sort, then move `left` up when the sum is too small and `right` down when it is too large. O(N log N) for the sort, O(1) extra space, but indices are lost unless you sort (value, index) pairs."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Check every pair",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try all pairs `(i, j)` with `i < j`.",
+      "correctnessExplanation": "Try all pairs `(i, j)` with `i < j`.",
+      "algorithmSteps": [
+        "For `i = 0..n-1`, `j = i+1..n-1`: if `a[i] + a[j] == target`, return the pair.",
+        "Otherwise no pair exists."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> twoSumIndicesBrute(const vector<int>& a, int target) {\n    int n = (int)a.size();\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            // long long: the int sum may overflow\n            if ((long long)a[i] + a[j] == target) return {i, j};\n    return {-1, -1};\n}\nbool twoSumExistsBrute(const vector<int>& a, int target) { return twoSumIndicesBrute(a, target).first != -1; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> twoSumIndicesBrute(const vector<int>& a, int target) {\n    int n = (int)a.size();\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            // long long: the int sum may overflow\n            if ((long long)a[i] + a[j] == target) return {i, j};\n    return {-1, -1};\n}\nbool twoSumExistsBrute(const vector<int>& a, int target) { return twoSumIndicesBrute(a, target).first != -1; }\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{2, 6, 5, 8, 11}, 14}, {{2, 6, 5, 8, 11}, 100}, {{3, 3}, 6}, {{1}, 2}, {{}, 0}, {{-3, 4, 3, 90}, 0},\n        {{5, 1, 5}, 10}, {{-2000000000, 7}, 2000000000}, {{-2000000000, -2000000000, 294967296}, 294967296},\n        {{1500000000, 600000000, 1}, 2100000000}};\n    for (const auto& [a, t] : tests) {\n        pair<int, int> idx = twoSumIndicesBrute(a, t);\n        bool exists = twoSumExistsBrute(a, t);\n        cout << show(a) << \" target \" << t << \" -> \" << (exists ? \"yes\" : \"no\") << \", indices [\" << idx.first << \", \" << idx.second << \"]\"\n             << (exists == (idx.first != -1) ? \"\" : \"  MISMATCH\") << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[2, 6, 5, 8, 11] target 14 -> yes, indices [1, 3]\n[2, 6, 5, 8, 11] target 100 -> no, indices [-1, -1]\n[3, 3] target 6 -> yes, indices [0, 1]\n[1] target 2 -> no, indices [-1, -1]\n[] target 0 -> no, indices [-1, -1]\n[-3, 4, 3, 90] target 0 -> yes, indices [0, 2]\n[5, 1, 5] target 10 -> yes, indices [0, 2]\n[-2000000000, 7] target 2000000000 -> no, indices [-1, -1]\n[-2000000000, -2000000000, 294967296] target 294967296 -> no, indices [-1, -1]\n[1500000000, 600000000, 1] target 2100000000 -> yes, indices [0, 1]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N(N-1)/2 pair checks in the worst case (no pair or the pair is at the end).",
+      "advantages": [],
+      "limitations": [
+        "Quadratic; too slow beyond N of about 10^4."
+      ],
+      "dryRuns": [
+        {
+          "id": "p42-a1-dry1",
+          "title": "a = [2, 6, 5, 8, 11], target = 14",
+          "headers": [
+            "i",
+            "j",
+            "Sum",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "2 + 6 = 8",
+              "no"
+            ],
+            [
+              "0",
+              "2",
+              "2 + 5 = 7",
+              "no"
+            ],
+            [
+              "0",
+              "3",
+              "2 + 8 = 10",
+              "no"
+            ],
+            [
+              "0",
+              "4",
+              "2 + 11 = 13",
+              "no"
+            ],
+            [
+              "1",
+              "2",
+              "6 + 5 = 11",
+              "no"
+            ],
+            [
+              "1",
+              "3",
+              "6 + 8 = 14",
+              "match: return"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "1",
+                "Sum": "2 + 6 = 8",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | j: 1 | Sum: 2 + 6 = 8 | Result: no",
+              "action": "2 + 6 = 8",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "2",
+                "Sum": "2 + 5 = 7",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | j: 2 | Sum: 2 + 5 = 7 | Result: no",
+              "action": "2 + 5 = 7",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "3",
+                "Sum": "2 + 8 = 10",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | j: 3 | Sum: 2 + 8 = 10 | Result: no",
+              "action": "2 + 8 = 10",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "4",
+                "Sum": "2 + 11 = 13",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | j: 4 | Sum: 2 + 11 = 13 | Result: no",
+              "action": "2 + 11 = 13",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "2",
+                "Sum": "6 + 5 = 11",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 1 | j: 2 | Sum: 6 + 5 = 11 | Result: no",
+              "action": "6 + 5 = 11",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "3",
+                "Sum": "6 + 8 = 14",
+                "Result": "match: return"
+              },
+              "dataStructureState": "i: 1 | j: 3 | Sum: 6 + 8 = 14 | Result: match: return",
+              "action": "6 + 8 = 14",
+              "explanation": "match: return",
+              "currentResult": "match: return"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-42-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 6, 5, 8, 11] target 14 -> yes, indices [1, 3]\n[2, 6, 5, 8, 11] target 100 -> no, indices [-1, -1]\n[3, 3] target 6 -> yes, indices [0, 1]\n[1] target 2 -> no, indices [-1, -1]\n[] target 0 -> no, indices [-1, -1]\n[-3, 4, 3, 90] target 0 -> yes, indices [0, 2]\n[5, 1, 5] target 10 -> yes, indices [0, 2]\n[-2000000000, 7] target 2000000000 -> no, indices [-1, -1]\n[-2000000000, -2000000000, 294967296] target 294967296 -> no, indices [-1, -1]\n[1500000000, 600000000, 1] target 2100000000 -> yes, indices [0, 1]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Hash map of seen values",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "For each element look up `target - x` among earlier elements, then record `x`.",
+      "correctnessExplanation": "If a valid pair (p, q) with p before q exists, then when the loop reaches q the value p is already in `seen`.",
+      "algorithmSteps": [
+        "Create `unordered_map<long long,int> seen` (value -> index).",
+        "For each `i`: `need = target - a[i]`.",
+        "If `need` is in `seen`, return `{seen[need], i}`; else `seen[a[i]] = i`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> twoSumIndicesHash(const vector<int>& a, int target) {\n    unordered_map<long long, int> seen;  // value -> index of its latest occurrence\n    for (int i = 0; i < (int)a.size(); i++) {\n        long long need = (long long)target - a[i];  // long long: target - a[i] can overflow int\n        auto it = seen.find(need);\n        if (it != seen.end()) return {it->second, i};  // the partner appeared earlier\n        seen[a[i]] = i;  // insert AFTER the lookup so an element never pairs with itself\n    }\n    return {-1, -1};\n}\nbool twoSumExistsHash(const vector<int>& a, int target) { return twoSumIndicesHash(a, target).first != -1; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> twoSumIndicesHash(const vector<int>& a, int target) {\n    unordered_map<long long, int> seen;  // value -> index of its latest occurrence\n    for (int i = 0; i < (int)a.size(); i++) {\n        long long need = (long long)target - a[i];  // long long: target - a[i] can overflow int\n        auto it = seen.find(need);\n        if (it != seen.end()) return {it->second, i};  // the partner appeared earlier\n        seen[a[i]] = i;  // insert AFTER the lookup so an element never pairs with itself\n    }\n    return {-1, -1};\n}\nbool twoSumExistsHash(const vector<int>& a, int target) { return twoSumIndicesHash(a, target).first != -1; }\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{2, 6, 5, 8, 11}, 14}, {{2, 6, 5, 8, 11}, 100}, {{3, 3}, 6}, {{1}, 2}, {{}, 0}, {{-3, 4, 3, 90}, 0},\n        {{5, 1, 5}, 10}, {{-2000000000, 7}, 2000000000}, {{-2000000000, -2000000000, 294967296}, 294967296},\n        {{1500000000, 600000000, 1}, 2100000000}};\n    for (const auto& [a, t] : tests) {\n        pair<int, int> idx = twoSumIndicesHash(a, t);\n        bool exists = twoSumExistsHash(a, t);\n        cout << show(a) << \" target \" << t << \" -> \" << (exists ? \"yes\" : \"no\") << \", indices [\" << idx.first << \", \" << idx.second << \"]\"\n             << (exists == (idx.first != -1) ? \"\" : \"  MISMATCH\") << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[2, 6, 5, 8, 11] target 14 -> yes, indices [1, 3]\n[2, 6, 5, 8, 11] target 100 -> no, indices [-1, -1]\n[3, 3] target 6 -> yes, indices [0, 1]\n[1] target 2 -> no, indices [-1, -1]\n[] target 0 -> no, indices [-1, -1]\n[-3, 4, 3, 90] target 0 -> yes, indices [0, 2]\n[5, 1, 5] target 10 -> yes, indices [0, 2]\n[-2000000000, 7] target 2000000000 -> no, indices [-1, -1]\n[-2000000000, -2000000000, 294967296] target 294967296 -> no, indices [-1, -1]\n[1500000000, 600000000, 1] target 2100000000 -> yes, indices [0, 1]",
+      "codeExplanation": [
+        "The lookup happens **before** the insertion, so `[1], target 2` correctly gives no answer (the element would otherwise pair with itself).",
+        "For `[3, 3]`, target 6 the first 3 is stored, and the second finds it."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2) with adversarial collisions"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each element does one lookup and one insertion, O(1) on average with hashing (O(N) per operation in the pathological worst case, O(log N) with `map`). The table stores up to N values.",
+      "advantages": [
+        "If a valid pair (p, q) with p before q exists, then when the loop reaches q the value p is already in `seen`."
+      ],
+      "limitations": [
+        "Needs O(N) memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p42-a2-dry1",
+          "title": "a = [2, 6, 5, 8, 11], target = 14",
+          "headers": [
+            "i",
+            "a[i]",
+            "need = target - a[i]",
+            "seen (value:index)",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "12",
+              "{}",
+              "not found, store"
+            ],
+            [
+              "1",
+              "6",
+              "8",
+              "{2:0}",
+              "not found, store"
+            ],
+            [
+              "2",
+              "5",
+              "9",
+              "{2:0, 6:1}",
+              "not found, store"
+            ],
+            [
+              "3",
+              "8",
+              "6",
+              "{2:0, 6:1, 5:2}",
+              "found at index 1: return [1, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "2",
+                "need = target - a[i]": "12",
+                "seen (value:index)": "{}",
+                "Result": "not found, store"
+              },
+              "dataStructureState": "i: 0 | a[i]: 2 | need = target - a[i]: 12 | seen (value:index): {} | Result: not found, store",
+              "action": "{}",
+              "explanation": "not found, store",
+              "currentResult": "not found, store"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "6",
+                "need = target - a[i]": "8",
+                "seen (value:index)": "{2:0}",
+                "Result": "not found, store"
+              },
+              "dataStructureState": "i: 1 | a[i]: 6 | need = target - a[i]: 8 | seen (value:index): {2:0} | Result: not found, store",
+              "action": "{2:0}",
+              "explanation": "not found, store",
+              "currentResult": "not found, store"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "5",
+                "need = target - a[i]": "9",
+                "seen (value:index)": "{2:0, 6:1}",
+                "Result": "not found, store"
+              },
+              "dataStructureState": "i: 2 | a[i]: 5 | need = target - a[i]: 9 | seen (value:index): {2:0, 6:1} | Result: not found, store",
+              "action": "{2:0, 6:1}",
+              "explanation": "not found, store",
+              "currentResult": "not found, store"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "8",
+                "need = target - a[i]": "6",
+                "seen (value:index)": "{2:0, 6:1, 5:2}",
+                "Result": "found at index 1: return [1, 3]"
+              },
+              "dataStructureState": "i: 3 | a[i]: 8 | need = target - a[i]: 6 | seen (value:index): {2:0, 6:1, 5:2} | Result: found at index 1: return [1, 3]",
+              "action": "{2:0, 6:1, 5:2}",
+              "explanation": "found at index 1: return [1, 3]",
+              "currentResult": "found at index 1: return [1, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-42-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 6, 5, 8, 11] target 14 -> yes, indices [1, 3]\n[2, 6, 5, 8, 11] target 100 -> no, indices [-1, -1]\n[3, 3] target 6 -> yes, indices [0, 1]\n[1] target 2 -> no, indices [-1, -1]\n[] target 0 -> no, indices [-1, -1]\n[-3, 4, 3, 90] target 0 -> yes, indices [0, 2]\n[5, 1, 5] target 10 -> yes, indices [0, 2]\n[-2000000000, 7] target 2000000000 -> no, indices [-1, -1]\n[-2000000000, -2000000000, 294967296] target 294967296 -> no, indices [-1, -1]\n[1500000000, 600000000, 1] target 2100000000 -> yes, indices [0, 1]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Sort + two pointers",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Sort a copy, then move `left` and `right` towards each other depending on whether the sum is too small or too large.",
+      "correctnessExplanation": "If a[left] + a[right] is too small, a[left] cannot pair with any element at or before right (they are all smaller), so left can safely advance; the symmetric argument applies for right.",
+      "algorithmSteps": [
+        "Sort a copy of the array (or (value, index) pairs for indices).",
+        "Set `left = 0`, `right = n - 1`.",
+        "While `left < right`: if the sum equals the target, found; if smaller, `left++`; otherwise `right--`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// by value: the caller's array keeps its order\nbool twoSumExistsTwoPointer(vector<int> a, int target) {\n    sort(a.begin(), a.end());\n    int left = 0, right = (int)a.size() - 1;\n    while (left < right) {\n        long long sum = (long long)a[left] + a[right];\n        if (sum == target) return true;\n        else if (sum < target) left++;  // need a larger sum\n        else right--;  // need a smaller sum\n    }\n    return false;\n}\n\n// sort (value, index) pairs to keep the indices\npair<int, int> twoSumIndicesTwoPointer(const vector<int>& a, int target) {\n    vector<pair<int, int>> v;\n    for (int i = 0; i < (int)a.size(); i++) v.push_back({a[i], i});\n    sort(v.begin(), v.end());\n    int left = 0, right = (int)v.size() - 1;\n    while (left < right) {\n        long long sum = (long long)v[left].first + v[right].first;\n        if (sum == target) return {min(v[left].second, v[right].second), max(v[left].second, v[right].second)};\n        else if (sum < target) left++;\n        else right--;\n    }\n    return {-1, -1};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// by value: the caller's array keeps its order\nbool twoSumExistsTwoPointer(vector<int> a, int target) {\n    sort(a.begin(), a.end());\n    int left = 0, right = (int)a.size() - 1;\n    while (left < right) {\n        long long sum = (long long)a[left] + a[right];\n        if (sum == target) return true;\n        else if (sum < target) left++;  // need a larger sum\n        else right--;  // need a smaller sum\n    }\n    return false;\n}\n\n// sort (value, index) pairs to keep the indices\npair<int, int> twoSumIndicesTwoPointer(const vector<int>& a, int target) {\n    vector<pair<int, int>> v;\n    for (int i = 0; i < (int)a.size(); i++) v.push_back({a[i], i});\n    sort(v.begin(), v.end());\n    int left = 0, right = (int)v.size() - 1;\n    while (left < right) {\n        long long sum = (long long)v[left].first + v[right].first;\n        if (sum == target) return {min(v[left].second, v[right].second), max(v[left].second, v[right].second)};\n        else if (sum < target) left++;\n        else right--;\n    }\n    return {-1, -1};\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{2, 6, 5, 8, 11}, 14}, {{2, 6, 5, 8, 11}, 100}, {{3, 3}, 6}, {{1}, 2}, {{}, 0}, {{-3, 4, 3, 90}, 0},\n        {{5, 1, 5}, 10}, {{-2000000000, 7}, 2000000000}, {{-2000000000, -2000000000, 294967296}, 294967296},\n        {{1500000000, 600000000, 1}, 2100000000}};\n    for (const auto& [a, t] : tests) {\n        pair<int, int> idx = twoSumIndicesTwoPointer(a, t);\n        bool exists = twoSumExistsTwoPointer(a, t);\n        cout << show(a) << \" target \" << t << \" -> \" << (exists ? \"yes\" : \"no\") << \", indices [\" << idx.first << \", \" << idx.second << \"]\"\n             << (exists == (idx.first != -1) ? \"\" : \"  MISMATCH\") << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[2, 6, 5, 8, 11] target 14 -> yes, indices [1, 3]\n[2, 6, 5, 8, 11] target 100 -> no, indices [-1, -1]\n[3, 3] target 6 -> yes, indices [0, 1]\n[1] target 2 -> no, indices [-1, -1]\n[] target 0 -> no, indices [-1, -1]\n[-3, 4, 3, 90] target 0 -> yes, indices [0, 2]\n[5, 1, 5] target 10 -> yes, indices [0, 2]\n[-2000000000, 7] target 2000000000 -> no, indices [-1, -1]\n[-2000000000, -2000000000, 294967296] target 294967296 -> no, indices [-1, -1]\n[1500000000, 600000000, 1] target 2100000000 -> yes, indices [0, 1]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(1) for yes/no (O(N) for the indices variant)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N) sort + O(N) scan"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) for yes/no (sorting in place), O(N) for the indices variant"
+        }
+      ],
+      "complexityExplanation": "Sorting costs N log N and the scan is at most N - 1 pointer moves.",
+      "advantages": [
+        "If a[left] + a[right] is too small, a[left] cannot pair with any element at or before right (they are all smaller), so left can safely advance; the symmetric argument applies for right."
+      ],
+      "limitations": [
+        "The sort dominates, and plain sorting loses the original indices."
+      ],
+      "dryRuns": [
+        {
+          "id": "p42-a3-dry1",
+          "title": "a = [2, 6, 5, 8, 11], target = 14",
+          "headers": [
+            "Pointers",
+            "Sum",
+            "Compare",
+            "Action"
+          ],
+          "rows": [
+            [
+              "sorted",
+              "[2, 5, 6, 8, 11]",
+              "-",
+              "-"
+            ],
+            [
+              "l=0, r=4",
+              "2 + 11 = 13",
+              "< target",
+              "l++"
+            ],
+            [
+              "l=1, r=4",
+              "5 + 11 = 16",
+              "> target",
+              "r--"
+            ],
+            [
+              "l=1, r=3",
+              "5 + 8 = 13",
+              "< target",
+              "l++"
+            ],
+            [
+              "l=2, r=3",
+              "6 + 8 = 14",
+              "== target",
+              "return yes"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "sorted",
+              "variables": {
+                "Pointers": "sorted",
+                "Sum": "[2, 5, 6, 8, 11]",
+                "Compare": "-",
+                "Action": "-"
+              },
+              "dataStructureState": "Pointers: sorted | Sum: [2, 5, 6, 8, 11] | Compare: - | Action: -",
+              "action": "-",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "l=0, r=4",
+              "variables": {
+                "Pointers": "l=0, r=4",
+                "Sum": "2 + 11 = 13",
+                "Compare": "< target",
+                "Action": "l++"
+              },
+              "dataStructureState": "Pointers: l=0, r=4 | Sum: 2 + 11 = 13 | Compare: < target | Action: l++",
+              "action": "< target",
+              "explanation": "l++",
+              "currentResult": "l++"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "l=1, r=4",
+              "variables": {
+                "Pointers": "l=1, r=4",
+                "Sum": "5 + 11 = 16",
+                "Compare": "> target",
+                "Action": "r--"
+              },
+              "dataStructureState": "Pointers: l=1, r=4 | Sum: 5 + 11 = 16 | Compare: > target | Action: r--",
+              "action": "> target",
+              "explanation": "r--",
+              "currentResult": "r--"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "l=1, r=3",
+              "variables": {
+                "Pointers": "l=1, r=3",
+                "Sum": "5 + 8 = 13",
+                "Compare": "< target",
+                "Action": "l++"
+              },
+              "dataStructureState": "Pointers: l=1, r=3 | Sum: 5 + 8 = 13 | Compare: < target | Action: l++",
+              "action": "< target",
+              "explanation": "l++",
+              "currentResult": "l++"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "l=2, r=3",
+              "variables": {
+                "Pointers": "l=2, r=3",
+                "Sum": "6 + 8 = 14",
+                "Compare": "== target",
+                "Action": "return yes"
+              },
+              "dataStructureState": "Pointers: l=2, r=3 | Sum: 6 + 8 = 14 | Compare: == target | Action: return yes",
+              "action": "== target",
+              "explanation": "return yes",
+              "currentResult": "return yes"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-42-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 6, 5, 8, 11] target 14 -> yes, indices [1, 3]\n[2, 6, 5, 8, 11] target 100 -> no, indices [-1, -1]\n[3, 3] target 6 -> yes, indices [0, 1]\n[1] target 2 -> no, indices [-1, -1]\n[] target 0 -> no, indices [-1, -1]\n[-3, 4, 3, 90] target 0 -> yes, indices [0, 2]\n[5, 1, 5] target 10 -> yes, indices [0, 2]\n[-2000000000, 7] target 2000000000 -> no, indices [-1, -1]\n[-2000000000, -2000000000, 294967296] target 294967296 -> no, indices [-1, -1]\n[1500000000, 600000000, 1] target 2100000000 -> yes, indices [0, 1]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Check every pair",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Try all pairs `(i, j)` with `i < j`",
+      "limitation": "Quadratic; too slow beyond N of about 10^4"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Hash map of seen values",
+      "time": "O(N) average",
+      "space": "O(N)",
+      "advantage": "If a valid pair (p, q) with p before q exists, then when the loop reaches q the value p is already in `seen`",
+      "limitation": "Needs O(N) memory"
+    },
+    {
+      "approach": "Better",
+      "technique": "Sort + two pointers",
+      "time": "O(N log N)",
+      "space": "O(1) for yes/no (O(N) for the indices variant)",
+      "advantage": "If a[left] + a[right] is too small, a[left] cannot pair with any element at or before right (they are all smaller), so left can safely advance; the symmetric argument applies for right",
+      "limitation": "The sort dominates, and plain sorting loses the original indices"
+    }
+  ],
+  "keyTakeaway": "For each x look for target - x among earlier elements (hash map) in one pass.",
+  "patternClues": "\"Pair with a given sum\", \"two elements that add up to\", complement lookups.",
+  "edgeCases": [
+    "empty array / single element",
+    "duplicates (3 + 3 = 6)",
+    "negative numbers",
+    "overflow-sized values",
+    "no pair"
+  ],
+  "commonMistakes": [
+    "Using the same element twice.",
+    "Inserting into the map before looking up.",
+    "`int` overflow in `a[i] + a[j]` or `target - a[i]`.",
+    "Sorting the caller's array when indices are needed."
+  ],
+  "interviewTips": [
+    "Mention brute force, then the complement idea; offer two pointers when memory is tight and indices are not needed."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Complement lookup (hash map) / two pointers on sorted data",
+    "oneLineStatement": "Given an array and a target, (variant 1) say whether two **different** elements add up to the target, or (variant 2) return their indices.",
+    "keyObservation": "For each x look for target - x among earlier elements (hash map) in one pass.",
+    "bestApproach": "Hash map of seen values",
+    "shortAlgorithm": "Create `unordered_map<long long,int> seen` (value -> index). -> For each `i`: `need = target - a[i]`. -> If `need` is in `seen`, return `{seen[need], i}`; else `seen[a[i]] = i`.",
+    "importantCode": "pair<int, int> twoSumIndicesHash(const vector<int>& a, int target) {\n    unordered_map<long long, int> seen;\n    for (int i = 0; i < (int)a.size(); i++) {\n        auto it = seen.find((long long)target - a[i]);\n        if (it != seen.end()) return {it->second, i};\n        seen[a[i]] = i;\n    }\n    return {-1, -1};\n}",
+    "timeComplexity": "O(N) average",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "empty array / single element",
+      "duplicates (3 + 3 = 6)",
+      "negative numbers",
+      "overflow-sized values"
+    ],
+    "commonMistake": "Using the same element twice.",
+    "oneLineTakeaway": "seen.find(target - x) before seen[x] = i."
+  },
+  "relatedProblems": [
+    41
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** with `int` arithmetic the brute force on `[-2000000000, -2000000000, 294967296]`, target 294967296 returns YES although no pair adds up to the target (the sum of the first two wraps around to exactly 294967296; signed overflow is undefined behaviour, but this is what happens here). The hash version's `target - num` also overflows for `[-2000000000, 7]`, target 2000000000 (UBSan: `2000000000 - -2000000000`). Everything is computed in `long long` here.",
+    "The source's two-pointer version sorts the caller's array in place, so the original positions are lost; the handbook sorts a copy (or (value, index) pairs).",
+    "Source main prints \"variant 1\" for both the brute-force and the two-pointer versions; only labels, not logic."
+  ]
+}

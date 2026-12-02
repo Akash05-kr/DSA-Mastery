@@ -1,0 +1,238 @@
+{
+  "id": 345,
+  "sourceNo": "26",
+  "slug": "shortest-path-in-undirected-graph-with-unit-distance-g-28",
+  "title": "Shortest Path in Undirected Graph with Unit Distance : G-28",
+  "originalTitle": "26. Shortest Path in Undirected Graph with Unit Distance : G-28",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Shortest Path Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Unweighted Unit-Edge Queue BFS"
+  ],
+  "sourcePageStart": 1481,
+  "sourcePageEnd": 1486,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1481–1486",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an unweighted (unit-weight = 1) undirected graph with `N` vertices (`0..N-1`), edge list `edges`, and source `src`, find the shortest distance from `src` to every node (`-1` if unreachable).",
+  "whatToCalculate": "Vector of `N` shortest distances (`-1` if unreachable).",
+  "inputFormat": "`N`, edge list `edges`, and source `src`.",
+  "outputFormat": "Vector of `N` shortest distances (`-1` if unreachable).",
+  "constraints": [
+    "All edges cost `1`, so a plain FIFO `queue<int>` keeps distances monotonically sorted — NO `priority_queue` (`O(E log V)`) needed!"
+  ],
+  "observations": [
+    "Unit edges = plain FIFO `queue` BFS (`O(V + E)`), NO heap needed! Convert untouched `1e9` to `-1` at the end."
+  ],
+  "examples": [
+    {
+      "input": "`N`, edge list `edges`, and source `src`.",
+      "output": "`N=9, edges=[[0,1],[0,3],[3,4],[4,5],[5,6],[1,2],[2,6],[6,7],[7,8],[6,8]], src=0` -> `0 1 2 1 2 3 3 4 4`.",
+      "explanation": "`N=9, edges=[[0,1],[0,3],[3,4],[4,5],[5,6],[1,2],[2,6],[6,7],[7,8],[6,8]], src=0` -> `0 1 2 1 2 3 3 4 4`."
+    }
+  ],
+  "intuition": [
+    "Because every edge has unit weight `1`, a plain queue automatically visits vertices in strictly non-decreasing distance from `src`. The moment `dist[node] + 1 < dist[it]` triggers (actually the first time `it` is ever reached!), its shortest path is final in `O(N + M)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Plain FIFO Queue BFS (`O(N + M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Initialize `dist(N, INF)` with `dist[src] = 0`; push `src` to FIFO queue, relax `dist[node] + 1 < dist[it]`, and convert remaining `INF` to `-1`.",
+      "correctnessExplanation": "Monotonic wave expansion guarantees optimal distances without priority-queue `log V` overhead.",
+      "algorithmSteps": [
+        "Build undirected `adj(N)`.",
+        "Set `dist[src] = 0` and push `src`.",
+        "Pop `node`: relax neighbors with `dist[node] + 1 < dist[it]` and push.",
+        "Replace untouched `INF` entries with `-1`."
+      ],
+      "cppCode": "vector<int> shortestPathUnitUndirected(int N, const vector<vector<int>>& edges, int src) {\n    vector<vector<int>> adj(N);\n    for (const auto& e : edges) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    const int INF = 1e9;\n    vector<int> dist(N, INF);\n    dist[src] = 0;\n    queue<int> q;\n    q.push(src);\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        for (int it : adj[node]) {\n            if (dist[node] + 1 < dist[it]) {\n                dist[it] = dist[node] + 1;\n                q.push(it);\n            }\n        }\n    }\n    for (int i = 0; i < N; i++) {\n        if (dist[i] == INF) dist[i] = -1;\n    }\n    return dist;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> shortestPathUnitUndirected(int N, const vector<vector<int>>& edges, int src) {\n    vector<vector<int>> adj(N);\n    for (const auto& e : edges) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    const int INF = 1e9;\n    vector<int> dist(N, INF);\n    dist[src] = 0;\n    queue<int> q;\n    q.push(src);\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        for (int it : adj[node]) {\n            if (dist[node] + 1 < dist[it]) {\n                dist[it] = dist[node] + 1;\n                q.push(it);\n            }\n        }\n    }\n    for (int i = 0; i < N; i++) {\n        if (dist[i] == INF) dist[i] = -1;\n    }\n    return dist;\n}\n\nint main() {\n    auto ans = shortestPathUnitUndirected(9, {{0,1},{0,3},{3,4},{4,5},{5,6},{1,2},{2,6},{6,7},{7,8},{6,8}}, 0);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 2 1 2 3 3 4 4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(N + M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + M)"
+        }
+      ],
+      "complexityExplanation": "Each vertex relaxed and queued once; beats Dijkstra's `O(E log V)` cleanly.",
+      "advantages": [
+        "Monotonic wave expansion guarantees optimal distances without priority-queue `log V` overhead."
+      ],
+      "limitations": [
+        "Only valid when all edge weights equal 1 (use 0-1 deque BFS for `{0, 1}` weights and Dijkstra for arbitrary `>= 0` weights!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p345-d1",
+          "title": "src=0 on 9-node graph",
+          "headers": [
+            "Queue Wave Dist",
+            "Nodes Reached"
+          ],
+          "rows": [
+            [
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1, 3"
+            ],
+            [
+              "2",
+              "2, 4"
+            ],
+            [
+              "3",
+              "5, 6 (via 0->1->2->6!)"
+            ],
+            [
+              "4",
+              "7, 8 -> [0,1,2,1,2,3,3,4,4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Queue Wave Dist": "0",
+                "Nodes Reached": "0"
+              },
+              "dataStructureState": "Queue Wave Dist: 0 | Nodes Reached: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Queue Wave Dist": "1",
+                "Nodes Reached": "1, 3"
+              },
+              "dataStructureState": "Queue Wave Dist: 1 | Nodes Reached: 1, 3",
+              "action": "1",
+              "explanation": "1, 3",
+              "currentResult": "1, 3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Queue Wave Dist": "2",
+                "Nodes Reached": "2, 4"
+              },
+              "dataStructureState": "Queue Wave Dist: 2 | Nodes Reached: 2, 4",
+              "action": "2",
+              "explanation": "2, 4",
+              "currentResult": "2, 4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Queue Wave Dist": "3",
+                "Nodes Reached": "5, 6 (via 0->1->2->6!)"
+              },
+              "dataStructureState": "Queue Wave Dist: 3 | Nodes Reached: 5, 6 (via 0->1->2->6!)",
+              "action": "3",
+              "explanation": "5, 6 (via 0->1->2->6!)",
+              "currentResult": "5, 6 (via 0->1->2->6!)"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "Queue Wave Dist": "4",
+                "Nodes Reached": "7, 8 -> [0,1,2,1,2,3,3,4,4]"
+              },
+              "dataStructureState": "Queue Wave Dist: 4 | Nodes Reached: 7, 8 -> [0,1,2,1,2,3,3,4,4]",
+              "action": "4",
+              "explanation": "7, 8 -> [0,1,2,1,2,3,3,4,4]",
+              "currentResult": "7, 8 -> [0,1,2,1,2,3,3,4,4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 2 1 2 3 3 4 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Plain FIFO Queue BFS (`O(N + M)`)",
+      "time": "O(N + M)",
+      "space": "O(N + M)",
+      "advantage": "Monotonic wave expansion guarantees optimal distances without priority-queue `log V` overhead",
+      "limitation": "Only valid when all edge weights equal 1 (use 0-1 deque BFS for `{0, 1}` weights and Dijkstra for arbitrary `>= 0` weights!)"
+    }
+  ],
+  "keyTakeaway": "Unit edges = plain FIFO `queue` BFS (`O(V + E)`), NO heap needed! Convert untouched `1e9` to `-1` at the end.",
+  "patternClues": "Shortest distance from source in unweighted/unit-weight graph.",
+  "edgeCases": [
+    "Disconnected vertices cleanly become `-1`",
+    "Parallel edges or cycles handled cleanly by strict `< dist[it]`"
+  ],
+  "commonMistakes": [
+    "Using Dijkstra `priority_queue` (`O((V+E) log V)`) when unit weights allow simple `O(V + E)` BFS!",
+    "Using VLA `vector<int> adj[N]` instead of `vector<vector<int>> adj(N)`."
+  ],
+  "interviewTips": [
+    "Map the shortest-path ladder quickly: **Unit -> Queue (`O(V+E)`)**, **0/1 -> Deque (`O(V+E)`)**, **DAG -> Topo (`O(V+E)`)**, **Non-neg -> Dijkstra**, **Neg -> Bellman-Ford**!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Unweighted Unit-Edge Queue BFS",
+    "oneLineStatement": "Given an unweighted (unit-weight = 1) undirected graph with `N` vertices (`0..N-1`), edge list `edges`, and source `src`, find the shortest distance from `src` to every node (`-1` if unreachable).",
+    "keyObservation": "Unit edges = plain FIFO `queue` BFS (`O(V + E)`), NO heap needed! Convert untouched `1e9` to `-1` at the end.",
+    "bestApproach": "Plain FIFO Queue BFS (`O(N + M)`)",
+    "shortAlgorithm": "Build undirected `adj(N)`. -> Set `dist[src] = 0` and push `src`. -> Pop `node`: relax neighbors with `dist[node] + 1 < dist[it]` and push. -> Replace untouched `INF` entries with `-1`.",
+    "importantCode": "vector<int> shortestPathUnitUndirected(int N, const vector<vector<int>>& edges, int src) {\n    vector<vector<int>> adj(N);\n    for (const auto& e : edges) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    const int INF = 1e9;\n    vector<int> dist(N, INF);\n    dist[src] = 0;\n    queue<int> q;\n    q.push(src);\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        for (int it : adj[node]) {\n            if (dist[node] + 1 < dist[it]) {\n                dist[it] = dist[node] + 1;\n                q.push(it);\n            }\n        }\n    }\n    for (int i = 0; i < N; i++) {\n        if (dist[i] == INF) dist[i] = -1;\n    }\n    return dist;\n}",
+    "timeComplexity": "O(N + M)",
+    "spaceComplexity": "O(N + M)",
+    "edgeCases": [
+      "Disconnected vertices cleanly become `-1`",
+      "Parallel edges or cycles handled cleanly by strict `< dist[it]`"
+    ],
+    "commonMistake": "Using Dijkstra `priority_queue` (`O((V+E) log V)`) when unit weights allow simple `O(V + E)` BFS!",
+    "oneLineTakeaway": "FIFO BFS relaxing `dist[u] + 1 < dist[v]` finds all unit-edge shortest paths in `O(V + E)`."
+  },
+  "relatedProblems": [
+    346,
+    348
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `vector<int> adj[N]` and removed trailing print space."
+  ]
+}

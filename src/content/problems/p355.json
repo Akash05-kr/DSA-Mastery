@@ -1,0 +1,210 @@
+{
+  "id": 355,
+  "sourceNo": "36",
+  "slug": "bellman-ford-algorithm-g-41",
+  "title": "Bellman Ford Algorithm: G-41",
+  "originalTitle": "36. Bellman Ford Algorithm: G-41",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Shortest Path Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bellman-Ford `V-1` Edge Relaxation & Negative-Cycle Check"
+  ],
+  "sourcePageStart": 1527,
+  "sourcePageEnd": 1529,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1527–1529",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a **directed weighted graph** (`V` vertices, edges `[u, v, wt]` that **may be negative**) and source `S`, find shortest distances from `S` (return `{-1}` if a reachable **negative weight cycle** exists).",
+  "whatToCalculate": "Shortest distance vector from `S`, or `{-1}`.",
+  "inputFormat": "`V`, edge list `edges`, and source `S`.",
+  "outputFormat": "Shortest distance vector from `S`, or `{-1}`.",
+  "constraints": [
+    "Any simple shortest path across `V` vertices contains at most `V - 1` edges — so `V - 1` full passes settle ALL shortest distances!",
+    "A **V-th** relaxation pass that STILL decreases any `dist[v]` proves a **negative-weight cycle**!"
+  ],
+  "observations": [
+    "`V - 1` passes relaxing ALL edges (`if (dist[u] != INF)`!), then `V`-th pass shrinks => NEGATIVE CYCLE `{-1}` (`O(V * E)`)!"
+  ],
+  "examples": [
+    {
+      "input": "`V`, edge list `edges`, and source `S`.",
+      "output": "`V=6, S=0, edges=[[3,2,6],[5,3,1],[0,1,5],[1,5,-3],[1,2,-2],[3,4,-2],[2,4,3]]` -> `0 5 3 3 1 2`.",
+      "explanation": "`V=6, S=0, edges=[[3,2,6],[5,3,1],[0,1,5],[1,5,-3],[1,2,-2],[3,4,-2],[2,4,3]]` -> `0 5 3 3 1 2`."
+    }
+  ],
+  "intuition": [
+    "Unlike Dijkstra (which breaks on negative edges), Bellman-Ford relaxes ALL `E` edges unconditionally `V - 1` times (`O(V * E)`). Even if edges are fed in worst-case reverse order, each pass locks at least one more edge of every shortest path.",
+    "Crucially, check `dist[u] != INF` BEFORE adding `wt` so unreachable edges with negative weights don't relax infinity! And one `V`-th scan catches negative cycles cleanly."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "`V - 1` Rounds All-Edge Relaxation + `V`-th Cycle Probe (`O(V * E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Relax every `[u, v, wt]` with `dist[u] != INF` `V - 1` times; perform 1 extra pass and return `{-1}` if any distance still shrinks.",
+      "correctnessExplanation": "Longest simple path has `<= V - 1` edges; any `V`-th round improvement contradicts acyclicity of negative sums.",
+      "algorithmSteps": [
+        "Init `dist(V, 1e8)`, `dist[S] = 0`.",
+        "Repeat `V - 1` times: relax `dist[u] + wt < dist[v]` when `dist[u] != 1e8`.",
+        "Pass `V`: if any edge still shrinks `dist[v]`, return `{-1}`."
+      ],
+      "cppCode": "vector<int> bellmanFord(int V, const vector<vector<int>>& edges, int S) {\n    const int INF = 1e8;\n    vector<int> dist(V, INF);\n    dist[S] = 0;\n    for (int i = 0; i < V - 1; i++) {\n        for (const auto& it : edges) {\n            int u = it[0], v = it[1], wt = it[2];\n            if (dist[u] != INF && dist[u] + wt < dist[v]) {\n                dist[v] = dist[u] + wt;\n            }\n        }\n    }\n    // V-th pass: any further relaxation proves a negative-weight cycle!\n    for (const auto& it : edges) {\n        int u = it[0], v = it[1], wt = it[2];\n        if (dist[u] != INF && dist[u] + wt < dist[v]) {\n            return {-1};\n        }\n    }\n    return dist;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> bellmanFord(int V, const vector<vector<int>>& edges, int S) {\n    const int INF = 1e8;\n    vector<int> dist(V, INF);\n    dist[S] = 0;\n    for (int i = 0; i < V - 1; i++) {\n        for (const auto& it : edges) {\n            int u = it[0], v = it[1], wt = it[2];\n            if (dist[u] != INF && dist[u] + wt < dist[v]) {\n                dist[v] = dist[u] + wt;\n            }\n        }\n    }\n    // V-th pass: any further relaxation proves a negative-weight cycle!\n    for (const auto& it : edges) {\n        int u = it[0], v = it[1], wt = it[2];\n        if (dist[u] != INF && dist[u] + wt < dist[v]) {\n            return {-1};\n        }\n    }\n    return dist;\n}\n\nint main() {\n    vector<vector<int>> edges = {\n        {3,2,6},{5,3,1},{0,1,5},{1,5,-3},{1,2,-2},{3,4,-2},{2,4,3}\n    };\n    auto ans = bellmanFord(6, edges, 0);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 5 3 3 1 2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V * E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V * E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Runs `V` full passes over all `E` edges using just `dist[]`.",
+      "advantages": [
+        "Longest simple path has `<= V - 1` edges; any `V`-th round improvement contradicts acyclicity of negative sums."
+      ],
+      "limitations": [
+        "If working on an **undirected** graph with negative edges, any single negative edge `(u, v)` back-and-forth IS itself a negative cycle!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p355-d1",
+          "title": "V=6, S=0",
+          "headers": [
+            "Pass",
+            "Key Updates",
+            "dist[0..5]"
+          ],
+          "rows": [
+            [
+              "Init",
+              "dist[0]=0",
+              "[0, INF, INF, INF, INF, INF]"
+            ],
+            [
+              "Pass 1..2",
+              "0->1(5)->5(2)->3(3)->4(1); 1->2(3)",
+              "[0, 5, 3, 3, 1, 2]"
+            ],
+            [
+              "Pass 6 (V-th)",
+              "No edge relaxes further",
+              "No neg cycle -> return!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Init",
+              "variables": {
+                "Pass": "Init",
+                "Key Updates": "dist[0]=0",
+                "dist[0..5]": "[0, INF, INF, INF, INF, INF]"
+              },
+              "dataStructureState": "Pass: Init | Key Updates: dist[0]=0 | dist[0..5]: [0, INF, INF, INF, INF, INF]",
+              "action": "dist[0]=0",
+              "explanation": "[0, INF, INF, INF, INF, INF]",
+              "currentResult": "[0, INF, INF, INF, INF, INF]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Pass 1..2",
+              "variables": {
+                "Pass": "Pass 1..2",
+                "Key Updates": "0->1(5)->5(2)->3(3)->4(1); 1->2(3)",
+                "dist[0..5]": "[0, 5, 3, 3, 1, 2]"
+              },
+              "dataStructureState": "Pass: Pass 1..2 | Key Updates: 0->1(5)->5(2)->3(3)->4(1); 1->2(3) | dist[0..5]: [0, 5, 3, 3, 1, 2]",
+              "action": "0->1(5)->5(2)->3(3)->4(1); 1->2(3)",
+              "explanation": "[0, 5, 3, 3, 1, 2]",
+              "currentResult": "[0, 5, 3, 3, 1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Pass 6 (V-th)",
+              "variables": {
+                "Pass": "Pass 6 (V-th)",
+                "Key Updates": "No edge relaxes further",
+                "dist[0..5]": "No neg cycle -> return!"
+              },
+              "dataStructureState": "Pass: Pass 6 (V-th) | Key Updates: No edge relaxes further | dist[0..5]: No neg cycle -> return!",
+              "action": "No edge relaxes further",
+              "explanation": "No neg cycle -> return!",
+              "currentResult": "No neg cycle -> return!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 5 3 3 1 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "`V - 1` Rounds All-Edge Relaxation + `V`-th Cycle Probe (`O(V * E)`)",
+      "time": "O(V * E)",
+      "space": "O(V)",
+      "advantage": "Longest simple path has `<= V - 1` edges; any `V`-th round improvement contradicts acyclicity of negative sums",
+      "limitation": "If working on an **undirected** graph with negative edges, any single negative edge `(u, v)` back-and-forth IS itself a negative cycle!"
+    }
+  ],
+  "keyTakeaway": "`V - 1` passes relaxing ALL edges (`if (dist[u] != INF)`!), then `V`-th pass shrinks => NEGATIVE CYCLE `{-1}` (`O(V * E)`)!",
+  "patternClues": "Shortest paths when edges may have negative weights or negative cycles.",
+  "edgeCases": [
+    "Unreachable negative cycle (`dist[u] == INF`) -> ignored unless starting from super-source `dist = 0` everywhere",
+    "V == 1 -> loop `0` times, V-th pass catches self-loop `wt < 0`"
+  ],
+  "commonMistakes": [
+    "Relaxing `dist[u] + wt` WITHOUT checking `dist[u] != INF` -> negative weights turn `INF` into `INF - 5 < INF`!",
+    "Running Bellman-Ford directly on undirected negative edges without splitting `u->v` & `v->u` AND recognizing any single negative undirected edge immediately creates a `-2w` 2-cycle!"
+  ],
+  "interviewTips": [
+    "Always highlight: why `V - 1` rounds? Because shortest simple path has `<= V - 1` edges! Why `V`-th round? Proves a negative cycle!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bellman-Ford `V-1` Edge Relaxation & Negative-Cycle Check",
+    "oneLineStatement": "Given a **directed weighted graph** (`V` vertices, edges `[u, v, wt]` that **may be negative**) and source `S`, find shortest distances from `S` (return `{-1}` if a reachable **negative weight cycle** exists).",
+    "keyObservation": "`V - 1` passes relaxing ALL edges (`if (dist[u] != INF)`!), then `V`-th pass shrinks => NEGATIVE CYCLE `{-1}` (`O(V * E)`)!",
+    "bestApproach": "`V - 1` Rounds All-Edge Relaxation + `V`-th Cycle Probe (`O(V * E)`)",
+    "shortAlgorithm": "Init `dist(V, 1e8)`, `dist[S] = 0`. -> Repeat `V - 1` times: relax `dist[u] + wt < dist[v]` when `dist[u] != 1e8`. -> Pass `V`: if any edge still shrinks `dist[v]`, return `{-1}`.",
+    "importantCode": "vector<int> bellmanFord(int V, const vector<vector<int>>& edges, int S) {\n    const int INF = 1e8;\n    vector<int> dist(V, INF);\n    dist[S] = 0;\n    for (int i = 0; i < V - 1; i++) {\n        for (const auto& it : edges) {\n            int u = it[0], v = it[1], wt = it[2];\n            if (dist[u] != INF && dist[u] + wt < dist[v]) {\n                dist[v] = dist[u] + wt;\n            }\n        }\n    }\n    // V-th pass: any further relaxation proves a negative-weight cycle!\n    for (const auto& it : edges) {\n        int u = it[0], v = it[1], wt = it[2];\n        if (dist[u] != INF && dist[u] + wt < dist[v]) {\n            return {-1};\n        }\n    }\n    return dist;\n}",
+    "timeComplexity": "O(V * E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "Unreachable negative cycle (`dist[u] == INF`) -> ignored unless starting from super-source `dist = 0` everywhere",
+      "V == 1 -> loop `0` times, V-th pass catches self-loop `wt < 0`"
+    ],
+    "commonMistake": "Relaxing `dist[u] + wt` WITHOUT checking `dist[u] != INF` -> negative weights turn `INF` into `INF - 5 < INF`!",
+    "oneLineTakeaway": "`V-1` full all-edge relaxations (`dist[u]!=INF`), then 1 extra check for negative cycle in `O(V * E)`."
+  },
+  "relatedProblems": [
+    348,
+    356
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Removed trailing space cleanly."
+  ]
+}

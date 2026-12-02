@@ -1,0 +1,350 @@
+{
+  "id": 159,
+  "sourceNo": "8",
+  "slug": "power-set-print-all-the-possible-subsequences-of-a-string",
+  "title": "Power Set: Print all the possible subsequences of a String",
+  "originalTitle": "8. Power Set: Print all the possible subsequences of a String",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Subsequences & Pick/Not-Pick",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bitmask Power Set",
+    "Include / Exclude Recursion"
+  ],
+  "sourcePageStart": 561,
+  "sourcePageEnd": 566,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 561–566",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Generate all non-empty subsequences (the power set excluding `\"\"`, or including if required) of a string `s` of length `n`.",
+  "whatToCalculate": "All `2^n - 1` non-empty subsequences.",
+  "inputFormat": "String `s` (`n <= 20`).",
+  "outputFormat": "All `2^n - 1` non-empty subsequences.",
+  "constraints": [
+    "Subsequences preserve relative order without needing contiguity",
+    "Bitmask checks bits `0..n-1` iteratively; recursion explores Exclude/Include branches"
+  ],
+  "observations": [
+    "Each element is binary-chosen (`2^n` total): either iterate masks `0..2^n-1` or recurse Pick/Not-Pick."
+  ],
+  "examples": [
+    {
+      "input": "String `s` (`n <= 20`).",
+      "output": "`\"abc\"` -> `a`, `b`, `ab`, `c`, `ac`, `bc`, `abc` (7 non-empty subsequences).",
+      "explanation": "`\"abc\"` -> `a`, `b`, `ab`, `c`, `ac`, `bc`, `abc` (7 non-empty subsequences)."
+    }
+  ],
+  "intuition": [
+    "Each of the `n` characters has 2 independent choices (include or exclude), mapping bijectively to `n`-bit masks `0..2^n - 1` or a binary recursion tree."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Iterative Bitmask (`1 .. (1<<n)-1`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Loop `mask` from `1` to `(1 << n) - 1` and collect characters whose bit `i` is set.",
+      "correctnessExplanation": "Every subset maps uniquely to an integer bit pattern.",
+      "algorithmSteps": [
+        "Compute `total = 1 << n`.",
+        "For `mask = 1..total-1`, append `s[i]` whenever `mask & (1 << i)` is non-zero."
+      ],
+      "cppCode": "vector<string> getSubseqBitmask(const string& s) {\n    int n = (int)s.size();\n    int total = 1 << n;\n    vector<string> ans;\n    for (int mask = 1; mask < total; mask++) {\n        string curr;\n        for (int i = 0; i < n; i++) {\n            if (mask & (1 << i)) curr.push_back(s[i]);\n        }\n        ans.push_back(curr);\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<string> getSubseqBitmask(const string& s) {\n    int n = (int)s.size();\n    int total = 1 << n;\n    vector<string> ans;\n    for (int mask = 1; mask < total; mask++) {\n        string curr;\n        for (int i = 0; i < n; i++) {\n            if (mask & (1 << i)) curr.push_back(s[i]);\n        }\n        ans.push_back(curr);\n    }\n    return ans;\n}\n\nint main() {\n    for (const auto& x : getSubseqBitmask(\"abc\")) cout << x << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "a\nb\nab\nc\nac\nbc\nabc",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n * 2^n) output (O(1) aux)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * 2^n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n * 2^n) output (O(1) aux)"
+        }
+      ],
+      "complexityExplanation": "Bitmask iterates all 2^n subsets without recursion stack.",
+      "advantages": [
+        "Every subset maps uniquely to an integer bit pattern."
+      ],
+      "limitations": [
+        "Shift `(1 << n)` overflows `int` once `n >= 31`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p159-a1-d1",
+          "title": "s = \"abc\"",
+          "headers": [
+            "mask (bin)",
+            "Picked",
+            "Subsequence"
+          ],
+          "rows": [
+            [
+              "1 (001)",
+              "idx 0",
+              "a"
+            ],
+            [
+              "2 (010)",
+              "idx 1",
+              "b"
+            ],
+            [
+              "3 (011)",
+              "idx 0,1",
+              "ab"
+            ],
+            [
+              "7 (111)",
+              "idx 0,1,2",
+              "abc"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1 (001)",
+              "variables": {
+                "mask (bin)": "1 (001)",
+                "Picked": "idx 0",
+                "Subsequence": "a"
+              },
+              "dataStructureState": "mask (bin): 1 (001) | Picked: idx 0 | Subsequence: a",
+              "action": "idx 0",
+              "explanation": "a",
+              "currentResult": "a"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2 (010)",
+              "variables": {
+                "mask (bin)": "2 (010)",
+                "Picked": "idx 1",
+                "Subsequence": "b"
+              },
+              "dataStructureState": "mask (bin): 2 (010) | Picked: idx 1 | Subsequence: b",
+              "action": "idx 1",
+              "explanation": "b",
+              "currentResult": "b"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3 (011)",
+              "variables": {
+                "mask (bin)": "3 (011)",
+                "Picked": "idx 0,1",
+                "Subsequence": "ab"
+              },
+              "dataStructureState": "mask (bin): 3 (011) | Picked: idx 0,1 | Subsequence: ab",
+              "action": "idx 0,1",
+              "explanation": "ab",
+              "currentResult": "ab"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "7 (111)",
+              "variables": {
+                "mask (bin)": "7 (111)",
+                "Picked": "idx 0,1,2",
+                "Subsequence": "abc"
+              },
+              "dataStructureState": "mask (bin): 7 (111) | Picked: idx 0,1,2 | Subsequence: abc",
+              "action": "idx 0,1,2",
+              "explanation": "abc",
+              "currentResult": "abc"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "a\nb\nab\nc\nac\nbc\nabc",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Pick / Not-Pick Recursion",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Recurse with `idx + 1` skipping `s[idx]` and then pushing `s[idx]`, popping on backtrack.",
+      "correctnessExplanation": "Binary choice per character visits all `2^n` leaves in DFS order.",
+      "algorithmSteps": [
+        "Base `idx == n`: push `curr` if non-empty.",
+        "Call exclude `(idx + 1)`.",
+        "Push `s[idx]`, call include `(idx + 1)`, pop `s[idx]`."
+      ],
+      "cppCode": "void helperSubseq(const string& s, int idx, string& curr, vector<string>& ans) {\n    if (idx == (int)s.size()) {\n        if (!curr.empty()) ans.push_back(curr);\n        return;\n    }\n    helperSubseq(s, idx + 1, curr, ans);\n    curr.push_back(s[idx]);\n    helperSubseq(s, idx + 1, curr, ans);\n    curr.pop_back();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid helperSubseq(const string& s, int idx, string& curr, vector<string>& ans) {\n    if (idx == (int)s.size()) {\n        if (!curr.empty()) ans.push_back(curr);\n        return;\n    }\n    helperSubseq(s, idx + 1, curr, ans);\n    curr.push_back(s[idx]);\n    helperSubseq(s, idx + 1, curr, ans);\n    curr.pop_back();\n}\n\nint main() {\n    vector<string> ans; string curr;\n    helperSubseq(\"abc\", 0, curr, ans);\n    for (const auto& x : ans) cout << x << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "c\nb\nbc\na\nac\nab\nabc",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n * 2^n)",
+      "spaceComplexity": "O(n) stack + output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * 2^n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n) stack + output"
+        }
+      ],
+      "complexityExplanation": "Backtracking visits 2^n subsets cleanly.",
+      "advantages": [
+        "Binary choice per character visits all `2^n` leaves in DFS order."
+      ],
+      "limitations": [
+        "Does not sort output lexicographically unless sorted afterwards."
+      ],
+      "dryRuns": [
+        {
+          "id": "p159-a2-d1",
+          "title": "s = \"abc\"",
+          "headers": [
+            "idx",
+            "Branch",
+            "curr"
+          ],
+          "rows": [
+            [
+              "0",
+              "skip a, skip b, take c",
+              "c"
+            ],
+            [
+              "0",
+              "take a, skip b, skip c",
+              "a"
+            ],
+            [
+              "0",
+              "take all",
+              "abc"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Branch": "skip a, skip b, take c",
+                "curr": "c"
+              },
+              "dataStructureState": "idx: 0 | Branch: skip a, skip b, take c | curr: c",
+              "action": "skip a, skip b, take c",
+              "explanation": "c",
+              "currentResult": "c"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Branch": "take a, skip b, skip c",
+                "curr": "a"
+              },
+              "dataStructureState": "idx: 0 | Branch: take a, skip b, skip c | curr: a",
+              "action": "take a, skip b, skip c",
+              "explanation": "a",
+              "currentResult": "a"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Branch": "take all",
+                "curr": "abc"
+              },
+              "dataStructureState": "idx: 0 | Branch: take all | curr: abc",
+              "action": "take all",
+              "explanation": "abc",
+              "currentResult": "abc"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "c\nb\nbc\na\nac\nab\nabc",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Bitmask (`1 .. (1<<n)-1`)",
+      "time": "O(n * 2^n)",
+      "space": "O(n * 2^n) output (O(1) aux)",
+      "advantage": "Every subset maps uniquely to an integer bit pattern",
+      "limitation": "Shift `(1 << n)` overflows `int` once `n >= 31`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Pick / Not-Pick Recursion",
+      "time": "O(n * 2^n)",
+      "space": "O(n) stack + output",
+      "advantage": "Binary choice per character visits all `2^n` leaves in DFS order",
+      "limitation": "Does not sort output lexicographically unless sorted afterwards"
+    }
+  ],
+  "keyTakeaway": "Each element is binary-chosen (`2^n` total): either iterate masks `0..2^n-1` or recurse Pick/Not-Pick.",
+  "patternClues": "Generate power set / all subsequences.",
+  "edgeCases": [
+    "Empty string -> no non-empty subsequences",
+    "Bitmask vs Pick/Not-Pick ordering difference"
+  ],
+  "commonMistakes": [
+    "Overflowing `1 << n` with signed 32-bit `1` when `n >= 31` (`1ULL << n` handles larger if ever iterated, though `n > 25` is intractable anyway)."
+  ],
+  "interviewTips": [
+    "Always ask whether empty subsequence `\"\"` should be included (`mask = 0`) or excluded (`mask = 1`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bitmask Power Set, Include / Exclude Recursion",
+    "oneLineStatement": "Generate all non-empty subsequences (the power set excluding `\"\"`, or including if required) of a string `s` of length `n`.",
+    "keyObservation": "Each element is binary-chosen (`2^n` total): either iterate masks `0..2^n-1` or recurse Pick/Not-Pick.",
+    "bestApproach": "Pick / Not-Pick Recursion",
+    "shortAlgorithm": "Base `idx == n`: push `curr` if non-empty. -> Call exclude `(idx + 1)`. -> Push `s[idx]`, call include `(idx + 1)`, pop `s[idx]`.",
+    "importantCode": "void helperSubseq(const string& s, int idx, string& curr, vector<string>& ans) {\n    if (idx == (int)s.size()) {\n        if (!curr.empty()) ans.push_back(curr);\n        return;\n    }\n    helperSubseq(s, idx + 1, curr, ans);\n    curr.push_back(s[idx]);\n    helperSubseq(s, idx + 1, curr, ans);\n    curr.pop_back();\n}",
+    "timeComplexity": "O(n * 2^n)",
+    "spaceComplexity": "O(n) stack + output",
+    "edgeCases": [
+      "Empty string -> no non-empty subsequences",
+      "Bitmask vs Pick/Not-Pick ordering difference"
+    ],
+    "commonMistake": "Overflowing `1 << n` with signed 32-bit `1` when `n >= 31` (`1ULL << n` handles larger if ever iterated, though `n > 25` is intractable anyway).",
+    "oneLineTakeaway": "Iterate bitmasks `1..(1<<n)-1` or recurse Pick/Not-Pick with `pop_back()`."
+  },
+  "relatedProblems": [
+    160,
+    165,
+    166
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,335 @@
+{
+  "id": 158,
+  "sourceNo": "7",
+  "slug": "generate-parentheses",
+  "title": "Generate Parentheses",
+  "originalTitle": "7. Generate Parentheses",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Combinatorial Generation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Open/Close Count Backtracking"
+  ],
+  "sourcePageStart": 557,
+  "sourcePageEnd": 560,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 557–560",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Generate all well-formed parentheses combinations consisting of `n` pairs (`2n` characters).",
+  "whatToCalculate": "All valid balanced parentheses strings (Catalan number `C_n`).",
+  "inputFormat": "Integer `n >= 0`.",
+  "outputFormat": "All valid balanced parentheses strings (Catalan number `C_n`).",
+  "constraints": [
+    "Invariant at every prefix: `close <= open <= n`",
+    "Number of valid sequences equals the `n`-th Catalan number `C(2n, n) / (n + 1)`"
+  ],
+  "observations": [
+    "Add `'('` while `open < n` and `')'` while `close < open` — never needs a separate validator."
+  ],
+  "examples": [
+    {
+      "input": "Integer `n >= 0`.",
+      "output": "`n = 3` -> 5 strings: `((()))`, `(()())`, `(())()`, `()(())`, `()()()`.",
+      "explanation": "`n = 3` -> 5 strings: `((()))`, `(()())`, `(())()`, `()(())`, `()()()`."
+    }
+  ],
+  "intuition": [
+    "Instead of generating all `2^(2n)` strings and filtering valid ones, maintain `open` and `close` counts: add `'('` only if `open < n` and add `')'` only if `close < open`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Generate All `2^(2n)` Strings + Validate",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Form every `'('`/`')'` string of length `2n` and keep those with valid balance.",
+      "correctnessExplanation": "Exhaustive enumeration filtered by prefix balance >= 0.",
+      "algorithmSteps": [
+        "Generate `2^(2n)` combinations.",
+        "Push if `isBalanced(curr)`."
+      ],
+      "cppCode": "bool isBalanced(const string& s) {\n    int bal = 0;\n    for (char c : s) {\n        bal += (c == '(' ? 1 : -1);\n        if (bal < 0) return false;\n    }\n    return bal == 0;\n}\n\nvoid genAllParens(string& curr, int n, vector<string>& res) {\n    if ((int)curr.size() == 2 * n) {\n        if (isBalanced(curr)) res.push_back(curr);\n        return;\n    }\n    curr.push_back('('); genAllParens(curr, n, res); curr.pop_back();\n    curr.push_back(')'); genAllParens(curr, n, res); curr.pop_back();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isBalanced(const string& s) {\n    int bal = 0;\n    for (char c : s) {\n        bal += (c == '(' ? 1 : -1);\n        if (bal < 0) return false;\n    }\n    return bal == 0;\n}\n\nvoid genAllParens(string& curr, int n, vector<string>& res) {\n    if ((int)curr.size() == 2 * n) {\n        if (isBalanced(curr)) res.push_back(curr);\n        return;\n    }\n    curr.push_back('('); genAllParens(curr, n, res); curr.pop_back();\n    curr.push_back(')'); genAllParens(curr, n, res); curr.pop_back();\n}\n\nint main() {\n    vector<string> res; string curr;\n    genAllParens(curr, 3, res);\n    for (const auto& s : res) cout << s << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "((()))\n(()())\n(())()\n()(())\n()()()",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n * 2^(2n))",
+      "spaceComplexity": "O(n) stack + output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * 2^(2n))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n) stack + output"
+        }
+      ],
+      "complexityExplanation": "Explores invalid prefixes wasted.",
+      "advantages": [
+        "Exhaustive enumeration filtered by prefix balance >= 0."
+      ],
+      "limitations": [
+        "Exponentially slower than pruned backtracking."
+      ],
+      "dryRuns": [
+        {
+          "id": "p158-a1-d1",
+          "title": "n = 2",
+          "headers": [
+            "Candidate",
+            "Valid?"
+          ],
+          "rows": [
+            [
+              "(())",
+              "Yes"
+            ],
+            [
+              ")()(",
+              "No (bal < 0 at step 1)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(())",
+              "variables": {
+                "Candidate": "(())",
+                "Valid?": "Yes"
+              },
+              "dataStructureState": "Candidate: (()) | Valid?: Yes",
+              "action": "(())",
+              "explanation": "Yes",
+              "currentResult": "Yes"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": ")()(",
+              "variables": {
+                "Candidate": ")()(",
+                "Valid?": "No (bal < 0 at step 1)"
+              },
+              "dataStructureState": "Candidate: )()( | Valid?: No (bal < 0 at step 1)",
+              "action": ")()(",
+              "explanation": "No (bal < 0 at step 1)",
+              "currentResult": "No (bal < 0 at step 1)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "((()))\n(()())\n(())()\n()(())\n()()()",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Pruned `(open < n, close < open)` Backtracking",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Only branch `'('` when `open < n` and `')'` when `close < open`.",
+      "correctnessExplanation": "Maintaining `0 <= close <= open <= n` makes every complete string valid by construction without a validator.",
+      "algorithmSteps": [
+        "Base: `(int)curr.size() == 2 * n -> res.push_back(curr)`.",
+        "If `open < n`: push `'('`, recurse `(open+1, close)`, pop.",
+        "If `close < open`: push `')'`, recurse `(open, close+1)`, pop."
+      ],
+      "cppCode": "void backtrackParens(string& curr, int open, int close, int n, vector<string>& res) {\n    if ((int)curr.size() == 2 * n) {\n        res.push_back(curr);\n        return;\n    }\n    if (open < n) {\n        curr.push_back('(');\n        backtrackParens(curr, open + 1, close, n, res);\n        curr.pop_back();\n    }\n    if (close < open) {\n        curr.push_back(')');\n        backtrackParens(curr, open, close + 1, n, res);\n        curr.pop_back();\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid backtrackParens(string& curr, int open, int close, int n, vector<string>& res) {\n    if ((int)curr.size() == 2 * n) {\n        res.push_back(curr);\n        return;\n    }\n    if (open < n) {\n        curr.push_back('(');\n        backtrackParens(curr, open + 1, close, n, res);\n        curr.pop_back();\n    }\n    if (close < open) {\n        curr.push_back(')');\n        backtrackParens(curr, open, close + 1, n, res);\n        curr.pop_back();\n    }\n}\n\nint main() {\n    vector<string> res; string curr;\n    backtrackParens(curr, 0, 0, 3, res);\n    for (const auto& s : res) cout << s << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "((()))\n(()())\n(())()\n()(())\n()()()",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(C_n * n) ~ O(4^n / sqrt(n))",
+      "spaceComplexity": "O(n) stack + output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(C_n * n) ~ O(4^n / sqrt(n))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n) stack + output"
+        }
+      ],
+      "complexityExplanation": "Generates strictly valid Catalan leaves.",
+      "advantages": [
+        "Maintaining `0 <= close <= open <= n` makes every complete string valid by construction without a validator."
+      ],
+      "limitations": [
+        "Exponential output size inherent to problem."
+      ],
+      "dryRuns": [
+        {
+          "id": "p158-a2-d1",
+          "title": "n = 2",
+          "headers": [
+            "curr",
+            "open",
+            "close",
+            "Allowed"
+          ],
+          "rows": [
+            [
+              "\"(\"",
+              "1",
+              "0",
+              "'(' or ')'"
+            ],
+            [
+              "\"((\"",
+              "2",
+              "0",
+              "')' only"
+            ],
+            [
+              "\"(()\"",
+              "2",
+              "1",
+              "')' -> \"(())\""
+            ],
+            [
+              "\"()\"",
+              "1",
+              "1",
+              "'(' -> \"()()\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "\"(\"",
+              "variables": {
+                "curr": "\"(\"",
+                "open": "1",
+                "close": "0",
+                "Allowed": "'(' or ')'"
+              },
+              "dataStructureState": "curr: \"(\" | open: 1 | close: 0 | Allowed: '(' or ')'",
+              "action": "0",
+              "explanation": "'(' or ')'",
+              "currentResult": "'(' or ')'"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "\"((\"",
+              "variables": {
+                "curr": "\"((\"",
+                "open": "2",
+                "close": "0",
+                "Allowed": "')' only"
+              },
+              "dataStructureState": "curr: \"((\" | open: 2 | close: 0 | Allowed: ')' only",
+              "action": "0",
+              "explanation": "')' only",
+              "currentResult": "')' only"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "\"(()\"",
+              "variables": {
+                "curr": "\"(()\"",
+                "open": "2",
+                "close": "1",
+                "Allowed": "')' -> \"(())\""
+              },
+              "dataStructureState": "curr: \"(()\" | open: 2 | close: 1 | Allowed: ')' -> \"(())\"",
+              "action": "1",
+              "explanation": "')' -> \"(())\"",
+              "currentResult": "')' -> \"(())\""
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "\"()\"",
+              "variables": {
+                "curr": "\"()\"",
+                "open": "1",
+                "close": "1",
+                "Allowed": "'(' -> \"()()\""
+              },
+              "dataStructureState": "curr: \"()\" | open: 1 | close: 1 | Allowed: '(' -> \"()()\"",
+              "action": "1",
+              "explanation": "'(' -> \"()()\"",
+              "currentResult": "'(' -> \"()()\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "((()))\n(()())\n(())()\n()(())\n()()()",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Generate All `2^(2n)` Strings + Validate",
+      "time": "O(n * 2^(2n))",
+      "space": "O(n) stack + output",
+      "advantage": "Exhaustive enumeration filtered by prefix balance >= 0",
+      "limitation": "Exponentially slower than pruned backtracking"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Pruned `(open < n, close < open)` Backtracking",
+      "time": "O(C_n * n) ~ O(4^n / sqrt(n))",
+      "space": "O(n) stack + output",
+      "advantage": "Maintaining `0 <= close <= open <= n` makes every complete string valid by construction without a validator",
+      "limitation": "Exponential output size inherent to problem"
+    }
+  ],
+  "keyTakeaway": "Add `'('` while `open < n` and `')'` while `close < open` — never needs a separate validator.",
+  "patternClues": "Generate all balanced parentheses of n pairs.",
+  "edgeCases": [
+    "n == 0 -> [\"\"]",
+    "n == 1 -> [\"()\"]"
+  ],
+  "commonMistakes": [
+    "Writing `if (close < n)` instead of `if (close < open)` (produces invalid `\")(\"` strings!)."
+  ],
+  "interviewTips": [
+    "Mention the Catalan number bound `C_n = (1/(n+1)) * binom(2n, n)` when analyzing complexity."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Open/Close Count Backtracking",
+    "oneLineStatement": "Generate all well-formed parentheses combinations consisting of `n` pairs (`2n` characters).",
+    "keyObservation": "Add `'('` while `open < n` and `')'` while `close < open` — never needs a separate validator.",
+    "bestApproach": "Pruned `(open < n, close < open)` Backtracking",
+    "shortAlgorithm": "Base: `(int)curr.size() == 2 * n -> res.push_back(curr)`. -> If `open < n`: push `'('`, recurse `(open+1, close)`, pop. -> If `close < open`: push `')'`, recurse `(open, close+1)`, pop.",
+    "importantCode": "void backtrackParens(string& curr, int open, int close, int n, vector<string>& res) {\n    if ((int)curr.size() == 2 * n) {\n        res.push_back(curr);\n        return;\n    }\n    if (open < n) {\n        curr.push_back('(');\n        backtrackParens(curr, open + 1, close, n, res);\n        curr.pop_back();\n    }\n    if (close < open) {\n        curr.push_back(')');\n        backtrackParens(curr, open, close + 1, n, res);\n        curr.pop_back();\n    }\n}",
+    "timeComplexity": "O(C_n * n) ~ O(4^n / sqrt(n))",
+    "spaceComplexity": "O(n) stack + output",
+    "edgeCases": [
+      "n == 0 -> [\"\"]",
+      "n == 1 -> [\"()\"]"
+    ],
+    "commonMistake": "Writing `if (close < n)` instead of `if (close < open)` (produces invalid `\")(\"` strings!).",
+    "oneLineTakeaway": "Branch `'('` if `open < n`, `')'` if `close < open` (Catalan leaves only)."
+  },
+  "relatedProblems": [
+    157
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Converted string-by-value concatenation into mutable `curr.push_back`/`pop_back` backtracking."
+  ]
+}

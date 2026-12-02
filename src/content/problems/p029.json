@@ -1,0 +1,478 @@
+{
+  "id": 29,
+  "sourceNo": "3",
+  "slug": "check-if-an-array-is-sorted",
+  "title": "Check if an Array is Sorted",
+  "originalTitle": "3. Check if an Array is Sorted",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 1: Basics, Rotations, Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Adjacent comparison (transitivity)"
+  ],
+  "sourcePageStart": 43,
+  "sourcePageEnd": 44,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 43–44; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Check whether an array is sorted in non-decreasing order (equal neighbours are allowed).",
+  "whatToCalculate": "true if arr[0] <= arr[1] <= ... <= arr[N-1], else false",
+  "inputFormat": "array of N integers",
+  "outputFormat": "true if arr[0] <= arr[1] <= ... <= arr[N-1], else false",
+  "constraints": [
+    "Empty and single-element arrays are sorted.",
+    "Duplicates are allowed (`[2, 2, 3]` is sorted).",
+    "Only **adjacent** pairs need checking: if every neighbour pair is in order, the whole array is (transitivity)."
+  ],
+  "observations": [
+    "Sortedness is transitive: checking neighbours is enough."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 2, 3, 4, 5]` -> true. `[1, 3, 2]` -> false (3 > 2).",
+      "explanation": "`[1, 2, 3, 4, 5]` -> true. `[1, 3, 2]` -> false (3 > 2)."
+    }
+  ],
+  "intuition": [
+    "Brute force compares every pair `(i, j)` with `i < j`: O(N^2).",
+    "Observation: \"sorted\" is transitive. If `a[0] <= a[1]`, `a[1] <= a[2]`, ... then `a[0] <= a[2]` automatically. Checking N - 1 adjacent pairs is enough, and we can stop at the first violation."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Compare every pair",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For every `i < j`, check that `arr[j] >= arr[i]`.",
+      "correctnessExplanation": "For every `i < j`, check that `arr[j] >= arr[i]`.",
+      "algorithmSteps": [
+        "For `i = 0` to `n - 1`, for `j = i + 1` to `n - 1`: if `arr[j] < arr[i]`, return false.",
+        "Return true."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nbool isSortedBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (arr[j] < arr[i]) return false;  // some later element is smaller\n    return true;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nbool isSortedBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (arr[j] < arr[i]) return false;  // some later element is smaller\n    return true;\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 3, 4, 5}, {1, 3, 2}, {}, {7}, {2, 2, 3}, {5, 4, 3}, {1, 2, 3, 5, 4}};\n    cout << boolalpha;\n    for (const auto& a : tests) cout << show(a) << \" -> \" << isSortedBrute(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3, 4, 5] -> true\n[1, 3, 2] -> false\n[] -> true\n[7] -> true\n[2, 2, 3] -> true\n[5, 4, 3] -> false\n[1, 2, 3, 5, 4] -> false",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1): first pair out of order"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2): array is sorted"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "A sorted array forces all N(N-1)/2 pair comparisons (worst case); an unsorted array may stop early.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic and redundant: most pair checks are implied by earlier ones."
+      ],
+      "dryRuns": [
+        {
+          "id": "p29-a1-dry1",
+          "title": "arr = [1, 3, 2]",
+          "headers": [
+            "i",
+            "j",
+            "Comparison",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "arr[1] < arr[0] ?  3 < 1",
+              "no"
+            ],
+            [
+              "0",
+              "2",
+              "arr[2] < arr[0] ?  2 < 1",
+              "no"
+            ],
+            [
+              "1",
+              "2",
+              "arr[2] < arr[1] ?  2 < 3",
+              "yes: return false"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "1",
+                "Comparison": "arr[1] < arr[0] ?  3 < 1",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | j: 1 | Comparison: arr[1] < arr[0] ?  3 < 1 | Result: no",
+              "action": "arr[1] < arr[0] ?  3 < 1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "2",
+                "Comparison": "arr[2] < arr[0] ?  2 < 1",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | j: 2 | Comparison: arr[2] < arr[0] ?  2 < 1 | Result: no",
+              "action": "arr[2] < arr[0] ?  2 < 1",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "2",
+                "Comparison": "arr[2] < arr[1] ?  2 < 3",
+                "Result": "yes: return false"
+              },
+              "dataStructureState": "i: 1 | j: 2 | Comparison: arr[2] < arr[1] ?  2 < 3 | Result: yes: return false",
+              "action": "arr[2] < arr[1] ?  2 < 3",
+              "explanation": "yes: return false",
+              "currentResult": "yes: return false"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-29-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3, 4, 5] -> true\n[1, 3, 2] -> false\n[] -> true\n[7] -> true\n[2, 2, 3] -> true\n[5, 4, 3] -> false\n[1, 2, 3, 5, 4] -> false",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Compare adjacent elements",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Return false at the first index where `arr[i] < arr[i-1]`.",
+      "correctnessExplanation": "Adjacent pairs in order imply every pair is in order, because <= is transitive.",
+      "algorithmSteps": [
+        "For `i = 1` to `n - 1`: if `arr[i] < arr[i - 1]`, return false.",
+        "Return true."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nbool isSorted(const vector<int>& arr) {\n    for (size_t i = 1; i < arr.size(); i++)\n        if (arr[i] < arr[i - 1]) return false;  // a descent: not sorted\n    return true;  // also true for 0 or 1 element\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nbool isSorted(const vector<int>& arr) {\n    for (size_t i = 1; i < arr.size(); i++)\n        if (arr[i] < arr[i - 1]) return false;  // a descent: not sorted\n    return true;  // also true for 0 or 1 element\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 3, 4, 5}, {1, 3, 2}, {}, {7}, {2, 2, 3}, {5, 4, 3}, {1, 2, 3, 5, 4}};\n    cout << boolalpha;\n    for (const auto& a : tests) cout << show(a) << \" -> \" << isSorted(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3, 4, 5] -> true\n[1, 3, 2] -> false\n[] -> true\n[7] -> true\n[2, 2, 3] -> true\n[5, 4, 3] -> false\n[1, 2, 3, 5, 4] -> false",
+      "codeExplanation": [
+        "`size_t i = 1` with an empty vector: the loop condition `1 < 0` is false, so nothing is read. (An `int i = ...; i < n - 1` with unsigned `n` would underflow.)"
+      ],
+      "stlUsed": [
+        "`is_sorted(first, last)` from `<algorithm>` does exactly this."
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "At most N - 1 neighbour comparisons; stops early at the first descent.",
+      "advantages": [
+        "Adjacent pairs in order imply every pair is in order, because <= is transitive."
+      ],
+      "limitations": [
+        "None; strict-order checking would need `<=` instead of `<`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p29-a2-dry1",
+          "title": "arr = [1, 2, 3, 4, 5] (sorted)",
+          "headers": [
+            "i",
+            "Comparison",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "arr[1] < arr[0] ?  2 < 1",
+              "no, continue"
+            ],
+            [
+              "2",
+              "arr[2] < arr[1] ?  3 < 2",
+              "no, continue"
+            ],
+            [
+              "3",
+              "arr[3] < arr[2] ?  4 < 3",
+              "no, continue"
+            ],
+            [
+              "4",
+              "arr[4] < arr[3] ?  5 < 4",
+              "no, continue"
+            ],
+            [
+              "end",
+              "every neighbour pair was in order",
+              "return true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Comparison": "arr[1] < arr[0] ?  2 < 1",
+                "Result": "no, continue"
+              },
+              "dataStructureState": "i: 1 | Comparison: arr[1] < arr[0] ?  2 < 1 | Result: no, continue",
+              "action": "arr[1] < arr[0] ?  2 < 1",
+              "explanation": "no, continue",
+              "currentResult": "no, continue"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Comparison": "arr[2] < arr[1] ?  3 < 2",
+                "Result": "no, continue"
+              },
+              "dataStructureState": "i: 2 | Comparison: arr[2] < arr[1] ?  3 < 2 | Result: no, continue",
+              "action": "arr[2] < arr[1] ?  3 < 2",
+              "explanation": "no, continue",
+              "currentResult": "no, continue"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Comparison": "arr[3] < arr[2] ?  4 < 3",
+                "Result": "no, continue"
+              },
+              "dataStructureState": "i: 3 | Comparison: arr[3] < arr[2] ?  4 < 3 | Result: no, continue",
+              "action": "arr[3] < arr[2] ?  4 < 3",
+              "explanation": "no, continue",
+              "currentResult": "no, continue"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "Comparison": "arr[4] < arr[3] ?  5 < 4",
+                "Result": "no, continue"
+              },
+              "dataStructureState": "i: 4 | Comparison: arr[4] < arr[3] ?  5 < 4 | Result: no, continue",
+              "action": "arr[4] < arr[3] ?  5 < 4",
+              "explanation": "no, continue",
+              "currentResult": "no, continue"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "Comparison": "every neighbour pair was in order",
+                "Result": "return true"
+              },
+              "dataStructureState": "i: end | Comparison: every neighbour pair was in order | Result: return true",
+              "action": "every neighbour pair was in order",
+              "explanation": "return true",
+              "currentResult": "return true"
+            }
+          ]
+        },
+        {
+          "id": "p29-a2-dry2-1",
+          "title": "Unsorted (arr = [1, 2, 3, 5, 4]) stops at the descent",
+          "headers": [
+            "i",
+            "Comparison",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "arr[1] < arr[0] ?  2 < 1",
+              "no, continue"
+            ],
+            [
+              "2",
+              "arr[2] < arr[1] ?  3 < 2",
+              "no, continue"
+            ],
+            [
+              "3",
+              "arr[3] < arr[2] ?  5 < 3",
+              "no, continue"
+            ],
+            [
+              "4",
+              "arr[4] < arr[3] ?  4 < 5",
+              "yes: return false"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Comparison": "arr[1] < arr[0] ?  2 < 1",
+                "Result": "no, continue"
+              },
+              "dataStructureState": "i: 1 | Comparison: arr[1] < arr[0] ?  2 < 1 | Result: no, continue",
+              "action": "arr[1] < arr[0] ?  2 < 1",
+              "explanation": "no, continue",
+              "currentResult": "no, continue"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Comparison": "arr[2] < arr[1] ?  3 < 2",
+                "Result": "no, continue"
+              },
+              "dataStructureState": "i: 2 | Comparison: arr[2] < arr[1] ?  3 < 2 | Result: no, continue",
+              "action": "arr[2] < arr[1] ?  3 < 2",
+              "explanation": "no, continue",
+              "currentResult": "no, continue"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Comparison": "arr[3] < arr[2] ?  5 < 3",
+                "Result": "no, continue"
+              },
+              "dataStructureState": "i: 3 | Comparison: arr[3] < arr[2] ?  5 < 3 | Result: no, continue",
+              "action": "arr[3] < arr[2] ?  5 < 3",
+              "explanation": "no, continue",
+              "currentResult": "no, continue"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "Comparison": "arr[4] < arr[3] ?  4 < 5",
+                "Result": "yes: return false"
+              },
+              "dataStructureState": "i: 4 | Comparison: arr[4] < arr[3] ?  4 < 5 | Result: yes: return false",
+              "action": "arr[4] < arr[3] ?  4 < 5",
+              "explanation": "yes: return false",
+              "currentResult": "yes: return false"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-29-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3, 4, 5] -> true\n[1, 3, 2] -> false\n[] -> true\n[7] -> true\n[2, 2, 3] -> true\n[5, 4, 3] -> false\n[1, 2, 3, 5, 4] -> false",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Compare every pair",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "For every `i < j`, check that `arr[j] >= arr[i]`",
+      "limitation": "Quadratic and redundant: most pair checks are implied by earlier ones"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Compare adjacent elements",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Adjacent pairs in order imply every pair is in order, because <= is transitive",
+      "limitation": "None; strict-order checking would need `<=` instead of `<`"
+    }
+  ],
+  "keyTakeaway": "Sortedness is transitive: checking neighbours is enough.",
+  "patternClues": "\"Is the array sorted / rotated and sorted / non-decreasing?\"",
+  "edgeCases": [
+    "empty",
+    "single element",
+    "duplicates",
+    "strictly vs non-strictly sorted"
+  ],
+  "commonMistakes": [
+    "Comparing all pairs.",
+    "Using `<=` where equal elements should be allowed (reports duplicates as unsorted).",
+    "Unsigned underflow with `size() - 1`."
+  ],
+  "interviewTips": [
+    "Say \"I only need adjacent pairs because ordering is transitive\" and mention `std::is_sorted`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`is_sorted(first, last)` from `<algorithm>` does exactly this."
+  ],
+  "quickRevision": {
+    "pattern": "Adjacent comparison (transitivity)",
+    "oneLineStatement": "Check whether an array is sorted in non-decreasing order (equal neighbours are allowed).",
+    "keyObservation": "Sortedness is transitive: checking neighbours is enough.",
+    "bestApproach": "Compare adjacent elements",
+    "shortAlgorithm": "For `i = 1` to `n - 1`: if `arr[i] < arr[i - 1]`, return false. -> Return true.",
+    "importantCode": "bool isSorted(const vector<int>& arr) {\n    for (size_t i = 1; i < arr.size(); i++)\n        if (arr[i] < arr[i - 1]) return false;\n    return true;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty",
+      "single element",
+      "duplicates",
+      "strictly vs non-strictly sorted"
+    ],
+    "commonMistake": "Comparing all pairs.",
+    "oneLineTakeaway": "Return false on the first `arr[i] < arr[i-1]`."
+  },
+  "relatedProblems": [
+    28
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "No logic errors found. The source uses C arrays and mixes `printf` with `<bits/stdc++.h>`; rewritten with `vector<int>` and `cout`."
+  ]
+}

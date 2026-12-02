@@ -1,0 +1,215 @@
+{
+  "id": 294,
+  "sourceNo": "25",
+  "slug": "print-all-the-nodes-at-a-distance-of-k-in-a-binary-tree",
+  "title": "Print all the Nodes at a Distance of K in a Binary Tree",
+  "originalTitle": "25. Print all the Nodes at a Distance of K in a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Parent-Pointer Graph BFS",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Parent Map + Undirected Radial BFS"
+  ],
+  "sourcePageStart": 1224,
+  "sourcePageEnd": 1228,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1224–1228",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a Binary Tree, a `target` node, and an integer `k`, return all node values whose shortest edge distance from `target` (upward OR downward) is exactly `k`.",
+  "whatToCalculate": "Vector of values at distance `k`.",
+  "inputFormat": "Root pointer, `target` pointer, and non-negative integer `k`.",
+  "outputFormat": "Vector of values at distance `k`.",
+  "constraints": [
+    "Binary tree nodes have NO `parent` pointer -> record `parentMap[child] = node` first",
+    "Check `if (level == k) break;` BEFORE expanding so `k == 0` returns `{target->val}` cleanly"
+  ],
+  "observations": [
+    "Two BFS passes: (1) map `parentMap[child] = parent`; (2) 3-way BFS (`left`, `right`, `parent`) from `target` stopping at `level == k`."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer, `target` pointer, and non-negative integer `k`.",
+      "output": "`[3,5,1,6,2,0,8,null,null,7,4]`, `target=5, k=2`: distance-1 `{6,2,3}` -> distance-2 `{7,4,1}`.",
+      "explanation": "`[3,5,1,6,2,0,8,null,null,7,4]`, `target=5, k=2`: distance-1 `{6,2,3}` -> distance-2 `{7,4,1}`."
+    }
+  ],
+  "intuition": [
+    "Parent links turn a rooted binary tree into an undirected 3-neighbor graph (`left`, `right`, `parent`). Running radial BFS from `target` with a `visited` set and stopping at `level == k` leaves exact distance-`k` nodes sitting in the queue!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Parent-Pointer BFS + K-Hop Expansion (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Populate `parentMap[child] = parent` via BFS, then run 3-way (`left`, `right`, `parent`) BFS from `target` until `level == k`.",
+      "correctnessExplanation": "Radial BFS explores nodes strictly in non-decreasing hop distance from `target` without revisiting.",
+      "algorithmSteps": [
+        "Build `parentMap` with one BFS over `root`.",
+        "Start second BFS queue at `{target}`, `visited.insert(target)`.",
+        "While `level < k`: expand one full frontier (`left`, `right`, `parent`).",
+        "Dump remaining queue contents as answer."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid buildParent(TreeNode* root, unordered_map<TreeNode*, TreeNode*>& parentMap) {\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (node->left) {\n            parentMap[node->left] = node;\n            q.push(node->left);\n        }\n        if (node->right) {\n            parentMap[node->right] = node;\n            q.push(node->right);\n        }\n    }\n}\n\nvector<int> distanceK(TreeNode* root, TreeNode* target, int k) {\n    if (!root || !target || k < 0) return {};\n    unordered_map<TreeNode*, TreeNode*> parentMap;\n    buildParent(root, parentMap);\n    queue<TreeNode*> q;\n    unordered_set<TreeNode*> visited;\n    q.push(target);\n    visited.insert(target);\n    int level = 0;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        if (level == k) break;\n        level++;\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front();\n            q.pop();\n            if (node->left && !visited.count(node->left)) {\n                visited.insert(node->left);\n                q.push(node->left);\n            }\n            if (node->right && !visited.count(node->right)) {\n                visited.insert(node->right);\n                q.push(node->right);\n            }\n            if (parentMap.count(node) && !visited.count(parentMap[node])) {\n                visited.insert(parentMap[node]);\n                q.push(parentMap[node]);\n            }\n        }\n    }\n    vector<int> ans;\n    while (!q.empty()) {\n        ans.push_back(q.front()->val);\n        q.pop();\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid buildParent(TreeNode* root, unordered_map<TreeNode*, TreeNode*>& parentMap) {\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (node->left) {\n            parentMap[node->left] = node;\n            q.push(node->left);\n        }\n        if (node->right) {\n            parentMap[node->right] = node;\n            q.push(node->right);\n        }\n    }\n}\n\nvector<int> distanceK(TreeNode* root, TreeNode* target, int k) {\n    if (!root || !target || k < 0) return {};\n    unordered_map<TreeNode*, TreeNode*> parentMap;\n    buildParent(root, parentMap);\n    queue<TreeNode*> q;\n    unordered_set<TreeNode*> visited;\n    q.push(target);\n    visited.insert(target);\n    int level = 0;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        if (level == k) break;\n        level++;\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front();\n            q.pop();\n            if (node->left && !visited.count(node->left)) {\n                visited.insert(node->left);\n                q.push(node->left);\n            }\n            if (node->right && !visited.count(node->right)) {\n                visited.insert(node->right);\n                q.push(node->right);\n            }\n            if (parentMap.count(node) && !visited.count(parentMap[node])) {\n                visited.insert(parentMap[node]);\n                q.push(parentMap[node]);\n            }\n        }\n    }\n    vector<int> ans;\n    while (!q.empty()) {\n        ans.push_back(q.front()->val);\n        q.pop();\n    }\n    return ans;\n}\n\nint main() {\n    TreeNode n3(3), n5(5), n1(1), n6(6), n2(2), n7(7), n4(4), n0(0), n8(8);\n    n3.left = &n5; n3.right = &n1; n5.left = &n6; n5.right = &n2;\n    n2.left = &n7; n2.right = &n4; n1.left = &n0; n1.right = &n8;\n    auto res = distanceK(&n3, &n5, 2);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7 4 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map",
+        "unordered_set",
+        "queue"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two linear BFS passes; hash map/set + queue hold <= N pointers.",
+      "advantages": [
+        "Radial BFS explores nodes strictly in non-decreasing hop distance from `target` without revisiting."
+      ],
+      "limitations": [
+        "An `O(H)`-extra-space DFS exists by returning distance-to-target up the recursion stack cleanly."
+      ],
+      "dryRuns": [
+        {
+          "id": "p294-d1",
+          "title": "target=5, k=2",
+          "headers": [
+            "Dist level",
+            "Frontier Queue",
+            "Action"
+          ],
+          "rows": [
+            [
+              "0",
+              "[5]",
+              "0 < 2 -> push 6, 2, 3"
+            ],
+            [
+              "1",
+              "[6, 2, 3]",
+              "1 < 2 -> push 7, 4 (from 2) & 1 (from 3)"
+            ],
+            [
+              "2",
+              "[7, 4, 1]",
+              "level == 2 -> STOP & emit!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Dist level": "0",
+                "Frontier Queue": "[5]",
+                "Action": "0 < 2 -> push 6, 2, 3"
+              },
+              "dataStructureState": "Dist level: 0 | Frontier Queue: [5] | Action: 0 < 2 -> push 6, 2, 3",
+              "action": "[5]",
+              "explanation": "0 < 2 -> push 6, 2, 3",
+              "currentResult": "0 < 2 -> push 6, 2, 3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Dist level": "1",
+                "Frontier Queue": "[6, 2, 3]",
+                "Action": "1 < 2 -> push 7, 4 (from 2) & 1 (from 3)"
+              },
+              "dataStructureState": "Dist level: 1 | Frontier Queue: [6, 2, 3] | Action: 1 < 2 -> push 7, 4 (from 2) & 1 (from 3)",
+              "action": "[6, 2, 3]",
+              "explanation": "1 < 2 -> push 7, 4 (from 2) & 1 (from 3)",
+              "currentResult": "1 < 2 -> push 7, 4 (from 2) & 1 (from 3)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Dist level": "2",
+                "Frontier Queue": "[7, 4, 1]",
+                "Action": "level == 2 -> STOP & emit!"
+              },
+              "dataStructureState": "Dist level: 2 | Frontier Queue: [7, 4, 1] | Action: level == 2 -> STOP & emit!",
+              "action": "[7, 4, 1]",
+              "explanation": "level == 2 -> STOP & emit!",
+              "currentResult": "level == 2 -> STOP & emit!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7 4 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Parent-Pointer BFS + K-Hop Expansion (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Radial BFS explores nodes strictly in non-decreasing hop distance from `target` without revisiting",
+      "limitation": "An `O(H)`-extra-space DFS exists by returning distance-to-target up the recursion stack cleanly"
+    }
+  ],
+  "keyTakeaway": "Two BFS passes: (1) map `parentMap[child] = parent`; (2) 3-way BFS (`left`, `right`, `parent`) from `target` stopping at `level == k`.",
+  "patternClues": "All nodes at exact distance K from a given target node.",
+  "edgeCases": [
+    "k == 0 -> immediately returns `[target->val]`",
+    "k > maxDistance -> queue empties early and returns `{}`"
+  ],
+  "commonMistakes": [
+    "Checking `level == k` AFTER popping nodes instead of AT the start of each level -> off-by-one distance `k+1` or broken `k == 0`!",
+    "Forgetting `visited` set — bounces endlessly back and forth between child and parent!"
+  ],
+  "interviewTips": [
+    "Mention why hashing `TreeNode*` pointers (rather than `node->val`) works even if node values are NOT unique!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "unordered_map",
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Parent Map + Undirected Radial BFS",
+    "oneLineStatement": "Given a Binary Tree, a `target` node, and an integer `k`, return all node values whose shortest edge distance from `target` (upward OR downward) is exactly `k`.",
+    "keyObservation": "Two BFS passes: (1) map `parentMap[child] = parent`; (2) 3-way BFS (`left`, `right`, `parent`) from `target` stopping at `level == k`.",
+    "bestApproach": "Parent-Pointer BFS + K-Hop Expansion (`O(N)`)",
+    "shortAlgorithm": "Build `parentMap` with one BFS over `root`. -> Start second BFS queue at `{target}`, `visited.insert(target)`. -> While `level < k`: expand one full frontier (`left`, `right`, `parent`). -> Dump remaining queue contents as answer.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid buildParent(TreeNode* root, unordered_map<TreeNode*, TreeNode*>& parentMap) {\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (node->left) {\n            parentMap[node->left] = node;\n            q.push(node->left);\n        }\n        if (node->right) {\n            parentMap[node->right] = node;\n            q.push(node->right);\n        }\n    }\n}\n\nvector<int> distanceK(TreeNode* root, TreeNode* target, int k) {\n    if (!root || !target || k < 0) return {};\n    unordered_map<TreeNode*, TreeNode*> parentMap;\n    buildParent(root, parentMap);\n    queue<TreeNode*> q;\n    unordered_set<TreeNode*> visited;\n    q.push(target);\n    visited.insert(target);\n    int level = 0;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        if (level == k) break;\n        level++;\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front();\n            q.pop();\n            if (node->left && !visited.count(node->left)) {\n                visited.insert(node->left);\n                q.push(node->left);\n            }\n            if (node->right && !visited.count(node->right)) {\n                visited.insert(node->right);\n                q.push(node->right);\n            }\n            if (parentMap.count(node) && !visited.count(parentMap[node])) {\n                visited.insert(parentMap[node]);\n                q.push(parentMap[node]);\n            }\n        }\n    }\n    vector<int> ans;\n    while (!q.empty()) {\n        ans.push_back(q.front()->val);\n        q.pop();\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "k == 0 -> immediately returns `[target->val]`",
+      "k > maxDistance -> queue empties early and returns `{}`"
+    ],
+    "commonMistake": "Checking `level == k` AFTER popping nodes instead of AT the start of each level -> off-by-one distance `k+1` or broken `k == 0`!",
+    "oneLineTakeaway": "Parent-map BFS + 3-neighbor (`left/right/parent`) visited BFS stopping at `level == k` in `O(N)`."
+  },
+  "relatedProblems": [
+    295
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

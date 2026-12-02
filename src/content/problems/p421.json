@@ -1,0 +1,440 @@
+{
+  "id": 421,
+  "sourceNo": "51",
+  "slug": "evaluate-boolean-expression-to-true-partition-dp-dp-52",
+  "title": "Evaluate Boolean Expression to True | Partition DP | (DP - 52)",
+  "originalTitle": "Evaluate Boolean Expression to True | Partition DP | (DP - 52)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "3D Boolean State Partition DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Partition DP",
+    "Left/Right (True, False) Pairs",
+    "Modulo Arithmetic"
+  ],
+  "sourcePageStart": 1885,
+  "sourcePageEnd": 1890,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1885–1890",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given boolean expression string `exp` containing operands `'T'` / `'F'` and binary operators `'&'`, `'|'`, `'^'`, count the number of parenthesizations evaluating to **True**, modulo `10^9 + 7`.",
+  "whatToCalculate": "Number of True parenthesizations modulo `1000000007`.",
+  "inputFormat": "Alternating operand/operator string `exp` of odd length `N`.",
+  "outputFormat": "Number of True parenthesizations modulo `1000000007`.",
+  "constraints": [
+    "`1 <= exp.length <= 200` (odd length)."
+  ],
+  "observations": [
+    "Partition at operators `k += 2` keeping BOTH True & False counts `(lT, lF, rT, rF)` modulo `10^9 + 7`."
+  ],
+  "examples": [
+    {
+      "input": "Alternating operand/operator string `exp` of odd length `N`.",
+      "output": "**Input**: `exp = \"F|T^F\"`\n**Output**: `2` (`((F|T)^F)` and `(F|(T^F))`).",
+      "explanation": "**Input**: `exp = \"F|T^F\"`\n**Output**: `2` (`((F|T)^F)` and `(F|(T^F))`)."
+    }
+  ],
+  "intuition": [
+    "Why track `isTrue in {0, 1}` as a 3rd dimension? Because `'&'`, `'|'`, and especially **`'^'` (XOR)** can produce `True` even from `False` left/right subexpressions! At every operator index `k = i + 1, step 2`, compute all four counts `(lT, lF, rT, rF)` and combine according to truth tables."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Pure Recursive Partition Search",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse on `(i, j, isTrue)` trying every operator `k` at step `2` and computing `(lT, lF, rT, rF)`.",
+      "correctnessExplanation": "Cleanly expresses operator truth-table combinations.",
+      "algorithmSteps": [
+        "Base cases: `i > j -> 0`; `i == j -> (isTrue ? exp[i] == 'T' : exp[i] == 'F')`.",
+        "Step `k = i + 1` to `j - 1` by `+2` evaluating left `[i..k-1]` and right `[k+1..j]`."
+      ],
+      "cppCode": "static constexpr int MOD = 1000000007;\n\nint solveRec(int i, int j, int isTrue, const string& exp) {\n    if (i > j) return 0;\n    if (i == j) return isTrue ? (exp[i] == 'T') : (exp[i] == 'F');\n    long long ways = 0;\n    for (int k = i + 1; k <= j - 1; k += 2) {\n        long long lT = solveRec(i, k - 1, 1, exp);\n        long long lF = solveRec(i, k - 1, 0, exp);\n        long long rT = solveRec(k + 1, j, 1, exp);\n        long long rF = solveRec(k + 1, j, 0, exp);\n        if (exp[k] == '&') {\n            ways += isTrue ? (lT * rT) : (lF * rT + lT * rF + lF * rF);\n        } else if (exp[k] == '|') {\n            ways += isTrue ? (lT * rT + lT * rF + lF * rT) : (lF * rF);\n        } else {\n            ways += isTrue ? (lT * rF + lF * rT) : (lT * rT + lF * rF);\n        }\n        ways %= MOD;\n    }\n    return static_cast<int>(ways);\n}\n\nint evaluateExp(const string& exp) {\n    return solveRec(0, (int)exp.size() - 1, 1, exp);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstatic constexpr int MOD = 1000000007;\n\nint solveRec(int i, int j, int isTrue, const string& exp) {\n    if (i > j) return 0;\n    if (i == j) return isTrue ? (exp[i] == 'T') : (exp[i] == 'F');\n    long long ways = 0;\n    for (int k = i + 1; k <= j - 1; k += 2) {\n        long long lT = solveRec(i, k - 1, 1, exp);\n        long long lF = solveRec(i, k - 1, 0, exp);\n        long long rT = solveRec(k + 1, j, 1, exp);\n        long long rF = solveRec(k + 1, j, 0, exp);\n        if (exp[k] == '&') {\n            ways += isTrue ? (lT * rT) : (lF * rT + lT * rF + lF * rF);\n        } else if (exp[k] == '|') {\n            ways += isTrue ? (lT * rT + lT * rF + lF * rT) : (lF * rF);\n        } else {\n            ways += isTrue ? (lT * rF + lF * rT) : (lT * rT + lF * rF);\n        }\n        ways %= MOD;\n    }\n    return static_cast<int>(ways);\n}\n\nint evaluateExp(const string& exp) {\n    return solveRec(0, (int)exp.size() - 1, 1, exp);\n}\n\nint main() {\n    cout << evaluateExp(\"F|T^F\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "Exponential",
+      "spaceComplexity": "O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "Exponential"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Explores all Catalan trees redundantly.",
+      "advantages": [
+        "Cleanly expresses operator truth-table combinations."
+      ],
+      "limitations": [
+        "Too slow for `N > 19`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Splits on 'F|T^F'",
+          "headers": [
+            "Operator k",
+            "Left / Right",
+            "Operator Truth Rule",
+            "True Ways"
+          ],
+          "rows": [
+            [
+              "1 ('|')",
+              "F and (T^F)",
+              "lT*rT + lT*rF + lF*rT",
+              "1"
+            ],
+            [
+              "3 ('^')",
+              "(F|T) and F",
+              "lT*rF + lF*rT",
+              "1 -> total 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1 ('|')",
+              "variables": {
+                "Operator k": "1 ('|')",
+                "Left / Right": "F and (T^F)",
+                "Operator Truth Rule": "lT*rT + lT*rF + lF*rT",
+                "True Ways": "1"
+              },
+              "dataStructureState": "Operator k: 1 ('|') | Left / Right: F and (T^F) | Operator Truth Rule: lT*rT + lT*rF + lF*rT | True Ways: 1",
+              "action": "lT*rT + lT*rF + lF*rT",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 ('^')",
+              "variables": {
+                "Operator k": "3 ('^')",
+                "Left / Right": "(F|T) and F",
+                "Operator Truth Rule": "lT*rF + lF*rT",
+                "True Ways": "1 -> total 2"
+              },
+              "dataStructureState": "Operator k: 3 ('^') | Left / Right: (F|T) and F | Operator Truth Rule: lT*rF + lF*rT | True Ways: 1 -> total 2",
+              "action": "lT*rF + lF*rT",
+              "explanation": "1 -> total 2",
+              "currentResult": "1 -> total 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "3D Top-Down Memoization (i, j, isTrue)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Cache `dp[i][j][isTrue]` in an `n x n x 2` table.",
+      "correctnessExplanation": "Reduces exponential tree branching to `O(N^3)` polynomial time.",
+      "algorithmSteps": [
+        "Allocate `dp[n][n][2]` initialized to `-1`.",
+        "Apply truth-table combinations modulo `10^9 + 7` using `long long` products."
+      ],
+      "cppCode": "static constexpr int MOD = 1000000007;\n\nint solveMemo(int i, int j, int isTrue, const string& exp, vector<vector<vector<int>>>& dp) {\n    if (i > j) return 0;\n    if (i == j) return isTrue ? (exp[i] == 'T') : (exp[i] == 'F');\n    if (dp[i][j][isTrue] != -1) return dp[i][j][isTrue];\n    long long ways = 0;\n    for (int k = i + 1; k <= j - 1; k += 2) {\n        long long lT = solveMemo(i, k - 1, 1, exp, dp);\n        long long lF = solveMemo(i, k - 1, 0, exp, dp);\n        long long rT = solveMemo(k + 1, j, 1, exp, dp);\n        long long rF = solveMemo(k + 1, j, 0, exp, dp);\n        if (exp[k] == '&') ways += isTrue ? (lT * rT) : (lF * rT + lT * rF + lF * rF);\n        else if (exp[k] == '|') ways += isTrue ? (lT * rT + lT * rF + lF * rT) : (lF * rF);\n        else ways += isTrue ? (lT * rF + lF * rT) : (lT * rT + lF * rF);\n        ways %= MOD;\n    }\n    return dp[i][j][isTrue] = static_cast<int>(ways);\n}\n\nint evaluateExp(const string& exp) {\n    int n = exp.size();\n    vector<vector<vector<int>>> dp(n, vector<vector<int>>(n, vector<int>(2, -1)));\n    return solveMemo(0, n - 1, 1, exp, dp);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstatic constexpr int MOD = 1000000007;\n\nint solveMemo(int i, int j, int isTrue, const string& exp, vector<vector<vector<int>>>& dp) {\n    if (i > j) return 0;\n    if (i == j) return isTrue ? (exp[i] == 'T') : (exp[i] == 'F');\n    if (dp[i][j][isTrue] != -1) return dp[i][j][isTrue];\n    long long ways = 0;\n    for (int k = i + 1; k <= j - 1; k += 2) {\n        long long lT = solveMemo(i, k - 1, 1, exp, dp);\n        long long lF = solveMemo(i, k - 1, 0, exp, dp);\n        long long rT = solveMemo(k + 1, j, 1, exp, dp);\n        long long rF = solveMemo(k + 1, j, 0, exp, dp);\n        if (exp[k] == '&') ways += isTrue ? (lT * rT) : (lF * rT + lT * rF + lF * rF);\n        else if (exp[k] == '|') ways += isTrue ? (lT * rT + lT * rF + lF * rT) : (lF * rF);\n        else ways += isTrue ? (lT * rF + lF * rT) : (lT * rT + lF * rF);\n        ways %= MOD;\n    }\n    return dp[i][j][isTrue] = static_cast<int>(ways);\n}\n\nint evaluateExp(const string& exp) {\n    int n = exp.size();\n    vector<vector<vector<int>>> dp(n, vector<vector<int>>(n, vector<int>(2, -1)));\n    return solveMemo(0, n - 1, 1, exp, dp);\n}\n\nint main() {\n    cout << evaluateExp(\"F|T^F\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(2 * N^2) = O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(2 * N^2) = O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Each `(i, j, isTrue)` solves in `O(N)` split points.",
+      "advantages": [
+        "Reduces exponential tree branching to `O(N^3)` polynomial time."
+      ],
+      "limitations": [
+        "Multiply products in `long long` BEFORE taking `% MOD` to prevent signed `int` overflow."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Memo Table (i, j, isTrue)",
+          "headers": [
+            "Subexpression",
+            "dp[i][j][1] (T)",
+            "dp[i][j][0] (F)"
+          ],
+          "rows": [
+            [
+              "F|T",
+              "1",
+              "0"
+            ],
+            [
+              "T^F",
+              "1",
+              "0"
+            ],
+            [
+              "F|T^F",
+              "2",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "F|T",
+              "variables": {
+                "Subexpression": "F|T",
+                "dp[i][j][1] (T)": "1",
+                "dp[i][j][0] (F)": "0"
+              },
+              "dataStructureState": "Subexpression: F|T | dp[i][j][1] (T): 1 | dp[i][j][0] (F): 0",
+              "action": "1",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "T^F",
+              "variables": {
+                "Subexpression": "T^F",
+                "dp[i][j][1] (T)": "1",
+                "dp[i][j][0] (F)": "0"
+              },
+              "dataStructureState": "Subexpression: T^F | dp[i][j][1] (T): 1 | dp[i][j][0] (F): 0",
+              "action": "1",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "F|T^F",
+              "variables": {
+                "Subexpression": "F|T^F",
+                "dp[i][j][1] (T)": "2",
+                "dp[i][j][0] (F)": "0"
+              },
+              "dataStructureState": "Subexpression: F|T^F | dp[i][j][1] (T): 2 | dp[i][j][0] (F): 0",
+              "action": "2",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Bottom-Up Odd-Length Tabulation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Initialize single-operand diagonals `dp[i][i][1/0]`, then sweep valid odd expression lengths `len = 3, 5, ..., n`.",
+      "correctnessExplanation": "Avoids recursion stack and evaluates only valid even-indexed subexpressions cleanly.",
+      "algorithmSteps": [
+        "Set `dp[i][i][1] = (exp[i] == 'T')` and `dp[i][i][0] = (exp[i] == 'F')` for even `i`.",
+        "Sweep `len = 3..n` by `+2`, start `i = 0..n - len` by `+2`, `j = i + len - 1`, and operator `k = i + 1..j - 1` by `+2`.",
+        "Update both `dp[i][j][1]` and `dp[i][j][0]` directly, returning `dp[0][n - 1][1]`."
+      ],
+      "cppCode": "static constexpr int MOD = 1000000007;\n\nint evaluateExp(const string& exp) {\n    int n = exp.size();\n    vector<vector<vector<long long>>> dp(n, vector<vector<long long>>(n, vector<long long>(2, 0)));\n    for (int i = 0; i < n; i += 2) {\n        dp[i][i][1] = (exp[i] == 'T');\n        dp[i][i][0] = (exp[i] == 'F');\n    }\n    for (int len = 3; len <= n; len += 2) {\n        for (int i = 0; i + len - 1 < n; i += 2) {\n            int j = i + len - 1;\n            for (int k = i + 1; k <= j - 1; k += 2) {\n                long long lT = dp[i][k - 1][1], lF = dp[i][k - 1][0];\n                long long rT = dp[k + 1][j][1], rF = dp[k + 1][j][0];\n                if (exp[k] == '&') {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lF * rT + lT * rF + lF * rF) % MOD;\n                } else if (exp[k] == '|') {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rT + lT * rF + lF * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lF * rF) % MOD;\n                } else {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rF + lF * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lT * rT + lF * rF) % MOD;\n                }\n            }\n        }\n    }\n    return static_cast<int>(dp[0][n - 1][1]);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstatic constexpr int MOD = 1000000007;\n\nint evaluateExp(const string& exp) {\n    int n = exp.size();\n    vector<vector<vector<long long>>> dp(n, vector<vector<long long>>(n, vector<long long>(2, 0)));\n    for (int i = 0; i < n; i += 2) {\n        dp[i][i][1] = (exp[i] == 'T');\n        dp[i][i][0] = (exp[i] == 'F');\n    }\n    for (int len = 3; len <= n; len += 2) {\n        for (int i = 0; i + len - 1 < n; i += 2) {\n            int j = i + len - 1;\n            for (int k = i + 1; k <= j - 1; k += 2) {\n                long long lT = dp[i][k - 1][1], lF = dp[i][k - 1][0];\n                long long rT = dp[k + 1][j][1], rF = dp[k + 1][j][0];\n                if (exp[k] == '&') {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lF * rT + lT * rF + lF * rF) % MOD;\n                } else if (exp[k] == '|') {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rT + lT * rF + lF * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lF * rF) % MOD;\n                } else {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rF + lF * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lT * rT + lF * rF) % MOD;\n                }\n            }\n        }\n    }\n    return static_cast<int>(dp[0][n - 1][1]);\n}\n\nint main() {\n    cout << evaluateExp(\"F|T^F\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [
+        "Note `dp[0][n - 1][1]` starts at `0`, so base case must evaluate `(exp[i] == 'T')` cleanly and operators jump by `+2`!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Stepping `i` by `2` skips invalid operator-anchored substrings.",
+      "advantages": [
+        "Avoids recursion stack and evaluates only valid even-indexed subexpressions cleanly."
+      ],
+      "limitations": [
+        "Don't forget `% MOD` even BEFORE `ways +=` if `lF*rT + lT*rF + lF*rF` approaches `3 * MOD^2`?Wait: `MOD = 10^9 + 7`, so `3 * (10^9+7)^2 ~ 3 * 10^18 < LLONG_MAX (~9.22 * 10^18)`, safe in 64-bit `long long`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Odd-Length Tabulation",
+          "headers": [
+            "len",
+            "Range",
+            "dp[i][j][1]"
+          ],
+          "rows": [
+            [
+              "1",
+              "0..0, 2..2, 4..4",
+              "0, 1, 0"
+            ],
+            [
+              "3",
+              "0..2, 2..4",
+              "1, 1"
+            ],
+            [
+              "5",
+              "0..4",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "len": "1",
+                "Range": "0..0, 2..2, 4..4",
+                "dp[i][j][1]": "0, 1, 0"
+              },
+              "dataStructureState": "len: 1 | Range: 0..0, 2..2, 4..4 | dp[i][j][1]: 0, 1, 0",
+              "action": "0..0, 2..2, 4..4",
+              "explanation": "0, 1, 0",
+              "currentResult": "0, 1, 0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "len": "3",
+                "Range": "0..2, 2..4",
+                "dp[i][j][1]": "1, 1"
+              },
+              "dataStructureState": "len: 3 | Range: 0..2, 2..4 | dp[i][j][1]: 1, 1",
+              "action": "0..2, 2..4",
+              "explanation": "1, 1",
+              "currentResult": "1, 1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "len": "5",
+                "Range": "0..4",
+                "dp[i][j][1]": "2"
+              },
+              "dataStructureState": "len: 5 | Range: 0..4 | dp[i][j][1]: 2",
+              "action": "0..4",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Pure Recursive Partition Search",
+      "time": "Exponential",
+      "space": "O(N) stack",
+      "advantage": "Cleanly expresses operator truth-table combinations",
+      "limitation": "Too slow for `N > 19`"
+    },
+    {
+      "approach": "Better",
+      "technique": "3D Top-Down Memoization (i, j, isTrue)",
+      "time": "O(N^3)",
+      "space": "O(2 * N^2) = O(N^2)",
+      "advantage": "Reduces exponential tree branching to `O(N^3)` polynomial time",
+      "limitation": "Multiply products in `long long` BEFORE taking `% MOD` to prevent signed `int` overflow"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Odd-Length Tabulation",
+      "time": "O(N^3)",
+      "space": "O(N^2)",
+      "advantage": "Avoids recursion stack and evaluates only valid even-indexed subexpressions cleanly",
+      "limitation": "Don't forget `% MOD` even BEFORE `ways +=` if `lF*rT + lT*rF + lF*rF` approaches `3 * MOD^2`?Wait: `MOD = 10^9 + 7`, so `3 * (10^9+7)^2 ~ 3 * 10^18 < LLONG_MAX (~9"
+    }
+  ],
+  "keyTakeaway": "Partition at operators `k += 2` keeping BOTH True & False counts `(lT, lF, rT, rF)` modulo `10^9 + 7`.",
+  "patternClues": "Parenthesize boolean expression (&, |, ^) to True; 3D Partition DP",
+  "edgeCases": [
+    "Single char `\"T\"` -> `1`, `\"F\"` -> `0`"
+  ],
+  "commonMistakes": [
+    "Skipping `isTrue == 0` counts (XOR & NOT-branches need False counts too!)",
+    "Integer overflow when multiplying `lT * rT` in 32-bit `int`"
+  ],
+  "interviewTips": [
+    "Step `i += 2` and `k += 2` in tabulation so you never waste time testing operator-bounded slices."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Partition DP, Left/Right (True, False) Pairs, Modulo Arithmetic",
+    "oneLineStatement": "Given boolean expression string `exp` containing operands `'T'` / `'F'` and binary operators `'&'`, `'|'`, `'^'`, count the number of parenthesizations evaluating to **True**, modulo `10^9 + 7`.",
+    "keyObservation": "Partition at operators `k += 2` keeping BOTH True & False counts `(lT, lF, rT, rF)` modulo `10^9 + 7`.",
+    "bestApproach": "Bottom-Up Odd-Length Tabulation",
+    "shortAlgorithm": "Set `dp[i][i][1] = (exp[i] == 'T')` and `dp[i][i][0] = (exp[i] == 'F')` for even `i`. -> Sweep `len = 3..n` by `+2`, start `i = 0..n - len` by `+2`, `j = i + len - 1`, and operator `k = i + 1..j - 1` by `+2`. -> Update both `dp[i][j][1]` and `dp[i][j][0]` directly, returning `dp[0][n - 1][1]`.",
+    "importantCode": "static constexpr int MOD = 1000000007;\n\nint evaluateExp(const string& exp) {\n    int n = exp.size();\n    vector<vector<vector<long long>>> dp(n, vector<vector<long long>>(n, vector<long long>(2, 0)));\n    for (int i = 0; i < n; i += 2) {\n        dp[i][i][1] = (exp[i] == 'T');\n        dp[i][i][0] = (exp[i] == 'F');\n    }\n    for (int len = 3; len <= n; len += 2) {\n        for (int i = 0; i + len - 1 < n; i += 2) {\n            int j = i + len - 1;\n            for (int k = i + 1; k <= j - 1; k += 2) {\n                long long lT = dp[i][k - 1][1], lF = dp[i][k - 1][0];\n                long long rT = dp[k + 1][j][1], rF = dp[k + 1][j][0];\n                if (exp[k] == '&') {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lF * rT + lT * rF + lF * rF) % MOD;\n                } else if (exp[k] == '|') {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rT + lT * rF + lF * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lF * rF) % MOD;\n                } else {\n                    dp[i][j][1] = (dp[i][j][1] + lT * rF + lF * rT) % MOD;\n                    dp[i][j][0] = (dp[i][j][0] + lT * rT + lF * rF) % MOD;\n                }\n            }\n        }\n    }\n    return static_cast<int>(dp[0][n - 1][1]);\n}",
+    "timeComplexity": "O(N^3)",
+    "spaceComplexity": "O(N^2)",
+    "edgeCases": [
+      "Single char `\"T\"` -> `1`, `\"F\"` -> `0`"
+    ],
+    "commonMistake": "Skipping `isTrue == 0` counts (XOR & NOT-branches need False counts too!)",
+    "oneLineTakeaway": "Partition at each operator `k` combining `(lT, lF, rT, rF)` truth tables in `dp[i][j][2]` (`O(N^3)`)."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

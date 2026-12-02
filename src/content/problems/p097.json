@@ -1,0 +1,212 @@
+{
+  "id": 97,
+  "sourceNo": "31",
+  "slug": "find-peak-element-2d-matrix",
+  "title": "Find Peak Element (2D Matrix)",
+  "originalTitle": "31. Find Peak Element (2D Matrix)",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on 2D Matrices",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search",
+    "Peak Finding"
+  ],
+  "sourcePageStart": 313,
+  "sourcePageEnd": 317,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 313–317",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `N x M` matrix where no two adjacent cells are equal (surrounded by -1 boundary), find any peak cell `[i, j]` strictly greater than its 4 orthogonal neighbors.",
+  "whatToCalculate": "Coordinates `[row, col]` of any valid 2D peak.",
+  "inputFormat": "2D vector `mat` with distinct adjacent elements.",
+  "outputFormat": "Pair `[row, col]`.",
+  "constraints": [
+    "No two adjacent cells are equal",
+    "Boundary outside matrix acts as -1"
+  ],
+  "observations": [
+    "The maximum element of column `mid` is already strictly greater than its top and bottom neighbors.",
+    "Comparing it with left and right determines which half-grid must contain a peak."
+  ],
+  "examples": [
+    {
+      "input": "[[5,10,8],[4,25,7],[3,9,6]]",
+      "output": "[1, 1]",
+      "explanation": "25 > 10, 9, 4, 7."
+    }
+  ],
+  "intuition": [
+    "Checking every cell takes O(N * M). Binary search columns `[0..M-1]` instead.",
+    "In column `mid`, pick the row `r` with the column maximum `mat[r][mid]`. Since it already beats top and bottom, if it also beats left and right it's a 2D peak! Otherwise step toward the larger horizontal neighbor."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Binary Search on Columns",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Find the global max of middle column `mid`, compare with left/right neighbors, and halve columns.",
+      "correctnessExplanation": "Moving to the larger neighbor guarantees reaching a local maximum that cannot drop below `mat[r][mid]`, so a peak exists in that half.",
+      "algorithmSteps": [
+        "low = 0, high = m - 1.",
+        "Find row of max element in column mid.",
+        "Compare with left/right; return if peak, else move toward larger side."
+      ],
+      "cppCode": "int maxRowInCol(const vector<vector<int>>& mat, int col) {\n    int best = 0;\n    for (int i = 1; i < (int)mat.size(); i++) {\n        if (mat[i][col] > mat[best][col]) best = i;\n    }\n    return best;\n}\n\nvector<int> findPeakGrid(const vector<vector<int>>& mat) {\n    if (mat.empty() || mat[0].empty()) return {-1, -1};\n    int m = (int)mat[0].size();\n    int low = 0, high = m - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        int row = maxRowInCol(mat, mid);\n        int left = (mid - 1 >= 0) ? mat[row][mid - 1] : INT_MIN;\n        int right = (mid + 1 < m) ? mat[row][mid + 1] : INT_MIN;\n        if (mat[row][mid] > left && mat[row][mid] > right) return {row, mid};\n        if (left > mat[row][mid]) high = mid - 1;\n        else low = mid + 1;\n    }\n    return {-1, -1};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint maxRowInCol(const vector<vector<int>>& mat, int col) {\n    int best = 0;\n    for (int i = 1; i < (int)mat.size(); i++) {\n        if (mat[i][col] > mat[best][col]) best = i;\n    }\n    return best;\n}\n\nvector<int> findPeakGrid(const vector<vector<int>>& mat) {\n    if (mat.empty() || mat[0].empty()) return {-1, -1};\n    int m = (int)mat[0].size();\n    int low = 0, high = m - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        int row = maxRowInCol(mat, mid);\n        int left = (mid - 1 >= 0) ? mat[row][mid - 1] : INT_MIN;\n        int right = (mid + 1 < m) ? mat[row][mid + 1] : INT_MIN;\n        if (mat[row][mid] > left && mat[row][mid] > right) return {row, mid};\n        if (left > mat[row][mid]) high = mid - 1;\n        else low = mid + 1;\n    }\n    return {-1, -1};\n}\n\nint main() {\n    auto r1 = findPeakGrid({{5, 10, 8}, {4, 25, 7}, {3, 9, 6}});\n    auto r2 = findPeakGrid({{1, 2, 3}, {6, 5, 4}, {7, 8, 9}});\n    cout << r1[0] << \" \" << r1[1] << \"\\n\" << r2[0] << \" \" << r2[1] << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 1\n2 2",
+      "codeExplanation": [
+        "Uses `INT_MIN` for out-of-bounds horizontal neighbors (safe even if matrix contains -1)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "O(log M) column probes, each scanning N rows.",
+      "advantages": [
+        "Faster than O(N * M) scan, O(1) space."
+      ],
+      "limitations": [
+        "Requires adjacent cells to be distinct."
+      ],
+      "dryRuns": [
+        {
+          "id": "p97-a1-d1",
+          "title": "mat=[[1,2,3],[6,5,4],[7,8,9]]",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "maxRow",
+            "val",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "1",
+              "2",
+              "8",
+              "left=7, right=9 -> right > 8 -> low=2"
+            ],
+            [
+              "2",
+              "2",
+              "2",
+              "2",
+              "9",
+              "left=8, right=-inf -> peak [2, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "2",
+                "mid": "1",
+                "maxRow": "2",
+                "val": "8",
+                "Decision": "left=7, right=9 -> right > 8 -> low=2"
+              },
+              "dataStructureState": "low: 0 | high: 2 | mid: 1 | maxRow: 2 | val: 8 | Decision: left=7, right=9 -> right > 8 -> low=2",
+              "action": "8",
+              "explanation": "left=7, right=9 -> right > 8 -> low=2",
+              "currentResult": "left=7, right=9 -> right > 8 -> low=2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "2",
+                "mid": "2",
+                "maxRow": "2",
+                "val": "9",
+                "Decision": "left=8, right=-inf -> peak [2, 2]"
+              },
+              "dataStructureState": "low: 2 | high: 2 | mid: 2 | maxRow: 2 | val: 9 | Decision: left=8, right=-inf -> peak [2, 2]",
+              "action": "9",
+              "explanation": "left=8, right=-inf -> peak [2, 2]",
+              "currentResult": "left=8, right=-inf -> peak [2, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-97-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "1 1\n2 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "BS on Columns",
+      "time": "O(N log M)",
+      "space": "O(1)",
+      "advantage": "O(N log M) vs O(N*M)",
+      "limitation": "Assumes distinct adjacent values"
+    }
+  ],
+  "keyTakeaway": "Take the max of column `mid` so vertical checks pass automatically, then binary search horizontally.",
+  "patternClues": "Find any 2D local peak in O(N log M).",
+  "edgeCases": [
+    "Single row / single column",
+    "Peak on matrix border",
+    "Empty matrix"
+  ],
+  "commonMistakes": [
+    "Picking an arbitrary cell in column mid instead of the column maximum (breaks the vertical invariant!)"
+  ],
+  "interviewTips": [
+    "Always pick the column MAXIMUM — explain that this automatically satisfies top/bottom checks and prevents cycling."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "2D Binary Search on Columns",
+    "oneLineStatement": "Find a 2D peak strictly greater than 4 neighbors in O(N log M).",
+    "keyObservation": "Column max already beats top & bottom; only check left & right.",
+    "bestApproach": "Binary Search on Columns",
+    "shortAlgorithm": "mid=(lo+hi)/2 -> r=argmax(col mid) -> compare left/right -> move toward larger",
+    "importantCode": "int maxRowInCol(const vector<vector<int>>& mat, int col) {\n    int best = 0;\n    for (int i = 1; i < (int)mat.size(); i++) {\n        if (mat[i][col] > mat[best][col]) best = i;\n    }\n    return best;\n}\n\nvector<int> findPeakGrid(const vector<vector<int>>& mat) {\n    if (mat.empty() || mat[0].empty()) return {-1, -1};\n    int m = (int)mat[0].size();\n    int low = 0, high = m - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        int row = maxRowInCol(mat, mid);\n        int left = (mid - 1 >= 0) ? mat[row][mid - 1] : INT_MIN;\n        int right = (mid + 1 < m) ? mat[row][mid + 1] : INT_MIN;\n        if (mat[row][mid] > left && mat[row][mid] > right) return {row, mid};\n        if (left > mat[row][mid]) high = mid - 1;\n        else low = mid + 1;\n    }\n    return {-1, -1};\n}",
+    "timeComplexity": "O(N log M)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Border cells",
+      "1x1 matrix",
+      "Empty matrix"
+    ],
+    "commonMistake": "Not taking the maximum element of the middle column.",
+    "oneLineTakeaway": "Column max eliminates vertical neighbors; binary search toward larger horizontal neighbor."
+  },
+  "relatedProblems": [
+    79,
+    98
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty-matrix guard and overflow-safe midpoint."
+  ]
+}

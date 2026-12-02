@@ -1,0 +1,358 @@
+{
+  "id": 397,
+  "sourceNo": "27",
+  "slug": "longest-common-substring-dp-27",
+  "title": "Longest Common Substring (DP - 27)",
+  "originalTitle": "Longest Common Substring (DP - 27)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Contiguous Substring Match DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Longest Common Substring",
+    "Reset-to-0 on Mismatch",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1767,
+  "sourcePageEnd": 1771,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1767–1771",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two strings `str1` and `str2`, return the length of their **Longest Common Substring** (characters must be **contiguous** without gaps).",
+  "whatToCalculate": "Length of longest contiguous common substring.",
+  "inputFormat": "Two strings `str1` and `str2`.",
+  "outputFormat": "Length of longest contiguous common substring.",
+  "constraints": [
+    "`1 <= str1.length, str2.length <= 1000`."
+  ],
+  "observations": [
+    "Unlike LCS: mismatch resets `dp[i][j] = 0` (break continuity), and answer is global `max(dp[i][j])`."
+  ],
+  "examples": [
+    {
+      "input": "Two strings `str1` and `str2`.",
+      "output": "**Input**: `str1 = \"abcde\", str2 = \"abfce\"`\n**Output**: `2` (`\"ab\"`).",
+      "explanation": "**Input**: `str1 = \"abcde\", str2 = \"abfce\"`\n**Output**: `2` (`\"ab\"`)."
+    }
+  ],
+  "intuition": [
+    "Modify LCS slightly: `dp[i][j]` now means the longest common **suffix** ending at `str1[i-1]` and `str2[j-1]`. Because continuity breaks immediately on mismatch, `str1[i-1] != str2[j-1]` resets `dp[i][j] = 0`, and the global answer is `max(dp[i][j])` across the entire table (not `dp[n][m]`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bottom-Up 2D Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Extend `1 + dp[i - 1][j - 1]` on match, reset `0` on mismatch, and track global maximum `ans`.",
+      "correctnessExplanation": "Models contiguous suffix ending constraints cleanly.",
+      "algorithmSteps": [
+        "Initialize `dp[n+1][m+1]` with `0` and `ans = 0`.",
+        "If `str1[i-1] == str2[j-1]`, set `dp[i][j] = 1 + dp[i-1][j-1]` and update `ans`.",
+        "Else set `dp[i][j] = 0`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int longestCommonSubstr(const string& str1, const string& str2) {\n        int n = str1.size(), m = str2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        int ans = 0;\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) {\n                    dp[i][j] = 1 + dp[i - 1][j - 1];\n                    ans = max(ans, dp[i][j]);\n                } else {\n                    dp[i][j] = 0;\n                }\n            }\n        }\n        return ans;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestCommonSubstr(const string& str1, const string& str2) {\n        int n = str1.size(), m = str2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        int ans = 0;\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) {\n                    dp[i][j] = 1 + dp[i - 1][j - 1];\n                    ans = max(ans, dp[i][j]);\n                } else {\n                    dp[i][j] = 0;\n                }\n            }\n        }\n        return ans;\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.longestCommonSubstr(\"abcde\", \"abfce\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n * m)",
+      "spaceComplexity": "O(n * m)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * m)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n * m)"
+        }
+      ],
+      "complexityExplanation": "Every `(i, j)` pair processed once.",
+      "advantages": [
+        "Models contiguous suffix ending constraints cleanly."
+      ],
+      "limitations": [
+        "Stores `n * m` table even though each row only checks `prev[j - 1]`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Substring DP ('abcde' vs 'abfce')",
+          "headers": [
+            "char \\ j",
+            "a",
+            "b",
+            "f",
+            "c",
+            "e"
+          ],
+          "rows": [
+            [
+              "a",
+              "1",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "b",
+              "0",
+              "2",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "c",
+              "0",
+              "0",
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "e",
+              "0",
+              "0",
+              "0",
+              "0",
+              "1 (max=2)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "a",
+              "variables": {
+                "char \\ j": "a",
+                "a": "1",
+                "b": "0",
+                "f": "0",
+                "c": "0",
+                "e": "0"
+              },
+              "dataStructureState": "char \\ j: a | a: 1 | b: 0 | f: 0 | c: 0 | e: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "b",
+              "variables": {
+                "char \\ j": "b",
+                "a": "0",
+                "b": "2",
+                "f": "0",
+                "c": "0",
+                "e": "0"
+              },
+              "dataStructureState": "char \\ j: b | a: 0 | b: 2 | f: 0 | c: 0 | e: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "c",
+              "variables": {
+                "char \\ j": "c",
+                "a": "0",
+                "b": "0",
+                "f": "0",
+                "c": "1",
+                "e": "0"
+              },
+              "dataStructureState": "char \\ j: c | a: 0 | b: 0 | f: 0 | c: 1 | e: 0",
+              "action": "1",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "e",
+              "variables": {
+                "char \\ j": "e",
+                "a": "0",
+                "b": "0",
+                "f": "0",
+                "c": "0",
+                "e": "1 (max=2)"
+              },
+              "dataStructureState": "char \\ j: e | a: 0 | b: 0 | f: 0 | c: 0 | e: 1 (max=2)",
+              "action": "0",
+              "explanation": "1 (max=2)",
+              "currentResult": "1 (max=2)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "O(m) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Roll two 1D arrays `prev` and `cur` of size `m + 1`, resetting `cur[j] = 0` on mismatch.",
+      "correctnessExplanation": "Shrinks memory to `O(m)` while preserving exact substring transition.",
+      "algorithmSteps": [
+        "Initialize `prev(m + 1, 0), cur(m + 1, 0), ans = 0`.",
+        "Sweep `i = 1..n`: set `cur[j] = 1 + prev[j-1]` if match else `0`, tracking `ans`, then `prev = cur`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int longestCommonSubstr(const string& str1, const string& str2) {\n        int n = str1.size(), m = str2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        int ans = 0;\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) {\n                    cur[j] = 1 + prev[j - 1];\n                    ans = max(ans, cur[j]);\n                } else {\n                    cur[j] = 0;\n                }\n            }\n            prev = cur;\n        }\n        return ans;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestCommonSubstr(const string& str1, const string& str2) {\n        int n = str1.size(), m = str2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        int ans = 0;\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) {\n                    cur[j] = 1 + prev[j - 1];\n                    ans = max(ans, cur[j]);\n                } else {\n                    cur[j] = 0;\n                }\n            }\n            prev = cur;\n        }\n        return ans;\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.longestCommonSubstr(\"abcdxyz\", \"xyzabcd\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "4",
+      "codeExplanation": [
+        "Unlike LCS, NEVER return `dp[n][m]`—always return the **maximum over all `(i, j)`**!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(n * m)",
+      "spaceComplexity": "O(m)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * m)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(m)"
+        }
+      ],
+      "complexityExplanation": "Only previous row `prev` needed per character of `str1`.",
+      "advantages": [
+        "Shrinks memory to `O(m)` while preserving exact substring transition."
+      ],
+      "limitations": [
+        "Suffix Automaton solves this in `O(n + m)` when alphabets are fixed, though `O(n * m)` DP is interview-standard."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Rolling Substring Rows ('abcdxyz' vs 'xyzabcd')",
+          "headers": [
+            "Row i",
+            "Peak cur[j]",
+            "ans"
+          ],
+          "rows": [
+            [
+              "a..d",
+              "dp['d']['d'] = 4",
+              "4"
+            ],
+            [
+              "x..z",
+              "dp['z']['z'] = 3",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "a..d",
+              "variables": {
+                "Row i": "a..d",
+                "Peak cur[j]": "dp['d']['d'] = 4",
+                "ans": "4"
+              },
+              "dataStructureState": "Row i: a..d | Peak cur[j]: dp['d']['d'] = 4 | ans: 4",
+              "action": "dp['d']['d'] = 4",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "x..z",
+              "variables": {
+                "Row i": "x..z",
+                "Peak cur[j]": "dp['z']['z'] = 3",
+                "ans": "4"
+              },
+              "dataStructureState": "Row i: x..z | Peak cur[j]: dp['z']['z'] = 3 | ans: 4",
+              "action": "dp['z']['z'] = 3",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up 2D Tabulation",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "advantage": "Models contiguous suffix ending constraints cleanly",
+      "limitation": "Stores `n * m` table even though each row only checks `prev[j - 1]`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(m) Space Optimization",
+      "time": "O(n * m)",
+      "space": "O(m)",
+      "advantage": "Shrinks memory to `O(m)` while preserving exact substring transition",
+      "limitation": "Suffix Automaton solves this in `O(n + m)` when alphabets are fixed, though `O(n * m)` DP is interview-standard"
+    }
+  ],
+  "keyTakeaway": "Unlike LCS: mismatch resets `dp[i][j] = 0` (break continuity), and answer is global `max(dp[i][j])`.",
+  "patternClues": "Longest common contiguous substring; Mismatch breaks streak",
+  "edgeCases": [
+    "No common characters -> `0`",
+    "Identical strings -> `n`"
+  ],
+  "commonMistakes": [
+    "Returning `dp[n][m]` instead of global `ans`",
+    "Carrying over `max(up, left)` on mismatch (computes LCS instead!)"
+  ],
+  "interviewTips": [
+    "In 1D DP, scanning `j` from `m` down to `1` even lets you eliminate `cur` and update `prev` in place."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Longest Common Substring, Reset-to-0 on Mismatch, Space Optimization",
+    "oneLineStatement": "Given two strings `str1` and `str2`, return the length of their **Longest Common Substring** (characters must be **contiguous** without gaps).",
+    "keyObservation": "Unlike LCS: mismatch resets `dp[i][j] = 0` (break continuity), and answer is global `max(dp[i][j])`.",
+    "bestApproach": "O(m) Space Optimization",
+    "shortAlgorithm": "Initialize `prev(m + 1, 0), cur(m + 1, 0), ans = 0`. -> Sweep `i = 1..n`: set `cur[j] = 1 + prev[j-1]` if match else `0`, tracking `ans`, then `prev = cur`.",
+    "importantCode": "class Solution {\npublic:\n    int longestCommonSubstr(const string& str1, const string& str2) {\n        int n = str1.size(), m = str2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        int ans = 0;\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) {\n                    cur[j] = 1 + prev[j - 1];\n                    ans = max(ans, cur[j]);\n                } else {\n                    cur[j] = 0;\n                }\n            }\n            prev = cur;\n        }\n        return ans;\n    }\n};",
+    "timeComplexity": "O(n * m)",
+    "spaceComplexity": "O(m)",
+    "edgeCases": [
+      "No common characters -> `0`",
+      "Identical strings -> `n`"
+    ],
+    "commonMistake": "Returning `dp[n][m]` instead of global `ans`",
+    "oneLineTakeaway": "Track longest common suffix at `(i, j)`, resetting to `0` on mismatch and tracking global max in `O(m)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

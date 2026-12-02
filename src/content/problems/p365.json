@@ -1,0 +1,227 @@
+{
+  "id": 365,
+  "sourceNo": "46",
+  "slug": "number-of-islands-ii-online-queries-dsu-g-51",
+  "title": "Number of Islands – II (Online Queries) – DSU: G-51",
+  "originalTitle": "46. Number of Islands – II (Online Queries) – DSU: G-51",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Disjoint Set Union (DSU)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Dynamic Cell-Flattening (`r * m + c`) DSU"
+  ],
+  "sourcePageStart": 1572,
+  "sourcePageEnd": 1576,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1572–1576",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Starting with an `n x m` water (`0`) grid, process `K` online queries turning `(r, c)` into land (`1`) and return the **number of islands** (4-directional) after EACH query.",
+  "whatToCalculate": "Vector of `K` island counts after each query.",
+  "inputFormat": "Grid size `n, m` and list of `[r, c]` land placements.",
+  "outputFormat": "Vector of `K` island counts after each query.",
+  "constraints": [
+    "Flatten 2D grid cell `(r, c)` to 1D DSU ID **`node = r * m + c`**!",
+    "Duplicate `[r, c]` query? If `vis[r][c]` is already `1`, push current `cnt` and `continue` (don't increment `cnt` twice!)"
+  ],
+  "observations": [
+    "Flatten `(r, c) -> r * m + c`: if `!vis[r][c]`, mark land, `cnt++`, and for each land 4-neighbor in a DIFFERENT DSU component do `cnt--; union(...)`!"
+  ],
+  "examples": [
+    {
+      "input": "Grid size `n, m` and list of `[r, c]` land placements.",
+      "output": "Ops `{(1,1),(0,1),(3,3),(3,4)} -> 1 1 2 2`; 12-op bridge sequence -> `1 1 2 1 1 2 2 2 3 3 1 1`.",
+      "explanation": "Ops `{(1,1),(0,1),(3,3),(3,4)} -> 1 1 2 2`; 12-op bridge sequence -> `1 1 2 1 1 2 2 2 3 3 1 1`."
+    }
+  ],
+  "intuition": [
+    "Re-running grid DFS after every query takes `O(K * N * M)` -> TLE! With DSU on flattened IDs `r * m + c`, turning a water cell to land starts `+1` island, then each adjacent land neighbor in a **different** DSU component triggers a union and merges two islands into one (`cnt--`) in `O(alpha(NM))` per query!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Online Flattened Grid DSU (`O(K * alpha(N * M))`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Flatten `(r, c)` to `r * m + c`; skip if already land, else `cnt++`, check 4 visited neighbors, and decrement `cnt--` on each distinct-component union.",
+      "correctnessExplanation": "Each successful DSU union merges two previously separate islands into one, keeping `cnt` exact online.",
+      "algorithmSteps": [
+        "Init `DisjointSet(n * m)` and `vis(n, m, 0)`, `cnt = 0`.",
+        "If `vis[r][c]` append `cnt` and skip.",
+        "Else set `vis[r][c] = 1`, `cnt++`, and check 4 neighbors: if land & different root, `cnt--` and `unionBySize`."
+      ],
+      "cppCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nvector<int> numOfIslandsOnline(int n, int m, const vector<vector<int>>& operators) {\n    DisjointSet ds(n * m);\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    vector<int> ans;\n    ans.reserve(operators.size());\n    int cnt = 0;\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    for (const auto& op : operators) {\n        int r = op[0], c = op[1];\n        if (vis[r][c]) {\n            ans.push_back(cnt);\n            continue;\n        }\n        vis[r][c] = 1;\n        cnt++;\n        int node = r * m + c;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && vis[nr][nc]) {\n                int adjNode = nr * m + nc;\n                if (ds.findUPar(node) != ds.findUPar(adjNode)) {\n                    cnt--;\n                    ds.unionBySize(node, adjNode);\n                }\n            }\n        }\n        ans.push_back(cnt);\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nvector<int> numOfIslandsOnline(int n, int m, const vector<vector<int>>& operators) {\n    DisjointSet ds(n * m);\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    vector<int> ans;\n    ans.reserve(operators.size());\n    int cnt = 0;\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    for (const auto& op : operators) {\n        int r = op[0], c = op[1];\n        if (vis[r][c]) {\n            ans.push_back(cnt);\n            continue;\n        }\n        vis[r][c] = 1;\n        cnt++;\n        int node = r * m + c;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && vis[nr][nc]) {\n                int adjNode = nr * m + nc;\n                if (ds.findUPar(node) != ds.findUPar(adjNode)) {\n                    cnt--;\n                    ds.unionBySize(node, adjNode);\n                }\n            }\n        }\n        ans.push_back(cnt);\n    }\n    return ans;\n}\n\nint main() {\n    auto r1 = numOfIslandsOnline(4, 5, {{1,1},{0,1},{3,3},{3,4}});\n    for (size_t i = 0; i < r1.size(); i++) cout << (i ? \" \" : \"\") << r1[i];\n    cout << \"\\n\";\n    auto r2 = numOfIslandsOnline(4, 5, {{0,0},{0,0},{1,1},{1,0},{0,1},{0,3},{1,3},{0,4},{3,2},{2,2},{1,2},{0,2}});\n    for (size_t i = 0; i < r2.size(); i++) cout << (i ? \" \" : \"\") << r2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 1 2 2\n1 1 2 1 1 2 2 2 3 3 1 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M + K * alpha(N * M))",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M + K * alpha(N * M))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "DSU setup is `O(NM)` (or use `map` if `n, m ~ 10^9`); each query runs 4 constant DSU lookups.",
+      "advantages": [
+        "Each successful DSU union merges two previously separate islands into one, keeping `cnt` exact online."
+      ],
+      "limitations": [
+        "Always check `ds.findUPar(node) != ds.findUPar(adjNode)` BEFORE `cnt--`, because a U-shaped neighbor might already belong to the same component!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p365-d1",
+          "title": "(4x5) ops {{1,1},{0,1},{3,3},{3,4}}",
+          "headers": [
+            "Op (r,c)",
+            "Neighbors Land?",
+            "cnt After"
+          ],
+          "rows": [
+            [
+              "(1,1)",
+              "None",
+              "1"
+            ],
+            [
+              "(0,1)",
+              "Merges with (1,1) -> cnt+1-1",
+              "1"
+            ],
+            [
+              "(3,3)",
+              "None",
+              "2"
+            ],
+            [
+              "(3,4)",
+              "Merges with (3,3) -> cnt+1-1",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1,1)",
+              "variables": {
+                "Op (r,c)": "(1,1)",
+                "Neighbors Land?": "None",
+                "cnt After": "1"
+              },
+              "dataStructureState": "Op (r,c): (1,1) | Neighbors Land?: None | cnt After: 1",
+              "action": "None",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(0,1)",
+              "variables": {
+                "Op (r,c)": "(0,1)",
+                "Neighbors Land?": "Merges with (1,1) -> cnt+1-1",
+                "cnt After": "1"
+              },
+              "dataStructureState": "Op (r,c): (0,1) | Neighbors Land?: Merges with (1,1) -> cnt+1-1 | cnt After: 1",
+              "action": "Merges with (1,1) -> cnt+1-1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(3,3)",
+              "variables": {
+                "Op (r,c)": "(3,3)",
+                "Neighbors Land?": "None",
+                "cnt After": "2"
+              },
+              "dataStructureState": "Op (r,c): (3,3) | Neighbors Land?: None | cnt After: 2",
+              "action": "None",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(3,4)",
+              "variables": {
+                "Op (r,c)": "(3,4)",
+                "Neighbors Land?": "Merges with (3,3) -> cnt+1-1",
+                "cnt After": "2"
+              },
+              "dataStructureState": "Op (r,c): (3,4) | Neighbors Land?: Merges with (3,3) -> cnt+1-1 | cnt After: 2",
+              "action": "Merges with (3,3) -> cnt+1-1",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 1 2 2\n1 1 2 1 1 2 2 2 3 3 1 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Online Flattened Grid DSU (`O(K * alpha(N * M))`)",
+      "time": "O(N * M + K * alpha(N * M))",
+      "space": "O(N * M)",
+      "advantage": "Each successful DSU union merges two previously separate islands into one, keeping `cnt` exact online",
+      "limitation": "Always check `ds"
+    }
+  ],
+  "keyTakeaway": "Flatten `(r, c) -> r * m + c`: if `!vis[r][c]`, mark land, `cnt++`, and for each land 4-neighbor in a DIFFERENT DSU component do `cnt--; union(...)`!",
+  "patternClues": "Dynamic / online islands count as cells flip 0 -> 1 step by step.",
+  "edgeCases": [
+    "Repeat coordinate `(0, 0), (0, 0)` -> `1, 1`",
+    "Single cell closing a loop touching 2 ends of SAME existing island -> first side sets `cnt--`, second side sees `same root` so NO second `cnt--`!"
+  ],
+  "commonMistakes": [
+    "Forgetting duplicate-query guard (`if (vis[r][c]) { ans.push_back(cnt); continue; }`) -> overcounts `cnt`!",
+    "Flattening as `r * n + c` instead of `r * m + c` (column count `m` MUST multiply row index `r`!)."
+  ],
+  "interviewTips": [
+    "Trace the C-shape loop closure case (`{0,0}, {1,0}, {1,1}, {0,1}`) — proves why checking `findUPar(node) != findUPar(adj)` on all 4 sides is essential!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Dynamic Cell-Flattening (`r * m + c`) DSU",
+    "oneLineStatement": "Starting with an `n x m` water (`0`) grid, process `K` online queries turning `(r, c)` into land (`1`) and return the **number of islands** (4-directional) after EACH query.",
+    "keyObservation": "Flatten `(r, c) -> r * m + c`: if `!vis[r][c]`, mark land, `cnt++`, and for each land 4-neighbor in a DIFFERENT DSU component do `cnt--; union(...)`!",
+    "bestApproach": "Online Flattened Grid DSU (`O(K * alpha(N * M))`)",
+    "shortAlgorithm": "Init `DisjointSet(n * m)` and `vis(n, m, 0)`, `cnt = 0`. -> If `vis[r][c]` append `cnt` and skip. -> Else set `vis[r][c] = 1`, `cnt++`, and check 4 neighbors: if land & different root, `cnt--` and `unionBySize`.",
+    "importantCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nvector<int> numOfIslandsOnline(int n, int m, const vector<vector<int>>& operators) {\n    DisjointSet ds(n * m);\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    vector<int> ans;\n    ans.reserve(operators.size());\n    int cnt = 0;\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    for (const auto& op : operators) {\n        int r = op[0], c = op[1];\n        if (vis[r][c]) {\n            ans.push_back(cnt);\n            continue;\n        }\n        vis[r][c] = 1;\n        cnt++;\n        int node = r * m + c;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && vis[nr][nc]) {\n                int adjNode = nr * m + nc;\n                if (ds.findUPar(node) != ds.findUPar(adjNode)) {\n                    cnt--;\n                    ds.unionBySize(node, adjNode);\n                }\n            }\n        }\n        ans.push_back(cnt);\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N * M + K * alpha(N * M))",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "Repeat coordinate `(0, 0), (0, 0)` -> `1, 1`",
+      "Single cell closing a loop touching 2 ends of SAME existing island -> first side sets `cnt--`, second side sees `same root` so NO second `cnt--`!"
+    ],
+    "commonMistake": "Forgetting duplicate-query guard (`if (vis[r][c]) { ans.push_back(cnt); continue; }`) -> overcounts `cnt`!",
+    "oneLineTakeaway": "DSU with `r * m + c` IDs increments `cnt` on new land and decrements `cnt` per distinct neighbor merge in `O(K alpha(NM))`."
+  },
+  "relatedProblems": [
+    360,
+    366
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Verified both PDF Example 1 and 12-op driver cleanly."
+  ]
+}

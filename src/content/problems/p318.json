@@ -1,0 +1,297 @@
+{
+  "id": 318,
+  "sourceNo": "15",
+  "slug": "recover-bst-two-nodes-are-swapped-correct-it",
+  "title": "Recover BST – Two Nodes are Swapped, Correct it",
+  "originalTitle": "15. Recover BST – Two Nodes are Swapped, Correct it",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "Inorder-Driven BST Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "1-Violation (`first/middle`) vs 2-Violation (`first/last`) Inorder Repair"
+  ],
+  "sourcePageStart": 1347,
+  "sourcePageEnd": 1352,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1347–1352",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Exactly two nodes in a BST were swapped by mistake. Restore the valid BST without changing tree structure.",
+  "whatToCalculate": "Repaired BST (sorted Inorder).",
+  "inputFormat": "Root pointer `Node* root` of corrupted BST.",
+  "outputFormat": "Repaired BST (sorted Inorder).",
+  "constraints": [
+    "Track violations `prev->data > cur->data` during Inorder traversal",
+    "Non-adjacent swap creates **2 inversions** (`swap(first, last)`); adjacent swap creates **1 inversion** (`swap(first, middle)`)!"
+  ],
+  "observations": [
+    "Track `prev` during Inorder: 1st drop saves `first=prev, middle=cur`; 2nd drop saves `last=cur`. Swap `(first, last)` if 2 drops else `(first, middle)`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root` of corrupted BST.",
+      "output": "`[1, 6, 3, 2, 7] -> 1 2 3 6 7 `; adjacent `[1, 3, 2, 4] -> 1 2 3 4 `.",
+      "explanation": "`[1, 6, 3, 2, 7] -> 1 2 3 6 7 `; adjacent `[1, 3, 2, 4] -> 1 2 3 4 `."
+    }
+  ],
+  "intuition": [
+    "Swapping two elements in a sorted array either breaks sorted order in **two places** (`[1, 6, 3, 2, 7]` has `6 > 3` -> `first=6, middle=3` and `3 > 2` -> `last=2`, so swap `first` & `last`), or in **one adjacent place** (`[1, 3, 2, 4]` has `3 > 2` -> `first=3, middle=2, last=null`, so swap `first` & `middle`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Collect Inorder, Sort, Rewrite Values (`O(N log N)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Extract Inorder array, sort it, and overwrite node values in a second Inorder pass.",
+      "correctnessExplanation": "Repairs arbitrarily many value swaps without pointer manipulation.",
+      "algorithmSteps": [
+        "Inorder -> `sort` -> second Inorder overwrite."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid findInorder(const Node* root, vector<int>& vals) {\n    if (!root) return;\n    findInorder(root->left, vals);\n    vals.push_back(root->data);\n    findInorder(root->right, vals);\n}\n\nvoid writeInorder(Node* root, const vector<int>& vals, int& idx) {\n    if (!root) return;\n    writeInorder(root->left, vals, idx);\n    root->data = vals[idx++];\n    writeInorder(root->right, vals, idx);\n}\n\nvoid recoverTreeSort(Node* root) {\n    vector<int> vals;\n    findInorder(root, vals);\n    sort(vals.begin(), vals.end());\n    int idx = 0;\n    writeInorder(root, vals, idx);\n}\n\nvoid printInorder(const Node* r) { if (!r) return; printInorder(r->left); cout << r->data << \" \"; printInorder(r->right); }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid findInorder(const Node* root, vector<int>& vals) {\n    if (!root) return;\n    findInorder(root->left, vals);\n    vals.push_back(root->data);\n    findInorder(root->right, vals);\n}\n\nvoid writeInorder(Node* root, const vector<int>& vals, int& idx) {\n    if (!root) return;\n    writeInorder(root->left, vals, idx);\n    root->data = vals[idx++];\n    writeInorder(root->right, vals, idx);\n}\n\nvoid recoverTreeSort(Node* root) {\n    vector<int> vals;\n    findInorder(root, vals);\n    sort(vals.begin(), vals.end());\n    int idx = 0;\n    writeInorder(root, vals, idx);\n}\n\nvoid printInorder(const Node* r) { if (!r) return; printInorder(r->left); cout << r->data << \" \"; printInorder(r->right); }\n\nint main() {\n    Node n3(3), n1(1), n4(4), n2(2);\n    n3.left = &n1; n3.right = &n4; n4.left = &n2; // Inorder [1,3,2,4] -> swap 3 & 2\n    recoverTreeSort(&n3);\n    printInorder(&n3);\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Extra array + sort step.",
+      "advantages": [
+        "Repairs arbitrarily many value swaps without pointer manipulation."
+      ],
+      "limitations": [
+        "Slower & uses O(N) memory vs single O(N) O(H)-stack pass."
+      ],
+      "dryRuns": [
+        {
+          "id": "p318-a1-d1",
+          "title": "[1,3,2,4]",
+          "headers": [
+            "Sorted",
+            "Rewritten"
+          ],
+          "rows": [
+            [
+              "[1,2,3,4]",
+              "1 2 3 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1,2,3,4]",
+              "variables": {
+                "Sorted": "[1,2,3,4]",
+                "Rewritten": "1 2 3 4"
+              },
+              "dataStructureState": "Sorted: [1,2,3,4] | Rewritten: 1 2 3 4",
+              "action": "[1,2,3,4]",
+              "explanation": "1 2 3 4",
+              "currentResult": "1 2 3 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Single Inorder Violation Pointers (`first, middle, last`, `O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track `prev`; on first drop `cur < prev` set `first = prev, middle = cur`; on second drop set `last = cur`. Swap `(first, last ? last : middle)`.",
+      "correctnessExplanation": "Exactly isolates the left outer outlier (`first`) and right inner/outer outlier (`middle` vs `last`) in one scan.",
+      "algorithmSteps": [
+        "Init `first = middle = last = prev = nullptr`.",
+        "Inorder: whenever `prev && root->data < prev->data`: first time record `first = prev, middle = root`; second time record `last = root`; always update `prev = root`.",
+        "If `first && last` swap `first, last`; else swap `first, middle`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid inorderFix(Node* root, Node*& first, Node*& middle, Node*& last, Node*& prev) {\n    if (!root) return;\n    inorderFix(root->left, first, middle, last, prev);\n    if (prev && root->data < prev->data) {\n        if (!first) {\n            first = prev;\n            middle = root;\n        } else {\n            last = root;\n        }\n    }\n    prev = root;\n    inorderFix(root->right, first, middle, last, prev);\n}\n\nvoid recoverTree(Node* root) {\n    Node *first = nullptr, *middle = nullptr, *last = nullptr, *prev = nullptr;\n    inorderFix(root, first, middle, last, prev);\n    if (first && last) swap(first->data, last->data);\n    else if (first && middle) swap(first->data, middle->data);\n}\n\nvoid printInorder(const Node* r) { if (!r) return; printInorder(r->left); cout << r->data << \" \"; printInorder(r->right); }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid inorderFix(Node* root, Node*& first, Node*& middle, Node*& last, Node*& prev) {\n    if (!root) return;\n    inorderFix(root->left, first, middle, last, prev);\n    if (prev && root->data < prev->data) {\n        if (!first) {\n            first = prev;\n            middle = root;\n        } else {\n            last = root;\n        }\n    }\n    prev = root;\n    inorderFix(root->right, first, middle, last, prev);\n}\n\nvoid recoverTree(Node* root) {\n    Node *first = nullptr, *middle = nullptr, *last = nullptr, *prev = nullptr;\n    inorderFix(root, first, middle, last, prev);\n    if (first && last) swap(first->data, last->data);\n    else if (first && middle) swap(first->data, middle->data);\n}\n\nvoid printInorder(const Node* r) { if (!r) return; printInorder(r->left); cout << r->data << \" \"; printInorder(r->right); }\n\nint main() {\n    // Non-adjacent swap: [1, 6, 3, 2, 7]\n    Node a3(3), a6(6), a2(2), a1(1), a7(7);\n    a3.left = &a6; a3.right = &a2; a6.left = &a1; a2.right = &a7;\n    recoverTree(&a3);\n    printInorder(&a3);\n    cout << \"\\n\";\n    // Adjacent swap: [1, 3, 2, 4]\n    Node b3(3), b1(1), b4(4), b2(2);\n    b3.left = &b1; b3.right = &b4; b4.left = &b2;\n    recoverTree(&b3);\n    printInorder(&b3);\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 6 7 \n1 2 3 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Single Inorder pass; replacing recursion with Morris Inorder (#302) drops space to strictly `O(1)`!",
+      "advantages": [
+        "Exactly isolates the left outer outlier (`first`) and right inner/outer outlier (`middle` vs `last`) in one scan."
+      ],
+      "limitations": [
+        "Always test BOTH adjacent (1 violation) and non-adjacent (2 violations) swap cases!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p318-a2-d1",
+          "title": "[1, 6, 3, 2, 7]",
+          "headers": [
+            "prev -> root",
+            "Violation?",
+            "Pointers"
+          ],
+          "rows": [
+            [
+              "1 -> 6",
+              "No",
+              "prev=6"
+            ],
+            [
+              "6 -> 3",
+              "DROP #1!",
+              "first=6, middle=3"
+            ],
+            [
+              "3 -> 2",
+              "DROP #2!",
+              "last=2 => swap(first=6, last=2) -> [1,2,3,6,7]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1 -> 6",
+              "variables": {
+                "prev -> root": "1 -> 6",
+                "Violation?": "No",
+                "Pointers": "prev=6"
+              },
+              "dataStructureState": "prev -> root: 1 -> 6 | Violation?: No | Pointers: prev=6",
+              "action": "No",
+              "explanation": "prev=6",
+              "currentResult": "prev=6"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "6 -> 3",
+              "variables": {
+                "prev -> root": "6 -> 3",
+                "Violation?": "DROP #1!",
+                "Pointers": "first=6, middle=3"
+              },
+              "dataStructureState": "prev -> root: 6 -> 3 | Violation?: DROP #1! | Pointers: first=6, middle=3",
+              "action": "DROP #1!",
+              "explanation": "first=6, middle=3",
+              "currentResult": "first=6, middle=3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3 -> 2",
+              "variables": {
+                "prev -> root": "3 -> 2",
+                "Violation?": "DROP #2!",
+                "Pointers": "last=2 => swap(first=6, last=2) -> [1,2,3,6,7]"
+              },
+              "dataStructureState": "prev -> root: 3 -> 2 | Violation?: DROP #2! | Pointers: last=2 => swap(first=6, last=2) -> [1,2,3,6,7]",
+              "action": "DROP #2!",
+              "explanation": "last=2 => swap(first=6, last=2) -> [1,2,3,6,7]",
+              "currentResult": "last=2 => swap(first=6, last=2) -> [1,2,3,6,7]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 6 7 \n1 2 3 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Collect Inorder, Sort, Rewrite Values (`O(N log N)`)",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Repairs arbitrarily many value swaps without pointer manipulation",
+      "limitation": "Slower & uses O(N) memory vs single O(N) O(H)-stack pass"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single Inorder Violation Pointers (`first, middle, last`, `O(N)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Exactly isolates the left outer outlier (`first`) and right inner/outer outlier (`middle` vs `last`) in one scan",
+      "limitation": "Always test BOTH adjacent (1 violation) and non-adjacent (2 violations) swap cases!"
+    }
+  ],
+  "keyTakeaway": "Track `prev` during Inorder: 1st drop saves `first=prev, middle=cur`; 2nd drop saves `last=cur`. Swap `(first, last)` if 2 drops else `(first, middle)`!",
+  "patternClues": "Fix a BST where exactly two nodes were swapped.",
+  "edgeCases": [
+    "Adjacent swapped nodes (`[1, 3, 2, 4]`) -> only 1 violation (`last == nullptr`)",
+    "Non-adjacent swapped nodes (`[1, 6, 3, 2, 7]`) -> 2 violations"
+  ],
+  "commonMistakes": [
+    "Recording `first` only without saving `middle` — crashes/fails on adjacent swaps where a 2nd inversion never occurs!",
+    "Passing `first, middle, last, prev` by value instead of reference `&` (`Node*&`)."
+  ],
+  "interviewTips": [
+    "Mention **Morris Inorder** as the true `O(1)` space follow-up for LeetCode 99!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "1-Violation (`first/middle`) vs 2-Violation (`first/last`) Inorder Repair",
+    "oneLineStatement": "Exactly two nodes in a BST were swapped by mistake. Restore the valid BST without changing tree structure.",
+    "keyObservation": "Track `prev` during Inorder: 1st drop saves `first=prev, middle=cur`; 2nd drop saves `last=cur`. Swap `(first, last)` if 2 drops else `(first, middle)`!",
+    "bestApproach": "Single Inorder Violation Pointers (`first, middle, last`, `O(N)`)",
+    "shortAlgorithm": "Init `first = middle = last = prev = nullptr`. -> Inorder: whenever `prev && root->data < prev->data`: first time record `first = prev, middle = root`; second time record `last = root`; always update `prev = root`. -> If `first && last` swap `first, last`; else swap `first, middle`.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nvoid inorderFix(Node* root, Node*& first, Node*& middle, Node*& last, Node*& prev) {\n    if (!root) return;\n    inorderFix(root->left, first, middle, last, prev);\n    if (prev && root->data < prev->data) {\n        if (!first) {\n            first = prev;\n            middle = root;\n        } else {\n            last = root;\n        }\n    }\n    prev = root;\n    inorderFix(root->right, first, middle, last, prev);\n}\n\nvoid recoverTree(Node* root) {\n    Node *first = nullptr, *middle = nullptr, *last = nullptr, *prev = nullptr;\n    inorderFix(root, first, middle, last, prev);\n    if (first && last) swap(first->data, last->data);\n    else if (first && middle) swap(first->data, middle->data);\n}\n\nvoid printInorder(const Node* r) { if (!r) return; printInorder(r->left); cout << r->data << \" \"; printInorder(r->right); }",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Adjacent swapped nodes (`[1, 3, 2, 4]`) -> only 1 violation (`last == nullptr`)",
+      "Non-adjacent swapped nodes (`[1, 6, 3, 2, 7]`) -> 2 violations"
+    ],
+    "commonMistake": "Recording `first` only without saving `middle` — crashes/fails on adjacent swaps where a 2nd inversion never occurs!",
+    "oneLineTakeaway": "Inorder scan tracking `first, middle, last`: swap `(first, last)` for 2 drops or `(first, middle)` for 1 drop."
+  },
+  "relatedProblems": [
+    302,
+    312
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added complete `main()` drivers (missing in PDF) testing both adjacent and non-adjacent swaps, and removed Hinglish comments."
+  ]
+}

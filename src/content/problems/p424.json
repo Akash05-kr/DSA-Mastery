@@ -1,0 +1,237 @@
+{
+  "id": 424,
+  "sourceNo": "54",
+  "slug": "maximum-rectangle-area-with-all-1s-dp-on-rectangles-dp-55",
+  "title": "Maximum Rectangle Area with all 1's | DP on Rectangles | (DP - 55)",
+  "originalTitle": "Maximum Rectangle Area with all 1's | DP on Rectangles | (DP - 55)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2D Histogram Compression on Binary Matrix",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Height Prefix DP",
+    "Monotonic Stack Histogram",
+    "DP on Rectangles"
+  ],
+  "sourcePageStart": 1901,
+  "sourcePageEnd": 1904,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1901–1904",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `m x n` binary character matrix filled with `'0'`s and `'1'`s, find the **largest rectangle containing only `'1'`s** and return its area.",
+  "whatToCalculate": "Area of largest all-1 rectangle.",
+  "inputFormat": "2D character matrix `matrix` of `'0'` / `'1'`.",
+  "outputFormat": "Area of largest all-1 rectangle.",
+  "constraints": [
+    "`1 <= rows, cols <= 200`."
+  ],
+  "observations": [
+    "Build vertical `height[]` bars row by row (`1 -> +1, 0 -> 0`) and run `O(M)` Monotonic Stack Histogram on each row."
+  ],
+  "examples": [
+    {
+      "input": "2D character matrix `matrix` of `'0'` / `'1'`.",
+      "output": "**Input**: `[['1','0','1','0','0'],['1','0','1','1','1'],['1','1','1','1','1'],['1','0','0','1','0']]`\n**Output**: `6` (`rows 1..2, cols 2..4`).",
+      "explanation": "**Input**: `[['1','0','1','0','0'],['1','0','1','1','1'],['1','1','1','1','1'],['1','0','0','1','0']]`\n**Output**: `6` (`rows 1..2, cols 2..4`)."
+    }
+  ],
+  "intuition": [
+    "Precompute column bar heights **row by row**: if `row[j] == '1'`, `height[j]++`, else `height[j] = 0`. Now each row forms a **Histogram**—pass `height` into the `O(M)` Monotonic Stack **Largest Rectangle in Histogram** solver!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Row-by-Row Height DP + Monotonic Stack Histogram",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain `height[m]` across rows (increment on `'1'`, reset to `0` on `'0'`), and run monotonic increasing stack histogram area per row (passing by value/popping sentinel so `height` stays length `m`!).",
+      "correctnessExplanation": "Avoids `O(N^2 * M^2)` brute rectangles and achieves exact optimal `O(N * M)` time and `O(M)` space.",
+      "algorithmSteps": [
+        "Check empty matrix guard.",
+        "Maintain `vector<int> height(m, 0)` across rows.",
+        "For each row, update `height[i] = (row[i] == '1') ? height[i] + 1 : 0`.",
+        "Run monotonic stack histogram solver cleanly (without permanently mutating `height`!)."
+      ],
+      "cppCode": "class Solution {\n    int largestRectangleArea(vector<int> heights) {\n        stack<int> st;\n        int maxArea = 0;\n        heights.push_back(0);\n        for (int i = 0; i < (int)heights.size(); i++) {\n            while (!st.empty() && heights[i] < heights[st.top()]) {\n                int h = heights[st.top()];\n                st.pop();\n                int w = st.empty() ? i : i - st.top() - 1;\n                maxArea = max(maxArea, h * w);\n            }\n            st.push(i);\n        }\n        return maxArea;\n    }\npublic:\n    int maximalRectangle(const vector<vector<char>>& matrix) {\n        if (matrix.empty() || matrix[0].empty()) return 0;\n        int m = matrix[0].size(), maxArea = 0;\n        vector<int> height(m, 0);\n        for (const auto& row : matrix) {\n            for (int i = 0; i < m; i++) {\n                height[i] = (row[i] == '1') ? height[i] + 1 : 0;\n            }\n            maxArea = max(maxArea, largestRectangleArea(height));\n        }\n        return maxArea;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int largestRectangleArea(vector<int> heights) {\n        stack<int> st;\n        int maxArea = 0;\n        heights.push_back(0);\n        for (int i = 0; i < (int)heights.size(); i++) {\n            while (!st.empty() && heights[i] < heights[st.top()]) {\n                int h = heights[st.top()];\n                st.pop();\n                int w = st.empty() ? i : i - st.top() - 1;\n                maxArea = max(maxArea, h * w);\n            }\n            st.push(i);\n        }\n        return maxArea;\n    }\npublic:\n    int maximalRectangle(const vector<vector<char>>& matrix) {\n        if (matrix.empty() || matrix[0].empty()) return 0;\n        int m = matrix[0].size(), maxArea = 0;\n        vector<int> height(m, 0);\n        for (const auto& row : matrix) {\n            for (int i = 0; i < m; i++) {\n                height[i] = (row[i] == '1') ? height[i] + 1 : 0;\n            }\n            maxArea = max(maxArea, largestRectangleArea(height));\n        }\n        return maxArea;\n    }\n};\n\nint main() {\n    vector<vector<char>> matrix = {\n        {'1','0','1','0','0'},\n        {'1','0','1','1','1'},\n        {'1','1','1','1','1'},\n        {'1','0','0','1','0'}\n    };\n    Solution sol;\n    cout << sol.maximalRectangle(matrix) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "6",
+      "codeExplanation": [
+        "PDF took `vector<int>& heights` and called `heights.push_back(0)` every row, growing `height` by +1 per row! Pass by value (or `pop_back()`) cleanly."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "Each row updates `height` in `O(M)` and monotonic stack processes each bar at most twice (`O(M)`).",
+      "advantages": [
+        "Avoids `O(N^2 * M^2)` brute rectangles and achieves exact optimal `O(N * M)` time and `O(M)` space."
+      ],
+      "limitations": [
+        "Do NOT pass `height` by non-const reference into `largestRectangleArea` if pushing a `0` sentinel (or call `heights.pop_back()` before returning)!"
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Row Heights & Histogram Best",
+          "headers": [
+            "Row",
+            "height[] vector",
+            "Max Histogram Area",
+            "Global Best"
+          ],
+          "rows": [
+            [
+              "0",
+              "[1,0,1,0,0]",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "[2,0,2,1,1]",
+              "3",
+              "3"
+            ],
+            [
+              "2",
+              "[3,1,3,2,2]",
+              "6 (h=2, w=3)",
+              "6"
+            ],
+            [
+              "3",
+              "[4,0,0,3,0]",
+              "4",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "height[] vector": "[1,0,1,0,0]",
+                "Max Histogram Area": "1",
+                "Global Best": "1"
+              },
+              "dataStructureState": "Row: 0 | height[] vector: [1,0,1,0,0] | Max Histogram Area: 1 | Global Best: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "height[] vector": "[2,0,2,1,1]",
+                "Max Histogram Area": "3",
+                "Global Best": "3"
+              },
+              "dataStructureState": "Row: 1 | height[] vector: [2,0,2,1,1] | Max Histogram Area: 3 | Global Best: 3",
+              "action": "3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row": "2",
+                "height[] vector": "[3,1,3,2,2]",
+                "Max Histogram Area": "6 (h=2, w=3)",
+                "Global Best": "6"
+              },
+              "dataStructureState": "Row: 2 | height[] vector: [3,1,3,2,2] | Max Histogram Area: 6 (h=2, w=3) | Global Best: 6",
+              "action": "6 (h=2, w=3)",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Row": "3",
+                "height[] vector": "[4,0,0,3,0]",
+                "Max Histogram Area": "4",
+                "Global Best": "6"
+              },
+              "dataStructureState": "Row: 3 | height[] vector: [4,0,0,3,0] | Max Histogram Area: 4 | Global Best: 6",
+              "action": "4",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Row-by-Row Height DP + Monotonic Stack Histogram",
+      "time": "O(N * M)",
+      "space": "O(M)",
+      "advantage": "Avoids `O(N^2 * M^2)` brute rectangles and achieves exact optimal `O(N * M)` time and `O(M)` space",
+      "limitation": "Do NOT pass `height` by non-const reference into `largestRectangleArea` if pushing a `0` sentinel (or call `heights"
+    }
+  ],
+  "keyTakeaway": "Build vertical `height[]` bars row by row (`1 -> +1, 0 -> 0`) and run `O(M)` Monotonic Stack Histogram on each row.",
+  "patternClues": "Largest rectangle of 1s in binary matrix; Builds on Largest Rectangle in Histogram",
+  "edgeCases": [
+    "All `'0'`s -> `0`",
+    "Single row/col of `'1'`s -> row/col length"
+  ],
+  "commonMistakes": [
+    "Forgetting to reset `height[i] = 0` when `matrix[r][i] == '0'`",
+    "Mutating `height` via sentinel `push_back(0)` across rows"
+  ],
+  "interviewTips": [
+    "Notice `height` reuse across rows IS the DP (`height[r][c] = height[r-1][c] + 1`), compressed directly to `O(M)` space!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Height Prefix DP, Monotonic Stack Histogram, DP on Rectangles",
+    "oneLineStatement": "Given an `m x n` binary character matrix filled with `'0'`s and `'1'`s, find the **largest rectangle containing only `'1'`s** and return its area.",
+    "keyObservation": "Build vertical `height[]` bars row by row (`1 -> +1, 0 -> 0`) and run `O(M)` Monotonic Stack Histogram on each row.",
+    "bestApproach": "Row-by-Row Height DP + Monotonic Stack Histogram",
+    "shortAlgorithm": "Check empty matrix guard. -> Maintain `vector<int> height(m, 0)` across rows. -> For each row, update `height[i] = (row[i] == '1') ? height[i] + 1 : 0`. -> Run monotonic stack histogram solver cleanly (without permanently mutating `height`!).",
+    "importantCode": "class Solution {\n    int largestRectangleArea(vector<int> heights) {\n        stack<int> st;\n        int maxArea = 0;\n        heights.push_back(0);\n        for (int i = 0; i < (int)heights.size(); i++) {\n            while (!st.empty() && heights[i] < heights[st.top()]) {\n                int h = heights[st.top()];\n                st.pop();\n                int w = st.empty() ? i : i - st.top() - 1;\n                maxArea = max(maxArea, h * w);\n            }\n            st.push(i);\n        }\n        return maxArea;\n    }\npublic:\n    int maximalRectangle(const vector<vector<char>>& matrix) {\n        if (matrix.empty() || matrix[0].empty()) return 0;\n        int m = matrix[0].size(), maxArea = 0;\n        vector<int> height(m, 0);\n        for (const auto& row : matrix) {\n            for (int i = 0; i < m; i++) {\n                height[i] = (row[i] == '1') ? height[i] + 1 : 0;\n            }\n            maxArea = max(maxArea, largestRectangleArea(height));\n        }\n        return maxArea;\n    }\n};",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "All `'0'`s -> `0`",
+      "Single row/col of `'1'`s -> row/col length"
+    ],
+    "commonMistake": "Forgetting to reset `height[i] = 0` when `matrix[r][i] == '0'`",
+    "oneLineTakeaway": "Accumulate column heights per row and take max Largest-Rectangle-in-Histogram area in `O(N*M)` time, `O(M)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF `largestRectangleArea(vector<int>& heights)` took `height` by non-const reference and called `heights.push_back(0);` every row without popping, growing `height` by 1 element per row; fixed by passing `heights` by value."
+  ]
+}

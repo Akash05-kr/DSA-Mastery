@@ -1,0 +1,453 @@
+{
+  "id": 377,
+  "sourceNo": "7",
+  "slug": "dynamic-programming-ninjas-training-dp-7",
+  "title": "Dynamic Programming: Ninja's Training (DP 7)",
+  "originalTitle": "Dynamic Programming: Ninja's Training (DP 7)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2D State Transition with Previous Choice",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Grid / Multi-Choice DP",
+    "Last-Activity State",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1632,
+  "sourcePageEnd": 1637,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1632–1637",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "A ninja trains for `n` days with `3` activities daily (`0, 1, 2`). `points[day][activity]` gives merit points. The ninja **cannot repeat the same activity on two consecutive days**. Return the maximum points achievable.",
+  "whatToCalculate": "Maximum total points across `n` days.",
+  "inputFormat": "`n x 3` integer matrix `points`.",
+  "outputFormat": "Maximum total points across `n` days.",
+  "constraints": [
+    "`1 <= n <= 10^5`; `0 <= points[i][j] <= 100`."
+  ],
+  "observations": [
+    "Add `last` (including `3` for no previous restriction) as a second state dimension to forbid repeating tasks."
+  ],
+  "examples": [
+    {
+      "input": "`n x 3` integer matrix `points`.",
+      "output": "**Input**: `[[10,40,70],[20,50,80],[30,60,90]]`\n**Output**: `210` (`70 + 50 + 90`).",
+      "explanation": "**Input**: `[[10,40,70],[20,50,80],[30,60,90]]`\n**Output**: `210` (`70 + 50 + 90`)."
+    }
+  ],
+  "intuition": [
+    "A 1D state `dp[day]` is ambiguous because future validity depends on which activity was done yesterday. Add a second state `last` (`0, 1, 2`, or `3` meaning 'none selected yet') so `dp[day][last]` captures optimal points through `day` ending without repeating `last` on day `day + 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization (day, last)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse from `(n - 1, 3)` down to `day == 0` trying all `3` tasks not equal to `last`.",
+      "correctnessExplanation": "Explores all non-consecutive task sequences once per `(day, last)` state.",
+      "algorithmSteps": [
+        "Base case (`day == 0`): pick max `points[0][i]` with `i != last`.",
+        "Transition: maximize `points[day][i] + f(day - 1, i)` over `i != last`.",
+        "Cache in `dp[n][4]`."
+      ],
+      "cppCode": "int f(int day, int last, const vector<vector<int>>& points, vector<vector<int>>& dp) {\n    if (dp[day][last] != -1) return dp[day][last];\n    if (day == 0) {\n        int maxi = 0;\n        for (int i = 0; i <= 2; i++) if (i != last) maxi = max(maxi, points[0][i]);\n        return dp[day][last] = maxi;\n    }\n    int maxi = 0;\n    for (int i = 0; i <= 2; i++) {\n        if (i != last) maxi = max(maxi, points[day][i] + f(day - 1, i, points, dp));\n    }\n    return dp[day][last] = maxi;\n}\n\nint ninjaTraining(int n, const vector<vector<int>>& points) {\n    vector<vector<int>> dp(n, vector<int>(4, -1));\n    return f(n - 1, 3, points, dp);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint f(int day, int last, const vector<vector<int>>& points, vector<vector<int>>& dp) {\n    if (dp[day][last] != -1) return dp[day][last];\n    if (day == 0) {\n        int maxi = 0;\n        for (int i = 0; i <= 2; i++) if (i != last) maxi = max(maxi, points[0][i]);\n        return dp[day][last] = maxi;\n    }\n    int maxi = 0;\n    for (int i = 0; i <= 2; i++) {\n        if (i != last) maxi = max(maxi, points[day][i] + f(day - 1, i, points, dp));\n    }\n    return dp[day][last] = maxi;\n}\n\nint ninjaTraining(int n, const vector<vector<int>>& points) {\n    vector<vector<int>> dp(n, vector<int>(4, -1));\n    return f(n - 1, 3, points, dp);\n}\n\nint main() {\n    vector<vector<int>> points = {{10, 40, 70}, {20, 50, 80}, {30, 60, 90}};\n    cout << ninjaTraining(points.size(), points) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "210",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n * 4 * 3) = O(n)",
+      "spaceComplexity": "O(n * 4) + O(n) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * 4 * 3) = O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n * 4) + O(n) stack"
+        }
+      ],
+      "complexityExplanation": "Constant `12` transitions per day across `n` days.",
+      "advantages": [
+        "Explores all non-consecutive task sequences once per `(day, last)` state."
+      ],
+      "limitations": [
+        "Deep recursion for large `n`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Memoized Values (10/40/70, 20/50/80, 30/60/90)",
+          "headers": [
+            "day",
+            "last=0",
+            "last=1",
+            "last=2",
+            "last=3"
+          ],
+          "rows": [
+            [
+              "0",
+              "70",
+              "70",
+              "40",
+              "70"
+            ],
+            [
+              "1",
+              "150",
+              "150",
+              "120",
+              "150"
+            ],
+            [
+              "2",
+              "210",
+              "210",
+              "180",
+              "210"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "day": "0",
+                "last=0": "70",
+                "last=1": "70",
+                "last=2": "40",
+                "last=3": "70"
+              },
+              "dataStructureState": "day: 0 | last=0: 70 | last=1: 70 | last=2: 40 | last=3: 70",
+              "action": "40",
+              "explanation": "70",
+              "currentResult": "70"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "day": "1",
+                "last=0": "150",
+                "last=1": "150",
+                "last=2": "120",
+                "last=3": "150"
+              },
+              "dataStructureState": "day: 1 | last=0: 150 | last=1: 150 | last=2: 120 | last=3: 150",
+              "action": "120",
+              "explanation": "150",
+              "currentResult": "150"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "day": "2",
+                "last=0": "210",
+                "last=1": "210",
+                "last=2": "180",
+                "last=3": "210"
+              },
+              "dataStructureState": "day: 2 | last=0: 210 | last=1: 210 | last=2: 180 | last=3: 210",
+              "action": "180",
+              "explanation": "210",
+              "currentResult": "210"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "210",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Build `dp[n][4]` iteratively day by day from `day = 0`.",
+      "correctnessExplanation": "Eliminates call stack risk on `n = 10^5`.",
+      "algorithmSteps": [
+        "Initialize `dp[0][0..3]` for all `4` `last` restrictions.",
+        "For `day = 1..n-1` and `last = 0..3`, take max of `points[day][task] + dp[day-1][task]` (`task != last`).",
+        "Return `dp[n - 1][3]`."
+      ],
+      "cppCode": "int ninjaTraining(int n, const vector<vector<int>>& points) {\n    vector<vector<int>> dp(n, vector<int>(4, 0));\n    dp[0][0] = max(points[0][1], points[0][2]);\n    dp[0][1] = max(points[0][0], points[0][2]);\n    dp[0][2] = max(points[0][0], points[0][1]);\n    dp[0][3] = max({points[0][0], points[0][1], points[0][2]});\n\n    for (int day = 1; day < n; day++) {\n        for (int last = 0; last < 4; last++) {\n            for (int task = 0; task <= 2; task++) {\n                if (task != last) dp[day][last] = max(dp[day][last], points[day][task] + dp[day - 1][task]);\n            }\n        }\n    }\n    return dp[n - 1][3];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint ninjaTraining(int n, const vector<vector<int>>& points) {\n    vector<vector<int>> dp(n, vector<int>(4, 0));\n    dp[0][0] = max(points[0][1], points[0][2]);\n    dp[0][1] = max(points[0][0], points[0][2]);\n    dp[0][2] = max(points[0][0], points[0][1]);\n    dp[0][3] = max({points[0][0], points[0][1], points[0][2]});\n\n    for (int day = 1; day < n; day++) {\n        for (int last = 0; last < 4; last++) {\n            for (int task = 0; task <= 2; task++) {\n                if (task != last) dp[day][last] = max(dp[day][last], points[day][task] + dp[day - 1][task]);\n            }\n        }\n    }\n    return dp[n - 1][3];\n}\n\nint main() {\n    vector<vector<int>> points = {{10, 40, 70}, {20, 50, 80}, {30, 60, 90}};\n    cout << ninjaTraining(points.size(), points) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "210",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(4n) = O(n)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(4n) = O(n)"
+        }
+      ],
+      "complexityExplanation": "Iterates `12 * n` states deterministically.",
+      "advantages": [
+        "Eliminates call stack risk on `n = 10^5`."
+      ],
+      "limitations": [
+        "Allocates `n` rows of size 4 when only the previous row is queried."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Table dp[day][last]",
+          "headers": [
+            "day",
+            "dp[day][0..3]"
+          ],
+          "rows": [
+            [
+              "0",
+              "[70, 70, 40, 70]"
+            ],
+            [
+              "1",
+              "[150, 150, 120, 150]"
+            ],
+            [
+              "2",
+              "[210, 210, 180, 210]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "day": "0",
+                "dp[day][0..3]": "[70, 70, 40, 70]"
+              },
+              "dataStructureState": "day: 0 | dp[day][0..3]: [70, 70, 40, 70]",
+              "action": "0",
+              "explanation": "[70, 70, 40, 70]",
+              "currentResult": "[70, 70, 40, 70]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "day": "1",
+                "dp[day][0..3]": "[150, 150, 120, 150]"
+              },
+              "dataStructureState": "day: 1 | dp[day][0..3]: [150, 150, 120, 150]",
+              "action": "1",
+              "explanation": "[150, 150, 120, 150]",
+              "currentResult": "[150, 150, 120, 150]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "day": "2",
+                "dp[day][0..3]": "[210, 210, 180, 210]"
+              },
+              "dataStructureState": "day: 2 | dp[day][0..3]: [210, 210, 180, 210]",
+              "action": "2",
+              "explanation": "[210, 210, 180, 210]",
+              "currentResult": "[210, 210, 180, 210]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "210",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(1) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain only a 4-element `prev` array across days.",
+      "correctnessExplanation": "Reduces space to constant `O(4) = O(1)`.",
+      "algorithmSteps": [
+        "Initialize `prev[0..3]` for day 0.",
+        "On each day, build `temp[0..3]` from `prev` and assign `prev = temp`.",
+        "Return `prev[3]`."
+      ],
+      "cppCode": "int ninjaTraining(int n, const vector<vector<int>>& points) {\n    vector<int> prev(4, 0);\n    prev[0] = max(points[0][1], points[0][2]);\n    prev[1] = max(points[0][0], points[0][2]);\n    prev[2] = max(points[0][0], points[0][1]);\n    prev[3] = max({points[0][0], points[0][1], points[0][2]});\n\n    for (int day = 1; day < n; day++) {\n        vector<int> temp(4, 0);\n        for (int last = 0; last < 4; last++) {\n            for (int task = 0; task <= 2; task++) {\n                if (task != last) temp[last] = max(temp[last], points[day][task] + prev[task]);\n            }\n        }\n        prev.swap(temp);\n    }\n    return prev[3];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint ninjaTraining(int n, const vector<vector<int>>& points) {\n    vector<int> prev(4, 0);\n    prev[0] = max(points[0][1], points[0][2]);\n    prev[1] = max(points[0][0], points[0][2]);\n    prev[2] = max(points[0][0], points[0][1]);\n    prev[3] = max({points[0][0], points[0][1], points[0][2]});\n\n    for (int day = 1; day < n; day++) {\n        vector<int> temp(4, 0);\n        for (int last = 0; last < 4; last++) {\n            for (int task = 0; task <= 2; task++) {\n                if (task != last) temp[last] = max(temp[last], points[day][task] + prev[task]);\n            }\n        }\n        prev.swap(temp);\n    }\n    return prev[3];\n}\n\nint main() {\n    vector<vector<int>> points = {{10, 40, 70}, {20, 50, 80}, {30, 60, 90}};\n    cout << ninjaTraining(points.size(), points) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "210",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Only constant-size vectors of length 4 exist.",
+      "advantages": [
+        "Reduces space to constant `O(4) = O(1)`."
+      ],
+      "limitations": [
+        "Generalizes directly to `k` activities in `O(n * k^2)` time and `O(k)` space."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling prev[4] Vector",
+          "headers": [
+            "day",
+            "prev[0..3]"
+          ],
+          "rows": [
+            [
+              "0",
+              "[70, 70, 40, 70]"
+            ],
+            [
+              "1",
+              "[150, 150, 120, 150]"
+            ],
+            [
+              "2",
+              "[210, 210, 180, 210]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "day": "0",
+                "prev[0..3]": "[70, 70, 40, 70]"
+              },
+              "dataStructureState": "day: 0 | prev[0..3]: [70, 70, 40, 70]",
+              "action": "0",
+              "explanation": "[70, 70, 40, 70]",
+              "currentResult": "[70, 70, 40, 70]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "day": "1",
+                "prev[0..3]": "[150, 150, 120, 150]"
+              },
+              "dataStructureState": "day: 1 | prev[0..3]: [150, 150, 120, 150]",
+              "action": "1",
+              "explanation": "[150, 150, 120, 150]",
+              "currentResult": "[150, 150, 120, 150]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "day": "2",
+                "prev[0..3]": "[210, 210, 180, 210]"
+              },
+              "dataStructureState": "day: 2 | prev[0..3]: [210, 210, 180, 210]",
+              "action": "2",
+              "explanation": "[210, 210, 180, 210]",
+              "currentResult": "[210, 210, 180, 210]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "210",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization (day, last)",
+      "time": "O(n * 4 * 3) = O(n)",
+      "space": "O(n * 4) + O(n) stack",
+      "advantage": "Explores all non-consecutive task sequences once per `(day, last)` state",
+      "limitation": "Deep recursion for large `n`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(n)",
+      "space": "O(4n) = O(n)",
+      "advantage": "Eliminates call stack risk on `n = 10^5`",
+      "limitation": "Allocates `n` rows of size 4 when only the previous row is queried"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(1) Space Optimization",
+      "time": "O(n)",
+      "space": "O(1)",
+      "advantage": "Reduces space to constant `O(4) = O(1)`",
+      "limitation": "Generalizes directly to `k` activities in `O(n * k^2)` time and `O(k)` space"
+    }
+  ],
+  "keyTakeaway": "Add `last` (including `3` for no previous restriction) as a second state dimension to forbid repeating tasks.",
+  "patternClues": "3 activities per day; Cannot repeat same activity two days in a row",
+  "edgeCases": [
+    "`n == 1` -> `prev[3]` directly gives maximum among the 3 options on day 0"
+  ],
+  "commonMistakes": [
+    "Using `dp[day][3]` wrong in base initialization",
+    "Passing `task == last`"
+  ],
+  "interviewTips": [
+    "`dp[day][3]` answers: 'max points ending at `day` with no restriction on tomorrow's choice'—which is literally the overall answer!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Grid / Multi-Choice DP, Last-Activity State, Space Optimization",
+    "oneLineStatement": "A ninja trains for `n` days with `3` activities daily (`0, 1, 2`). `points[day][activity]` gives merit points. The ninja **cannot repeat the same activity on two consecutive days**. Return the maximum points achievable.",
+    "keyObservation": "Add `last` (including `3` for no previous restriction) as a second state dimension to forbid repeating tasks.",
+    "bestApproach": "O(1) Space Optimization",
+    "shortAlgorithm": "Initialize `prev[0..3]` for day 0. -> On each day, build `temp[0..3]` from `prev` and assign `prev = temp`. -> Return `prev[3]`.",
+    "importantCode": "int ninjaTraining(int n, const vector<vector<int>>& points) {\n    vector<int> prev(4, 0);\n    prev[0] = max(points[0][1], points[0][2]);\n    prev[1] = max(points[0][0], points[0][2]);\n    prev[2] = max(points[0][0], points[0][1]);\n    prev[3] = max({points[0][0], points[0][1], points[0][2]});\n\n    for (int day = 1; day < n; day++) {\n        vector<int> temp(4, 0);\n        for (int last = 0; last < 4; last++) {\n            for (int task = 0; task <= 2; task++) {\n                if (task != last) temp[last] = max(temp[last], points[day][task] + prev[task]);\n            }\n        }\n        prev.swap(temp);\n    }\n    return prev[3];\n}",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "`n == 1` -> `prev[3]` directly gives maximum among the 3 options on day 0"
+    ],
+    "commonMistake": "Using `dp[day][3]` wrong in base initialization",
+    "oneLineTakeaway": "Track `dp[day][last]` across `last in {0,1,2,3}` and compress to a 4-element rolling row."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

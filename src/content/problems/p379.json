@@ -1,0 +1,449 @@
+{
+  "id": 379,
+  "sourceNo": "9",
+  "slug": "grid-unique-paths-2-dp-9",
+  "title": "Grid Unique Paths 2 (DP 9)",
+  "originalTitle": "Grid Unique Paths 2 (DP 9)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2D Grid Path Counting with Obstacles",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Grid DP",
+    "Blocked Cell Guard",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1644,
+  "sourcePageEnd": 1651,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1644–1651",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `m x n` binary grid where `0` is a free cell and `1` is a blocked obstacle, return the number of unique paths from `(0, 0)` to `(m - 1, n - 1)` moving only **Right** or **Down**.",
+  "whatToCalculate": "Number of obstacle-free paths.",
+  "inputFormat": "Binary 2D vector `matrix` of size `m x n`.",
+  "outputFormat": "Number of obstacle-free paths.",
+  "constraints": [
+    "`1 <= m, n <= 100`."
+  ],
+  "observations": [
+    "Check `matrix[i][j] == 1 -> 0` before checking `(0, 0) -> 1`; roll previous row for `O(n)` space."
+  ],
+  "examples": [
+    {
+      "input": "Binary 2D vector `matrix` of size `m x n`.",
+      "output": "**Input**: `[[0,0,0],[0,1,0],[0,0,0]]`\n**Output**: `2`",
+      "explanation": "**Input**: `[[0,0,0],[0,1,0],[0,0,0]]`\n**Output**: `2`"
+    }
+  ],
+  "intuition": [
+    "Identical to Grid Unique Paths except any obstacle cell `matrix[i][j] == 1` contributes `0` paths through it (`dp[i][j] = 0`). Notice this check must happen **before** the `(0, 0)` check in case the start cell itself is blocked!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Add `matrix[i][j] == 1` check returning `0` ahead of `(0, 0)` in Unique Paths memoization.",
+      "correctnessExplanation": "Rejects blocked cells naturally.",
+      "algorithmSteps": [
+        "If `i < 0 || j < 0 || matrix[i][j] == 1` return `0`.",
+        "If `i == 0 && j == 0` return `1`.",
+        "Return memoized `func(i - 1, j) + func(i, j - 1)`."
+      ],
+      "cppCode": "class Solution {\n    int func(int i, int j, const vector<vector<int>>& matrix, vector<vector<int>>& dp) {\n        if (i < 0 || j < 0 || matrix[i][j] == 1) return 0;\n        if (i == 0 && j == 0) return 1;\n        if (dp[i][j] != -1) return dp[i][j];\n        return dp[i][j] = func(i - 1, j, matrix, dp) + func(i, j - 1, matrix, dp);\n    }\npublic:\n    int uniquePathsWithObstacles(const vector<vector<int>>& matrix) {\n        int m = matrix.size(), n = matrix[0].size();\n        vector<vector<int>> dp(m, vector<int>(n, -1));\n        return func(m - 1, n - 1, matrix, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int func(int i, int j, const vector<vector<int>>& matrix, vector<vector<int>>& dp) {\n        if (i < 0 || j < 0 || matrix[i][j] == 1) return 0;\n        if (i == 0 && j == 0) return 1;\n        if (dp[i][j] != -1) return dp[i][j];\n        return dp[i][j] = func(i - 1, j, matrix, dp) + func(i, j - 1, matrix, dp);\n    }\npublic:\n    int uniquePathsWithObstacles(const vector<vector<int>>& matrix) {\n        int m = matrix.size(), n = matrix[0].size();\n        vector<vector<int>> dp(m, vector<int>(n, -1));\n        return func(m - 1, n - 1, matrix, dp);\n    }\n};\n\nint main() {\n    vector<vector<int>> maze{{0,0,0},{0,1,0},{0,0,0}};\n    Solution sol;\n    cout << sol.uniquePathsWithObstacles(maze) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n) + O(m + n) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(m * n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(m * n) + O(m + n) stack"
+        }
+      ],
+      "complexityExplanation": "Visits each unblocked grid cell once.",
+      "advantages": [
+        "Rejects blocked cells naturally."
+      ],
+      "limitations": [
+        "Uses `O(m * n)` table."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Obstacle Grid Paths",
+          "headers": [
+            "Row",
+            "Col 0",
+            "Col 1",
+            "Col 2"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "0 (obs)",
+              "1"
+            ],
+            [
+              "2",
+              "1",
+              "1",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "Col 0": "1",
+                "Col 1": "1",
+                "Col 2": "1"
+              },
+              "dataStructureState": "Row: 0 | Col 0: 1 | Col 1: 1 | Col 2: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "Col 0": "1",
+                "Col 1": "0 (obs)",
+                "Col 2": "1"
+              },
+              "dataStructureState": "Row: 1 | Col 0: 1 | Col 1: 0 (obs) | Col 2: 1",
+              "action": "0 (obs)",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row": "2",
+                "Col 0": "1",
+                "Col 1": "1",
+                "Col 2": "2"
+              },
+              "dataStructureState": "Row: 2 | Col 0: 1 | Col 1: 1 | Col 2: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Loop `(i, j)` in row-major order, setting `dp[i][j] = 0` for blocked cells.",
+      "correctnessExplanation": "Avoids recursion stack.",
+      "algorithmSteps": [
+        "Check `matrix[i][j] == 1 -> dp[i][j] = 0` first.",
+        "Set `(0, 0) -> 1` and accumulate `up + left` otherwise."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int uniquePathsWithObstacles(const vector<vector<int>>& matrix) {\n        int m = matrix.size(), n = matrix[0].size();\n        vector<vector<int>> dp(m, vector<int>(n, 0));\n        for (int i = 0; i < m; i++) {\n            for (int j = 0; j < n; j++) {\n                if (matrix[i][j] == 1) { dp[i][j] = 0; continue; }\n                if (i == 0 && j == 0) { dp[i][j] = 1; continue; }\n                int up = (i > 0) ? dp[i - 1][j] : 0;\n                int left = (j > 0) ? dp[i][j - 1] : 0;\n                dp[i][j] = up + left;\n            }\n        }\n        return dp[m - 1][n - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int uniquePathsWithObstacles(const vector<vector<int>>& matrix) {\n        int m = matrix.size(), n = matrix[0].size();\n        vector<vector<int>> dp(m, vector<int>(n, 0));\n        for (int i = 0; i < m; i++) {\n            for (int j = 0; j < n; j++) {\n                if (matrix[i][j] == 1) { dp[i][j] = 0; continue; }\n                if (i == 0 && j == 0) { dp[i][j] = 1; continue; }\n                int up = (i > 0) ? dp[i - 1][j] : 0;\n                int left = (j > 0) ? dp[i][j - 1] : 0;\n                dp[i][j] = up + left;\n            }\n        }\n        return dp[m - 1][n - 1];\n    }\n};\n\nint main() {\n    vector<vector<int>> maze{{0,0,0},{0,1,0},{0,0,0}};\n    Solution sol;\n    cout << sol.uniquePathsWithObstacles(maze) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(m * n)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(m * n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(m * n)"
+        }
+      ],
+      "complexityExplanation": "Single traversal over grid.",
+      "advantages": [
+        "Avoids recursion stack."
+      ],
+      "limitations": [
+        "Allocates full 2D array."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Bottom-Up Blocked Grid",
+          "headers": [
+            "Row",
+            "dp row values"
+          ],
+          "rows": [
+            [
+              "0",
+              "[1, 1, 1]"
+            ],
+            [
+              "1",
+              "[1, 0, 1]"
+            ],
+            [
+              "2",
+              "[1, 1, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "dp row values": "[1, 1, 1]"
+              },
+              "dataStructureState": "Row: 0 | dp row values: [1, 1, 1]",
+              "action": "0",
+              "explanation": "[1, 1, 1]",
+              "currentResult": "[1, 1, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "dp row values": "[1, 0, 1]"
+              },
+              "dataStructureState": "Row: 1 | dp row values: [1, 0, 1]",
+              "action": "1",
+              "explanation": "[1, 0, 1]",
+              "currentResult": "[1, 0, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row": "2",
+                "dp row values": "[1, 1, 2]"
+              },
+              "dataStructureState": "Row: 2 | dp row values: [1, 1, 2]",
+              "action": "2",
+              "explanation": "[1, 1, 2]",
+              "currentResult": "[1, 1, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(n) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Roll `prev` and `curr` 1D vectors resetting `curr[j] = 0` on obstacles.",
+      "correctnessExplanation": "Optimal `O(n)` auxiliary memory.",
+      "algorithmSteps": [
+        "Check `matrix[i][j] == 1 -> curr[j] = 0` first.",
+        "Compute `curr[j] = (up from prev[j]) + (left from curr[j-1])`.",
+        "Assign `prev = curr`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int uniquePathsWithObstacles(const vector<vector<int>>& matrix) {\n        int m = matrix.size(), n = matrix[0].size();\n        vector<int> prev(n, 0), curr(n, 0);\n        for (int i = 0; i < m; i++) {\n            for (int j = 0; j < n; j++) {\n                if (matrix[i][j] == 1) { curr[j] = 0; continue; }\n                if (i == 0 && j == 0) { curr[j] = 1; continue; }\n                int up = (i > 0) ? prev[j] : 0;\n                int left = (j > 0) ? curr[j - 1] : 0;\n                curr[j] = up + left;\n            }\n            prev = curr;\n        }\n        return prev[n - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int uniquePathsWithObstacles(const vector<vector<int>>& matrix) {\n        int m = matrix.size(), n = matrix[0].size();\n        vector<int> prev(n, 0), curr(n, 0);\n        for (int i = 0; i < m; i++) {\n            for (int j = 0; j < n; j++) {\n                if (matrix[i][j] == 1) { curr[j] = 0; continue; }\n                if (i == 0 && j == 0) { curr[j] = 1; continue; }\n                int up = (i > 0) ? prev[j] : 0;\n                int left = (j > 0) ? curr[j - 1] : 0;\n                curr[j] = up + left;\n            }\n            prev = curr;\n        }\n        return prev[n - 1];\n    }\n};\n\nint main() {\n    vector<vector<int>> maze{{0,0,0},{0,1,0},{0,0,0}};\n    Solution sol;\n    cout << sol.uniquePathsWithObstacles(maze) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [
+        "Always check `matrix[i][j] == 1` BEFORE `i == 0 && j == 0` so a blocked start cell immediately returns `0`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(m * n)",
+      "spaceComplexity": "O(n)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(m * n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n)"
+        }
+      ],
+      "complexityExplanation": "Only one row retained per transition.",
+      "advantages": [
+        "Optimal `O(n)` auxiliary memory."
+      ],
+      "limitations": [
+        "Overflow guard (`long long` or modulo) needed on huge grids without obstacles."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling Array with Obstacle Reset",
+          "headers": [
+            "Row i",
+            "curr"
+          ],
+          "rows": [
+            [
+              "0",
+              "[1, 1, 1]"
+            ],
+            [
+              "1",
+              "[1, 0, 1]"
+            ],
+            [
+              "2",
+              "[1, 1, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row i": "0",
+                "curr": "[1, 1, 1]"
+              },
+              "dataStructureState": "Row i: 0 | curr: [1, 1, 1]",
+              "action": "0",
+              "explanation": "[1, 1, 1]",
+              "currentResult": "[1, 1, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row i": "1",
+                "curr": "[1, 0, 1]"
+              },
+              "dataStructureState": "Row i: 1 | curr: [1, 0, 1]",
+              "action": "1",
+              "explanation": "[1, 0, 1]",
+              "currentResult": "[1, 0, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row i": "2",
+                "curr": "[1, 1, 2]"
+              },
+              "dataStructureState": "Row i: 2 | curr: [1, 1, 2]",
+              "action": "2",
+              "explanation": "[1, 1, 2]",
+              "currentResult": "[1, 1, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(m * n)",
+      "space": "O(m * n) + O(m + n) stack",
+      "advantage": "Rejects blocked cells naturally",
+      "limitation": "Uses `O(m * n)` table"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(m * n)",
+      "space": "O(m * n)",
+      "advantage": "Avoids recursion stack",
+      "limitation": "Allocates full 2D array"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(n) Space Optimization",
+      "time": "O(m * n)",
+      "space": "O(n)",
+      "advantage": "Optimal `O(n)` auxiliary memory",
+      "limitation": "Overflow guard (`long long` or modulo) needed on huge grids without obstacles"
+    }
+  ],
+  "keyTakeaway": "Check `matrix[i][j] == 1 -> 0` before checking `(0, 0) -> 1`; roll previous row for `O(n)` space.",
+  "patternClues": "Grid unique paths with obstacles (`1`); Start or destination may be blocked",
+  "edgeCases": [
+    "`matrix[0][0] == 1` -> `0`",
+    "`matrix[m-1][n-1] == 1` -> `0`"
+  ],
+  "commonMistakes": [
+    "Putting `(i == 0 && j == 0)` before `matrix[i][j] == 1`",
+    "Forgetting to check out-of-bounds BEFORE reading `matrix[i][j]` in memoization"
+  ],
+  "interviewTips": [
+    "Order base checks safely: out-of-bounds -> obstacle -> `(0, 0)`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Grid DP, Blocked Cell Guard, Space Optimization",
+    "oneLineStatement": "Given an `m x n` binary grid where `0` is a free cell and `1` is a blocked obstacle, return the number of unique paths from `(0, 0)` to `(m - 1, n - 1)` moving only **Right** or **Down**.",
+    "keyObservation": "Check `matrix[i][j] == 1 -> 0` before checking `(0, 0) -> 1`; roll previous row for `O(n)` space.",
+    "bestApproach": "O(n) Space Optimization",
+    "shortAlgorithm": "Check `matrix[i][j] == 1 -> curr[j] = 0` first. -> Compute `curr[j] = (up from prev[j]) + (left from curr[j-1])`. -> Assign `prev = curr`.",
+    "importantCode": "class Solution {\npublic:\n    int uniquePathsWithObstacles(const vector<vector<int>>& matrix) {\n        int m = matrix.size(), n = matrix[0].size();\n        vector<int> prev(n, 0), curr(n, 0);\n        for (int i = 0; i < m; i++) {\n            for (int j = 0; j < n; j++) {\n                if (matrix[i][j] == 1) { curr[j] = 0; continue; }\n                if (i == 0 && j == 0) { curr[j] = 1; continue; }\n                int up = (i > 0) ? prev[j] : 0;\n                int left = (j > 0) ? curr[j - 1] : 0;\n                curr[j] = up + left;\n            }\n            prev = curr;\n        }\n        return prev[n - 1];\n    }\n};",
+    "timeComplexity": "O(m * n)",
+    "spaceComplexity": "O(n)",
+    "edgeCases": [
+      "`matrix[0][0] == 1` -> `0`",
+      "`matrix[m-1][n-1] == 1` -> `0`"
+    ],
+    "commonMistake": "Putting `(i == 0 && j == 0)` before `matrix[i][j] == 1`",
+    "oneLineTakeaway": "Same DP as Unique Paths except obstacles force cell path counts to `0` before any base case."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

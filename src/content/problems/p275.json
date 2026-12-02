@@ -1,0 +1,246 @@
+{
+  "id": 275,
+  "sourceNo": "6",
+  "slug": "iterative-postorder-traversal-of-binary-tree-using-2-stacks",
+  "title": "Iterative Postorder Traversal of Binary Tree Using 2 Stacks",
+  "originalTitle": "6. Iterative Postorder Traversal of Binary Tree Using 2 Stacks",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Modified Preorder Reversal (2 Stacks)"
+  ],
+  "sourcePageStart": 1134,
+  "sourcePageEnd": 1136,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1134–1136",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Perform **Postorder Traversal** (`Left -> Right -> Root`) iteratively without recursion using **two stacks**.",
+  "whatToCalculate": "Postorder traversal vector.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Postorder traversal vector.",
+  "constraints": [
+    "No recursion allowed",
+    "Must use two explicit stacks"
+  ],
+  "observations": [
+    "Postorder = `reverse(Root -> Right -> Left)`: push `left` BEFORE `right` into `st1`, collect in `st2`, pop `st2`."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "Tree `1 -> (2 -> (4, 5), 3)` -> `4 5 2 3 1`.",
+      "explanation": "Tree `1 -> (2 -> (4, 5), 3)` -> `4 5 2 3 1`."
+    }
+  ],
+  "intuition": [
+    "Postorder is `Left -> Right -> Root`, which is the exact **reverse** of `Root -> Right -> Left`!",
+    "Run a modified iterative Preorder on `st1` pushing `left` BEFORE `right` (so `right` pops first!), and push popped nodes onto `st2`. Popping everything off `st2` reverses the sequence into true Postorder!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Modified Preorder (`Root-Right-Left`) + Reversal Stack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push `left` then `right` in `st1` and redirect popped nodes into `st2`, then pop `st2`.",
+      "correctnessExplanation": "`reverse(Root -> Right -> Left) == Left -> Right -> Root` identically for any binary tree.",
+      "algorithmSteps": [
+        "Push `root` into `st1`.",
+        "Pop `curr` from `st1`, push to `st2`, push `curr->left`, then push `curr->right`.",
+        "Pop all elements from `st2` into result."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> postOrderTwoStacks(Node* root) {\n    vector<int> postorder;\n    if (!root) return postorder;\n    stack<Node*> st1, st2;\n    st1.push(root);\n    while (!st1.empty()) {\n        Node* curr = st1.top();\n        st1.pop();\n        st2.push(curr);\n        if (curr->left) st1.push(curr->left);\n        if (curr->right) st1.push(curr->right);\n    }\n    while (!st2.empty()) {\n        postorder.push_back(st2.top()->data);\n        st2.pop();\n    }\n    return postorder;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> postOrderTwoStacks(Node* root) {\n    vector<int> postorder;\n    if (!root) return postorder;\n    stack<Node*> st1, st2;\n    st1.push(root);\n    while (!st1.empty()) {\n        Node* curr = st1.top();\n        st1.pop();\n        st2.push(curr);\n        if (curr->left) st1.push(curr->left);\n        if (curr->right) st1.push(curr->right);\n    }\n    while (!st2.empty()) {\n        postorder.push_back(st2.top()->data);\n        st2.pop();\n    }\n    return postorder;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    auto res = postOrderTwoStacks(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 5 2 3 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(2N) = O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(2N) = O(N)"
+        }
+      ],
+      "complexityExplanation": "Every node moves once into `st1`, once into `st2`, and once out.",
+      "advantages": [
+        "`reverse(Root -> Right -> Left) == Left -> Right -> Root` identically for any binary tree."
+      ],
+      "limitations": [
+        "Uses a second stack `st2` (`O(N)` extra nodes held simultaneously); 1-stack approach (#276) halves stack memory to `O(H)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p275-d1",
+          "title": "[1, 2, 3, 4, 5]",
+          "headers": [
+            "st1 Pop",
+            "st1 After Push",
+            "st2 Stack"
+          ],
+          "rows": [
+            [
+              "1",
+              "[2, 3]",
+              "[1]"
+            ],
+            [
+              "3",
+              "[2]",
+              "[1, 3]"
+            ],
+            [
+              "2",
+              "[4, 5]",
+              "[1, 3, 2]"
+            ],
+            [
+              "5",
+              "[4]",
+              "[1, 3, 2, 5]"
+            ],
+            [
+              "4",
+              "[]",
+              "[1, 3, 2, 5, 4] -> pop: 4 5 2 3 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "st1 Pop": "1",
+                "st1 After Push": "[2, 3]",
+                "st2 Stack": "[1]"
+              },
+              "dataStructureState": "st1 Pop: 1 | st1 After Push: [2, 3] | st2 Stack: [1]",
+              "action": "[2, 3]",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "st1 Pop": "3",
+                "st1 After Push": "[2]",
+                "st2 Stack": "[1, 3]"
+              },
+              "dataStructureState": "st1 Pop: 3 | st1 After Push: [2] | st2 Stack: [1, 3]",
+              "action": "[2]",
+              "explanation": "[1, 3]",
+              "currentResult": "[1, 3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "st1 Pop": "2",
+                "st1 After Push": "[4, 5]",
+                "st2 Stack": "[1, 3, 2]"
+              },
+              "dataStructureState": "st1 Pop: 2 | st1 After Push: [4, 5] | st2 Stack: [1, 3, 2]",
+              "action": "[4, 5]",
+              "explanation": "[1, 3, 2]",
+              "currentResult": "[1, 3, 2]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "st1 Pop": "5",
+                "st1 After Push": "[4]",
+                "st2 Stack": "[1, 3, 2, 5]"
+              },
+              "dataStructureState": "st1 Pop: 5 | st1 After Push: [4] | st2 Stack: [1, 3, 2, 5]",
+              "action": "[4]",
+              "explanation": "[1, 3, 2, 5]",
+              "currentResult": "[1, 3, 2, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "st1 Pop": "4",
+                "st1 After Push": "[]",
+                "st2 Stack": "[1, 3, 2, 5, 4] -> pop: 4 5 2 3 1"
+              },
+              "dataStructureState": "st1 Pop: 4 | st1 After Push: [] | st2 Stack: [1, 3, 2, 5, 4] -> pop: 4 5 2 3 1",
+              "action": "[]",
+              "explanation": "[1, 3, 2, 5, 4] -> pop: 4 5 2 3 1",
+              "currentResult": "[1, 3, 2, 5, 4] -> pop: 4 5 2 3 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 5 2 3 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Modified Preorder (`Root-Right-Left`) + Reversal Stack",
+      "time": "O(N)",
+      "space": "O(2N) = O(N)",
+      "advantage": "`reverse(Root -> Right -> Left) == Left -> Right -> Root` identically for any binary tree",
+      "limitation": "Uses a second stack `st2` (`O(N)` extra nodes held simultaneously); 1-stack approach (#276) halves stack memory to `O(H)`"
+    }
+  ],
+  "keyTakeaway": "Postorder = `reverse(Root -> Right -> Left)`: push `left` BEFORE `right` into `st1`, collect in `st2`, pop `st2`.",
+  "patternClues": "Iterative Postorder traversal with two stacks.",
+  "edgeCases": [
+    "Empty tree returns `{}`"
+  ],
+  "commonMistakes": [
+    "Pushing `right` before `left` into `st1` — produces `Root -> Left -> Right` reversed = `Right -> Left -> Root` (wrong!)."
+  ],
+  "interviewTips": [
+    "Show the exact duality: Preorder is `Root-L-R` (push `R, L`), Postorder is `reverse(Root-R-L)` (push `L, R` into `st1` -> `st2`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Modified Preorder Reversal (2 Stacks)",
+    "oneLineStatement": "Perform **Postorder Traversal** (`Left -> Right -> Root`) iteratively without recursion using **two stacks**.",
+    "keyObservation": "Postorder = `reverse(Root -> Right -> Left)`: push `left` BEFORE `right` into `st1`, collect in `st2`, pop `st2`.",
+    "bestApproach": "Modified Preorder (`Root-Right-Left`) + Reversal Stack",
+    "shortAlgorithm": "Push `root` into `st1`. -> Pop `curr` from `st1`, push to `st2`, push `curr->left`, then push `curr->right`. -> Pop all elements from `st2` into result.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> postOrderTwoStacks(Node* root) {\n    vector<int> postorder;\n    if (!root) return postorder;\n    stack<Node*> st1, st2;\n    st1.push(root);\n    while (!st1.empty()) {\n        Node* curr = st1.top();\n        st1.pop();\n        st2.push(curr);\n        if (curr->left) st1.push(curr->left);\n        if (curr->right) st1.push(curr->right);\n    }\n    while (!st2.empty()) {\n        postorder.push_back(st2.top()->data);\n        st2.pop();\n    }\n    return postorder;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(2N) = O(N)",
+    "edgeCases": [
+      "Empty tree returns `{}`"
+    ],
+    "commonMistake": "Pushing `right` before `left` into `st1` — produces `Root -> Left -> Right` reversed = `Right -> Left -> Root` (wrong!).",
+    "oneLineTakeaway": "Push `left` then `right` on `st1` to get `Root-Right-Left` in `st2`, then pop `st2` for `Left-Right-Root`."
+  },
+  "relatedProblems": [
+    272,
+    273,
+    276
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

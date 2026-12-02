@@ -1,0 +1,21 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+string show(const vector<int>& a) {
+    string s = "[";
+    for (size_t i = 0; i < a.size(); i++) s += (i ? ", " : "") + to_string(a[i]);
+    return s + "]";
+}
+
+int singleXor(const vector<int>& a) {
+    int ans = 0;
+    for (int x : a) ans ^= x;  // x ^ x = 0, so only the single value survives
+    return ans;
+}
+
+int main() {
+    vector<vector<int>> tests = {{1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6}, {1, 1, 3, 5, 5}, {7}, {1, 2, 2}, {1, 1, 2}, {1, 1, 2, 2, 3}, {0, 1, 1, 2, 2},
+                                 {1, 1, 2, 3, 3}, {-3, -3, -1, 0, 0}};
+    for (const auto& a : tests) cout << show(a) << " -> " << singleXor(a) << "\n";
+    return 0;
+}

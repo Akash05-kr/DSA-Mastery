@@ -1,0 +1,496 @@
+{
+  "id": 371,
+  "sourceNo": "1",
+  "slug": "dynamic-programming-introduction",
+  "title": "Dynamic Programming Introduction",
+  "originalTitle": "Dynamic Programming Introduction",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Memoization, Tabulation & Space Optimization",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Overlapping Subproblems",
+    "Memoization",
+    "Tabulation",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1602,
+  "sourcePageEnd": 1608,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1602–1608",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Introduction to **Dynamic Programming (DP)** using the `n`-th Fibonacci number (`0, 1, 1, 2, 3, 5, ...`, 0-indexed). Contrast top-down **Memoization**, bottom-up **Tabulation**, and `O(1)` **Space Optimization** when eliminating exponential redundant recursion.",
+  "whatToCalculate": "The `n`-th Fibonacci number (`55` for `n = 10`).",
+  "inputFormat": "Integer `n >= 0` (example: `n = 10`).",
+  "outputFormat": "The `n`-th Fibonacci number (`55` for `n = 10`).",
+  "constraints": [
+    "`0 <= n <= 45` (within 32-bit signed integer)."
+  ],
+  "observations": [
+    "DP Progression: Express recurrence -> Memoize -> Tabulate -> Compress rolling state to minimum dimension."
+  ],
+  "examples": [
+    {
+      "input": "Integer `n >= 0` (example: `n = 10`).",
+      "output": "**Input**: `n = 10`\n**Output**: `55`",
+      "explanation": "**Input**: `n = 10`\n**Output**: `55`"
+    }
+  ],
+  "intuition": [
+    "Naive recursion solves identical subproblems (`F(3)`, `F(2)`, ...) exponentially many times. Caching each subproblem answer the first time (`dp[n]`) drops time to linear `O(n)`, and observing that `dp[i]` depends only on `dp[i-1]` and `dp[i-2]` eliminates the DP array."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Recurse from `n` to base cases `0` and `1` while caching each state in `dp[n]`.",
+      "correctnessExplanation": "Avoids recomputing overlapping subproblems while keeping natural recursive flow.",
+      "algorithmSteps": [
+        "Base case: `if (n <= 1) return n;`.",
+        "Lookup: `if (dp[n] != -1) return dp[n];`.",
+        "Compute and memoize: `return dp[n] = fib(n - 1, dp) + fib(n - 2, dp);`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int fib(int n, vector<int>& dp) {\n        if (n <= 1) return n;\n        if (dp[n] != -1) return dp[n];\n        return dp[n] = fib(n - 1, dp) + fib(n - 2, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int fib(int n, vector<int>& dp) {\n        if (n <= 1) return n;\n        if (dp[n] != -1) return dp[n];\n        return dp[n] = fib(n - 1, dp) + fib(n - 2, dp);\n    }\n};\n\nint main() {\n    int n = 10;\n    vector<int> dp(n + 1, -1);\n    Solution sol;\n    cout << sol.fib(n, dp) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "55",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n) + O(n) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n) + O(n) stack"
+        }
+      ],
+      "complexityExplanation": "Each integer `0..n` is solved once and saved in `dp`.",
+      "advantages": [
+        "Avoids recomputing overlapping subproblems while keeping natural recursive flow."
+      ],
+      "limitations": [
+        "Deep recursion (`n > 10^5`) can overflow the call stack."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Memoized Calls for n = 5",
+          "headers": [
+            "State n",
+            "Subcalls / Cached Lookup",
+            "Stored dp[n]"
+          ],
+          "rows": [
+            [
+              "0, 1",
+              "base cases",
+              "0, 1"
+            ],
+            [
+              "2",
+              "fib(1) + fib(0)",
+              "1"
+            ],
+            [
+              "3",
+              "fib(2) + fib(1) [cached]",
+              "2"
+            ],
+            [
+              "4",
+              "fib(3) + fib(2) [cached]",
+              "3"
+            ],
+            [
+              "5",
+              "fib(4) + fib(3) [cached]",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0, 1",
+              "variables": {
+                "State n": "0, 1",
+                "Subcalls / Cached Lookup": "base cases",
+                "Stored dp[n]": "0, 1"
+              },
+              "dataStructureState": "State n: 0, 1 | Subcalls / Cached Lookup: base cases | Stored dp[n]: 0, 1",
+              "action": "base cases",
+              "explanation": "0, 1",
+              "currentResult": "0, 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "State n": "2",
+                "Subcalls / Cached Lookup": "fib(1) + fib(0)",
+                "Stored dp[n]": "1"
+              },
+              "dataStructureState": "State n: 2 | Subcalls / Cached Lookup: fib(1) + fib(0) | Stored dp[n]: 1",
+              "action": "fib(1) + fib(0)",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "State n": "3",
+                "Subcalls / Cached Lookup": "fib(2) + fib(1) [cached]",
+                "Stored dp[n]": "2"
+              },
+              "dataStructureState": "State n: 3 | Subcalls / Cached Lookup: fib(2) + fib(1) [cached] | Stored dp[n]: 2",
+              "action": "fib(2) + fib(1) [cached]",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "State n": "4",
+                "Subcalls / Cached Lookup": "fib(3) + fib(2) [cached]",
+                "Stored dp[n]": "3"
+              },
+              "dataStructureState": "State n: 4 | Subcalls / Cached Lookup: fib(3) + fib(2) [cached] | Stored dp[n]: 3",
+              "action": "fib(3) + fib(2) [cached]",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "State n": "5",
+                "Subcalls / Cached Lookup": "fib(4) + fib(3) [cached]",
+                "Stored dp[n]": "5"
+              },
+              "dataStructureState": "State n: 5 | Subcalls / Cached Lookup: fib(4) + fib(3) [cached] | Stored dp[n]: 5",
+              "action": "fib(4) + fib(3) [cached]",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "55",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Build `dp[0..n]` iteratively from `0` and `1` up to `n`.",
+      "correctnessExplanation": "Removes recursion stack overhead entirely.",
+      "algorithmSteps": [
+        "Guard `if (n <= 1) return n;`.",
+        "Set `dp[0] = 0`, `dp[1] = 1`.",
+        "Loop `i = 2..n`: `dp[i] = dp[i - 1] + dp[i - 2]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int fib(int n) {\n        if (n <= 1) return n;\n        vector<int> dp(n + 1, 0);\n        dp[0] = 0;\n        dp[1] = 1;\n        for (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];\n        return dp[n];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int fib(int n) {\n        if (n <= 1) return n;\n        vector<int> dp(n + 1, 0);\n        dp[0] = 0;\n        dp[1] = 1;\n        for (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];\n        return dp[n];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.fib(10) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "55",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(n)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n)"
+        }
+      ],
+      "complexityExplanation": "Single bottom-up pass.",
+      "advantages": [
+        "Removes recursion stack overhead entirely."
+      ],
+      "limitations": [
+        "Allocates an `O(n)` vector even though only 2 previous values matter."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Table for n = 6",
+          "headers": [
+            "Index i",
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "rows": [
+            [
+              "dp[i]",
+              "0",
+              "1",
+              "1",
+              "2",
+              "3",
+              "5",
+              "8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "dp[i]",
+              "variables": {
+                "Index i": "dp[i]",
+                "0": "0",
+                "1": "1",
+                "2": "1",
+                "3": "2",
+                "4": "3",
+                "5": "5",
+                "6": "8"
+              },
+              "dataStructureState": "Index i: dp[i] | 0: 0 | 1: 1 | 2: 1 | 3: 2 | 4: 3 | 5: 5 | 6: 8",
+              "action": "5",
+              "explanation": "8",
+              "currentResult": "8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "55",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(1) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track only `prev2` (`dp[i-2]`) and `prev` (`dp[i-1]`) as rolling scalar variables.",
+      "correctnessExplanation": "Maintains `O(n)` time while shrinking auxiliary memory from `O(n)` to `O(1)`.",
+      "algorithmSteps": [
+        "Return `n` for `n <= 1`.",
+        "Set `prev2 = 0, prev = 1`.",
+        "For `i = 2..n`: compute `curr = prev + prev2`, shift `prev2 = prev, prev = curr`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int fib(int n) {\n        if (n <= 1) return n;\n        int prev2 = 0, prev = 1;\n        for (int i = 2; i <= n; i++) {\n            int curr = prev + prev2;\n            prev2 = prev;\n            prev = curr;\n        }\n        return prev;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int fib(int n) {\n        if (n <= 1) return n;\n        int prev2 = 0, prev = 1;\n        for (int i = 2; i <= n; i++) {\n            int curr = prev + prev2;\n            prev2 = prev;\n            prev = curr;\n        }\n        return prev;\n    }\n};\n\nint main() {\n    Solution s;\n    cout << s.fib(10) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "55",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Only constant scalar registers are maintained.",
+      "advantages": [
+        "Maintains `O(n)` time while shrinking auxiliary memory from `O(n)` to `O(1)`."
+      ],
+      "limitations": [
+        "Overflow occurs above `n = 46` for 32-bit `int` (use `long long` up to `n = 92`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling Variable Updates",
+          "headers": [
+            "i",
+            "prev2",
+            "prev",
+            "curr"
+          ],
+          "rows": [
+            [
+              "init",
+              "0",
+              "1",
+              "-"
+            ],
+            [
+              "2",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "3",
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "10",
+              "34",
+              "55",
+              "55"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init",
+              "variables": {
+                "i": "init",
+                "prev2": "0",
+                "prev": "1",
+                "curr": "-"
+              },
+              "dataStructureState": "i: init | prev2: 0 | prev: 1 | curr: -",
+              "action": "1",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "prev2": "1",
+                "prev": "1",
+                "curr": "1"
+              },
+              "dataStructureState": "i: 2 | prev2: 1 | prev: 1 | curr: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "prev2": "1",
+                "prev": "2",
+                "curr": "2"
+              },
+              "dataStructureState": "i: 3 | prev2: 1 | prev: 2 | curr: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "10",
+              "variables": {
+                "i": "10",
+                "prev2": "34",
+                "prev": "55",
+                "curr": "55"
+              },
+              "dataStructureState": "i: 10 | prev2: 34 | prev: 55 | curr: 55",
+              "action": "55",
+              "explanation": "55",
+              "currentResult": "55"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "55",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Top-Down Memoization",
+      "time": "O(n)",
+      "space": "O(n) + O(n) stack",
+      "advantage": "Avoids recomputing overlapping subproblems while keeping natural recursive flow",
+      "limitation": "Deep recursion (`n > 10^5`) can overflow the call stack"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(n)",
+      "space": "O(n)",
+      "advantage": "Removes recursion stack overhead entirely",
+      "limitation": "Allocates an `O(n)` vector even though only 2 previous values matter"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(1) Space Optimization",
+      "time": "O(n)",
+      "space": "O(1)",
+      "advantage": "Maintains `O(n)` time while shrinking auxiliary memory from `O(n)` to `O(1)`",
+      "limitation": "Overflow occurs above `n = 46` for 32-bit `int` (use `long long` up to `n = 92`)"
+    }
+  ],
+  "keyTakeaway": "DP Progression: Express recurrence -> Memoize -> Tabulate -> Compress rolling state to minimum dimension.",
+  "patternClues": "Fibonacci recurrence; Overlapping subproblems + Optimal substructure",
+  "edgeCases": [
+    "`n = 0 -> 0`, `n = 1 -> 1`"
+  ],
+  "commonMistakes": [
+    "Accessing `dp[1]` when `n == 0`",
+    "Keeping `O(n)` array when `dp[i]` only reads `dp[i-1..i-2]`"
+  ],
+  "interviewTips": [
+    "Follow Striver's 3-step shortcut on 1D recurrences: index `i` -> write transitions -> `dp[i-1]/dp[i-2]` become `prev/prev2`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Overlapping Subproblems, Memoization, Tabulation, Space Optimization",
+    "oneLineStatement": "Introduction to **Dynamic Programming (DP)** using the `n`-th Fibonacci number (`0, 1, 1, 2, 3, 5, ...`, 0-indexed). Contrast top-down **Memoization**, bottom-up **Tabulation**, and `O(1)` **Space Optimization** when eliminating exponential redundant recursion.",
+    "keyObservation": "DP Progression: Express recurrence -> Memoize -> Tabulate -> Compress rolling state to minimum dimension.",
+    "bestApproach": "O(1) Space Optimization",
+    "shortAlgorithm": "Return `n` for `n <= 1`. -> Set `prev2 = 0, prev = 1`. -> For `i = 2..n`: compute `curr = prev + prev2`, shift `prev2 = prev, prev = curr`.",
+    "importantCode": "class Solution {\npublic:\n    int fib(int n) {\n        if (n <= 1) return n;\n        int prev2 = 0, prev = 1;\n        for (int i = 2; i <= n; i++) {\n            int curr = prev + prev2;\n            prev2 = prev;\n            prev = curr;\n        }\n        return prev;\n    }\n};",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "`n = 0 -> 0`, `n = 1 -> 1`"
+    ],
+    "commonMistake": "Accessing `dp[1]` when `n == 0`",
+    "oneLineTakeaway": "Memoization caches recursion; Tabulation eliminates recursion; rolling variables eliminate redundant DP rows."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

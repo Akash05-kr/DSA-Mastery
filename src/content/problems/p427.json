@@ -1,0 +1,278 @@
+{
+  "id": 427,
+  "sourceNo": "2",
+  "slug": "implement-trie-ii-with-frequency-counts",
+  "title": "Implement Trie – II (with frequency counts)",
+  "originalTitle": "2. Implement Trie – II (with frequency counts)",
+  "topic": "Tries",
+  "topicSlug": "tries",
+  "subtopic": "Prefix Tree With Counters",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Trie",
+    "Frequency Counters",
+    "Deletion"
+  ],
+  "sourcePageStart": 1916,
+  "sourcePageEnd": 1922,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1916–1922",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement a **Trie** supporting multiset word insertions and deletions:\n- `insert(word)`: Inserts one occurrence of `word`.\n- `countWordsEqualTo(word)`: Returns how many times `word` is currently stored.\n- `countWordsStartingWith(prefix)`: Returns how many stored words start with `prefix`.\n- `erase(word)`: Removes one occurrence of `word` (assume valid word or safely ignore if absent).",
+  "whatToCalculate": "Integer counts returned by each query operation.",
+  "inputFormat": "Sequence of `insert`, `countWordsEqualTo`, `countWordsStartingWith`, and `erase` operations.",
+  "outputFormat": "Integer counts returned by each query operation.",
+  "constraints": [
+    "`1 <= word.length, prefix.length <= 2000`; lowercase `'a'..'z'`."
+  ],
+  "observations": [
+    "Keep `cntPrefix` on every traversed child node and `cntEndWith` only at the final node."
+  ],
+  "examples": [
+    {
+      "input": "Sequence of `insert`, `countWordsEqualTo`, `countWordsStartingWith`, and `erase` operations.",
+      "output": "**Input**: `insert(\"apple\"), insert(\"apple\"), countWordsEqualTo(\"apple\"), countWordsStartingWith(\"app\"), erase(\"apple\")`\n**Output**: `2, 2, ...` (after erase: equal count becomes `1`)",
+      "explanation": "**Input**: `insert(\"apple\"), insert(\"apple\"), countWordsEqualTo(\"apple\"), countWordsStartingWith(\"app\"), erase(\"apple\")`\n**Output**: `2, 2, ...` (after erase: equal count becomes `1`)"
+    }
+  ],
+  "intuition": [
+    "A single boolean cannot track duplicates or support `erase` when multiple copies exist. Replace `flag` with two integer counters on every node: `cntPrefix` (words passing through/ending here) and `cntEndWith` (words terminating exactly here)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Trie with cntPrefix and cntEndWith Counters",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Increment `cntPrefix` at every node visited during `insert` and `cntEndWith` at the end; decrement them during `erase` only if `word` actually exists.",
+      "correctnessExplanation": "Maintaining prefix and terminal counts directly on nodes avoids DFS subtree summations on every query.",
+      "algorithmSteps": [
+        "Store `Node* links[26] = {nullptr}`, `int cntEndWith = 0`, `int cntPrefix = 0`.",
+        "On `insert(word)`: create missing children, move forward, and increment `cntPrefix`; after loop increment `cntEndWith`.",
+        "On `countWordsEqualTo(word)`: walk path; return `0` if link missing, else `node->cntEndWith`.",
+        "On `countWordsStartingWith(prefix)`: walk path; return `0` if link missing, else `node->cntPrefix`.",
+        "On `erase(word)`: verify `countWordsEqualTo(word) > 0` first so absent words don't corrupt counts; then walk path decrementing `cntPrefix` and finally `cntEndWith`."
+      ],
+      "cppCode": "struct Node {\n    Node* links[26] = {nullptr};\n    int cntEndWith = 0;\n    int cntPrefix = 0;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    void increaseEnd() { cntEndWith++; }\n    void increasePrefix() { cntPrefix++; }\n    void deleteEnd() { cntEndWith--; }\n    void reducePrefix() { cntPrefix--; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n            node->increasePrefix();\n        }\n        node->increaseEnd();\n    }\n\n    int countWordsEqualTo(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return 0;\n            node = node->get(ch);\n        }\n        return node->cntEndWith;\n    }\n\n    int countWordsStartingWith(const string& prefix) const {\n        Node* node = root;\n        for (char ch : prefix) {\n            if (!node->containsKey(ch)) return 0;\n            node = node->get(ch);\n        }\n        return node->cntPrefix;\n    }\n\n    void erase(const string& word) {\n        if (countWordsEqualTo(word) == 0) return;\n        Node* node = root;\n        for (char ch : word) {\n            node = node->get(ch);\n            node->reducePrefix();\n        }\n        node->deleteEnd();\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    Node* links[26] = {nullptr};\n    int cntEndWith = 0;\n    int cntPrefix = 0;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    void increaseEnd() { cntEndWith++; }\n    void increasePrefix() { cntPrefix++; }\n    void deleteEnd() { cntEndWith--; }\n    void reducePrefix() { cntPrefix--; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n            node->increasePrefix();\n        }\n        node->increaseEnd();\n    }\n\n    int countWordsEqualTo(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return 0;\n            node = node->get(ch);\n        }\n        return node->cntEndWith;\n    }\n\n    int countWordsStartingWith(const string& prefix) const {\n        Node* node = root;\n        for (char ch : prefix) {\n            if (!node->containsKey(ch)) return 0;\n            node = node->get(ch);\n        }\n        return node->cntPrefix;\n    }\n\n    void erase(const string& word) {\n        if (countWordsEqualTo(word) == 0) return;\n        Node* node = root;\n        for (char ch : word) {\n            node = node->get(ch);\n            node->reducePrefix();\n        }\n        node->deleteEnd();\n    }\n};\n\nint main() {\n    Trie trie;\n    trie.insert(\"apple\");\n    trie.insert(\"apple\");\n    cout << trie.countWordsEqualTo(\"apple\") << \"\\n\";\n    cout << trie.countWordsStartingWith(\"app\") << \"\\n\";\n    trie.erase(\"apple\");\n    cout << trie.countWordsEqualTo(\"apple\") << \"\\n\";\n    cout << trie.countWordsStartingWith(\"app\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2\n2\n1\n1",
+      "codeExplanation": [
+        "Guard `erase` against deleting words not present so `cntPrefix` never turns negative."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(L) per operation",
+      "spaceComplexity": "O(N * L) total Trie nodes",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(L) per operation"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * L) total Trie nodes"
+        }
+      ],
+      "complexityExplanation": "Each method iterates linearly over the string's characters.",
+      "advantages": [
+        "Maintaining prefix and terminal counts directly on nodes avoids DFS subtree summations on every query."
+      ],
+      "limitations": [
+        "Does not physically reclaim zero-count nodes on `erase` (freed on destruction)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Counter Updates on apple",
+          "headers": [
+            "Operation",
+            "Node 'p2'",
+            "Node 'e' (cntPrefix / cntEndWith)",
+            "Query Return"
+          ],
+          "rows": [
+            [
+              "insert(\"apple\") #1",
+              "cntPrefix=1",
+              "1 / 1",
+              "-"
+            ],
+            [
+              "insert(\"apple\") #2",
+              "cntPrefix=2",
+              "2 / 2",
+              "-"
+            ],
+            [
+              "countWordsEqualTo(\"apple\")",
+              "-",
+              "reads 2",
+              "2"
+            ],
+            [
+              "countWordsStartingWith(\"app\")",
+              "reads 2",
+              "-",
+              "2"
+            ],
+            [
+              "erase(\"apple\")",
+              "cntPrefix=1",
+              "1 / 1",
+              "-"
+            ],
+            [
+              "countWordsEqualTo(\"apple\")",
+              "-",
+              "reads 1",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "insert(\"apple\") #1",
+              "variables": {
+                "Operation": "insert(\"apple\") #1",
+                "Node 'p2'": "cntPrefix=1",
+                "Node 'e' (cntPrefix / cntEndWith)": "1 / 1",
+                "Query Return": "-"
+              },
+              "dataStructureState": "Operation: insert(\"apple\") #1 | Node 'p2': cntPrefix=1 | Node 'e' (cntPrefix / cntEndWith): 1 / 1 | Query Return: -",
+              "action": "1 / 1",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "insert(\"apple\") #2",
+              "variables": {
+                "Operation": "insert(\"apple\") #2",
+                "Node 'p2'": "cntPrefix=2",
+                "Node 'e' (cntPrefix / cntEndWith)": "2 / 2",
+                "Query Return": "-"
+              },
+              "dataStructureState": "Operation: insert(\"apple\") #2 | Node 'p2': cntPrefix=2 | Node 'e' (cntPrefix / cntEndWith): 2 / 2 | Query Return: -",
+              "action": "2 / 2",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "countWordsEqualTo(\"apple\")",
+              "variables": {
+                "Operation": "countWordsEqualTo(\"apple\")",
+                "Node 'p2'": "-",
+                "Node 'e' (cntPrefix / cntEndWith)": "reads 2",
+                "Query Return": "2"
+              },
+              "dataStructureState": "Operation: countWordsEqualTo(\"apple\") | Node 'p2': - | Node 'e' (cntPrefix / cntEndWith): reads 2 | Query Return: 2",
+              "action": "reads 2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "countWordsStartingWith(\"app\")",
+              "variables": {
+                "Operation": "countWordsStartingWith(\"app\")",
+                "Node 'p2'": "reads 2",
+                "Node 'e' (cntPrefix / cntEndWith)": "-",
+                "Query Return": "2"
+              },
+              "dataStructureState": "Operation: countWordsStartingWith(\"app\") | Node 'p2': reads 2 | Node 'e' (cntPrefix / cntEndWith): - | Query Return: 2",
+              "action": "-",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "erase(\"apple\")",
+              "variables": {
+                "Operation": "erase(\"apple\")",
+                "Node 'p2'": "cntPrefix=1",
+                "Node 'e' (cntPrefix / cntEndWith)": "1 / 1",
+                "Query Return": "-"
+              },
+              "dataStructureState": "Operation: erase(\"apple\") | Node 'p2': cntPrefix=1 | Node 'e' (cntPrefix / cntEndWith): 1 / 1 | Query Return: -",
+              "action": "1 / 1",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "countWordsEqualTo(\"apple\")",
+              "variables": {
+                "Operation": "countWordsEqualTo(\"apple\")",
+                "Node 'p2'": "-",
+                "Node 'e' (cntPrefix / cntEndWith)": "reads 1",
+                "Query Return": "1"
+              },
+              "dataStructureState": "Operation: countWordsEqualTo(\"apple\") | Node 'p2': - | Node 'e' (cntPrefix / cntEndWith): reads 1 | Query Return: 1",
+              "action": "reads 1",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n2\n1\n1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Trie with cntPrefix and cntEndWith Counters",
+      "time": "O(L) per operation",
+      "space": "O(N * L) total Trie nodes",
+      "advantage": "Maintaining prefix and terminal counts directly on nodes avoids DFS subtree summations on every query",
+      "limitation": "Does not physically reclaim zero-count nodes on `erase` (freed on destruction)"
+    }
+  ],
+  "keyTakeaway": "Keep `cntPrefix` on every traversed child node and `cntEndWith` only at the final node.",
+  "patternClues": "Duplicate insertions; Prefix counts + deletion (`erase`)",
+  "edgeCases": [
+    "Erasing an uninserted word",
+    "Multiple identical strings followed by partial erase"
+  ],
+  "commonMistakes": [
+    "Incrementing `cntPrefix` on `root` instead of the child",
+    "Calling `erase` when word is absent"
+  ],
+  "interviewTips": [
+    "In `erase`, check `countWordsEqualTo(word) > 0` first before mutating any counter along the path."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Trie, Frequency Counters, Deletion",
+    "oneLineStatement": "Implement a **Trie** supporting multiset word insertions and deletions:\n- `insert(word)`: Inserts one occurrence of `word`.\n- `countWordsEqualTo(word)`: Returns how many times `word` is currently stored.\n- `countWordsStartingWith(prefix)`: Returns how many stored words start with `prefix`.\n- `erase(word)`: Removes one occurrence of `word` (assume valid word or safely ignore if absent).",
+    "keyObservation": "Keep `cntPrefix` on every traversed child node and `cntEndWith` only at the final node.",
+    "bestApproach": "Trie with cntPrefix and cntEndWith Counters",
+    "shortAlgorithm": "Store `Node* links[26] = {nullptr}`, `int cntEndWith = 0`, `int cntPrefix = 0`. -> On `insert(word)`: create missing children, move forward, and increment `cntPrefix`; after loop increment `cntEndWith`. -> On `countWordsEqualTo(word)`: walk path; return `0` if link missing, else `node->cntEndWith`. -> On `countWordsStartingWith(prefix)`: walk path; return `0` if link missing, else `node->cntPrefix`.",
+    "importantCode": "struct Node {\n    Node* links[26] = {nullptr};\n    int cntEndWith = 0;\n    int cntPrefix = 0;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    void increaseEnd() { cntEndWith++; }\n    void increasePrefix() { cntPrefix++; }\n    void deleteEnd() { cntEndWith--; }\n    void reducePrefix() { cntPrefix--; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n            node->increasePrefix();\n        }\n        node->increaseEnd();\n    }\n\n    int countWordsEqualTo(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return 0;\n            node = node->get(ch);\n        }\n        return node->cntEndWith;\n    }\n\n    int countWordsStartingWith(const string& prefix) const {\n        Node* node = root;\n        for (char ch : prefix) {\n            if (!node->containsKey(ch)) return 0;\n            node = node->get(ch);\n        }\n        return node->cntPrefix;\n    }\n\n    void erase(const string& word) {\n        if (countWordsEqualTo(word) == 0) return;\n        Node* node = root;\n        for (char ch : word) {\n            node = node->get(ch);\n            node->reducePrefix();\n        }\n        node->deleteEnd();\n    }\n};",
+    "timeComplexity": "O(L) per operation",
+    "spaceComplexity": "O(N * L) total Trie nodes",
+    "edgeCases": [
+      "Erasing an uninserted word",
+      "Multiple identical strings followed by partial erase"
+    ],
+    "commonMistake": "Incrementing `cntPrefix` on `root` instead of the child",
+    "oneLineTakeaway": "Track `cntPrefix` per node along paths and `cntEndWith` at terminals for `O(L)` counts and safe deletion."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF `erase(word)` assumed caller validity and returned unconditionally if missing; added explicit `countWordsEqualTo(word) == 0` pre-check and destructor cleanup."
+  ]
+}

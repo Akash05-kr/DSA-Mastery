@@ -1,0 +1,169 @@
+{
+  "id": 330,
+  "sourceNo": "11",
+  "slug": "detect-cycle-in-an-undirected-graph-using-dfs",
+  "title": "Detect Cycle in an Undirected Graph (using DFS)",
+  "originalTitle": "11. Detect Cycle in an Undirected Graph (using DFS)",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Cycle Detection",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Undirected Parent-Tracked DFS"
+  ],
+  "sourcePageStart": 1405,
+  "sourcePageEnd": 1407,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1405–1407",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Detect whether an undirected graph contains any cycle using **Depth First Search (DFS)**.",
+  "whatToCalculate": "`true` if cycle exists, `false` otherwise.",
+  "inputFormat": "Vertex count `V` and adjacency list `adj`.",
+  "outputFormat": "`true` if cycle exists, `false` otherwise.",
+  "constraints": [
+    "Pass `parent` as DFS parameter (`-1` at root) and return `true` immediately when encountering `visited[nbr] && nbr != parent`"
+  ],
+  "observations": [
+    "Undirected DFS needs ONLY `visited[]` + `parent`: `else if (nbr != parent) return true;` across all unvisited components!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and adjacency list `adj`.",
+      "output": "`0 - 1 - 2 - 3 - 4 - 1` (`1-2-3-4-1` cycle) -> `true`.",
+      "explanation": "`0 - 1 - 2 - 3 - 4 - 1` (`1-2-3-4-1` cycle) -> `true`."
+    }
+  ],
+  "intuition": [
+    "In undirected DFS, you do NOT need a separate `pathVis` array (unlike directed graphs #338) because undirected reachability is symmetric — reaching ANY previously visited vertex other than your immediate `parent` MUST form a cycle!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Parent-Parameterized Multi-Component DFS (`O(V + 2E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Call `dfs(i, -1)` per unvisited node; return `true` on any `visited[nbr] && nbr != parent`.",
+      "correctnessExplanation": "Because edges are bidirectional, no cross-component 'diamond without cycle' exists in undirected graphs — any non-parent revisit closes a cycle!",
+      "algorithmSteps": [
+        "Loop `i = 0..V-1`: if `!visited[i] && dfs(i, -1)` return `true`.",
+        "Inside `dfs`: mark visited; for unvisited `nbr` recurse `dfs(nbr, node)`; else if `nbr != parent` return `true`."
+      ],
+      "cppCode": "bool dfs(int node, int parent, const vector<vector<int>>& adj, vector<int>& visited) {\n    visited[node] = 1;\n    for (int neighbor : adj[node]) {\n        if (!visited[neighbor]) {\n            if (dfs(neighbor, node, adj, visited)) return true;\n        } else if (neighbor != parent) {\n            return true;\n        }\n    }\n    return false;\n}\n\nbool isCycleDFS(int V, const vector<vector<int>>& adj) {\n    vector<int> visited(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!visited[i] && dfs(i, -1, adj, visited)) return true;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool dfs(int node, int parent, const vector<vector<int>>& adj, vector<int>& visited) {\n    visited[node] = 1;\n    for (int neighbor : adj[node]) {\n        if (!visited[neighbor]) {\n            if (dfs(neighbor, node, adj, visited)) return true;\n        } else if (neighbor != parent) {\n            return true;\n        }\n    }\n    return false;\n}\n\nbool isCycleDFS(int V, const vector<vector<int>>& adj) {\n    vector<int> visited(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!visited[i] && dfs(i, -1, adj, visited)) return true;\n    }\n    return false;\n}\n\nint main() {\n    vector<vector<int>> adj(5);\n    auto add = [&](int u, int v) { adj[u].push_back(v); adj[v].push_back(u); };\n    add(0, 1); add(1, 2); add(2, 3); add(3, 4); add(4, 1);\n    cout << boolalpha << isCycleDFS(5, adj) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + 2E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + 2E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Visits every vertex once and scans all undirected adjacency entries.",
+      "advantages": [
+        "Because edges are bidirectional, no cross-component 'diamond without cycle' exists in undirected graphs — any non-parent revisit closes a cycle!"
+      ],
+      "limitations": [
+        "Recursion stack reaches `O(V)` on long paths."
+      ],
+      "dryRuns": [
+        {
+          "id": "p330-d1",
+          "title": "0-1-2-3-4-1",
+          "headers": [
+            "Call (node, parent)",
+            "Neighbor",
+            "Status"
+          ],
+          "rows": [
+            [
+              "(0,-1)->(1,0)->(2,1)->(3,2)->(4,3)",
+              "4 sees nbr=1 (visited & 1 != 3!)",
+              "CYCLE -> true!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0,-1)->(1,0)->(2,1)->(3,2)->(4,3)",
+              "variables": {
+                "Call (node, parent)": "(0,-1)->(1,0)->(2,1)->(3,2)->(4,3)",
+                "Neighbor": "4 sees nbr=1 (visited & 1 != 3!)",
+                "Status": "CYCLE -> true!"
+              },
+              "dataStructureState": "Call (node, parent): (0,-1)->(1,0)->(2,1)->(3,2)->(4,3) | Neighbor: 4 sees nbr=1 (visited & 1 != 3!) | Status: CYCLE -> true!",
+              "action": "4 sees nbr=1 (visited & 1 != 3!)",
+              "explanation": "CYCLE -> true!",
+              "currentResult": "CYCLE -> true!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Parent-Parameterized Multi-Component DFS (`O(V + 2E)`)",
+      "time": "O(V + 2E)",
+      "space": "O(V)",
+      "advantage": "Because edges are bidirectional, no cross-component 'diamond without cycle' exists in undirected graphs — any non-parent revisit closes a cycle!",
+      "limitation": "Recursion stack reaches `O(V)` on long paths"
+    }
+  ],
+  "keyTakeaway": "Undirected DFS needs ONLY `visited[]` + `parent`: `else if (nbr != parent) return true;` across all unvisited components!",
+  "patternClues": "Undirected cycle check via DFS.",
+  "edgeCases": [
+    "Single-node self-loop `(u, u)`: `parent` is not `u` -> wait! In `dfs(u, parent)`, `u` itself has `nbr == u != parent`, detected cleanly as self-loop cycle!"
+  ],
+  "commonMistakes": [
+    "Forgetting `return true;` propagation when recursive call `if (dfs(...))` returns `true`!",
+    "Wrongly adding `pathVis` to an undirected graph (unnecessary complexity) OR forgetting `pathVis` in a directed graph (#338)."
+  ],
+  "interviewTips": [
+    "Highlight the exact invariant difference between Undirected DFS (`neighbor != parent`) vs Directed DFS (`pathVis[neighbor]` #338)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Undirected Parent-Tracked DFS",
+    "oneLineStatement": "Detect whether an undirected graph contains any cycle using **Depth First Search (DFS)**.",
+    "keyObservation": "Undirected DFS needs ONLY `visited[]` + `parent`: `else if (nbr != parent) return true;` across all unvisited components!",
+    "bestApproach": "Parent-Parameterized Multi-Component DFS (`O(V + 2E)`)",
+    "shortAlgorithm": "Loop `i = 0..V-1`: if `!visited[i] && dfs(i, -1)` return `true`. -> Inside `dfs`: mark visited; for unvisited `nbr` recurse `dfs(nbr, node)`; else if `nbr != parent` return `true`.",
+    "importantCode": "bool dfs(int node, int parent, const vector<vector<int>>& adj, vector<int>& visited) {\n    visited[node] = 1;\n    for (int neighbor : adj[node]) {\n        if (!visited[neighbor]) {\n            if (dfs(neighbor, node, adj, visited)) return true;\n        } else if (neighbor != parent) {\n            return true;\n        }\n    }\n    return false;\n}\n\nbool isCycleDFS(int V, const vector<vector<int>>& adj) {\n    vector<int> visited(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!visited[i] && dfs(i, -1, adj, visited)) return true;\n    }\n    return false;\n}",
+    "timeComplexity": "O(V + 2E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "Single-node self-loop `(u, u)`: `parent` is not `u` -> wait! In `dfs(u, parent)`, `u` itself has `nbr == u != parent`, detected cleanly as self-loop cycle!"
+    ],
+    "commonMistake": "Forgetting `return true;` propagation when recursive call `if (dfs(...))` returns `true`!",
+    "oneLineTakeaway": "DFS passing `(node, parent)`: return `true` whenever `visited[nbr] && nbr != parent` (`O(V + 2E)`)."
+  },
+  "relatedProblems": [
+    329,
+    338
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `vector<int> adj[V]` with `std::vector<vector<int>>` cleanly."
+  ]
+}

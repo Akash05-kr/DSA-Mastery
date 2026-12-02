@@ -1,0 +1,218 @@
+{
+  "id": 176,
+  "sourceNo": "25",
+  "slug": "expression-add-operators",
+  "title": "Expression Add Operators",
+  "originalTitle": "25. Expression Add Operators",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Hard Expression Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Precedence Undo (`lastOp`) + Leading Zero Guard"
+  ],
+  "sourcePageStart": 652,
+  "sourcePageEnd": 657,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 652–657",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given digit string `num` and integer `target`, insert binary operators `+`, `-`, `*` between digits (without reordering or leading-zero multi-digit numbers) to form all expressions evaluating to `target`.",
+  "whatToCalculate": "All valid expression strings.",
+  "inputFormat": "Digit string `num` (`len <= 10`) and integer `target`.",
+  "outputFormat": "All valid expression strings.",
+  "constraints": [
+    "Track `lastOp` (signed previous term) so `*` can undo `+`/`-` precedence: `curVal - lastOp + lastOp * val`, and update new `lastOp = lastOp * val`!",
+    "Break immediately if `i > start && num[start] == '0'` (multi-digit leading zero like `\"05\"` is forbidden, while single `\"0\"` is allowed)"
+  ],
+  "observations": [
+    "For `*`, undo previous term and multiply: `(curVal - lastOp + lastOp * val)` with new `lastOp = lastOp * val`; block `0X` splits."
+  ],
+  "examples": [
+    {
+      "input": "Digit string `num` (`len <= 10`) and integer `target`.",
+      "output": "`\"123\", 6` -> `1+2+3 1*2*3`; `\"232\", 8` -> `2+3*2 2*3+2`; `\"105\", 5` -> `1*0+5 10-5`.",
+      "explanation": "`\"123\", 6` -> `1+2+3 1*2*3`; `\"232\", 8` -> `2+3*2 2*3+2`; `\"105\", 5` -> `1*0+5 10-5`."
+    }
+  ],
+  "intuition": [
+    "Split prefixes `part = num[start..i]`, stopping before multi-digit `'0...'` terms. Evaluate incrementally in `long long` while carrying `lastOp` so multiplication cleanly reverses the prior `+` or `-` term on the fly!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "On-the-Fly Precedence Backtracking",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Branch on multi-digit operand splits and `+`, `-`, `*` while carrying `lastOp` to adjust multiplication precedence.",
+      "correctnessExplanation": "Tracking `lastOp` eliminates building/parsing an AST or operator-precedence stack at leaves.",
+      "algorithmSteps": [
+        "Base `start == n`: emit `expr` iff `curVal == target`.",
+        "Loop `i = start..n-1`: break if `i > start && num[start] == '0'`.",
+        "On `start == 0` push raw number; else try `+`, `-` (`lastOp = -val`), and `*` (`curVal - lastOp + lastOp * val`)."
+      ],
+      "cppCode": "void dfsExpr(const string& num, long long target, int start,\n             long long curVal, long long lastOp,\n             const string& expr, vector<string>& res) {\n    if (start == (int)num.size()) {\n        if (curVal == target) res.push_back(expr);\n        return;\n    }\n    for (int i = start; i < (int)num.size(); i++) {\n        if (i > start && num[start] == '0') break; // Disallow multi-digit leading zeros\n        string part = num.substr(start, i - start + 1);\n        long long val = stoll(part);\n        if (start == 0) {\n            dfsExpr(num, target, i + 1, val, val, part, res);\n        } else {\n            dfsExpr(num, target, i + 1, curVal + val, val, expr + \"+\" + part, res);\n            dfsExpr(num, target, i + 1, curVal - val, -val, expr + \"-\" + part, res);\n            dfsExpr(num, target, i + 1, curVal - lastOp + lastOp * val, lastOp * val, expr + \"*\" + part, res);\n        }\n    }\n}\n\nvector<string> addOperators(const string& num, int target) {\n    vector<string> res;\n    if (num.empty()) return res;\n    dfsExpr(num, target, 0, 0, 0, \"\", res);\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfsExpr(const string& num, long long target, int start,\n             long long curVal, long long lastOp,\n             const string& expr, vector<string>& res) {\n    if (start == (int)num.size()) {\n        if (curVal == target) res.push_back(expr);\n        return;\n    }\n    for (int i = start; i < (int)num.size(); i++) {\n        if (i > start && num[start] == '0') break; // Disallow multi-digit leading zeros\n        string part = num.substr(start, i - start + 1);\n        long long val = stoll(part);\n        if (start == 0) {\n            dfsExpr(num, target, i + 1, val, val, part, res);\n        } else {\n            dfsExpr(num, target, i + 1, curVal + val, val, expr + \"+\" + part, res);\n            dfsExpr(num, target, i + 1, curVal - val, -val, expr + \"-\" + part, res);\n            dfsExpr(num, target, i + 1, curVal - lastOp + lastOp * val, lastOp * val, expr + \"*\" + part, res);\n        }\n    }\n}\n\nvector<string> addOperators(const string& num, int target) {\n    vector<string> res;\n    if (num.empty()) return res;\n    dfsExpr(num, target, 0, 0, 0, \"\", res);\n    return res;\n}\n\nint main() {\n    auto p1 = addOperators(\"123\", 6);\n    for (size_t i = 0; i < p1.size(); i++) cout << (i ? \" \" : \"\") << p1[i];\n    cout << \"\\n\";\n    auto p2 = addOperators(\"232\", 8);\n    for (size_t i = 0; i < p2.size(); i++) cout << (i ? \" \" : \"\") << p2[i];\n    cout << \"\\n\";\n    auto p3 = addOperators(\"105\", 5);\n    for (size_t i = 0; i < p3.size(); i++) cout << (i ? \" \" : \"\") << p3[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1+2+3 1*2*3\n2+3*2 2*3+2\n1*0+5 10-5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * 4^N)",
+      "spaceComplexity": "O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 4^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack"
+        }
+      ],
+      "complexityExplanation": "4 choices between positions (concat, +, -, *) across length N.",
+      "advantages": [
+        "Tracking `lastOp` eliminates building/parsing an AST or operator-precedence stack at leaves."
+      ],
+      "limitations": [
+        "Uses `long long` arithmetic to prevent 32-bit overflow (e.g., `\"2147483648\"`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p176-d1",
+          "title": "num=\"232\", target=8",
+          "headers": [
+            "expr",
+            "curVal",
+            "lastOp",
+            "Next '*2' update"
+          ],
+          "rows": [
+            [
+              "2",
+              "2",
+              "2",
+              "-"
+            ],
+            [
+              "2+3",
+              "5",
+              "3",
+              "5 - 3 + (3 * 2) = 8 -> valid!"
+            ],
+            [
+              "2*3",
+              "6",
+              "6",
+              "6 + 2 = 8 -> valid!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "expr": "2",
+                "curVal": "2",
+                "lastOp": "2",
+                "Next '*2' update": "-"
+              },
+              "dataStructureState": "expr: 2 | curVal: 2 | lastOp: 2 | Next '*2' update: -",
+              "action": "2",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2+3",
+              "variables": {
+                "expr": "2+3",
+                "curVal": "5",
+                "lastOp": "3",
+                "Next '*2' update": "5 - 3 + (3 * 2) = 8 -> valid!"
+              },
+              "dataStructureState": "expr: 2+3 | curVal: 5 | lastOp: 3 | Next '*2' update: 5 - 3 + (3 * 2) = 8 -> valid!",
+              "action": "3",
+              "explanation": "5 - 3 + (3 * 2) = 8 -> valid!",
+              "currentResult": "5 - 3 + (3 * 2) = 8 -> valid!"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2*3",
+              "variables": {
+                "expr": "2*3",
+                "curVal": "6",
+                "lastOp": "6",
+                "Next '*2' update": "6 + 2 = 8 -> valid!"
+              },
+              "dataStructureState": "expr: 2*3 | curVal: 6 | lastOp: 6 | Next '*2' update: 6 + 2 = 8 -> valid!",
+              "action": "6",
+              "explanation": "6 + 2 = 8 -> valid!",
+              "currentResult": "6 + 2 = 8 -> valid!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1+2+3 1*2*3\n2+3*2 2*3+2\n1*0+5 10-5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "On-the-Fly Precedence Backtracking",
+      "time": "O(N * 4^N)",
+      "space": "O(N) stack",
+      "advantage": "Tracking `lastOp` eliminates building/parsing an AST or operator-precedence stack at leaves",
+      "limitation": "Uses `long long` arithmetic to prevent 32-bit overflow (e"
+    }
+  ],
+  "keyTakeaway": "For `*`, undo previous term and multiply: `(curVal - lastOp + lastOp * val)` with new `lastOp = lastOp * val`; block `0X` splits.",
+  "patternClues": "Insert +, -, * between digits to hit target with precedence.",
+  "edgeCases": [
+    "Leading zeros (`\"105\", 5`)",
+    "`\"00\", 0 -> [\"0+0\", \"0-0\", \"0*0\"]`",
+    "10-digit operands -> `long long`"
+  ],
+  "commonMistakes": [
+    "Forgetting leading zero rule (`\"05\"` -> `if (i > start && num[start] == '0') break;`).",
+    "Forgetting `lastOp = -val` on `-` (breaks `a - b * c`!).",
+    "Using `int` instead of `long long` when digits form > `2^31 - 1`."
+  ],
+  "interviewTips": [
+    "Walk through `2 - 3 * 2`: after `2 - 3`, `curVal = -1, lastOp = -3`; then `* 2` computes `-1 - (-3) + (-3)*2 = -4`, matching `2 - 6`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Precedence Undo (`lastOp`) + Leading Zero Guard",
+    "oneLineStatement": "Given digit string `num` and integer `target`, insert binary operators `+`, `-`, `*` between digits (without reordering or leading-zero multi-digit numbers) to form all expressions evaluating to `target`.",
+    "keyObservation": "For `*`, undo previous term and multiply: `(curVal - lastOp + lastOp * val)` with new `lastOp = lastOp * val`; block `0X` splits.",
+    "bestApproach": "On-the-Fly Precedence Backtracking",
+    "shortAlgorithm": "Base `start == n`: emit `expr` iff `curVal == target`. -> Loop `i = start..n-1`: break if `i > start && num[start] == '0'`. -> On `start == 0` push raw number; else try `+`, `-` (`lastOp = -val`), and `*` (`curVal - lastOp + lastOp * val`).",
+    "importantCode": "void dfsExpr(const string& num, long long target, int start,\n             long long curVal, long long lastOp,\n             const string& expr, vector<string>& res) {\n    if (start == (int)num.size()) {\n        if (curVal == target) res.push_back(expr);\n        return;\n    }\n    for (int i = start; i < (int)num.size(); i++) {\n        if (i > start && num[start] == '0') break; // Disallow multi-digit leading zeros\n        string part = num.substr(start, i - start + 1);\n        long long val = stoll(part);\n        if (start == 0) {\n            dfsExpr(num, target, i + 1, val, val, part, res);\n        } else {\n            dfsExpr(num, target, i + 1, curVal + val, val, expr + \"+\" + part, res);\n            dfsExpr(num, target, i + 1, curVal - val, -val, expr + \"-\" + part, res);\n            dfsExpr(num, target, i + 1, curVal - lastOp + lastOp * val, lastOp * val, expr + \"*\" + part, res);\n        }\n    }\n}\n\nvector<string> addOperators(const string& num, int target) {\n    vector<string> res;\n    if (num.empty()) return res;\n    dfsExpr(num, target, 0, 0, 0, \"\", res);\n    return res;\n}",
+    "timeComplexity": "O(N * 4^N)",
+    "spaceComplexity": "O(N) stack",
+    "edgeCases": [
+      "Leading zeros (`\"105\", 5`)",
+      "`\"00\", 0 -> [\"0+0\", \"0-0\", \"0*0\"]`",
+      "10-digit operands -> `long long`"
+    ],
+    "commonMistake": "Forgetting leading zero rule (`\"05\"` -> `if (i > start && num[start] == '0') break;`).",
+    "oneLineTakeaway": "Carry `lastOp` (signed) to reverse +/- for `*`, and break on multi-digit `'0'` prefix."
+  },
+  "relatedProblems": [
+    169
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty `num` guard and included `\"105\", 5` leading-zero test case."
+  ]
+}

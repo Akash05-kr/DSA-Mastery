@@ -1,0 +1,250 @@
+{
+  "id": 277,
+  "sourceNo": "8",
+  "slug": "preorder-inorder-postorder-traversals-in-one-traversal",
+  "title": "Preorder Inorder Postorder Traversals in One Traversal",
+  "originalTitle": "8. Preorder Inorder Postorder Traversals in One Traversal",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Three-State Stack Machine (`1/2/3`)"
+  ],
+  "sourcePageStart": 1141,
+  "sourcePageEnd": 1147,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1141–1147",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Compute **Preorder**, **Inorder**, and **Postorder** traversals of a Binary Tree together in a **single traversal**.",
+  "whatToCalculate": "Three vectors `{pre, in, post}`.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Three vectors `{pre, in, post}`.",
+  "constraints": [
+    "Single pass over the tree",
+    "State `1` = pre-entry, `2` = left-finished (inorder), `3` = right-finished (postorder)"
+  ],
+  "observations": [
+    "Pair `(node, state)`: `1` -> pre + push(`2`) + left(`1`); `2` -> in + push(`3`) + right(`1`); `3` -> post!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "Tree `[1, 2, 3, 4, 5]`: Pre `1 2 4 5 3`, In `4 2 5 1 3`, Post `4 5 2 3 1`.",
+      "explanation": "Tree `[1, 2, 3, 4, 5]`: Pre `1 2 4 5 3`, In `4 2 5 1 3`, Post `4 5 2 3 1`."
+    }
+  ],
+  "intuition": [
+    "Explicitly model the 3 phases of a recursive DFS frame as `(node, state)` on a stack: on `1` emit Pre, upgrade to `2`, push left(`1`); on `2` emit In, upgrade to `3`, push right(`1`); on `3` emit Post and discard."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "State-Machine Stack (`{node, state}` in `1, 2, 3`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Pop `(node, state)`: `1 -> pre + push(2) + left`, `2 -> in + push(3) + right`, `3 -> post`.",
+      "correctnessExplanation": "Explicitly traces all 3 return points of a single recursive DFS call.",
+      "algorithmSteps": [
+        "Return `{ {}, {}, {} }` if `!root`.",
+        "Push `{root, 1}`.",
+        "State 1 -> add to `pre`, push `{node, 2}`, push left `{left, 1}`.",
+        "State 2 -> add to `in`, push `{node, 3}`, push right `{right, 1}`.",
+        "State 3 -> add to `post`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<vector<int>> preInPostTraversal(Node* root) {\n    vector<int> pre, in, post;\n    if (!root) return {pre, in, post};\n    stack<pair<Node*, int>> st;\n    st.push({root, 1});\n    while (!st.empty()) {\n        auto [node, state] = st.top();\n        st.pop();\n        if (state == 1) {\n            pre.push_back(node->data);\n            st.push({node, 2});\n            if (node->left) st.push({node->left, 1});\n        } else if (state == 2) {\n            in.push_back(node->data);\n            st.push({node, 3});\n            if (node->right) st.push({node->right, 1});\n        } else {\n            post.push_back(node->data);\n        }\n    }\n    return {pre, in, post};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<vector<int>> preInPostTraversal(Node* root) {\n    vector<int> pre, in, post;\n    if (!root) return {pre, in, post};\n    stack<pair<Node*, int>> st;\n    st.push({root, 1});\n    while (!st.empty()) {\n        auto [node, state] = st.top();\n        st.pop();\n        if (state == 1) {\n            pre.push_back(node->data);\n            st.push({node, 2});\n            if (node->left) st.push({node->left, 1});\n        } else if (state == 2) {\n            in.push_back(node->data);\n            st.push({node, 3});\n            if (node->right) st.push({node->right, 1});\n        } else {\n            post.push_back(node->data);\n        }\n    }\n    return {pre, in, post};\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    auto res = preInPostTraversal(&n1);\n    for (int k = 0; k < 3; k++) {\n        for (size_t i = 0; i < res[k].size(); i++) cout << (i ? \" \" : \"\") << res[k][i];\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "1 2 4 5 3\n4 2 5 1 3\n4 5 2 3 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack",
+        "vector"
+      ],
+      "timeComplexity": "O(3N) = O(N)",
+      "spaceComplexity": "O(3N) -> O(N) + O(H) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(3N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(3N) -> O(N) + O(H) stack"
+        }
+      ],
+      "complexityExplanation": "Every node enters states 1, 2, and 3 exactly once.",
+      "advantages": [
+        "Explicitly traces all 3 return points of a single recursive DFS call."
+      ],
+      "limitations": [
+        "Stack holds O(H) items, output holds 3*N ints."
+      ],
+      "dryRuns": [
+        {
+          "id": "p277-d1",
+          "title": "[1,2,3,4,5]",
+          "headers": [
+            "Popped",
+            "Action",
+            "Pre / In / Post"
+          ],
+          "rows": [
+            [
+              "(1, 1)",
+              "Pre+=1, push(1,2), push(2,1)",
+              "pre:[1]"
+            ],
+            [
+              "(2, 1)->(4, 1)",
+              "Pre+=2, Pre+=4",
+              "pre:[1,2,4]"
+            ],
+            [
+              "(4, 2)->(4, 3)",
+              "In+=4, Post+=4",
+              "in:[4], post:[4]"
+            ],
+            [
+              "(2, 2)->(5,...)->(2,3)",
+              "In+=2,5; Post+=5,2",
+              "in:[4,2,5], post:[4,5,2]"
+            ],
+            [
+              "(1,2)->(3,...)->(1,3)",
+              "Finish 1 & 3",
+              "pre:[1,2,4,5,3], in:[4,2,5,1,3], post:[4,5,2,3,1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 1)",
+              "variables": {
+                "Popped": "(1, 1)",
+                "Action": "Pre+=1, push(1,2), push(2,1)",
+                "Pre / In / Post": "pre:[1]"
+              },
+              "dataStructureState": "Popped: (1, 1) | Action: Pre+=1, push(1,2), push(2,1) | Pre / In / Post: pre:[1]",
+              "action": "Pre+=1, push(1,2), push(2,1)",
+              "explanation": "pre:[1]",
+              "currentResult": "pre:[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(2, 1)->(4, 1)",
+              "variables": {
+                "Popped": "(2, 1)->(4, 1)",
+                "Action": "Pre+=2, Pre+=4",
+                "Pre / In / Post": "pre:[1,2,4]"
+              },
+              "dataStructureState": "Popped: (2, 1)->(4, 1) | Action: Pre+=2, Pre+=4 | Pre / In / Post: pre:[1,2,4]",
+              "action": "Pre+=2, Pre+=4",
+              "explanation": "pre:[1,2,4]",
+              "currentResult": "pre:[1,2,4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(4, 2)->(4, 3)",
+              "variables": {
+                "Popped": "(4, 2)->(4, 3)",
+                "Action": "In+=4, Post+=4",
+                "Pre / In / Post": "in:[4], post:[4]"
+              },
+              "dataStructureState": "Popped: (4, 2)->(4, 3) | Action: In+=4, Post+=4 | Pre / In / Post: in:[4], post:[4]",
+              "action": "In+=4, Post+=4",
+              "explanation": "in:[4], post:[4]",
+              "currentResult": "in:[4], post:[4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(2, 2)->(5,...)->(2,3)",
+              "variables": {
+                "Popped": "(2, 2)->(5,...)->(2,3)",
+                "Action": "In+=2,5; Post+=5,2",
+                "Pre / In / Post": "in:[4,2,5], post:[4,5,2]"
+              },
+              "dataStructureState": "Popped: (2, 2)->(5,...)->(2,3) | Action: In+=2,5; Post+=5,2 | Pre / In / Post: in:[4,2,5], post:[4,5,2]",
+              "action": "In+=2,5; Post+=5,2",
+              "explanation": "in:[4,2,5], post:[4,5,2]",
+              "currentResult": "in:[4,2,5], post:[4,5,2]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "(1,2)->(3,...)->(1,3)",
+              "variables": {
+                "Popped": "(1,2)->(3,...)->(1,3)",
+                "Action": "Finish 1 & 3",
+                "Pre / In / Post": "pre:[1,2,4,5,3], in:[4,2,5,1,3], post:[4,5,2,3,1]"
+              },
+              "dataStructureState": "Popped: (1,2)->(3,...)->(1,3) | Action: Finish 1 & 3 | Pre / In / Post: pre:[1,2,4,5,3], in:[4,2,5,1,3], post:[4,5,2,3,1]",
+              "action": "Finish 1 & 3",
+              "explanation": "pre:[1,2,4,5,3], in:[4,2,5,1,3], post:[4,5,2,3,1]",
+              "currentResult": "pre:[1,2,4,5,3], in:[4,2,5,1,3], post:[4,5,2,3,1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 4 5 3\n4 2 5 1 3\n4 5 2 3 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "State-Machine Stack (`{node, state}` in `1, 2, 3`)",
+      "time": "O(3N) = O(N)",
+      "space": "O(3N) -> O(N) + O(H) stack",
+      "advantage": "Explicitly traces all 3 return points of a single recursive DFS call",
+      "limitation": "Stack holds O(H) items, output holds 3*N ints"
+    }
+  ],
+  "keyTakeaway": "Pair `(node, state)`: `1` -> pre + push(`2`) + left(`1`); `2` -> in + push(`3`) + right(`1`); `3` -> post!",
+  "patternClues": "All three DFS traversals in a single pass.",
+  "edgeCases": [
+    "Empty tree returns 3 empty vectors `{ {}, {}, {} }` safely"
+  ],
+  "commonMistakes": [
+    "Returning `{}` instead of `{ {}, {}, {} }` when `root == nullptr` — calling `res[0]` crashes on empty trees (fixed in our code!)."
+  ],
+  "interviewTips": [
+    "Point out how `(node, state)` generalizes to ANY recursive tree algorithm where you need to run code before left, between left/right, and after right."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack",
+    "vector"
+  ],
+  "quickRevision": {
+    "pattern": "Three-State Stack Machine (`1/2/3`)",
+    "oneLineStatement": "Compute **Preorder**, **Inorder**, and **Postorder** traversals of a Binary Tree together in a **single traversal**.",
+    "keyObservation": "Pair `(node, state)`: `1` -> pre + push(`2`) + left(`1`); `2` -> in + push(`3`) + right(`1`); `3` -> post!",
+    "bestApproach": "State-Machine Stack (`{node, state}` in `1, 2, 3`)",
+    "shortAlgorithm": "Return `{ {}, {}, {} }` if `!root`. -> Push `{root, 1}`. -> State 1 -> add to `pre`, push `{node, 2}`, push left `{left, 1}`. -> State 2 -> add to `in`, push `{node, 3}`, push right `{right, 1}`.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<vector<int>> preInPostTraversal(Node* root) {\n    vector<int> pre, in, post;\n    if (!root) return {pre, in, post};\n    stack<pair<Node*, int>> st;\n    st.push({root, 1});\n    while (!st.empty()) {\n        auto [node, state] = st.top();\n        st.pop();\n        if (state == 1) {\n            pre.push_back(node->data);\n            st.push({node, 2});\n            if (node->left) st.push({node->left, 1});\n        } else if (state == 2) {\n            in.push_back(node->data);\n            st.push({node, 3});\n            if (node->right) st.push({node->right, 1});\n        } else {\n            post.push_back(node->data);\n        }\n    }\n    return {pre, in, post};\n}",
+    "timeComplexity": "O(3N) = O(N)",
+    "spaceComplexity": "O(3N) -> O(N) + O(H) stack",
+    "edgeCases": [
+      "Empty tree returns 3 empty vectors `{ {}, {}, {} }` safely"
+    ],
+    "commonMistake": "Returning `{}` instead of `{ {}, {}, {} }` when `root == nullptr` — calling `res[0]` crashes on empty trees (fixed in our code!).",
+    "oneLineTakeaway": "`(node, 1/2/3)` state stack emits Pre on 1 (push left), In on 2 (push right), Post on 3 in one `O(N)` pass."
+  },
+  "relatedProblems": [
+    272,
+    276
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed empty-root return (`{pre, in, post}` instead of `{}`) so indexing `res[0..2]` is safe on empty trees, and removed Hinglish table text."
+  ]
+}

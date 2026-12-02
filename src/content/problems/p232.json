@@ -1,0 +1,327 @@
+{
+  "id": 232,
+  "sourceNo": "7",
+  "slug": "number-of-substrings-containing-all-three-characters",
+  "title": "Number of Substrings Containing All Three Characters",
+  "originalTitle": "7. Number of Substrings Containing All Three Characters",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "At-Least Sliding Window",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Count Suffix Extensions `(n - right)`"
+  ],
+  "sourcePageStart": 890,
+  "sourcePageEnd": 895,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 890–895",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given string `s` consisting only of `'a'`, `'b'`, and `'c'`, count how many substrings contain at least one `'a'`, one `'b'`, and one `'c'`.",
+  "whatToCalculate": "Count of substrings containing all three letters.",
+  "inputFormat": "String `s` of `'a'..'c'`.",
+  "outputFormat": "Count of substrings containing all three letters.",
+  "constraints": [
+    "Whenever window `[left..right]` is valid (`a,b,c` all present), extending `right` to ANY index `right .. n-1` stays valid — adding `(n - right)` substrings in `O(1)` before shrinking `left`!"
+  ],
+  "observations": [
+    "Once `[left..right]` has all 3 letters, every extension through `n - 1` is valid -> `res += (n - right); left++;`."
+  ],
+  "examples": [
+    {
+      "input": "String `s` of `'a'..'c'`.",
+      "output": "`\"abcba\" -> 5`; `\"ccabcc\" -> 8`.",
+      "explanation": "`\"abcba\" -> 5`; `\"ccabcc\" -> 8`."
+    }
+  ],
+  "intuition": [
+    "Wait until `[left..right]` holds all 3 characters. Because adding characters cannot remove `'a'/'b'/'c'`, EVERY suffix `[left..right]`, `[left..right+1]`, ..., `[left..n-1]` is valid (`n - right` of them), so add `n - right` and shrink `left` until invalid."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Substring Counter",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Check every `[i..j]` substring incrementing when all 3 frequencies > 0.",
+      "correctnessExplanation": "Direct check.",
+      "algorithmSteps": [
+        "Nested loop adding 1 per valid end."
+      ],
+      "cppCode": "int numSubstringsBrute(const string& s) {\n    int n = (int)s.size(), cnt = 0;\n    for (int i = 0; i < n; i++) {\n        int freq[3] = {0};\n        for (int j = i; j < n; j++) {\n            freq[s[j] - 'a']++;\n            if (freq[0] > 0 && freq[1] > 0 && freq[2] > 0) cnt++;\n        }\n    }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint numSubstringsBrute(const string& s) {\n    int n = (int)s.size(), cnt = 0;\n    for (int i = 0; i < n; i++) {\n        int freq[3] = {0};\n        for (int j = i; j < n; j++) {\n            freq[s[j] - 'a']++;\n            if (freq[0] > 0 && freq[1] > 0 && freq[2] > 0) cnt++;\n        }\n    }\n    return cnt;\n}\n\nint main() {\n    cout << numSubstringsBrute(\"abcba\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic scans.",
+      "advantages": [
+        "Direct check."
+      ],
+      "limitations": [
+        "TLE for `N = 50000`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p232-a1-d1",
+          "title": "abcba",
+          "headers": [
+            "Valid",
+            "Total"
+          ],
+          "rows": [
+            [
+              "abc,abcb,abcba,bcba,cba",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "abc,abcb,abcba,bcba,cba",
+              "variables": {
+                "Valid": "abc,abcb,abcba,bcba,cba",
+                "Total": "5"
+              },
+              "dataStructureState": "Valid: abc,abcb,abcba,bcba,cba | Total: 5",
+              "action": "abc,abcb,abcba,bcba,cba",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Shrink-While-Valid Adding `(n - right)`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Whenever window has `a,b,c`, add `n - right` and advance `left++` until one disappears.",
+      "correctnessExplanation": "Each left boundary adds all valid extensions ending at or past `right` in one addition.",
+      "algorithmSteps": [
+        "Increment `freq[s[right]-'a']`.",
+        "While all 3 > 0: `res += (n - right); freq[s[left++] - 'a']--;`."
+      ],
+      "cppCode": "long long numberOfSubstrings(const string& s) {\n    int n = (int)s.size();\n    int freq[3] = {0};\n    int left = 0;\n    long long res = 0;\n    for (int right = 0; right < n; right++) {\n        freq[s[right] - 'a']++;\n        while (freq[0] > 0 && freq[1] > 0 && freq[2] > 0) {\n            res += (n - right);\n            freq[s[left] - 'a']--;\n            left++;\n        }\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long numberOfSubstrings(const string& s) {\n    int n = (int)s.size();\n    int freq[3] = {0};\n    int left = 0;\n    long long res = 0;\n    for (int right = 0; right < n; right++) {\n        freq[s[right] - 'a']++;\n        while (freq[0] > 0 && freq[1] > 0 && freq[2] > 0) {\n            res += (n - right);\n            freq[s[left] - 'a']--;\n            left++;\n        }\n    }\n    return res;\n}\n\nint main() {\n    cout << numberOfSubstrings(\"abcba\") << \"\\n\";\n    cout << numberOfSubstrings(\"ccabcc\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5\n8",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single `left` and `right` sweep.",
+      "advantages": [
+        "Each left boundary adds all valid extensions ending at or past `right` in one addition."
+      ],
+      "limitations": [
+        "Alternatively track `lastSeen[3]` and add `1 + min({last[0], last[1], last[2]})` per `right`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p232-a2-d1",
+          "title": "s = \"abcba\" (n=5)",
+          "headers": [
+            "right",
+            "left",
+            "Window",
+            "+ (n - right)",
+            "res"
+          ],
+          "rows": [
+            [
+              "2",
+              "0",
+              "abc",
+              "+(5-2)=3",
+              "3"
+            ],
+            [
+              "3",
+              "1",
+              "bcb (invalid)",
+              "-",
+              "3"
+            ],
+            [
+              "4",
+              "1",
+              "bcba -> +1",
+              "+1",
+              "4"
+            ],
+            [
+              "4",
+              "2",
+              "cba -> +1",
+              "+1",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "right": "2",
+                "left": "0",
+                "Window": "abc",
+                "+ (n - right)": "+(5-2)=3",
+                "res": "3"
+              },
+              "dataStructureState": "right: 2 | left: 0 | Window: abc | + (n - right): +(5-2)=3 | res: 3",
+              "action": "+(5-2)=3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "right": "3",
+                "left": "1",
+                "Window": "bcb (invalid)",
+                "+ (n - right)": "-",
+                "res": "3"
+              },
+              "dataStructureState": "right: 3 | left: 1 | Window: bcb (invalid) | + (n - right): - | res: 3",
+              "action": "-",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "right": "4",
+                "left": "1",
+                "Window": "bcba -> +1",
+                "+ (n - right)": "+1",
+                "res": "4"
+              },
+              "dataStructureState": "right: 4 | left: 1 | Window: bcba -> +1 | + (n - right): +1 | res: 4",
+              "action": "+1",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "right": "4",
+                "left": "2",
+                "Window": "cba -> +1",
+                "+ (n - right)": "+1",
+                "res": "5"
+              },
+              "dataStructureState": "right: 4 | left: 2 | Window: cba -> +1 | + (n - right): +1 | res: 5",
+              "action": "+1",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5\n8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested Substring Counter",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Direct check",
+      "limitation": "TLE for `N = 50000`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Shrink-While-Valid Adding `(n - right)`",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Each left boundary adds all valid extensions ending at or past `right` in one addition",
+      "limitation": "Alternatively track `lastSeen[3]` and add `1 + min({last[0], last[1], last[2]})` per `right`!"
+    }
+  ],
+  "keyTakeaway": "Once `[left..right]` has all 3 letters, every extension through `n - 1` is valid -> `res += (n - right); left++;`.",
+  "patternClues": "Count substrings containing at least one of every target char.",
+  "edgeCases": [
+    "Length < 3 -> 0",
+    "Missing one character -> 0",
+    "Large N = 50000 -> use `long long`"
+  ],
+  "commonMistakes": [
+    "Adding `(n - right)` ONLY once per `right` outside the `while` loop (must add inside `while` for EVERY valid `left`!)."
+  ],
+  "interviewTips": [
+    "Bonus O(N) one-liner: track `last[3] = {-1,-1,-1}` and add `1 + min({last[0], last[1], last[2]})` at every `right` — zero `while` loop!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Count Suffix Extensions `(n - right)`",
+    "oneLineStatement": "Given string `s` consisting only of `'a'`, `'b'`, and `'c'`, count how many substrings contain at least one `'a'`, one `'b'`, and one `'c'`.",
+    "keyObservation": "Once `[left..right]` has all 3 letters, every extension through `n - 1` is valid -> `res += (n - right); left++;`.",
+    "bestApproach": "Shrink-While-Valid Adding `(n - right)`",
+    "shortAlgorithm": "Increment `freq[s[right]-'a']`. -> While all 3 > 0: `res += (n - right); freq[s[left++] - 'a']--;`.",
+    "importantCode": "long long numberOfSubstrings(const string& s) {\n    int n = (int)s.size();\n    int freq[3] = {0};\n    int left = 0;\n    long long res = 0;\n    for (int right = 0; right < n; right++) {\n        freq[s[right] - 'a']++;\n        while (freq[0] > 0 && freq[1] > 0 && freq[2] > 0) {\n            res += (n - right);\n            freq[s[left] - 'a']--;\n            left++;\n        }\n    }\n    return res;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Length < 3 -> 0",
+      "Missing one character -> 0",
+      "Large N = 50000 -> use `long long`"
+    ],
+    "commonMistake": "Adding `(n - right)` ONLY once per `right` outside the `while` loop (must add inside `while` for EVERY valid `left`!).",
+    "oneLineTakeaway": "Shrink while all 3 present, adding `(n - right)` substrings for each `left`."
+  },
+  "relatedProblems": [
+    236
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Promoted `result` to `long long` so `N = 50000` (`1.25e9`+) never risks overflow."
+  ]
+}

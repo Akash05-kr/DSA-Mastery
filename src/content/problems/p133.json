@@ -1,0 +1,346 @@
+{
+  "id": 133,
+  "sourceNo": "11",
+  "slug": "detect-a-cycle-in-a-linked-list",
+  "title": "Detect a Cycle in a Linked List",
+  "originalTitle": "11. Detect a Cycle in a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Cycle Detection",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Floyd's Tortoise and Hare",
+    "Hashing"
+  ],
+  "sourcePageStart": 461,
+  "sourcePageEnd": 463,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 461–463",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Determine whether a singly linked list contains a cycle.",
+  "whatToCalculate": "`1` (`true`) if cycle exists, `0` (`false`) otherwise.",
+  "inputFormat": "Head pointer `head`.",
+  "outputFormat": "`1` (`true`) if cycle exists, `0` (`false`) otherwise.",
+  "constraints": [
+    "Compare node *addresses* (`Node*`), not `node->data`, because distinct nodes can share identical values"
+  ],
+  "observations": [
+    "Floyd's algorithm checks relative speed 1: `slow += 1, fast += 2` guarantees collision inside any loop."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head`.",
+      "output": "`1 -> 2 -> 3 -> 4 -> 5 -> (3)` -> `1`; `1 -> 2 -> 3` -> `0`.",
+      "explanation": "`1 -> 2 -> 3 -> 4 -> 5 -> (3)` -> `1`; `1 -> 2 -> 3` -> `0`."
+    }
+  ],
+  "intuition": [
+    "If a cycle exists, `fast` moves 2 steps per turn while `slow` moves 1 step, shrinking their cycle distance by 1 every iteration so they must collide inside the loop."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Hash Set of Visited Node Addresses",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Store visited `Node*` pointers in `unordered_set<Node*>` and check for repeats.",
+      "correctnessExplanation": "A revisited node address proves a cycle.",
+      "algorithmSteps": [
+        "Walk list inserting `temp` into `unordered_set<Node*>`.",
+        "Return `true` on duplicate pointer, `false` at `nullptr`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nbool detectCycleMap(Node* head) {\n    unordered_set<Node*> seen;\n    for (Node* temp = head; temp != nullptr; temp = temp->next) {\n        if (seen.count(temp)) return true;\n        seen.insert(temp);\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nbool detectCycleMap(Node* head) {\n    unordered_set<Node*> seen;\n    for (Node* temp = head; temp != nullptr; temp = temp->next) {\n        if (seen.count(temp)) return true;\n        seen.insert(temp);\n    }\n    return false;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    Node* tail = head;\n    while (tail->next) tail = tail->next;\n    tail->next = head->next->next; // 5 -> 3 creates cycle\n    cout << detectCycleMap(head) << \"\\n\";\n    cout << detectCycleMap(buildLL({1, 2, 3})) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n0",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_set"
+      ],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) average"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Hash set stores up to N addresses.",
+      "advantages": [
+        "A revisited node address proves a cycle."
+      ],
+      "limitations": [
+        "Uses O(N) auxiliary memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p133-a1-d1",
+          "title": "1->2->3->4->5->3",
+          "headers": [
+            "temp",
+            "In Set?",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1,2,3,4,5",
+              "No",
+              "insert addresses"
+            ],
+            [
+              "3 (again)",
+              "Yes",
+              "return true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1,2,3,4,5",
+              "variables": {
+                "temp": "1,2,3,4,5",
+                "In Set?": "No",
+                "Action": "insert addresses"
+              },
+              "dataStructureState": "temp: 1,2,3,4,5 | In Set?: No | Action: insert addresses",
+              "action": "No",
+              "explanation": "insert addresses",
+              "currentResult": "insert addresses"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 (again)",
+              "variables": {
+                "temp": "3 (again)",
+                "In Set?": "Yes",
+                "Action": "return true"
+              },
+              "dataStructureState": "temp: 3 (again) | In Set?: Yes | Action: return true",
+              "action": "Yes",
+              "explanation": "return true",
+              "currentResult": "return true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Floyd's Cycle Detection (Slow/Fast)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Advance `slow` by 1 and `fast` by 2; if `slow == fast`, a loop exists.",
+      "correctnessExplanation": "Relative speed inside the loop is 2 - 1 = 1 step/turn, so `fast` cannot jump over `slow` without meeting it.",
+      "algorithmSteps": [
+        "Init `slow = fast = head`.",
+        "While `fast && fast->next`: advance both; if `slow == fast` return `true`.",
+        "Return `false`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nbool detectCycle(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) return true;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nbool detectCycle(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) return true;\n    }\n    return false;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    Node* tail = head;\n    while (tail->next) tail = tail->next;\n    tail->next = head->next->next; // 5 -> 3 creates cycle\n    cout << detectCycle(head) << \"\\n\";\n    cout << detectCycle(buildLL({1, 2, 3})) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Slow enters cycle in <= N steps, then collision takes < C steps.",
+      "advantages": [
+        "Relative speed inside the loop is 2 - 1 = 1 step/turn, so `fast` cannot jump over `slow` without meeting it."
+      ],
+      "limitations": [
+        "Two pointers only — zero extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p133-a2-d1",
+          "title": "1->2->3->4->5->(3)",
+          "headers": [
+            "Step",
+            "slow",
+            "fast",
+            "Meet?"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "start"
+            ],
+            [
+              "1",
+              "2",
+              "3",
+              "no"
+            ],
+            [
+              "2",
+              "3",
+              "5",
+              "no"
+            ],
+            [
+              "3",
+              "4",
+              "4",
+              "slow == fast -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Step": "0",
+                "slow": "1",
+                "fast": "1",
+                "Meet?": "start"
+              },
+              "dataStructureState": "Step: 0 | slow: 1 | fast: 1 | Meet?: start",
+              "action": "1",
+              "explanation": "start",
+              "currentResult": "start"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "slow": "2",
+                "fast": "3",
+                "Meet?": "no"
+              },
+              "dataStructureState": "Step: 1 | slow: 2 | fast: 3 | Meet?: no",
+              "action": "3",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "slow": "3",
+                "fast": "5",
+                "Meet?": "no"
+              },
+              "dataStructureState": "Step: 2 | slow: 3 | fast: 5 | Meet?: no",
+              "action": "5",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "slow": "4",
+                "fast": "4",
+                "Meet?": "slow == fast -> true"
+              },
+              "dataStructureState": "Step: 3 | slow: 4 | fast: 4 | Meet?: slow == fast -> true",
+              "action": "4",
+              "explanation": "slow == fast -> true",
+              "currentResult": "slow == fast -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Hash Set of Visited Node Addresses",
+      "time": "O(N) average",
+      "space": "O(N)",
+      "advantage": "A revisited node address proves a cycle",
+      "limitation": "Uses O(N) auxiliary memory"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Floyd's Cycle Detection (Slow/Fast)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Relative speed inside the loop is 2 - 1 = 1 step/turn, so `fast` cannot jump over `slow` without meeting it",
+      "limitation": "Two pointers only — zero extra memory"
+    }
+  ],
+  "keyTakeaway": "Floyd's algorithm checks relative speed 1: `slow += 1, fast += 2` guarantees collision inside any loop.",
+  "patternClues": "Detect loop/cycle in a linked list.",
+  "edgeCases": [
+    "Empty list -> false",
+    "1-node self-loop",
+    "No cycle"
+  ],
+  "commonMistakes": [
+    "Checking `if (slow == fast)` *before* moving `slow` and `fast` on step 0 (they start equal!).",
+    "Checking `slow->data == fast->data` instead of pointer equality `slow == fast`."
+  ],
+  "interviewTips": [
+    "Be ready to prove why `fast` (speed 2) cannot skip over `slow` (speed 1): distance shrinks by 1 mod C each step."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Floyd's Tortoise and Hare, Hashing",
+    "oneLineStatement": "Determine whether a singly linked list contains a cycle.",
+    "keyObservation": "Floyd's algorithm checks relative speed 1: `slow += 1, fast += 2` guarantees collision inside any loop.",
+    "bestApproach": "Floyd's Cycle Detection (Slow/Fast)",
+    "shortAlgorithm": "Init `slow = fast = head`. -> While `fast && fast->next`: advance both; if `slow == fast` return `true`. -> Return `false`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nbool detectCycle(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) return true;\n    }\n    return false;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty list -> false",
+      "1-node self-loop",
+      "No cycle"
+    ],
+    "commonMistake": "Checking `if (slow == fast)` *before* moving `slow` and `fast` on step 0 (they start equal!).",
+    "oneLineTakeaway": "Floyd slow/fast pointers collide inside any cycle in O(N) time, O(1) space."
+  },
+  "relatedProblems": [
+    134,
+    135
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

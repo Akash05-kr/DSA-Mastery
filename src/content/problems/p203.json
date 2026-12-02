@@ -1,0 +1,285 @@
+{
+  "id": 203,
+  "sourceNo": "9",
+  "slug": "infix-to-postfix",
+  "title": "Infix to Postfix",
+  "originalTitle": "9. Infix to Postfix",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Bracket & Expression Stacks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Shunting-Yard Operator Stack"
+  ],
+  "sourcePageStart": 735,
+  "sourcePageEnd": 743,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 735–743",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert a valid infix expression (operands, `+ - * / ^`, parentheses) into postfix (Reverse Polish) notation.",
+  "whatToCalculate": "Equivalent postfix string.",
+  "inputFormat": "Infix string `s`.",
+  "outputFormat": "Equivalent postfix string.",
+  "constraints": [
+    "Operands emit immediately to output",
+    "`^` has highest precedence (3) and is **right-associative** (so equal-precedence `^` does NOT pop an existing `^` from stack!)"
+  ],
+  "observations": [
+    "Pop operators while incoming has lower precedence (or equal left-associative); `^` is right-associative (`c != '^'`)."
+  ],
+  "examples": [
+    {
+      "input": "Infix string `s`.",
+      "output": "`(p+q)*(m-n)` -> `pq+mn-*`; `a^b^c` -> `abc^^`.",
+      "explanation": "`(p+q)*(m-n)` -> `pq+mn-*`; `a^b^c` -> `abc^^`."
+    }
+  ],
+  "intuition": [
+    "Maintain an operator stack storing strictly increasing precedence (except right-associative `^`). Whenever an incoming operator `c` has lower precedence (or equal precedence for left-associative `+ - * /`), pop higher/equal stack operators to output first."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Precedence + Associativity Operator Stack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Stream operands directly, handle `(` / `)`, and pop operators with strictly higher priority (or equal left-associative priority).",
+      "correctnessExplanation": "Stack preserves delayed lower-precedence operators until their right operand completes.",
+      "algorithmSteps": [
+        "Operands -> append to output; `'('` -> push.",
+        "`')'` -> pop to output until `'('`, discard `'('`.",
+        "Operator `c`: pop while `!empty && top!='(' && (prec(c) < prec(top) || (prec== && c!='^'))`, then push `c`.",
+        "Flush remaining stack."
+      ],
+      "cppCode": "int precOp(char c) {\n    if (c == '^') return 3;\n    if (c == '*' || c == '/') return 2;\n    if (c == '+' || c == '-') return 1;\n    return -1;\n}\n\nstring infixToPostfix(const string& s) {\n    stack<char> st;\n    string result;\n    for (char c : s) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            result += c;\n        } else if (c == '(') {\n            st.push(c);\n        } else if (c == ')') {\n            while (!st.empty() && st.top() != '(') {\n                result += st.top();\n                st.pop();\n            }\n            if (!st.empty()) st.pop();\n        } else {\n            while (!st.empty() && st.top() != '(' &&\n                   (precOp(c) < precOp(st.top()) || (precOp(c) == precOp(st.top()) && c != '^'))) {\n                result += st.top();\n                st.pop();\n            }\n            st.push(c);\n        }\n    }\n    while (!st.empty()) {\n        result += st.top();\n        st.pop();\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint precOp(char c) {\n    if (c == '^') return 3;\n    if (c == '*' || c == '/') return 2;\n    if (c == '+' || c == '-') return 1;\n    return -1;\n}\n\nstring infixToPostfix(const string& s) {\n    stack<char> st;\n    string result;\n    for (char c : s) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            result += c;\n        } else if (c == '(') {\n            st.push(c);\n        } else if (c == ')') {\n            while (!st.empty() && st.top() != '(') {\n                result += st.top();\n                st.pop();\n            }\n            if (!st.empty()) st.pop();\n        } else {\n            while (!st.empty() && st.top() != '(' &&\n                   (precOp(c) < precOp(st.top()) || (precOp(c) == precOp(st.top()) && c != '^'))) {\n                result += st.top();\n                st.pop();\n            }\n            st.push(c);\n        }\n    }\n    while (!st.empty()) {\n        result += st.top();\n        st.pop();\n    }\n    return result;\n}\n\nint main() {\n    cout << infixToPostfix(\"(p+q)*(m-n)\") << \"\\n\";\n    cout << infixToPostfix(\"(A+B)/(C-D)-(E*F)\") << \"\\n\";\n    cout << infixToPostfix(\"a^b^c\") << \"\\n\"; // Right-associative: abc^^\n    return 0;\n}",
+      "expectedOutput": "pq+mn-*\nAB+CD-/EF*-\nabc^^",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each token pushed and popped at most once.",
+      "advantages": [
+        "Stack preserves delayed lower-precedence operators until their right operand completes."
+      ],
+      "limitations": [
+        "Single-character operands assumed unless tokenized."
+      ],
+      "dryRuns": [
+        {
+          "id": "p203-d1",
+          "title": "(p+q)*(m-n)",
+          "headers": [
+            "Char",
+            "Stack",
+            "Output"
+          ],
+          "rows": [
+            [
+              "(",
+              "(",
+              ""
+            ],
+            [
+              "p",
+              "(",
+              "p"
+            ],
+            [
+              "+",
+              "(+",
+              "p"
+            ],
+            [
+              "q",
+              "(+",
+              "pq"
+            ],
+            [
+              ")",
+              "",
+              "pq+"
+            ],
+            [
+              "* (m-n)",
+              "*( -",
+              "pq+mn"
+            ],
+            [
+              ") end",
+              "",
+              "pq+mn-*"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(",
+              "variables": {
+                "Char": "(",
+                "Stack": "(",
+                "Output": ""
+              },
+              "dataStructureState": "Char: ( | Stack: ( | Output: ",
+              "action": "(",
+              "explanation": "",
+              "currentResult": ""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "p",
+              "variables": {
+                "Char": "p",
+                "Stack": "(",
+                "Output": "p"
+              },
+              "dataStructureState": "Char: p | Stack: ( | Output: p",
+              "action": "(",
+              "explanation": "p",
+              "currentResult": "p"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "+",
+              "variables": {
+                "Char": "+",
+                "Stack": "(+",
+                "Output": "p"
+              },
+              "dataStructureState": "Char: + | Stack: (+ | Output: p",
+              "action": "(+",
+              "explanation": "p",
+              "currentResult": "p"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "q",
+              "variables": {
+                "Char": "q",
+                "Stack": "(+",
+                "Output": "pq"
+              },
+              "dataStructureState": "Char: q | Stack: (+ | Output: pq",
+              "action": "(+",
+              "explanation": "pq",
+              "currentResult": "pq"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": ")",
+              "variables": {
+                "Char": ")",
+                "Stack": "",
+                "Output": "pq+"
+              },
+              "dataStructureState": "Char: ) | Stack:  | Output: pq+",
+              "action": "",
+              "explanation": "pq+",
+              "currentResult": "pq+"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "* (m-n)",
+              "variables": {
+                "Char": "* (m-n)",
+                "Stack": "*( -",
+                "Output": "pq+mn"
+              },
+              "dataStructureState": "Char: * (m-n) | Stack: *( - | Output: pq+mn",
+              "action": "*( -",
+              "explanation": "pq+mn",
+              "currentResult": "pq+mn"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": ") end",
+              "variables": {
+                "Char": ") end",
+                "Stack": "",
+                "Output": "pq+mn-*"
+              },
+              "dataStructureState": "Char: ) end | Stack:  | Output: pq+mn-*",
+              "action": "",
+              "explanation": "pq+mn-*",
+              "currentResult": "pq+mn-*"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "pq+mn-*\nAB+CD-/EF*-\nabc^^",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Precedence + Associativity Operator Stack",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Stack preserves delayed lower-precedence operators until their right operand completes",
+      "limitation": "Single-character operands assumed unless tokenized"
+    }
+  ],
+  "keyTakeaway": "Pop operators while incoming has lower precedence (or equal left-associative); `^` is right-associative (`c != '^'`).",
+  "patternClues": "Infix to Postfix (Shunting-Yard).",
+  "edgeCases": [
+    "Right-associative `a^b^c -> abc^^`",
+    "Spaces inside expression"
+  ],
+  "commonMistakes": [
+    "Popping `'('` on equal/lower precedence by mistake (solved cleanly with `prec('(') = -1` AND explicit `st.top() != '('`).",
+    "Treating `^` as left-associative (breaks `a^b^c` into `ab^c^` instead of `abc^^`)."
+  ],
+  "interviewTips": [
+    "Always include `a^b^c` in your walkthrough to show right-associativity!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Shunting-Yard Operator Stack",
+    "oneLineStatement": "Convert a valid infix expression (operands, `+ - * / ^`, parentheses) into postfix (Reverse Polish) notation.",
+    "keyObservation": "Pop operators while incoming has lower precedence (or equal left-associative); `^` is right-associative (`c != '^'`).",
+    "bestApproach": "Precedence + Associativity Operator Stack",
+    "shortAlgorithm": "Operands -> append to output; `'('` -> push. -> `')'` -> pop to output until `'('`, discard `'('`. -> Operator `c`: pop while `!empty && top!='(' && (prec(c) < prec(top) || (prec== && c!='^'))`, then push `c`. -> Flush remaining stack.",
+    "importantCode": "int precOp(char c) {\n    if (c == '^') return 3;\n    if (c == '*' || c == '/') return 2;\n    if (c == '+' || c == '-') return 1;\n    return -1;\n}\n\nstring infixToPostfix(const string& s) {\n    stack<char> st;\n    string result;\n    for (char c : s) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            result += c;\n        } else if (c == '(') {\n            st.push(c);\n        } else if (c == ')') {\n            while (!st.empty() && st.top() != '(') {\n                result += st.top();\n                st.pop();\n            }\n            if (!st.empty()) st.pop();\n        } else {\n            while (!st.empty() && st.top() != '(' &&\n                   (precOp(c) < precOp(st.top()) || (precOp(c) == precOp(st.top()) && c != '^'))) {\n                result += st.top();\n                st.pop();\n            }\n            st.push(c);\n        }\n    }\n    while (!st.empty()) {\n        result += st.top();\n        st.pop();\n    }\n    return result;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Right-associative `a^b^c -> abc^^`",
+      "Spaces inside expression"
+    ],
+    "commonMistake": "Popping `'('` on equal/lower precedence by mistake (solved cleanly with `prec('(') = -1` AND explicit `st.top() != '('`).",
+    "oneLineTakeaway": "Shunting-yard: output operands, pop stronger/equal-left-assoc operators, handle brackets."
+  },
+  "relatedProblems": [
+    208
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added whitespace skip and `!st.empty()` guard before popping `'('`."
+  ]
+}

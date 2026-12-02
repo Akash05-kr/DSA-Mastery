@@ -1,0 +1,209 @@
+{
+  "id": 162,
+  "sourceNo": "11",
+  "slug": "check-if-there-exists-a-subsequence-with-sum-k",
+  "title": "Check if there exists a subsequence with sum K",
+  "originalTitle": "11. Check if there exists a subsequence with sum K",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Subsequences & Pick/Not-Pick",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Boolean Short-Circuit Recursion"
+  ],
+  "sourcePageStart": 574,
+  "sourcePageEnd": 577,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 574–577",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Determine whether there exists at least one **non-empty** subsequence of `nums` whose elements sum to `k`.",
+  "whatToCalculate": "`true` if a non-empty matching subsequence exists, else `false`.",
+  "inputFormat": "Integer array `nums` and integer `k`.",
+  "outputFormat": "`true` if a non-empty matching subsequence exists, else `false`.",
+  "constraints": [
+    "Return `true` immediately as soon as the first branch finds a valid non-empty subsequence (`||` short-circuit)",
+    "Check `pickedCount > 0` at leaf so `k = 0` on strictly non-zero arrays properly returns `false`"
+  ],
+  "observations": [
+    "Use `if (pick()) return true; return notPick();` short-circuit with `pickedCount > 0` at leaf."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums` and integer `k`.",
+      "output": "`[1,2,3,4,5], k=8` -> `true`; `[4,3,9,2], k=10` -> `false`; `[1,2], k=0` -> `false`.",
+      "explanation": "`[1,2,3,4,5], k=8` -> `true`; `[4,3,9,2], k=10` -> `false`; `[1,2], k=0` -> `false`."
+    }
+  ],
+  "intuition": [
+    "Follow Striver's ANY-ONE (`bool`) template: recurse pick first, and only explore not-pick if pick returned `false`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Boolean Short-Circuit Pick/Not-Pick",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Return `true` on the very first leaf where `sum == 0 && pickedCount > 0`.",
+      "correctnessExplanation": "`||` short-circuits all remaining recursion branches immediately once a solution is found.",
+      "algorithmSteps": [
+        "Base `idx == n`: return `sum == 0 && pickedCount > 0`.",
+        "If take branch returns `true`, return `true` immediately; else return notTake branch."
+      ],
+      "cppCode": "bool existsSubseqHelper(int idx, int sum, int pickedCount, const vector<int>& nums) {\n    if (idx == (int)nums.size()) {\n        return sum == 0 && pickedCount > 0;\n    }\n    if (existsSubseqHelper(idx + 1, sum - nums[idx], pickedCount + 1, nums)) return true;\n    return existsSubseqHelper(idx + 1, sum, pickedCount, nums);\n}\n\nbool checkSubsequenceSum(const vector<int>& nums, int k) {\n    return existsSubseqHelper(0, k, 0, nums);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool existsSubseqHelper(int idx, int sum, int pickedCount, const vector<int>& nums) {\n    if (idx == (int)nums.size()) {\n        return sum == 0 && pickedCount > 0;\n    }\n    if (existsSubseqHelper(idx + 1, sum - nums[idx], pickedCount + 1, nums)) return true;\n    return existsSubseqHelper(idx + 1, sum, pickedCount, nums);\n}\n\nbool checkSubsequenceSum(const vector<int>& nums, int k) {\n    return existsSubseqHelper(0, k, 0, nums);\n}\n\nint main() {\n    cout << boolalpha << checkSubsequenceSum({1, 2, 3, 4, 5}, 8) << \"\\n\";\n    cout << boolalpha << checkSubsequenceSum({4, 3, 9, 2}, 10) << \"\\n\";\n    cout << boolalpha << checkSubsequenceSum({1, 2}, 0) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true\nfalse\nfalse",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2^N) worst, early exit on hit",
+      "spaceComplexity": "O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2^N) worst, early exit on hit"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Short-circuits as soon as any match is found.",
+      "advantages": [
+        "`||` short-circuits all remaining recursion branches immediately once a solution is found."
+      ],
+      "limitations": [
+        "Use 1D/2D Subset Sum DP when `N > 25`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p162-d1",
+          "title": "[1,2,3], k=5",
+          "headers": [
+            "Path",
+            "Leaf sum",
+            "Action"
+          ],
+          "rows": [
+            [
+              "+1 +2 +3",
+              "-1",
+              "false"
+            ],
+            [
+              "+1 +2 (skip 3)",
+              "2 != 0",
+              "false"
+            ],
+            [
+              "(skip 1) +2 +3",
+              "0 (picked=2)",
+              "true -> stop entire search!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "+1 +2 +3",
+              "variables": {
+                "Path": "+1 +2 +3",
+                "Leaf sum": "-1",
+                "Action": "false"
+              },
+              "dataStructureState": "Path: +1 +2 +3 | Leaf sum: -1 | Action: false",
+              "action": "-1",
+              "explanation": "false",
+              "currentResult": "false"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "+1 +2 (skip 3)",
+              "variables": {
+                "Path": "+1 +2 (skip 3)",
+                "Leaf sum": "2 != 0",
+                "Action": "false"
+              },
+              "dataStructureState": "Path: +1 +2 (skip 3) | Leaf sum: 2 != 0 | Action: false",
+              "action": "2 != 0",
+              "explanation": "false",
+              "currentResult": "false"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(skip 1) +2 +3",
+              "variables": {
+                "Path": "(skip 1) +2 +3",
+                "Leaf sum": "0 (picked=2)",
+                "Action": "true -> stop entire search!"
+              },
+              "dataStructureState": "Path: (skip 1) +2 +3 | Leaf sum: 0 (picked=2) | Action: true -> stop entire search!",
+              "action": "0 (picked=2)",
+              "explanation": "true -> stop entire search!",
+              "currentResult": "true -> stop entire search!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\nfalse\nfalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Boolean Short-Circuit Pick/Not-Pick",
+      "time": "O(2^N) worst, early exit on hit",
+      "space": "O(N) stack",
+      "advantage": "`||` short-circuits all remaining recursion branches immediately once a solution is found",
+      "limitation": "Use 1D/2D Subset Sum DP when `N > 25`"
+    }
+  ],
+  "keyTakeaway": "Use `if (pick()) return true; return notPick();` short-circuit with `pickedCount > 0` at leaf.",
+  "patternClues": "Check existence of a subsequence summing to K.",
+  "edgeCases": [
+    "k == 0 with non-zero array -> false",
+    "k == 0 with `0` in array -> true",
+    "No match -> false"
+  ],
+  "commonMistakes": [
+    "Source base `if (sum == 0) return true;` without `pickedCount > 0` wrongly returned `true` for `{1, 2}, k = 0`!"
+  ],
+  "interviewTips": [
+    "Contrast #161 (count all: must visit both branches) vs #162 (check one: return `true` immediately)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Boolean Short-Circuit Recursion",
+    "oneLineStatement": "Determine whether there exists at least one **non-empty** subsequence of `nums` whose elements sum to `k`.",
+    "keyObservation": "Use `if (pick()) return true; return notPick();` short-circuit with `pickedCount > 0` at leaf.",
+    "bestApproach": "Boolean Short-Circuit Pick/Not-Pick",
+    "shortAlgorithm": "Base `idx == n`: return `sum == 0 && pickedCount > 0`. -> If take branch returns `true`, return `true` immediately; else return notTake branch.",
+    "importantCode": "bool existsSubseqHelper(int idx, int sum, int pickedCount, const vector<int>& nums) {\n    if (idx == (int)nums.size()) {\n        return sum == 0 && pickedCount > 0;\n    }\n    if (existsSubseqHelper(idx + 1, sum - nums[idx], pickedCount + 1, nums)) return true;\n    return existsSubseqHelper(idx + 1, sum, pickedCount, nums);\n}\n\nbool checkSubsequenceSum(const vector<int>& nums, int k) {\n    return existsSubseqHelper(0, k, 0, nums);\n}",
+    "timeComplexity": "O(2^N) worst, early exit on hit",
+    "spaceComplexity": "O(N) stack",
+    "edgeCases": [
+      "k == 0 with non-zero array -> false",
+      "k == 0 with `0` in array -> true",
+      "No match -> false"
+    ],
+    "commonMistake": "Source base `if (sum == 0) return true;` without `pickedCount > 0` wrongly returned `true` for `{1, 2}, k = 0`!",
+    "oneLineTakeaway": "Short-circuit `||` recursion checking `sum == 0 && pickedCount > 0` at leaf."
+  },
+  "relatedProblems": [
+    160,
+    161
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed `k == 0` empty-subsequence bug by tracking `pickedCount > 0` at leaf."
+  ]
+}

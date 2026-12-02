@@ -1,0 +1,757 @@
+{
+  "id": 16,
+  "sourceNo": "16",
+  "slug": "fibonacci-number",
+  "title": "Fibonacci Number",
+  "originalTitle": "16. Fibonacci Number",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part B: Recursion Basics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Overlapping subproblems -> memoisation / bottom-up DP"
+  ],
+  "sourcePageStart": 19,
+  "sourcePageEnd": 19,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 19–19; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Return the `N`-th Fibonacci number, where `F(0) = 0`, `F(1) = 1`, and `F(n) = F(n-1) + F(n-2)`.",
+  "whatToCalculate": "F(N)",
+  "inputFormat": "integer N >= 0",
+  "outputFormat": "F(N)",
+  "constraints": [
+    "`F(90) = 2,880,067,194,370,816,120` is the largest Fibonacci number that fits in a signed 64-bit `long long`.",
+    "The naive recursion recomputes the same values again and again, so it is exponential.",
+    "Overlapping subproblems like this are the entry point to **dynamic programming** (the DP chapter at the end of the notes)."
+  ],
+  "observations": [
+    "Overlapping subproblems? Cache them (memoisation) or build bottom-up and keep only what you need."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`F(6)`: 0, 1, 1, 2, 3, 5, **8**.",
+      "explanation": "`F(6)`: 0, 1, 1, 2, 3, 5, **8**."
+    }
+  ],
+  "intuition": [
+    "Naive recursion follows the definition: `fib(n) = fib(n-1) + fib(n-2)`. It is correct but the call tree is huge: `fib(6)` already makes 25 calls and `fib(30)` makes 2.7 million.",
+    "The waste: `fib(2)` is recomputed many times. **Fix 1 (memoisation):** remember each answer the first time. **Fix 2 (iteration):** only the last two values are ever needed, so keep two variables.",
+    "This \"overlapping subproblems -> remember\" idea is the core of top-down (memoisation) and bottom-up (tabulation) DP."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Naive recursion",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Translate the definition directly into code.",
+      "correctnessExplanation": "Translate the definition directly into code.",
+      "algorithmSteps": [
+        "If `n <= 1`, return `n`.",
+        "Return `fib(n - 1) + fib(n - 2)`."
+      ],
+      "cppCode": "long long calls = 0;  // counts calls to show the exponential blow-up\n\nlong long fibNaive(int n) {\n    calls++;\n    if (n <= 1) return n;  // base cases: F(0) = 0, F(1) = 1\n    return fibNaive(n - 1) + fibNaive(n - 2);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long calls = 0;  // counts calls to show the exponential blow-up\n\nlong long fibNaive(int n) {\n    calls++;\n    if (n <= 1) return n;  // base cases: F(0) = 0, F(1) = 1\n    return fibNaive(n - 1) + fibNaive(n - 2);\n}\n\nint main() {\n    for (int n : {0, 1, 2, 6, 10, 20, 30}) {\n        calls = 0;\n        long long value = fibNaive(n);\n        cout << \"fib(\" << n << \") = \" << value << \"  calls = \" << calls << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "fib(0) = 0  calls = 1\nfib(1) = 1  calls = 1\nfib(2) = 1  calls = 3\nfib(6) = 8  calls = 25\nfib(10) = 55  calls = 177\nfib(20) = 6765  calls = 21891\nfib(30) = 832040  calls = 2692537",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2^N) (more precisely O(phi^N), phi = 1.618)",
+      "spaceComplexity": "O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(phi^N), commonly quoted as O(2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack (depth N)"
+        }
+      ],
+      "complexityExplanation": "The number of calls satisfies calls(n) = 1 + calls(n-1) + calls(n-2), which grows like the Fibonacci numbers themselves, about 1.618^n. The tree has depth N, so the stack holds at most N + 1 frames.",
+      "advantages": [],
+      "limitations": [
+        "Exponential time: fib(50) would need billions of calls. Useless beyond N of about 40."
+      ],
+      "dryRuns": [
+        {
+          "id": "p16-a1-dry1",
+          "title": "n = 4 (full call tree)",
+          "headers": [
+            "Observation",
+            "Count"
+          ],
+          "rows": [
+            [
+              "total calls for fib(4)",
+              "9"
+            ],
+            [
+              "fib(2) computed",
+              "2"
+            ],
+            [
+              "fib(1) computed",
+              "3"
+            ],
+            [
+              "total calls for fib(6)",
+              "25"
+            ],
+            [
+              "total calls for fib(30)",
+              "2692537"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "total calls for fib(4)",
+              "variables": {
+                "Observation": "total calls for fib(4)",
+                "Count": "9"
+              },
+              "dataStructureState": "Observation: total calls for fib(4) | Count: 9",
+              "action": "total calls for fib(4)",
+              "explanation": "9",
+              "currentResult": "9"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "fib(2) computed",
+              "variables": {
+                "Observation": "fib(2) computed",
+                "Count": "2"
+              },
+              "dataStructureState": "Observation: fib(2) computed | Count: 2",
+              "action": "fib(2) computed",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "fib(1) computed",
+              "variables": {
+                "Observation": "fib(1) computed",
+                "Count": "3"
+              },
+              "dataStructureState": "Observation: fib(1) computed | Count: 3",
+              "action": "fib(1) computed",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "total calls for fib(6)",
+              "variables": {
+                "Observation": "total calls for fib(6)",
+                "Count": "25"
+              },
+              "dataStructureState": "Observation: total calls for fib(6) | Count: 25",
+              "action": "total calls for fib(6)",
+              "explanation": "25",
+              "currentResult": "25"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "total calls for fib(30)",
+              "variables": {
+                "Observation": "total calls for fib(30)",
+                "Count": "2692537"
+              },
+              "dataStructureState": "Observation: total calls for fib(30) | Count: 2692537",
+              "action": "total calls for fib(30)",
+              "explanation": "2692537",
+              "currentResult": "2692537"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-16-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "fib(0) = 0  calls = 1\nfib(1) = 1  calls = 1\nfib(2) = 1  calls = 3\nfib(6) = 8  calls = 25\nfib(10) = 55  calls = 177\nfib(20) = 6765  calls = 21891\nfib(30) = 832040  calls = 2692537",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Memoisation (top-down DP)",
+      "classification": "better",
+      "sourceType": "supplementary",
+      "intuition": "Same recursion, but store each computed value in `dp[]` and return it directly next time.",
+      "correctnessExplanation": "The value of fib(k) never changes, so caching it turns an exponential tree into a single chain of N distinct computations.",
+      "algorithmSteps": [
+        "Create `dp[0..n]` filled with -1.",
+        "If `n <= 1`, return `n`.",
+        "If `dp[n] != -1`, return it.",
+        "Otherwise compute `dp[n] = fib(n-1) + fib(n-2)`, store and return."
+      ],
+      "cppCode": "long long fibMemo(int n, vector<long long>& dp) {\n    if (n <= 1) return n;  // base cases\n    if (dp[n] != -1) return dp[n];  // already computed: reuse it\n    return dp[n] = fibMemo(n - 1, dp) + fibMemo(n - 2, dp);  // compute once, remember\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long fibMemo(int n, vector<long long>& dp) {\n    if (n <= 1) return n;  // base cases\n    if (dp[n] != -1) return dp[n];  // already computed: reuse it\n    return dp[n] = fibMemo(n - 1, dp) + fibMemo(n - 2, dp);  // compute once, remember\n}\n\nint main() {\n    for (int n : {0, 1, 6, 50, 90}) {\n        vector<long long> dp(n + 1, -1);  // -1 = \"not computed yet\"\n        cout << \"fib(\" << n << \") = \" << fibMemo(n, dp) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "fib(0) = 0\nfib(1) = 1\nfib(6) = 8\nfib(50) = 12586269025\nfib(90) = 2880067194370816120",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) (dp array + stack)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N): N states, O(1) each"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N): dp array + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Each dp[k] is computed once and costs O(1) (two lookups and an addition). There are N states, and every call that finds a cached value returns immediately. Space: the dp array (N + 1 values) and recursion depth N.",
+      "advantages": [
+        "The value of fib(k) never changes, so caching it turns an exponential tree into a single chain of N distinct computations."
+      ],
+      "limitations": [
+        "Still uses recursion depth N (stack overflow for very large N) and O(N) extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p16-a2-dry1",
+          "title": "n = 5",
+          "headers": [
+            "Call #",
+            "Call",
+            "Status",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "fib(5)",
+              "not cached, call fib(4) then fib(3)",
+              "..."
+            ],
+            [
+              "2",
+              "fib(4)",
+              "not cached, call fib(3) then fib(2)",
+              "..."
+            ],
+            [
+              "3",
+              "fib(3)",
+              "not cached, call fib(2) then fib(1)",
+              "..."
+            ],
+            [
+              "4",
+              "fib(2)",
+              "not cached, call fib(1) then fib(0)",
+              "..."
+            ],
+            [
+              "5",
+              "fib(1)",
+              "base case",
+              "return 1"
+            ],
+            [
+              "6",
+              "fib(0)",
+              "base case",
+              "return 0"
+            ],
+            [
+              "4",
+              "fib(2) finishing",
+              "dp[2] = 1 + 0 = 1",
+              "return 1"
+            ],
+            [
+              "7",
+              "fib(1)",
+              "base case",
+              "return 1"
+            ],
+            [
+              "3",
+              "fib(3) finishing",
+              "dp[3] = 1 + 1 = 2",
+              "return 2"
+            ],
+            [
+              "8",
+              "fib(2)",
+              "cached: dp[2] = 1",
+              "return 1 (no recursion)"
+            ],
+            [
+              "2",
+              "fib(4) finishing",
+              "dp[4] = 2 + 1 = 3",
+              "return 3"
+            ],
+            [
+              "9",
+              "fib(3)",
+              "cached: dp[3] = 2",
+              "return 2 (no recursion)"
+            ],
+            [
+              "1",
+              "fib(5) finishing",
+              "dp[5] = 3 + 2 = 5",
+              "return 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Call #": "1",
+                "Call": "fib(5)",
+                "Status": "not cached, call fib(4) then fib(3)",
+                "Result": "..."
+              },
+              "dataStructureState": "Call #: 1 | Call: fib(5) | Status: not cached, call fib(4) then fib(3) | Result: ...",
+              "action": "not cached, call fib(4) then fib(3)",
+              "explanation": "...",
+              "currentResult": "..."
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Call #": "2",
+                "Call": "fib(4)",
+                "Status": "not cached, call fib(3) then fib(2)",
+                "Result": "..."
+              },
+              "dataStructureState": "Call #: 2 | Call: fib(4) | Status: not cached, call fib(3) then fib(2) | Result: ...",
+              "action": "not cached, call fib(3) then fib(2)",
+              "explanation": "...",
+              "currentResult": "..."
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Call #": "3",
+                "Call": "fib(3)",
+                "Status": "not cached, call fib(2) then fib(1)",
+                "Result": "..."
+              },
+              "dataStructureState": "Call #: 3 | Call: fib(3) | Status: not cached, call fib(2) then fib(1) | Result: ...",
+              "action": "not cached, call fib(2) then fib(1)",
+              "explanation": "...",
+              "currentResult": "..."
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Call #": "4",
+                "Call": "fib(2)",
+                "Status": "not cached, call fib(1) then fib(0)",
+                "Result": "..."
+              },
+              "dataStructureState": "Call #: 4 | Call: fib(2) | Status: not cached, call fib(1) then fib(0) | Result: ...",
+              "action": "not cached, call fib(1) then fib(0)",
+              "explanation": "...",
+              "currentResult": "..."
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Call #": "5",
+                "Call": "fib(1)",
+                "Status": "base case",
+                "Result": "return 1"
+              },
+              "dataStructureState": "Call #: 5 | Call: fib(1) | Status: base case | Result: return 1",
+              "action": "base case",
+              "explanation": "return 1",
+              "currentResult": "return 1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "Call #": "6",
+                "Call": "fib(0)",
+                "Status": "base case",
+                "Result": "return 0"
+              },
+              "dataStructureState": "Call #: 6 | Call: fib(0) | Status: base case | Result: return 0",
+              "action": "base case",
+              "explanation": "return 0",
+              "currentResult": "return 0"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "4",
+              "variables": {
+                "Call #": "4",
+                "Call": "fib(2) finishing",
+                "Status": "dp[2] = 1 + 0 = 1",
+                "Result": "return 1"
+              },
+              "dataStructureState": "Call #: 4 | Call: fib(2) finishing | Status: dp[2] = 1 + 0 = 1 | Result: return 1",
+              "action": "dp[2] = 1 + 0 = 1",
+              "explanation": "return 1",
+              "currentResult": "return 1"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "7",
+              "variables": {
+                "Call #": "7",
+                "Call": "fib(1)",
+                "Status": "base case",
+                "Result": "return 1"
+              },
+              "dataStructureState": "Call #: 7 | Call: fib(1) | Status: base case | Result: return 1",
+              "action": "base case",
+              "explanation": "return 1",
+              "currentResult": "return 1"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "3",
+              "variables": {
+                "Call #": "3",
+                "Call": "fib(3) finishing",
+                "Status": "dp[3] = 1 + 1 = 2",
+                "Result": "return 2"
+              },
+              "dataStructureState": "Call #: 3 | Call: fib(3) finishing | Status: dp[3] = 1 + 1 = 2 | Result: return 2",
+              "action": "dp[3] = 1 + 1 = 2",
+              "explanation": "return 2",
+              "currentResult": "return 2"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "8",
+              "variables": {
+                "Call #": "8",
+                "Call": "fib(2)",
+                "Status": "cached: dp[2] = 1",
+                "Result": "return 1 (no recursion)"
+              },
+              "dataStructureState": "Call #: 8 | Call: fib(2) | Status: cached: dp[2] = 1 | Result: return 1 (no recursion)",
+              "action": "cached: dp[2] = 1",
+              "explanation": "return 1 (no recursion)",
+              "currentResult": "return 1 (no recursion)"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "2",
+              "variables": {
+                "Call #": "2",
+                "Call": "fib(4) finishing",
+                "Status": "dp[4] = 2 + 1 = 3",
+                "Result": "return 3"
+              },
+              "dataStructureState": "Call #: 2 | Call: fib(4) finishing | Status: dp[4] = 2 + 1 = 3 | Result: return 3",
+              "action": "dp[4] = 2 + 1 = 3",
+              "explanation": "return 3",
+              "currentResult": "return 3"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "9",
+              "variables": {
+                "Call #": "9",
+                "Call": "fib(3)",
+                "Status": "cached: dp[3] = 2",
+                "Result": "return 2 (no recursion)"
+              },
+              "dataStructureState": "Call #: 9 | Call: fib(3) | Status: cached: dp[3] = 2 | Result: return 2 (no recursion)",
+              "action": "cached: dp[3] = 2",
+              "explanation": "return 2 (no recursion)",
+              "currentResult": "return 2 (no recursion)"
+            },
+            {
+              "stepNumber": 13,
+              "iteration": "1",
+              "variables": {
+                "Call #": "1",
+                "Call": "fib(5) finishing",
+                "Status": "dp[5] = 3 + 2 = 5",
+                "Result": "return 5"
+              },
+              "dataStructureState": "Call #: 1 | Call: fib(5) finishing | Status: dp[5] = 3 + 2 = 5 | Result: return 5",
+              "action": "dp[5] = 3 + 2 = 5",
+              "explanation": "return 5",
+              "currentResult": "return 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-16-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "fib(0) = 0\nfib(1) = 1\nfib(6) = 8\nfib(50) = 12586269025\nfib(90) = 2880067194370816120",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Iterative with two variables",
+      "classification": "optimal",
+      "sourceType": "supplementary",
+      "intuition": "Walk up from F(0), F(1) keeping only the previous two values.",
+      "correctnessExplanation": "F(i) depends only on F(i-1) and F(i-2), so older values can be forgotten.",
+      "algorithmSteps": [
+        "If `n <= 1`, return `n`.",
+        "Set `a = 0`, `b = 1`.",
+        "Repeat `n - 1` times: `c = a + b`, `a = b`, `b = c`.",
+        "Return `b`."
+      ],
+      "cppCode": "long long fibIter(int n) {\n    if (n <= 1) return n;\n    long long a = 0, b = 1;  // F(0), F(1)\n    for (int i = 2; i <= n; i++) {\n        long long c = a + b;  // F(i)\n        a = b;  // slide the window forward\n        b = c;\n    }\n    return b;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long fibIter(int n) {\n    if (n <= 1) return n;\n    long long a = 0, b = 1;  // F(0), F(1)\n    for (int i = 2; i <= n; i++) {\n        long long c = a + b;  // F(i)\n        a = b;  // slide the window forward\n        b = c;\n    }\n    return b;\n}\n\nint main() {\n    for (int n : {0, 1, 6, 50, 90}) cout << \"fib(\" << n << \") = \" << fibIter(n) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "fib(0) = 0\nfib(1) = 1\nfib(6) = 8\nfib(50) = 12586269025\nfib(90) = 2880067194370816120",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "A single loop of N - 1 additions, and only three variables are stored.",
+      "advantages": [
+        "F(i) depends only on F(i-1) and F(i-2), so older values can be forgotten."
+      ],
+      "limitations": [
+        "Still linear. For astronomically large N (modulo some prime) fast doubling or matrix exponentiation gives O(log N)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p16-a3-dry1",
+          "title": "n = 6",
+          "headers": [
+            "i",
+            "a",
+            "b",
+            "c = a + b",
+            "Slide window"
+          ],
+          "rows": [
+            [
+              "2",
+              "0",
+              "1",
+              "0 + 1 = 1",
+              "a = 1, b = 1"
+            ],
+            [
+              "3",
+              "1",
+              "1",
+              "1 + 1 = 2",
+              "a = 1, b = 2"
+            ],
+            [
+              "4",
+              "1",
+              "2",
+              "1 + 2 = 3",
+              "a = 2, b = 3"
+            ],
+            [
+              "5",
+              "2",
+              "3",
+              "2 + 3 = 5",
+              "a = 3, b = 5"
+            ],
+            [
+              "6",
+              "3",
+              "5",
+              "3 + 5 = 8",
+              "a = 5, b = 8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a": "0",
+                "b": "1",
+                "c = a + b": "0 + 1 = 1",
+                "Slide window": "a = 1, b = 1"
+              },
+              "dataStructureState": "i: 2 | a: 0 | b: 1 | c = a + b: 0 + 1 = 1 | Slide window: a = 1, b = 1",
+              "action": "0 + 1 = 1",
+              "explanation": "a = 1, b = 1",
+              "currentResult": "a = 1, b = 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a": "1",
+                "b": "1",
+                "c = a + b": "1 + 1 = 2",
+                "Slide window": "a = 1, b = 2"
+              },
+              "dataStructureState": "i: 3 | a: 1 | b: 1 | c = a + b: 1 + 1 = 2 | Slide window: a = 1, b = 2",
+              "action": "1 + 1 = 2",
+              "explanation": "a = 1, b = 2",
+              "currentResult": "a = 1, b = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a": "1",
+                "b": "2",
+                "c = a + b": "1 + 2 = 3",
+                "Slide window": "a = 2, b = 3"
+              },
+              "dataStructureState": "i: 4 | a: 1 | b: 2 | c = a + b: 1 + 2 = 3 | Slide window: a = 2, b = 3",
+              "action": "1 + 2 = 3",
+              "explanation": "a = 2, b = 3",
+              "currentResult": "a = 2, b = 3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "a": "2",
+                "b": "3",
+                "c = a + b": "2 + 3 = 5",
+                "Slide window": "a = 3, b = 5"
+              },
+              "dataStructureState": "i: 5 | a: 2 | b: 3 | c = a + b: 2 + 3 = 5 | Slide window: a = 3, b = 5",
+              "action": "2 + 3 = 5",
+              "explanation": "a = 3, b = 5",
+              "currentResult": "a = 3, b = 5"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "a": "3",
+                "b": "5",
+                "c = a + b": "3 + 5 = 8",
+                "Slide window": "a = 5, b = 8"
+              },
+              "dataStructureState": "i: 6 | a: 3 | b: 5 | c = a + b: 3 + 5 = 8 | Slide window: a = 5, b = 8",
+              "action": "3 + 5 = 8",
+              "explanation": "a = 5, b = 8",
+              "currentResult": "a = 5, b = 8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-16-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "fib(0) = 0\nfib(1) = 1\nfib(6) = 8\nfib(50) = 12586269025\nfib(90) = 2880067194370816120",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested",
+      "note": "Beyond this problem: fast doubling computes F(N) in O(log N) time using F(2k) = F(k)(2F(k+1) - F(k)) and F(2k+1) = F(k)^2 + F(k+1)^2. Not required by the source notes."
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Naive recursion",
+      "time": "O(2^N) (more precisely O(phi^N), phi = 1.618)",
+      "space": "O(N) stack",
+      "advantage": "Translate the definition directly into code",
+      "limitation": "Exponential time: fib(50) would need billions of calls"
+    },
+    {
+      "approach": "Better (Supp.)",
+      "technique": "Memoisation (top-down DP)",
+      "time": "O(N)",
+      "space": "O(N) (dp array + stack)",
+      "advantage": "The value of fib(k) never changes, so caching it turns an exponential tree into a single chain of N distinct computations",
+      "limitation": "Still uses recursion depth N (stack overflow for very large N) and O(N) extra memory"
+    },
+    {
+      "approach": "Optimal (Supp.)",
+      "technique": "Iterative with two variables",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "F(i) depends only on F(i-1) and F(i-2), so older values can be forgotten",
+      "limitation": "Still linear"
+    }
+  ],
+  "keyTakeaway": "Overlapping subproblems? Cache them (memoisation) or build bottom-up and keep only what you need.",
+  "patternClues": "A recurrence where the same arguments are computed repeatedly (Fibonacci, climbing stairs, house robber).",
+  "edgeCases": [
+    "N = 0",
+    "N = 1",
+    "N = 90 (largest in long long)",
+    "N = 47 for int overflow"
+  ],
+  "commonMistakes": [
+    "Submitting the naive recursion for N around 40+ (time limit exceeded).",
+    "Using `int` (overflows at F(47)).",
+    "Wrong base cases."
+  ],
+  "interviewTips": [
+    "Start with the naive recursion, point out the repeated calls on the tree, then fix with memoisation and finally two variables. This is the standard DP storyline."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Overlapping subproblems -> memoisation / bottom-up DP",
+    "oneLineStatement": "Return the `N`-th Fibonacci number, where `F(0) = 0`, `F(1) = 1`, and `F(n) = F(n-1) + F(n-2)`.",
+    "keyObservation": "Overlapping subproblems? Cache them (memoisation) or build bottom-up and keep only what you need.",
+    "bestApproach": "Iterative with two variables",
+    "shortAlgorithm": "If `n <= 1`, return `n`. -> Set `a = 0`, `b = 1`. -> Repeat `n - 1` times: `c = a + b`, `a = b`, `b = c`. -> Return `b`.",
+    "importantCode": "long long fibIter(int n) {\n    if (n <= 1) return n;\n    long long a = 0, b = 1;\n    for (int i = 2; i <= n; i++) { long long c = a + b; a = b; b = c; }\n    return b;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "N = 0",
+      "N = 1",
+      "N = 90 (largest in long long)",
+      "N = 47 for int overflow"
+    ],
+    "commonMistake": "Submitting the naive recursion for N around 40+ (time limit exceeded).",
+    "oneLineTakeaway": "fib(n) = fib(n-1) + fib(n-2) is exponential; cache it or keep two variables to get O(N)."
+  },
+  "relatedProblems": [
+    15
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source returns `int`: F(47) and above overflow `int`. Changed to `long long` (valid up to F(90)).",
+    "Source states time complexity O(2^N); the tight bound is O(phi^N) with phi about 1.618 (both are exponential; 2^N is a safe upper bound)."
+  ]
+}

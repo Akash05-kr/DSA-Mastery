@@ -1,0 +1,611 @@
+{
+  "id": 43,
+  "sourceNo": "16",
+  "slug": "sort-an-array-of-0s-1s-and-2s",
+  "title": "Sort an Array of 0s, 1s and 2s",
+  "originalTitle": "16. Sort an array of 0s, 1s and 2s",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Dutch National Flag: three pointers, three regions"
+  ],
+  "sourcePageStart": 91,
+  "sourcePageEnd": 93,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 91–93; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort an array that contains only the values 0, 1 and 2, in place and ideally in a single pass.",
+  "whatToCalculate": "the array sorted ascending",
+  "inputFormat": "array containing only 0, 1, 2",
+  "outputFormat": "the array sorted ascending",
+  "constraints": [
+    "Only three distinct values are possible; this is the **Dutch National Flag** problem.",
+    "The counting version below treats every value other than 0 and 1 as a 2, so it silently corrupts input that violates the 0/1/2 guarantee.",
+    "The source's Dutch National Flag code does **not compile** as printed: it contains `Mid++` (capital M) instead of `mid++`."
+  ],
+  "observations": [
+    "Three pointers, three zones: 0s go left, 2s go right, 1s stay; do not advance `mid` after swapping with `high`."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[0, 2, 1, 2, 0, 1]` -> `[0, 0, 1, 1, 2, 2]`.",
+      "explanation": "`[0, 2, 1, 2, 0, 1]` -> `[0, 0, 1, 1, 2, 2]`."
+    }
+  ],
+  "intuition": [
+    "Plain sorting works (O(N log N)) but wastes the fact that there are only three values.",
+    "Counting: count the 0s, 1s and 2s, then overwrite the array: two passes, O(N).",
+    "Dutch National Flag keeps three regions with three pointers: `[0, low)` = 0s, `[low, mid)` = 1s, `(high, n-1]` = 2s, and `[mid, high]` is unexplored. Look at `arr[mid]`: a 0 goes to the front (swap with `low`, both pointers advance), a 1 stays (`mid++`), a 2 goes to the back (swap with `high`, `high--`, but do **not** advance `mid` because the element swapped in is unknown)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Library sort",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Call `sort`; the source mentions it as a possible (non-expected) approach.",
+      "correctnessExplanation": "Call `sort`; the source mentions it as a possible (non-expected) approach.",
+      "algorithmSteps": [
+        "Call `sort(arr.begin(), arr.end())`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid sortBySort(vector<int>& arr) {\n    sort(arr.begin(), arr.end());  // O(N log N): ignores that there are only 3 distinct values\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid sortBySort(vector<int>& arr) {\n    sort(arr.begin(), arr.end());  // O(N log N): ignores that there are only 3 distinct values\n}\n\nint main() {\n    vector<vector<int>> tests = {{0, 2, 1, 2, 0, 1}, {}, {1}, {2, 2, 2}, {2, 1, 0}, {0, 0, 1, 1, 2, 2}, {1, 0, 2, 1, 0, 2, 0}};\n    for (auto a : tests) {\n        string before = show(a);\n        sortBySort(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[0, 2, 1, 2, 0, 1] -> [0, 0, 1, 1, 2, 2]\n[] -> []\n[1] -> [1]\n[2, 2, 2] -> [2, 2, 2]\n[2, 1, 0] -> [0, 1, 2]\n[0, 0, 1, 1, 2, 2] -> [0, 0, 1, 1, 2, 2]\n[1, 0, 2, 1, 0, 2, 0] -> [0, 0, 0, 1, 1, 2, 2]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (introsort stack O(log N))"
+        }
+      ],
+      "complexityExplanation": "Comparison sorting needs N log N comparisons.",
+      "advantages": [],
+      "limitations": [
+        "Slower than necessary; interviewers expect a linear solution."
+      ],
+      "dryRuns": [
+        {
+          "id": "p43-a1-dry1",
+          "title": "arr = [0, 2, 1, 2, 0, 1]",
+          "headers": [
+            "Step",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "sort",
+              "[0, 0, 1, 1, 2, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Action": "sort",
+                "Array": "[0, 0, 1, 1, 2, 2]"
+              },
+              "dataStructureState": "Step: 1 | Action: sort | Array: [0, 0, 1, 1, 2, 2]",
+              "action": "sort",
+              "explanation": "[0, 0, 1, 1, 2, 2]",
+              "currentResult": "[0, 0, 1, 1, 2, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-43-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[0, 2, 1, 2, 0, 1] -> [0, 0, 1, 1, 2, 2]\n[] -> []\n[1] -> [1]\n[2, 2, 2] -> [2, 2, 2]\n[2, 1, 0] -> [0, 1, 2]\n[0, 0, 1, 1, 2, 2] -> [0, 0, 1, 1, 2, 2]\n[1, 0, 2, 1, 0, 2, 0] -> [0, 0, 0, 1, 1, 2, 2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Counting sort for three values",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Count how many 0s, 1s, 2s there are, then overwrite the array with that many of each.",
+      "correctnessExplanation": "Count how many 0s, 1s, 2s there are, then overwrite the array with that many of each.",
+      "algorithmSteps": [
+        "Count `cnt0`, `cnt1`, `cnt2` in one pass.",
+        "Write `cnt0` zeros, then `cnt1` ones, then `cnt2` twos."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid sortByCounting(vector<int>& arr) {  // values must be 0, 1 or 2\n    int cnt0 = 0, cnt1 = 0, cnt2 = 0;\n    for (int x : arr) {\n        if (x == 0) cnt0++;\n        else if (x == 1) cnt1++;\n        else cnt2++;\n    }\n    int n = (int)arr.size();\n    for (int i = 0; i < cnt0; i++) arr[i] = 0;  // zeros first\n    for (int i = cnt0; i < cnt0 + cnt1; i++) arr[i] = 1;  // then ones\n    for (int i = cnt0 + cnt1; i < cnt0 + cnt1 + cnt2 && i < n; i++) arr[i] = 2;  // then twos\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid sortByCounting(vector<int>& arr) {  // values must be 0, 1 or 2\n    int cnt0 = 0, cnt1 = 0, cnt2 = 0;\n    for (int x : arr) {\n        if (x == 0) cnt0++;\n        else if (x == 1) cnt1++;\n        else cnt2++;\n    }\n    int n = (int)arr.size();\n    for (int i = 0; i < cnt0; i++) arr[i] = 0;  // zeros first\n    for (int i = cnt0; i < cnt0 + cnt1; i++) arr[i] = 1;  // then ones\n    for (int i = cnt0 + cnt1; i < cnt0 + cnt1 + cnt2 && i < n; i++) arr[i] = 2;  // then twos\n}\n\nint main() {\n    vector<vector<int>> tests = {{0, 2, 1, 2, 0, 1}, {}, {1}, {2, 2, 2}, {2, 1, 0}, {0, 0, 1, 1, 2, 2}, {1, 0, 2, 1, 0, 2, 0}};\n    for (auto a : tests) {\n        string before = show(a);\n        sortByCounting(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[0, 2, 1, 2, 0, 1] -> [0, 0, 1, 1, 2, 2]\n[] -> []\n[1] -> [1]\n[2, 2, 2] -> [2, 2, 2]\n[2, 1, 0] -> [0, 1, 2]\n[0, 0, 1, 1, 2, 2] -> [0, 0, 1, 1, 2, 2]\n[1, 0, 2, 1, 0, 2, 0] -> [0, 0, 0, 1, 1, 2, 2]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)  (2N steps)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One counting pass and one rewriting pass: 2N steps, three counters.",
+      "advantages": [],
+      "limitations": [
+        "Two passes over the data, and it rewrites values instead of moving elements (fine for plain integers, not for records sorted by a key)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p43-a2-dry1",
+          "title": "arr = [0, 2, 1, 2, 0, 1]",
+          "headers": [
+            "Step",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "count",
+              "zeros = 2, ones = 2, twos = 2",
+              "[0, 2, 1, 2, 0, 1]"
+            ],
+            [
+              "write 0 into indices 0..1",
+              "overwrite",
+              "[0, 0, 1, 2, 0, 1]"
+            ],
+            [
+              "write 1 into indices 2..3",
+              "overwrite",
+              "[0, 0, 1, 1, 0, 1]"
+            ],
+            [
+              "write 2 into indices 4..5",
+              "overwrite",
+              "[0, 0, 1, 1, 2, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "count",
+              "variables": {
+                "Step": "count",
+                "Action": "zeros = 2, ones = 2, twos = 2",
+                "Array": "[0, 2, 1, 2, 0, 1]"
+              },
+              "dataStructureState": "Step: count | Action: zeros = 2, ones = 2, twos = 2 | Array: [0, 2, 1, 2, 0, 1]",
+              "action": "zeros = 2, ones = 2, twos = 2",
+              "explanation": "[0, 2, 1, 2, 0, 1]",
+              "currentResult": "[0, 2, 1, 2, 0, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "write 0 into indices 0..1",
+              "variables": {
+                "Step": "write 0 into indices 0..1",
+                "Action": "overwrite",
+                "Array": "[0, 0, 1, 2, 0, 1]"
+              },
+              "dataStructureState": "Step: write 0 into indices 0..1 | Action: overwrite | Array: [0, 0, 1, 2, 0, 1]",
+              "action": "overwrite",
+              "explanation": "[0, 0, 1, 2, 0, 1]",
+              "currentResult": "[0, 0, 1, 2, 0, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "write 1 into indices 2..3",
+              "variables": {
+                "Step": "write 1 into indices 2..3",
+                "Action": "overwrite",
+                "Array": "[0, 0, 1, 1, 0, 1]"
+              },
+              "dataStructureState": "Step: write 1 into indices 2..3 | Action: overwrite | Array: [0, 0, 1, 1, 0, 1]",
+              "action": "overwrite",
+              "explanation": "[0, 0, 1, 1, 0, 1]",
+              "currentResult": "[0, 0, 1, 1, 0, 1]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "write 2 into indices 4..5",
+              "variables": {
+                "Step": "write 2 into indices 4..5",
+                "Action": "overwrite",
+                "Array": "[0, 0, 1, 1, 2, 2]"
+              },
+              "dataStructureState": "Step: write 2 into indices 4..5 | Action: overwrite | Array: [0, 0, 1, 1, 2, 2]",
+              "action": "overwrite",
+              "explanation": "[0, 0, 1, 1, 2, 2]",
+              "currentResult": "[0, 0, 1, 1, 2, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-43-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[0, 2, 1, 2, 0, 1] -> [0, 0, 1, 1, 2, 2]\n[] -> []\n[1] -> [1]\n[2, 2, 2] -> [2, 2, 2]\n[2, 1, 0] -> [0, 1, 2]\n[0, 0, 1, 1, 2, 2] -> [0, 0, 1, 1, 2, 2]\n[1, 0, 2, 1, 0, 2, 0] -> [0, 0, 0, 1, 1, 2, 2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Dutch National Flag (single pass)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain three pointers `low`, `mid`, `high` and three regions; classify `arr[mid]` and swap accordingly.",
+      "correctnessExplanation": "Invariant: every element left of `low` is 0, between `low` and `mid` is 1, and right of `high` is 2. Each of the three cases preserves it and shrinks the unknown part.",
+      "algorithmSteps": [
+        "Set `low = 0`, `mid = 0`, `high = n - 1`.",
+        "While `mid <= high`:",
+        "If `arr[mid] == 0`: swap with `arr[low]`, `low++`, `mid++`.",
+        "If `arr[mid] == 1`: `mid++`.",
+        "If `arr[mid] == 2`: swap with `arr[high]`, `high--`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid sortDutchFlag(vector<int>& arr) {\n    int low = 0, mid = 0, high = (int)arr.size() - 1;\n    // [0, low) = 0s   [low, mid) = 1s   [mid, high] = unknown   (high, n) = 2s\n    while (mid <= high) {\n        if (arr[mid] == 0) {\n            swap(arr[low], arr[mid]);  // move the 0 to the zero region\n            low++;\n            mid++;  // arr[low] was a 1 (or mid itself), so mid can advance\n        } else if (arr[mid] == 1) {\n            mid++;  // a 1 is already in the right zone\n        } else {\n            swap(arr[mid], arr[high]);  // send the 2 to the end\n            high--;  // do NOT advance mid: the swapped-in element is unknown\n        }\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid sortDutchFlag(vector<int>& arr) {\n    int low = 0, mid = 0, high = (int)arr.size() - 1;\n    // [0, low) = 0s   [low, mid) = 1s   [mid, high] = unknown   (high, n) = 2s\n    while (mid <= high) {\n        if (arr[mid] == 0) {\n            swap(arr[low], arr[mid]);  // move the 0 to the zero region\n            low++;\n            mid++;  // arr[low] was a 1 (or mid itself), so mid can advance\n        } else if (arr[mid] == 1) {\n            mid++;  // a 1 is already in the right zone\n        } else {\n            swap(arr[mid], arr[high]);  // send the 2 to the end\n            high--;  // do NOT advance mid: the swapped-in element is unknown\n        }\n    }\n}\n\nint main() {\n    vector<vector<int>> tests = {{0, 2, 1, 2, 0, 1}, {}, {1}, {2, 2, 2}, {2, 1, 0}, {0, 0, 1, 1, 2, 2}, {1, 0, 2, 1, 0, 2, 0}};\n    for (auto a : tests) {\n        string before = show(a);\n        sortDutchFlag(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[0, 2, 1, 2, 0, 1] -> [0, 0, 1, 1, 2, 2]\n[] -> []\n[1] -> [1]\n[2, 2, 2] -> [2, 2, 2]\n[2, 1, 0] -> [0, 1, 2]\n[0, 0, 1, 1, 2, 2] -> [0, 0, 1, 1, 2, 2]\n[1, 0, 2, 1, 0, 2, 0] -> [0, 0, 0, 1, 1, 2, 2]",
+      "codeExplanation": [
+        "After swapping with `high` we do not advance `mid`: the element that came from `high` may be 0, 1 or 2 and has not been classified yet.",
+        "After swapping with `low` we may advance `mid`: the element that came from `low` is either `arr[mid]` itself (low == mid) or a 1, which is already in its zone. (The source comment \"0 ke sath 1 ko bhi sahi jagah lena hai\" means exactly this.)"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Every iteration either advances `mid` or decreases `high`, so the unexplored region `[mid, high]` shrinks by one each step: at most N iterations, each O(1). Only three indices are stored.",
+      "advantages": [
+        "Invariant: every element left of `low` is 0, between `low` and `mid` is 1, and right of `high` is 2. Each of the three cases preserves it and shrinks the unknown part."
+      ],
+      "limitations": [
+        "A bit trickier to get right (the asymmetry between the 0 and the 2 case)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p43-a3-dry1",
+          "title": "arr = [0, 2, 1, 2, 0, 1]",
+          "headers": [
+            "Step",
+            "arr[mid]",
+            "Action",
+            "Pointers after",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "0: swap arr[0], arr[0]; low++, mid++",
+              "low=1, mid=1, high=5",
+              "[0, 2, 1, 2, 0, 1]"
+            ],
+            [
+              "2",
+              "2",
+              "2: swap arr[1], arr[5]; high-- (mid stays)",
+              "low=1, mid=1, high=4",
+              "[0, 1, 1, 2, 0, 2]"
+            ],
+            [
+              "3",
+              "1",
+              "1: already in the middle zone, mid++",
+              "low=1, mid=2, high=4",
+              "[0, 1, 1, 2, 0, 2]"
+            ],
+            [
+              "4",
+              "1",
+              "1: already in the middle zone, mid++",
+              "low=1, mid=3, high=4",
+              "[0, 1, 1, 2, 0, 2]"
+            ],
+            [
+              "5",
+              "2",
+              "2: swap arr[3], arr[4]; high-- (mid stays)",
+              "low=1, mid=3, high=3",
+              "[0, 1, 1, 0, 2, 2]"
+            ],
+            [
+              "6",
+              "0",
+              "0: swap arr[1], arr[3]; low++, mid++",
+              "low=2, mid=4, high=3",
+              "[0, 0, 1, 1, 2, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "arr[mid]": "0",
+                "Action": "0: swap arr[0], arr[0]; low++, mid++",
+                "Pointers after": "low=1, mid=1, high=5",
+                "Array": "[0, 2, 1, 2, 0, 1]"
+              },
+              "dataStructureState": "Step: 1 | arr[mid]: 0 | Action: 0: swap arr[0], arr[0]; low++, mid++ | Pointers after: low=1, mid=1, high=5 | Array: [0, 2, 1, 2, 0, 1]",
+              "action": "low=1, mid=1, high=5",
+              "explanation": "[0, 2, 1, 2, 0, 1]",
+              "currentResult": "[0, 2, 1, 2, 0, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "arr[mid]": "2",
+                "Action": "2: swap arr[1], arr[5]; high-- (mid stays)",
+                "Pointers after": "low=1, mid=1, high=4",
+                "Array": "[0, 1, 1, 2, 0, 2]"
+              },
+              "dataStructureState": "Step: 2 | arr[mid]: 2 | Action: 2: swap arr[1], arr[5]; high-- (mid stays) | Pointers after: low=1, mid=1, high=4 | Array: [0, 1, 1, 2, 0, 2]",
+              "action": "low=1, mid=1, high=4",
+              "explanation": "[0, 1, 1, 2, 0, 2]",
+              "currentResult": "[0, 1, 1, 2, 0, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "arr[mid]": "1",
+                "Action": "1: already in the middle zone, mid++",
+                "Pointers after": "low=1, mid=2, high=4",
+                "Array": "[0, 1, 1, 2, 0, 2]"
+              },
+              "dataStructureState": "Step: 3 | arr[mid]: 1 | Action: 1: already in the middle zone, mid++ | Pointers after: low=1, mid=2, high=4 | Array: [0, 1, 1, 2, 0, 2]",
+              "action": "low=1, mid=2, high=4",
+              "explanation": "[0, 1, 1, 2, 0, 2]",
+              "currentResult": "[0, 1, 1, 2, 0, 2]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Step": "4",
+                "arr[mid]": "1",
+                "Action": "1: already in the middle zone, mid++",
+                "Pointers after": "low=1, mid=3, high=4",
+                "Array": "[0, 1, 1, 2, 0, 2]"
+              },
+              "dataStructureState": "Step: 4 | arr[mid]: 1 | Action: 1: already in the middle zone, mid++ | Pointers after: low=1, mid=3, high=4 | Array: [0, 1, 1, 2, 0, 2]",
+              "action": "low=1, mid=3, high=4",
+              "explanation": "[0, 1, 1, 2, 0, 2]",
+              "currentResult": "[0, 1, 1, 2, 0, 2]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Step": "5",
+                "arr[mid]": "2",
+                "Action": "2: swap arr[3], arr[4]; high-- (mid stays)",
+                "Pointers after": "low=1, mid=3, high=3",
+                "Array": "[0, 1, 1, 0, 2, 2]"
+              },
+              "dataStructureState": "Step: 5 | arr[mid]: 2 | Action: 2: swap arr[3], arr[4]; high-- (mid stays) | Pointers after: low=1, mid=3, high=3 | Array: [0, 1, 1, 0, 2, 2]",
+              "action": "low=1, mid=3, high=3",
+              "explanation": "[0, 1, 1, 0, 2, 2]",
+              "currentResult": "[0, 1, 1, 0, 2, 2]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "Step": "6",
+                "arr[mid]": "0",
+                "Action": "0: swap arr[1], arr[3]; low++, mid++",
+                "Pointers after": "low=2, mid=4, high=3",
+                "Array": "[0, 0, 1, 1, 2, 2]"
+              },
+              "dataStructureState": "Step: 6 | arr[mid]: 0 | Action: 0: swap arr[1], arr[3]; low++, mid++ | Pointers after: low=2, mid=4, high=3 | Array: [0, 0, 1, 1, 2, 2]",
+              "action": "low=2, mid=4, high=3",
+              "explanation": "[0, 0, 1, 1, 2, 2]",
+              "currentResult": "[0, 0, 1, 1, 2, 2]"
+            }
+          ]
+        },
+        {
+          "id": "p43-a3-dry2-1",
+          "title": "Reverse order [2, 1, 0]",
+          "headers": [
+            "Step",
+            "arr[mid]",
+            "Action",
+            "Pointers after",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "2: swap arr[0], arr[2]; high-- (mid stays)",
+              "low=0, mid=0, high=1",
+              "[0, 1, 2]"
+            ],
+            [
+              "2",
+              "0",
+              "0: swap arr[0], arr[0]; low++, mid++",
+              "low=1, mid=1, high=1",
+              "[0, 1, 2]"
+            ],
+            [
+              "3",
+              "1",
+              "1: already in the middle zone, mid++",
+              "low=1, mid=2, high=1",
+              "[0, 1, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "arr[mid]": "2",
+                "Action": "2: swap arr[0], arr[2]; high-- (mid stays)",
+                "Pointers after": "low=0, mid=0, high=1",
+                "Array": "[0, 1, 2]"
+              },
+              "dataStructureState": "Step: 1 | arr[mid]: 2 | Action: 2: swap arr[0], arr[2]; high-- (mid stays) | Pointers after: low=0, mid=0, high=1 | Array: [0, 1, 2]",
+              "action": "low=0, mid=0, high=1",
+              "explanation": "[0, 1, 2]",
+              "currentResult": "[0, 1, 2]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "arr[mid]": "0",
+                "Action": "0: swap arr[0], arr[0]; low++, mid++",
+                "Pointers after": "low=1, mid=1, high=1",
+                "Array": "[0, 1, 2]"
+              },
+              "dataStructureState": "Step: 2 | arr[mid]: 0 | Action: 0: swap arr[0], arr[0]; low++, mid++ | Pointers after: low=1, mid=1, high=1 | Array: [0, 1, 2]",
+              "action": "low=1, mid=1, high=1",
+              "explanation": "[0, 1, 2]",
+              "currentResult": "[0, 1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "arr[mid]": "1",
+                "Action": "1: already in the middle zone, mid++",
+                "Pointers after": "low=1, mid=2, high=1",
+                "Array": "[0, 1, 2]"
+              },
+              "dataStructureState": "Step: 3 | arr[mid]: 1 | Action: 1: already in the middle zone, mid++ | Pointers after: low=1, mid=2, high=1 | Array: [0, 1, 2]",
+              "action": "low=1, mid=2, high=1",
+              "explanation": "[0, 1, 2]",
+              "currentResult": "[0, 1, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-43-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[0, 2, 1, 2, 0, 1] -> [0, 0, 1, 1, 2, 2]\n[] -> []\n[1] -> [1]\n[2, 2, 2] -> [2, 2, 2]\n[2, 1, 0] -> [0, 1, 2]\n[0, 0, 1, 1, 2, 2] -> [0, 0, 1, 1, 2, 2]\n[1, 0, 2, 1, 0, 2, 0] -> [0, 0, 0, 1, 1, 2, 2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Library sort",
+      "time": "O(N log N)",
+      "space": "O(1)",
+      "advantage": "Call `sort`; the source mentions it as a possible (non-expected) approach",
+      "limitation": "Slower than necessary; interviewers expect a linear solution"
+    },
+    {
+      "approach": "Better",
+      "technique": "Counting sort for three values",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Count how many 0s, 1s, 2s there are, then overwrite the array with that many of each",
+      "limitation": "Two passes over the data, and it rewrites values instead of moving elements (fine for plain integers, not for records sorted by a key)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Dutch National Flag (single pass)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: every element left of `low` is 0, between `low` and `mid` is 1, and right of `high` is 2",
+      "limitation": "A bit trickier to get right (the asymmetry between the 0 and the 2 case)"
+    }
+  ],
+  "keyTakeaway": "Three pointers, three zones: 0s go left, 2s go right, 1s stay; do not advance `mid` after swapping with `high`.",
+  "patternClues": "\"Sort colors\", \"only 3 distinct values\", partition into three groups, Dutch National Flag.",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "all equal",
+    "already sorted",
+    "reverse sorted"
+  ],
+  "commonMistakes": [
+    "Advancing `mid` after swapping with `high`.",
+    "Loop condition `mid < high` (misses the last element).",
+    "Counting approach on data with other values.",
+    "Typos like `Mid++` (does not compile)."
+  ],
+  "interviewTips": [
+    "State the invariant with the four regions. Explain the asymmetric update."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Dutch National Flag: three pointers, three regions",
+    "oneLineStatement": "Sort an array that contains only the values 0, 1 and 2, in place and ideally in a single pass.",
+    "keyObservation": "Three pointers, three zones: 0s go left, 2s go right, 1s stay; do not advance `mid` after swapping with `high`.",
+    "bestApproach": "Dutch National Flag (single pass)",
+    "shortAlgorithm": "Set `low = 0`, `mid = 0`, `high = n - 1`. -> While `mid <= high`: -> If `arr[mid] == 0`: swap with `arr[low]`, `low++`, `mid++`. -> If `arr[mid] == 1`: `mid++`.",
+    "importantCode": "void sortDutchFlag(vector<int>& arr) {\n    int low = 0, mid = 0, high = (int)arr.size() - 1;\n    while (mid <= high) {\n        if (arr[mid] == 0) swap(arr[low++], arr[mid++]);\n        else if (arr[mid] == 1) mid++;\n        else swap(arr[mid], arr[high--]);\n    }\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "all equal",
+      "already sorted"
+    ],
+    "commonMistake": "Advancing `mid` after swapping with `high`.",
+    "oneLineTakeaway": "low/mid/high: 0 -> swap(low,mid), low++, mid++; 1 -> mid++; 2 -> swap(mid,high), high--."
+  },
+  "relatedProblems": [
+    42
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source Dutch National Flag code contains `Mid++;` (capital M). g++ reports `error: 'Mid' was not declared in this scope`. Fixed to `mid++`.",
+    "Source Approach 1 (library sort) has only a text description and no code; code added here.",
+    "The counting version's `else` branch counts any value other than 0/1 as a 2; the 0/1/2 guarantee is therefore a precondition."
+  ]
+}

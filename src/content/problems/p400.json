@@ -1,0 +1,276 @@
+{
+  "id": 400,
+  "sourceNo": "30",
+  "slug": "minimum-insertions-deletions-to-convert-string-dp-30",
+  "title": "Minimum Insertions/Deletions to Convert String (DP - 30)",
+  "originalTitle": "Minimum Insertions/Deletions to Convert String (DP - 30)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2-String Conversion Without Replace",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "(n - LCS) + (m - LCS)",
+    "LCS Reduction",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1782,
+  "sourcePageEnd": 1787,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1782–1787",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two strings `str1` (length `n`) and `str2` (length `m`), return the **minimum total deletions and insertions** required to convert `str1` into `str2`.",
+  "whatToCalculate": "Minimum `(deletions + insertions)` count.",
+  "inputFormat": "Strings `str1` and `str2`.",
+  "outputFormat": "Minimum `(deletions + insertions)` count.",
+  "constraints": [
+    "`1 <= n, m <= 1000`."
+  ],
+  "observations": [
+    "Only Insert & Delete allowed -> preserve LCS (`n + m - 2 * LCS(s1, s2)`)."
+  ],
+  "examples": [
+    {
+      "input": "Strings `str1` and `str2`.",
+      "output": "**Input**: `str1 = \"heap\", str2 = \"pea\"`\n**Output**: `3` (LCS `\"ea\"` of length `2`; delete `2` chars `'h','p'`, insert `1` char `'p'`).",
+      "explanation": "**Input**: `str1 = \"heap\", str2 = \"pea\"`\n**Output**: `3` (LCS `\"ea\"` of length `2`; delete `2` chars `'h','p'`, insert `1` char `'p'`)."
+    }
+  ],
+  "intuition": [
+    "Keep the `k = LCS(str1, str2)` common characters unchanged in `str1`. Every other character of `str1` must be deleted (`n - k`), and every missing character of `str2` must be inserted (`m - k`) -> total = `n + m - 2 * LCS`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "2D LCS Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Compute `k = dp[n][m]` via 2D LCS table, then return `(n - k) + (m - k)`.",
+      "correctnessExplanation": "Cleanly isolates invariant core (`LCS`) from minimum edits.",
+      "algorithmSteps": [
+        "Build 2D LCS table for `s1` and `s2`.",
+        "Let `lcs = dp[n][m]`; return `(n - lcs) + (m - lcs)`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minOperations(const string& s1, const string& s2) {\n        int n = s1.length(), m = s2.length();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        int lcs = dp[n][m];\n        return (n - lcs) + (m - lcs);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minOperations(const string& s1, const string& s2) {\n        int n = s1.length(), m = s2.length();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        int lcs = dp[n][m];\n        return (n - lcs) + (m - lcs);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.minOperations(\"heap\", \"pea\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Fills `n * m` DP table.",
+      "advantages": [
+        "Cleanly isolates invariant core (`LCS`) from minimum edits."
+      ],
+      "limitations": [
+        "Stores full 2D matrix."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Operations on 'heap' -> 'pea'",
+          "headers": [
+            "LCS",
+            "Deletions (4 - 2)",
+            "Insertions (3 - 2)",
+            "Total"
+          ],
+          "rows": [
+            [
+              "ea (2)",
+              "2",
+              "1",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "ea (2)",
+              "variables": {
+                "LCS": "ea (2)",
+                "Deletions (4 - 2)": "2",
+                "Insertions (3 - 2)": "1",
+                "Total": "3"
+              },
+              "dataStructureState": "LCS: ea (2) | Deletions (4 - 2): 2 | Insertions (3 - 2): 1 | Total: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "O(M) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Roll `prev` and `cur` 1D vectors to find `lcs`, then compute `(n - lcs) + (m - lcs)`.",
+      "correctnessExplanation": "Reduces space to `O(M)`.",
+      "algorithmSteps": [
+        "Run 1D LCS between `s1` and `s2`.",
+        "Return `n + m - 2 * prev[m]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minOperations(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        int lcs = prev[m];\n        return (n - lcs) + (m - lcs);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minOperations(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        int lcs = prev[m];\n        return (n - lcs) + (m - lcs);\n    }\n};\n\nint main() {\n    Solution obj;\n    cout << obj.minOperations(\"heap\", \"pea\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "Computes LCS in two rows.",
+      "advantages": [
+        "Reduces space to `O(M)`."
+      ],
+      "limitations": [
+        "Note: if Replace is also allowed (3 operations), solve Edit Distance DP-33 instead."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "1D LCS Edit Conversion",
+          "headers": [
+            "s1 -> s2",
+            "LCS",
+            "(n - lcs) + (m - lcs)"
+          ],
+          "rows": [
+            [
+              "kitten -> sitting",
+              "4 (ittn)",
+              "2 + 3 = 5"
+            ],
+            [
+              "heap -> pea",
+              "2 (ea)",
+              "2 + 1 = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "kitten -> sitting",
+              "variables": {
+                "s1 -> s2": "kitten -> sitting",
+                "LCS": "4 (ittn)",
+                "(n - lcs) + (m - lcs)": "2 + 3 = 5"
+              },
+              "dataStructureState": "s1 -> s2: kitten -> sitting | LCS: 4 (ittn) | (n - lcs) + (m - lcs): 2 + 3 = 5",
+              "action": "4 (ittn)",
+              "explanation": "2 + 3 = 5",
+              "currentResult": "2 + 3 = 5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "heap -> pea",
+              "variables": {
+                "s1 -> s2": "heap -> pea",
+                "LCS": "2 (ea)",
+                "(n - lcs) + (m - lcs)": "2 + 1 = 3"
+              },
+              "dataStructureState": "s1 -> s2: heap -> pea | LCS: 2 (ea) | (n - lcs) + (m - lcs): 2 + 1 = 3",
+              "action": "2 (ea)",
+              "explanation": "2 + 1 = 3",
+              "currentResult": "2 + 1 = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "2D LCS Tabulation",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Cleanly isolates invariant core (`LCS`) from minimum edits",
+      "limitation": "Stores full 2D matrix"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(M) Space Optimization",
+      "time": "O(N * M)",
+      "space": "O(M)",
+      "advantage": "Reduces space to `O(M)`",
+      "limitation": "Note: if Replace is also allowed (3 operations), solve Edit Distance DP-33 instead"
+    }
+  ],
+  "keyTakeaway": "Only Insert & Delete allowed -> preserve LCS (`n + m - 2 * LCS(s1, s2)`).",
+  "patternClues": "Minimum insertions + deletions to convert s1 into s2; No replace operation",
+  "edgeCases": [
+    "Disjoint strings -> `n + m`",
+    "Identical strings -> `0`"
+  ],
+  "commonMistakes": [
+    "Applying Edit Distance cost 1 for replace when only insert/delete are allowed"
+  ],
+  "interviewTips": [
+    "2 edits (insert/delete) = `n + m - 2 * LCS`; 3 edits (+replace) = Edit Distance DP-33."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "(n - LCS) + (m - LCS), LCS Reduction, Space Optimization",
+    "oneLineStatement": "Given two strings `str1` (length `n`) and `str2` (length `m`), return the **minimum total deletions and insertions** required to convert `str1` into `str2`.",
+    "keyObservation": "Only Insert & Delete allowed -> preserve LCS (`n + m - 2 * LCS(s1, s2)`).",
+    "bestApproach": "O(M) Space Optimization",
+    "shortAlgorithm": "Run 1D LCS between `s1` and `s2`. -> Return `n + m - 2 * prev[m]`.",
+    "importantCode": "class Solution {\npublic:\n    int minOperations(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        int lcs = prev[m];\n        return (n - lcs) + (m - lcs);\n    }\n};",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "Disjoint strings -> `n + m`",
+      "Identical strings -> `0`"
+    ],
+    "commonMistake": "Applying Edit Distance cost 1 for replace when only insert/delete are allowed",
+    "oneLineTakeaway": "Compute `k = LCS(s1, s2)` in `O(M)` space and return `(n - k) + (m - k)`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

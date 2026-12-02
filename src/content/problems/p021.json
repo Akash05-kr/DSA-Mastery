@@ -1,0 +1,668 @@
+{
+  "id": 21,
+  "sourceNo": "21",
+  "slug": "bubble-sort",
+  "title": "Bubble Sort",
+  "originalTitle": "21. Bubble Sort",
+  "topic": "Sorting",
+  "topicSlug": "sorting",
+  "subtopic": "Sorting Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Adjacent swaps; early exit when no swap happens"
+  ],
+  "sourcePageStart": 26,
+  "sourcePageEnd": 26,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 26–26; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort an array ascending by repeatedly swapping adjacent elements that are out of order, so large values \"bubble\" to the end.",
+  "whatToCalculate": "the same array sorted ascending",
+  "inputFormat": "array of N integers",
+  "outputFormat": "the same array sorted ascending",
+  "constraints": [
+    "After pass 1 the largest element is at the end; after pass k the k largest are in their final places, so each pass can stop one position earlier.",
+    "If a whole pass makes **no swap**, the array is already sorted and we can stop: this gives O(N) on sorted input.",
+    "Bubble sort is stable (it never swaps equal neighbours, because we swap only on `>`)."
+  ],
+  "observations": [
+    "Swap adjacent out-of-order pairs; a pass with no swaps means done (best case O(N))."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[5, 1, 4, 2, 8]`: pass 1 -> `[1, 4, 2, 5, 8]`, pass 2 -> `[1, 2, 4, 5, 8]`, pass 3 makes no swaps, done.",
+      "explanation": "`[5, 1, 4, 2, 8]`: pass 1 -> `[1, 4, 2, 5, 8]`, pass 2 -> `[1, 2, 4, 5, 8]`, pass 3 makes no swaps, done."
+    }
+  ],
+  "intuition": [
+    "Compare neighbours `(j, j+1)` left to right and swap if the left one is larger. The maximum of the scanned part is carried to its right end like a bubble rising.",
+    "The `swapped` flag is the whole optimisation: it detects an early finish and turns the best case (already sorted) into O(N).",
+    "Used almost only for teaching and tiny inputs."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Basic bubble sort (always N-1 passes)",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Run all N-1 passes regardless of whether the array is already sorted.",
+      "correctnessExplanation": "Run all N-1 passes regardless of whether the array is already sorted.",
+      "algorithmSteps": [
+        "For `i = 0` to `n - 2`:",
+        "For `j = 0` to `n - i - 2`: if `arr[j] > arr[j+1]`, swap them."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint bubbleSortBasic(vector<int>& arr) {  // returns the number of comparisons made\n    int n = (int)arr.size(), comparisons = 0;\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = 0; j < n - i - 1; j++) {  // the last i elements are already final\n            comparisons++;\n            if (arr[j] > arr[j + 1]) swap(arr[j], arr[j + 1]);\n        }\n    }\n    return comparisons;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint bubbleSortBasic(vector<int>& arr) {  // returns the number of comparisons made\n    int n = (int)arr.size(), comparisons = 0;\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = 0; j < n - i - 1; j++) {  // the last i elements are already final\n            comparisons++;\n            if (arr[j] > arr[j + 1]) swap(arr[j], arr[j + 1]);\n        }\n    }\n    return comparisons;\n}\n\nint main() {\n    vector<vector<int>> tests = {{5, 1, 4, 2, 8}, {1, 2, 3, 4, 5}, {5, 4, 3, 2, 1}, {}, {2, 2, 1}};\n    for (auto a : tests) {\n        string before = show(a);\n        int c = bubbleSortBasic(a);\n        cout << before << \" -> \" << show(a) << \", comparisons = \" << c << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[5, 1, 4, 2, 8] -> [1, 2, 4, 5, 8], comparisons = 10\n[1, 2, 3, 4, 5] -> [1, 2, 3, 4, 5], comparisons = 10\n[5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5], comparisons = 10\n[] -> [], comparisons = 0\n[2, 2, 1] -> [1, 2, 2], comparisons = 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N^2): N(N-1)/2 comparisons always"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Pass i performs N-1-i comparisons, so the total is N(N-1)/2 = O(N^2) in every case; no extra memory.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic even when the input is already sorted."
+      ],
+      "dryRuns": [
+        {
+          "id": "p21-a1-dry1",
+          "title": "arr = [5, 1, 4, 2, 8]",
+          "headers": [
+            "Pass",
+            "Comparisons",
+            "Swaps",
+            "Array after the pass"
+          ],
+          "rows": [
+            [
+              "1",
+              "4",
+              "3",
+              "[1, 4, 2, 5, 8]"
+            ],
+            [
+              "2",
+              "3",
+              "1",
+              "[1, 2, 4, 5, 8]"
+            ],
+            [
+              "3",
+              "2",
+              "0",
+              "[1, 2, 4, 5, 8]"
+            ],
+            [
+              "4",
+              "1",
+              "0",
+              "[1, 2, 4, 5, 8]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "Comparisons": "4",
+                "Swaps": "3",
+                "Array after the pass": "[1, 4, 2, 5, 8]"
+              },
+              "dataStructureState": "Pass: 1 | Comparisons: 4 | Swaps: 3 | Array after the pass: [1, 4, 2, 5, 8]",
+              "action": "3",
+              "explanation": "[1, 4, 2, 5, 8]",
+              "currentResult": "[1, 4, 2, 5, 8]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Pass": "2",
+                "Comparisons": "3",
+                "Swaps": "1",
+                "Array after the pass": "[1, 2, 4, 5, 8]"
+              },
+              "dataStructureState": "Pass: 2 | Comparisons: 3 | Swaps: 1 | Array after the pass: [1, 2, 4, 5, 8]",
+              "action": "1",
+              "explanation": "[1, 2, 4, 5, 8]",
+              "currentResult": "[1, 2, 4, 5, 8]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Pass": "3",
+                "Comparisons": "2",
+                "Swaps": "0",
+                "Array after the pass": "[1, 2, 4, 5, 8]"
+              },
+              "dataStructureState": "Pass: 3 | Comparisons: 2 | Swaps: 0 | Array after the pass: [1, 2, 4, 5, 8]",
+              "action": "0",
+              "explanation": "[1, 2, 4, 5, 8]",
+              "currentResult": "[1, 2, 4, 5, 8]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Pass": "4",
+                "Comparisons": "1",
+                "Swaps": "0",
+                "Array after the pass": "[1, 2, 4, 5, 8]"
+              },
+              "dataStructureState": "Pass: 4 | Comparisons: 1 | Swaps: 0 | Array after the pass: [1, 2, 4, 5, 8]",
+              "action": "0",
+              "explanation": "[1, 2, 4, 5, 8]",
+              "currentResult": "[1, 2, 4, 5, 8]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-21-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[5, 1, 4, 2, 8] -> [1, 2, 4, 5, 8], comparisons = 10\n[1, 2, 3, 4, 5] -> [1, 2, 3, 4, 5], comparisons = 10\n[5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5], comparisons = 10\n[] -> [], comparisons = 0\n[2, 2, 1] -> [1, 2, 2], comparisons = 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Optimised bubble sort (swapped flag)",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Same passes, but stop as soon as a pass makes no swap.",
+      "correctnessExplanation": "Each pass moves the largest remaining element to its final position at the end, and the flag detects the first pass that changes nothing.",
+      "algorithmSteps": [
+        "For `i = 0` to `n - 2`: set `swapped = false`.",
+        "For `j = 0` to `n - i - 2`: if `arr[j] > arr[j+1]`, swap and set `swapped = true`.",
+        "If `swapped` is still false, break."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint bubbleSort(vector<int>& arr) {  // returns the number of comparisons made\n    int n = (int)arr.size(), comparisons = 0;\n    for (int i = 0; i < n - 1; i++) {\n        bool swapped = false;  // did this pass change anything?\n        for (int j = 0; j < n - i - 1; j++) {\n            comparisons++;\n            if (arr[j] > arr[j + 1]) {\n                swap(arr[j], arr[j + 1]);\n                swapped = true;\n            }\n        }\n        if (!swapped) break;  // no swaps: already sorted, stop early\n    }\n    return comparisons;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint bubbleSort(vector<int>& arr) {  // returns the number of comparisons made\n    int n = (int)arr.size(), comparisons = 0;\n    for (int i = 0; i < n - 1; i++) {\n        bool swapped = false;  // did this pass change anything?\n        for (int j = 0; j < n - i - 1; j++) {\n            comparisons++;\n            if (arr[j] > arr[j + 1]) {\n                swap(arr[j], arr[j + 1]);\n                swapped = true;\n            }\n        }\n        if (!swapped) break;  // no swaps: already sorted, stop early\n    }\n    return comparisons;\n}\n\nint main() {\n    vector<vector<int>> tests = {{5, 1, 4, 2, 8}, {1, 2, 3, 4, 5}, {5, 4, 3, 2, 1}, {}, {2, 2, 1}};\n    for (auto a : tests) {\n        string before = show(a);\n        int c = bubbleSort(a);\n        cout << before << \" -> \" << show(a) << \", comparisons = \" << c << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[5, 1, 4, 2, 8] -> [1, 2, 4, 5, 8], comparisons = 9\n[1, 2, 3, 4, 5] -> [1, 2, 3, 4, 5], comparisons = 4\n[5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5], comparisons = 10\n[] -> [], comparisons = 0\n[2, 2, 1] -> [1, 2, 2], comparisons = 3",
+      "codeExplanation": [
+        "`j < n - i - 1`: the last `i` elements are already in their final places, so the inner loop shrinks every pass.",
+        "`arr[j] > arr[j + 1]` (strict) keeps equal elements in order, which is what makes the sort stable."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2) worst/average, O(N) best",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N): one pass, no swap"
+        },
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Worst case (reverse sorted): every pass swaps, so all N(N-1)/2 comparisons happen. Best case (already sorted): the first pass makes N-1 comparisons, finds no swap and stops, giving O(N). Space is constant.",
+      "advantages": [
+        "Each pass moves the largest remaining element to its final position at the end, and the flag detects the first pass that changes nothing."
+      ],
+      "limitations": [
+        "Still O(N^2) on average; far slower than O(N log N) sorts for large N."
+      ],
+      "dryRuns": [
+        {
+          "id": "p21-a2-dry1",
+          "title": "arr = [5, 1, 4, 2, 8] (every comparison)",
+          "headers": [
+            "Pass",
+            "j",
+            "Compare",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "5 > 1 ? yes",
+              "swap",
+              "[1, 5, 4, 2, 8]"
+            ],
+            [
+              "1",
+              "1",
+              "5 > 4 ? yes",
+              "swap",
+              "[1, 4, 5, 2, 8]"
+            ],
+            [
+              "1",
+              "2",
+              "5 > 2 ? yes",
+              "swap",
+              "[1, 4, 2, 5, 8]"
+            ],
+            [
+              "1",
+              "3",
+              "5 > 8 ? no",
+              "no swap",
+              "[1, 4, 2, 5, 8]"
+            ],
+            [
+              "2",
+              "0",
+              "1 > 4 ? no",
+              "no swap",
+              "[1, 4, 2, 5, 8]"
+            ],
+            [
+              "2",
+              "1",
+              "4 > 2 ? yes",
+              "swap",
+              "[1, 2, 4, 5, 8]"
+            ],
+            [
+              "2",
+              "2",
+              "4 > 5 ? no",
+              "no swap",
+              "[1, 2, 4, 5, 8]"
+            ],
+            [
+              "3",
+              "0",
+              "1 > 2 ? no",
+              "no swap",
+              "[1, 2, 4, 5, 8]"
+            ],
+            [
+              "3",
+              "1",
+              "2 > 4 ? no",
+              "no swap",
+              "[1, 2, 4, 5, 8]"
+            ],
+            [
+              "3",
+              "-",
+              "no swap in this pass",
+              "STOP early",
+              "[1, 2, 4, 5, 8]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "0",
+                "Compare": "5 > 1 ? yes",
+                "Action": "swap",
+                "Array": "[1, 5, 4, 2, 8]"
+              },
+              "dataStructureState": "Pass: 1 | j: 0 | Compare: 5 > 1 ? yes | Action: swap | Array: [1, 5, 4, 2, 8]",
+              "action": "swap",
+              "explanation": "[1, 5, 4, 2, 8]",
+              "currentResult": "[1, 5, 4, 2, 8]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "1",
+                "Compare": "5 > 4 ? yes",
+                "Action": "swap",
+                "Array": "[1, 4, 5, 2, 8]"
+              },
+              "dataStructureState": "Pass: 1 | j: 1 | Compare: 5 > 4 ? yes | Action: swap | Array: [1, 4, 5, 2, 8]",
+              "action": "swap",
+              "explanation": "[1, 4, 5, 2, 8]",
+              "currentResult": "[1, 4, 5, 2, 8]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "2",
+                "Compare": "5 > 2 ? yes",
+                "Action": "swap",
+                "Array": "[1, 4, 2, 5, 8]"
+              },
+              "dataStructureState": "Pass: 1 | j: 2 | Compare: 5 > 2 ? yes | Action: swap | Array: [1, 4, 2, 5, 8]",
+              "action": "swap",
+              "explanation": "[1, 4, 2, 5, 8]",
+              "currentResult": "[1, 4, 2, 5, 8]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "3",
+                "Compare": "5 > 8 ? no",
+                "Action": "no swap",
+                "Array": "[1, 4, 2, 5, 8]"
+              },
+              "dataStructureState": "Pass: 1 | j: 3 | Compare: 5 > 8 ? no | Action: no swap | Array: [1, 4, 2, 5, 8]",
+              "action": "no swap",
+              "explanation": "[1, 4, 2, 5, 8]",
+              "currentResult": "[1, 4, 2, 5, 8]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "2",
+              "variables": {
+                "Pass": "2",
+                "j": "0",
+                "Compare": "1 > 4 ? no",
+                "Action": "no swap",
+                "Array": "[1, 4, 2, 5, 8]"
+              },
+              "dataStructureState": "Pass: 2 | j: 0 | Compare: 1 > 4 ? no | Action: no swap | Array: [1, 4, 2, 5, 8]",
+              "action": "no swap",
+              "explanation": "[1, 4, 2, 5, 8]",
+              "currentResult": "[1, 4, 2, 5, 8]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "2",
+              "variables": {
+                "Pass": "2",
+                "j": "1",
+                "Compare": "4 > 2 ? yes",
+                "Action": "swap",
+                "Array": "[1, 2, 4, 5, 8]"
+              },
+              "dataStructureState": "Pass: 2 | j: 1 | Compare: 4 > 2 ? yes | Action: swap | Array: [1, 2, 4, 5, 8]",
+              "action": "swap",
+              "explanation": "[1, 2, 4, 5, 8]",
+              "currentResult": "[1, 2, 4, 5, 8]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "2",
+              "variables": {
+                "Pass": "2",
+                "j": "2",
+                "Compare": "4 > 5 ? no",
+                "Action": "no swap",
+                "Array": "[1, 2, 4, 5, 8]"
+              },
+              "dataStructureState": "Pass: 2 | j: 2 | Compare: 4 > 5 ? no | Action: no swap | Array: [1, 2, 4, 5, 8]",
+              "action": "no swap",
+              "explanation": "[1, 2, 4, 5, 8]",
+              "currentResult": "[1, 2, 4, 5, 8]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "3",
+              "variables": {
+                "Pass": "3",
+                "j": "0",
+                "Compare": "1 > 2 ? no",
+                "Action": "no swap",
+                "Array": "[1, 2, 4, 5, 8]"
+              },
+              "dataStructureState": "Pass: 3 | j: 0 | Compare: 1 > 2 ? no | Action: no swap | Array: [1, 2, 4, 5, 8]",
+              "action": "no swap",
+              "explanation": "[1, 2, 4, 5, 8]",
+              "currentResult": "[1, 2, 4, 5, 8]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "3",
+              "variables": {
+                "Pass": "3",
+                "j": "1",
+                "Compare": "2 > 4 ? no",
+                "Action": "no swap",
+                "Array": "[1, 2, 4, 5, 8]"
+              },
+              "dataStructureState": "Pass: 3 | j: 1 | Compare: 2 > 4 ? no | Action: no swap | Array: [1, 2, 4, 5, 8]",
+              "action": "no swap",
+              "explanation": "[1, 2, 4, 5, 8]",
+              "currentResult": "[1, 2, 4, 5, 8]"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "3",
+              "variables": {
+                "Pass": "3",
+                "j": "-",
+                "Compare": "no swap in this pass",
+                "Action": "STOP early",
+                "Array": "[1, 2, 4, 5, 8]"
+              },
+              "dataStructureState": "Pass: 3 | j: - | Compare: no swap in this pass | Action: STOP early | Array: [1, 2, 4, 5, 8]",
+              "action": "STOP early",
+              "explanation": "[1, 2, 4, 5, 8]",
+              "currentResult": "[1, 2, 4, 5, 8]"
+            }
+          ]
+        },
+        {
+          "id": "p21-a2-dry2-1",
+          "title": "Best case: already sorted [1, 2, 3, 4, 5]",
+          "headers": [
+            "Pass",
+            "j",
+            "Compare",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "1 > 2 ? no",
+              "no swap",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "1",
+              "1",
+              "2 > 3 ? no",
+              "no swap",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "1",
+              "2",
+              "3 > 4 ? no",
+              "no swap",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "1",
+              "3",
+              "4 > 5 ? no",
+              "no swap",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "1",
+              "-",
+              "no swap in this pass",
+              "STOP early",
+              "[1, 2, 3, 4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "0",
+                "Compare": "1 > 2 ? no",
+                "Action": "no swap",
+                "Array": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Pass: 1 | j: 0 | Compare: 1 > 2 ? no | Action: no swap | Array: [1, 2, 3, 4, 5]",
+              "action": "no swap",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "1",
+                "Compare": "2 > 3 ? no",
+                "Action": "no swap",
+                "Array": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Pass: 1 | j: 1 | Compare: 2 > 3 ? no | Action: no swap | Array: [1, 2, 3, 4, 5]",
+              "action": "no swap",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "2",
+                "Compare": "3 > 4 ? no",
+                "Action": "no swap",
+                "Array": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Pass: 1 | j: 2 | Compare: 3 > 4 ? no | Action: no swap | Array: [1, 2, 3, 4, 5]",
+              "action": "no swap",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "3",
+                "Compare": "4 > 5 ? no",
+                "Action": "no swap",
+                "Array": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Pass: 1 | j: 3 | Compare: 4 > 5 ? no | Action: no swap | Array: [1, 2, 3, 4, 5]",
+              "action": "no swap",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "j": "-",
+                "Compare": "no swap in this pass",
+                "Action": "STOP early",
+                "Array": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Pass: 1 | j: - | Compare: no swap in this pass | Action: STOP early | Array: [1, 2, 3, 4, 5]",
+              "action": "STOP early",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-21-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[5, 1, 4, 2, 8] -> [1, 2, 4, 5, 8], comparisons = 9\n[1, 2, 3, 4, 5] -> [1, 2, 3, 4, 5], comparisons = 4\n[5, 4, 3, 2, 1] -> [1, 2, 3, 4, 5], comparisons = 10\n[] -> [], comparisons = 0\n[2, 2, 1] -> [1, 2, 2], comparisons = 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Basic bubble sort (always N-1 passes)",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Run all N-1 passes regardless of whether the array is already sorted",
+      "limitation": "Quadratic even when the input is already sorted"
+    },
+    {
+      "approach": "Standard",
+      "technique": "Optimised bubble sort (swapped flag)",
+      "time": "O(N^2) worst/average, O(N) best",
+      "space": "O(1)",
+      "advantage": "Each pass moves the largest remaining element to its final position at the end, and the flag detects the first pass that changes nothing",
+      "limitation": "Still O(N^2) on average; far slower than O(N log N) sorts for large N"
+    }
+  ],
+  "keyTakeaway": "Swap adjacent out-of-order pairs; a pass with no swaps means done (best case O(N)).",
+  "patternClues": "\"Adjacent swaps\", \"nearly sorted data\", teaching-style sorts.",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "already sorted",
+    "reverse sorted",
+    "duplicates"
+  ],
+  "commonMistakes": [
+    "Forgetting the `swapped` flag (best case stays O(N^2)).",
+    "Inner bound `n - 1` instead of `n - i - 1` (extra comparisons, still correct).",
+    "Using `>=` (breaks stability)."
+  ],
+  "interviewTips": [
+    "Present the basic version, then add the `swapped` flag and say why best case becomes O(N)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Adjacent swaps; early exit when no swap happens",
+    "oneLineStatement": "Sort an array ascending by repeatedly swapping adjacent elements that are out of order, so large values \"bubble\" to the end.",
+    "keyObservation": "Swap adjacent out-of-order pairs; a pass with no swaps means done (best case O(N)).",
+    "bestApproach": "Optimised bubble sort (swapped flag)",
+    "shortAlgorithm": "For `i = 0` to `n - 2`: set `swapped = false`. -> For `j = 0` to `n - i - 2`: if `arr[j] > arr[j+1]`, swap and set `swapped = true`. -> If `swapped` is still false, break.",
+    "importantCode": "void bubbleSort(vector<int>& arr) {\n    int n = (int)arr.size();\n    for (int i = 0; i < n - 1; i++) {\n        bool swapped = false;\n        for (int j = 0; j < n - i - 1; j++)\n            if (arr[j] > arr[j + 1]) { swap(arr[j], arr[j + 1]); swapped = true; }\n        if (!swapped) break;\n    }\n}",
+    "timeComplexity": "O(N^2) worst/average, O(N) best",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "already sorted",
+      "reverse sorted"
+    ],
+    "commonMistake": "Forgetting the `swapped` flag (best case stays O(N^2)).",
+    "oneLineTakeaway": "Bubble the max to the end each pass; stop when a pass swaps nothing."
+  },
+  "relatedProblems": [
+    20
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

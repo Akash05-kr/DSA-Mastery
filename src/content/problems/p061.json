@@ -1,0 +1,453 @@
+{
+  "id": 61,
+  "sourceNo": "35",
+  "slug": "merge-overlapping-sub-intervals",
+  "title": "Merge Overlapping Sub-intervals",
+  "originalTitle": "35. Merge Overlapping Sub-intervals",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 4: k-Sum, Prefix Maps, Intervals, Inversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort by start, then one pass comparing with the last merged interval"
+  ],
+  "sourcePageStart": 168,
+  "sourcePageEnd": 171,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 168–171; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a list of intervals `[start, end]`, merge all overlapping ones and return the resulting non-overlapping intervals.",
+  "whatToCalculate": "merged non-overlapping intervals, sorted by start",
+  "inputFormat": "list of intervals (unsorted)",
+  "outputFormat": "merged non-overlapping intervals, sorted by start",
+  "constraints": [
+    "Overlap is **inclusive**: `[1, 4]` and `[4, 5]` share the point 4 and merge into `[1, 5]`.",
+    "Intervals can be contained in others (`[1, 4]` and `[2, 3]`) and chains can merge in any input order (`[1,2]`, `[5,6]`, `[2,5]` -> `[1,6]`).",
+    "The brute force returns groups in order of first appearance in the input; results are sorted for display here."
+  ],
+  "observations": [
+    "Sort by start; one pass, extend the last block when the next start <= its end."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[[1,3],[2,6],[8,10],[15,18]]` -> `[[1,6],[8,10],[15,18]]`.",
+      "explanation": "`[[1,3],[2,6],[8,10],[15,18]]` -> `[[1,6],[8,10],[15,18]]`."
+    }
+  ],
+  "intuition": [
+    "Brute force: for each unused interval, keep absorbing every overlapping interval (repeating the scan until nothing changes), because merging can create new overlaps: O(N^2).",
+    "**Sort by start.** After sorting, an interval can only overlap the **last** merged block: if `start <= last.end`, extend `last.end = max(last.end, end)`, otherwise start a new block. One pass, O(N log N) overall."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Absorb overlaps repeatedly without sorting",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each unused interval, repeatedly scan all unused intervals and absorb those that overlap the growing block.",
+      "correctnessExplanation": "For each unused interval, repeatedly scan all unused intervals and absorb those that overlap the growing block.",
+      "algorithmSteps": [
+        "For each unused `i`: block `[L, R] = intervals[i]`, mark used.",
+        "Repeat: for every unused `j` that overlaps `[L, R]`, widen the block and mark `j` used; stop when a full scan changes nothing.",
+        "Append the block."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\n// inclusive overlap\nbool overlaps(int a0, int a1, int b0, int b1) { return !(a1 < b0 || b1 < a0); }\n\nvector<vector<int>> mergeBrute(const vector<vector<int>>& intervals) {\n    int n = (int)intervals.size();\n    vector<vector<int>> ans;\n    vector<int> used(n, 0);\n    for (int i = 0; i < n; i++) {\n        if (used[i]) continue;\n        int L = intervals[i][0], R = intervals[i][1];\n        used[i] = 1;\n        bool changed = true;\n        while (changed) {  // merging can create NEW overlaps, so rescan until stable\n            changed = false;\n            for (int j = 0; j < n; j++) {\n                if (used[j]) continue;\n                if (overlaps(L, R, intervals[j][0], intervals[j][1])) {\n                    L = min(L, intervals[j][0]);\n                    R = max(R, intervals[j][1]);\n                    used[j] = 1;\n                    changed = true;\n                }\n            }\n        }\n        ans.push_back({L, R});\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\n// inclusive overlap\nbool overlaps(int a0, int a1, int b0, int b1) { return !(a1 < b0 || b1 < a0); }\n\nvector<vector<int>> mergeBrute(const vector<vector<int>>& intervals) {\n    int n = (int)intervals.size();\n    vector<vector<int>> ans;\n    vector<int> used(n, 0);\n    for (int i = 0; i < n; i++) {\n        if (used[i]) continue;\n        int L = intervals[i][0], R = intervals[i][1];\n        used[i] = 1;\n        bool changed = true;\n        while (changed) {  // merging can create NEW overlaps, so rescan until stable\n            changed = false;\n            for (int j = 0; j < n; j++) {\n                if (used[j]) continue;\n                if (overlaps(L, R, intervals[j][0], intervals[j][1])) {\n                    L = min(L, intervals[j][0]);\n                    R = max(R, intervals[j][1]);\n                    used[j] = 1;\n                    changed = true;\n                }\n            }\n        }\n        ans.push_back({L, R});\n    }\n    return ans;\n}\n\nint main() {\n    vector<vector<vector<int>>> tests = {{{1, 3}, {2, 6}, {8, 10}, {15, 18}}, {{1, 4}, {4, 5}}, {{1, 4}, {0, 4}}, {{1, 4}, {2, 3}}, {}, {{5, 7}},\n        {{8, 10}, {1, 3}, {2, 6}, {15, 18}}, {{1, 10}, {2, 3}, {4, 5}, {6, 7}}, {{1, 2}, {5, 6}, {2, 5}}, {{-5, -2}, {-3, 0}, {3, 4}}};\n    for (const auto& iv : tests) {\n        vector<vector<int>> result = mergeBrute(iv);\n        // groups come out in order of first appearance: sort for display\n        sort(result.begin(), result.end());\n        cout << showList(iv) << \" -> \" << showList(result) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 3] [2, 6] [8, 10] [15, 18] -> [1, 6] [8, 10] [15, 18]\n[1, 4] [4, 5] -> [1, 5]\n[1, 4] [0, 4] -> [0, 4]\n[1, 4] [2, 3] -> [1, 4]\n(none) -> (none)\n[5, 7] -> [5, 7]\n[8, 10] [1, 3] [2, 6] [15, 18] -> [1, 6] [8, 10] [15, 18]\n[1, 10] [2, 3] [4, 5] [6, 7] -> [1, 10]\n[1, 2] [5, 6] [2, 5] -> [1, 6]\n[-5, -2] [-3, 0] [3, 4] -> [-5, 0] [3, 4]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each full scan costs N. Every scan except the last of a group absorbs at least one interval, and each interval is absorbed once, so the total number of scans is at most N + (number of groups) and the time is O(N^2). The `used` array and the answer need O(N).",
+      "advantages": [],
+      "limitations": [
+        "Quadratic; and groups are returned unsorted."
+      ],
+      "dryRuns": [
+        {
+          "id": "p61-a1-dry1",
+          "title": "intervals = [[1,2],[5,6],[2,5]] (a chain that needs a rescan)",
+          "headers": [
+            "i",
+            "Steps",
+            "Block",
+            "Answer so far"
+          ],
+          "rows": [
+            [
+              "0",
+              "start with [1, 2]; absorb [2, 5] -> [1, 5]; absorb [5, 6] -> [1, 6]",
+              "[1, 6]",
+              "[1, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Steps": "start with [1, 2]; absorb [2, 5] -> [1, 5]; absorb [5, 6] -> [1, 6]",
+                "Block": "[1, 6]",
+                "Answer so far": "[1, 6]"
+              },
+              "dataStructureState": "i: 0 | Steps: start with [1, 2]; absorb [2, 5] -> [1, 5]; absorb [5, 6] -> [1, 6] | Block: [1, 6] | Answer so far: [1, 6]",
+              "action": "[1, 6]",
+              "explanation": "[1, 6]",
+              "currentResult": "[1, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-61-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 3] [2, 6] [8, 10] [15, 18] -> [1, 6] [8, 10] [15, 18]\n[1, 4] [4, 5] -> [1, 5]\n[1, 4] [0, 4] -> [0, 4]\n[1, 4] [2, 3] -> [1, 4]\n(none) -> (none)\n[5, 7] -> [5, 7]\n[8, 10] [1, 3] [2, 6] [15, 18] -> [1, 6] [8, 10] [15, 18]\n[1, 10] [2, 3] [4, 5] [6, 7] -> [1, 10]\n[1, 2] [5, 6] [2, 5] -> [1, 6]\n[-5, -2] [-3, 0] [3, 4] -> [-5, 0] [3, 4]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Sort by start + single pass",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort; compare each interval with the last merged one: extend it if they overlap, otherwise push a new block.",
+      "correctnessExplanation": "After sorting by start, every interval that overlaps the current block begins no later than the block's end, and any earlier block ended before the current block began, so only the last block needs to be checked.",
+      "algorithmSteps": [
+        "Sort the intervals (by start, then end).",
+        "For each interval: if `merged` is empty or `merged.back().end < start`, push it.",
+        "Otherwise `merged.back().end = max(merged.back().end, end)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\n// by value: sorting must not change the caller's list\nvector<vector<int>> mergeIntervals(vector<vector<int>> intervals) {\n    sort(intervals.begin(), intervals.end());  // by start, ties by end\n    vector<vector<int>> merged;\n    for (const auto& iv : intervals) {\n        if (merged.empty() || merged.back()[1] < iv[0]) {\n            merged.push_back(iv);  // no overlap with the last block: new block\n        } else {\n            // overlap (touching counts): extend the last block\n            merged.back()[1] = max(merged.back()[1], iv[1]);\n        }\n    }\n    return merged;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\n// by value: sorting must not change the caller's list\nvector<vector<int>> mergeIntervals(vector<vector<int>> intervals) {\n    sort(intervals.begin(), intervals.end());  // by start, ties by end\n    vector<vector<int>> merged;\n    for (const auto& iv : intervals) {\n        if (merged.empty() || merged.back()[1] < iv[0]) {\n            merged.push_back(iv);  // no overlap with the last block: new block\n        } else {\n            // overlap (touching counts): extend the last block\n            merged.back()[1] = max(merged.back()[1], iv[1]);\n        }\n    }\n    return merged;\n}\n\nint main() {\n    vector<vector<vector<int>>> tests = {{{1, 3}, {2, 6}, {8, 10}, {15, 18}}, {{1, 4}, {4, 5}}, {{1, 4}, {0, 4}}, {{1, 4}, {2, 3}}, {}, {{5, 7}},\n        {{8, 10}, {1, 3}, {2, 6}, {15, 18}}, {{1, 10}, {2, 3}, {4, 5}, {6, 7}}, {{1, 2}, {5, 6}, {2, 5}}, {{-5, -2}, {-3, 0}, {3, 4}}};\n    for (const auto& iv : tests) {\n        vector<vector<int>> result = mergeIntervals(iv);\n        sort(result.begin(), result.end());                  \n        cout << showList(iv) << \" -> \" << showList(result) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 3] [2, 6] [8, 10] [15, 18] -> [1, 6] [8, 10] [15, 18]\n[1, 4] [4, 5] -> [1, 5]\n[1, 4] [0, 4] -> [0, 4]\n[1, 4] [2, 3] -> [1, 4]\n(none) -> (none)\n[5, 7] -> [5, 7]\n[8, 10] [1, 3] [2, 6] [15, 18] -> [1, 6] [8, 10] [15, 18]\n[1, 10] [2, 3] [4, 5] [6, 7] -> [1, 10]\n[1, 2] [5, 6] [2, 5] -> [1, 6]\n[-5, -2] [-3, 0] [3, 4] -> [-5, 0] [3, 4]",
+      "codeExplanation": [
+        "`merged.back()[1] < iv[0]` (strict) treats touching intervals as overlapping, matching the inclusive rule.",
+        "`for (const auto& iv : intervals)` avoids copying each interval (the source uses `auto interval`)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N) + O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) for the output"
+        }
+      ],
+      "complexityExplanation": "Sorting costs N log N; the pass is N steps. The output may hold up to N intervals.",
+      "advantages": [
+        "After sorting by start, every interval that overlaps the current block begins no later than the block's end, and any earlier block ended before the current block began, so only the last block needs to be checked."
+      ],
+      "limitations": [
+        "The sort dominates; needs the whole list in memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p61-a2-dry1",
+          "title": "intervals = [[1,3],[2,6],[8,10],[15,18]]",
+          "headers": [
+            "Interval",
+            "Check",
+            "Action",
+            "merged"
+          ],
+          "rows": [
+            [
+              "sorted",
+              "[1, 3] [2, 6] [8, 10] [15, 18]",
+              "-",
+              "-"
+            ],
+            [
+              "[1, 3]",
+              "merged.back() = (empty): end < start or empty",
+              "no overlap: push",
+              "[1, 3]"
+            ],
+            [
+              "[2, 6]",
+              "start 2 <= end of [1, 3]",
+              "overlap: extend to [1, 6]",
+              "[1, 6]"
+            ],
+            [
+              "[8, 10]",
+              "merged.back() = [1, 6]: end < start or empty",
+              "no overlap: push",
+              "[1, 6] [8, 10]"
+            ],
+            [
+              "[15, 18]",
+              "merged.back() = [8, 10]: end < start or empty",
+              "no overlap: push",
+              "[1, 6] [8, 10] [15, 18]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "sorted",
+              "variables": {
+                "Interval": "sorted",
+                "Check": "[1, 3] [2, 6] [8, 10] [15, 18]",
+                "Action": "-",
+                "merged": "-"
+              },
+              "dataStructureState": "Interval: sorted | Check: [1, 3] [2, 6] [8, 10] [15, 18] | Action: - | merged: -",
+              "action": "-",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[1, 3]",
+              "variables": {
+                "Interval": "[1, 3]",
+                "Check": "merged.back() = (empty): end < start or empty",
+                "Action": "no overlap: push",
+                "merged": "[1, 3]"
+              },
+              "dataStructureState": "Interval: [1, 3] | Check: merged.back() = (empty): end < start or empty | Action: no overlap: push | merged: [1, 3]",
+              "action": "no overlap: push",
+              "explanation": "[1, 3]",
+              "currentResult": "[1, 3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "[2, 6]",
+              "variables": {
+                "Interval": "[2, 6]",
+                "Check": "start 2 <= end of [1, 3]",
+                "Action": "overlap: extend to [1, 6]",
+                "merged": "[1, 6]"
+              },
+              "dataStructureState": "Interval: [2, 6] | Check: start 2 <= end of [1, 3] | Action: overlap: extend to [1, 6] | merged: [1, 6]",
+              "action": "overlap: extend to [1, 6]",
+              "explanation": "[1, 6]",
+              "currentResult": "[1, 6]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "[8, 10]",
+              "variables": {
+                "Interval": "[8, 10]",
+                "Check": "merged.back() = [1, 6]: end < start or empty",
+                "Action": "no overlap: push",
+                "merged": "[1, 6] [8, 10]"
+              },
+              "dataStructureState": "Interval: [8, 10] | Check: merged.back() = [1, 6]: end < start or empty | Action: no overlap: push | merged: [1, 6] [8, 10]",
+              "action": "no overlap: push",
+              "explanation": "[1, 6] [8, 10]",
+              "currentResult": "[1, 6] [8, 10]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "[15, 18]",
+              "variables": {
+                "Interval": "[15, 18]",
+                "Check": "merged.back() = [8, 10]: end < start or empty",
+                "Action": "no overlap: push",
+                "merged": "[1, 6] [8, 10] [15, 18]"
+              },
+              "dataStructureState": "Interval: [15, 18] | Check: merged.back() = [8, 10]: end < start or empty | Action: no overlap: push | merged: [1, 6] [8, 10] [15, 18]",
+              "action": "no overlap: push",
+              "explanation": "[1, 6] [8, 10] [15, 18]",
+              "currentResult": "[1, 6] [8, 10] [15, 18]"
+            }
+          ]
+        },
+        {
+          "id": "p61-a2-dry2-1",
+          "title": "Chain in arbitrary order: [[1,2],[5,6],[2,5]] (sorting fixes the order)",
+          "headers": [
+            "Interval",
+            "Check",
+            "Action",
+            "merged"
+          ],
+          "rows": [
+            [
+              "sorted",
+              "[1, 2] [2, 5] [5, 6]",
+              "-",
+              "-"
+            ],
+            [
+              "[1, 2]",
+              "merged.back() = (empty): end < start or empty",
+              "no overlap: push",
+              "[1, 2]"
+            ],
+            [
+              "[2, 5]",
+              "start 2 <= end of [1, 2]",
+              "overlap: extend to [1, 5]",
+              "[1, 5]"
+            ],
+            [
+              "[5, 6]",
+              "start 5 <= end of [1, 5]",
+              "overlap: extend to [1, 6]",
+              "[1, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "sorted",
+              "variables": {
+                "Interval": "sorted",
+                "Check": "[1, 2] [2, 5] [5, 6]",
+                "Action": "-",
+                "merged": "-"
+              },
+              "dataStructureState": "Interval: sorted | Check: [1, 2] [2, 5] [5, 6] | Action: - | merged: -",
+              "action": "-",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[1, 2]",
+              "variables": {
+                "Interval": "[1, 2]",
+                "Check": "merged.back() = (empty): end < start or empty",
+                "Action": "no overlap: push",
+                "merged": "[1, 2]"
+              },
+              "dataStructureState": "Interval: [1, 2] | Check: merged.back() = (empty): end < start or empty | Action: no overlap: push | merged: [1, 2]",
+              "action": "no overlap: push",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "[2, 5]",
+              "variables": {
+                "Interval": "[2, 5]",
+                "Check": "start 2 <= end of [1, 2]",
+                "Action": "overlap: extend to [1, 5]",
+                "merged": "[1, 5]"
+              },
+              "dataStructureState": "Interval: [2, 5] | Check: start 2 <= end of [1, 2] | Action: overlap: extend to [1, 5] | merged: [1, 5]",
+              "action": "overlap: extend to [1, 5]",
+              "explanation": "[1, 5]",
+              "currentResult": "[1, 5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "[5, 6]",
+              "variables": {
+                "Interval": "[5, 6]",
+                "Check": "start 5 <= end of [1, 5]",
+                "Action": "overlap: extend to [1, 6]",
+                "merged": "[1, 6]"
+              },
+              "dataStructureState": "Interval: [5, 6] | Check: start 5 <= end of [1, 5] | Action: overlap: extend to [1, 6] | merged: [1, 6]",
+              "action": "overlap: extend to [1, 6]",
+              "explanation": "[1, 6]",
+              "currentResult": "[1, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-61-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 3] [2, 6] [8, 10] [15, 18] -> [1, 6] [8, 10] [15, 18]\n[1, 4] [4, 5] -> [1, 5]\n[1, 4] [0, 4] -> [0, 4]\n[1, 4] [2, 3] -> [1, 4]\n(none) -> (none)\n[5, 7] -> [5, 7]\n[8, 10] [1, 3] [2, 6] [15, 18] -> [1, 6] [8, 10] [15, 18]\n[1, 10] [2, 3] [4, 5] [6, 7] -> [1, 10]\n[1, 2] [5, 6] [2, 5] -> [1, 6]\n[-5, -2] [-3, 0] [3, 4] -> [-5, 0] [3, 4]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Absorb overlaps repeatedly without sorting",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "For each unused interval, repeatedly scan all unused intervals and absorb those that overlap the growing block",
+      "limitation": "Quadratic; and groups are returned unsorted"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Sort by start + single pass",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "After sorting by start, every interval that overlaps the current block begins no later than the block's end, and any earlier block ended before the current block began, so only the last block needs to be checked",
+      "limitation": "The sort dominates; needs the whole list in memory"
+    }
+  ],
+  "keyTakeaway": "Sort by start; one pass, extend the last block when the next start <= its end.",
+  "patternClues": "\"Merge intervals\", \"overlapping meetings\", \"insert interval\", calendar problems.",
+  "edgeCases": [
+    "empty list",
+    "single interval",
+    "contained intervals",
+    "touching intervals",
+    "unsorted input / chains"
+  ],
+  "commonMistakes": [
+    "Not sorting first.",
+    "Using `<` for overlap when touching intervals must merge (or the reverse).",
+    "Forgetting `max` on the end (a contained interval must not shrink the block).",
+    "Modifying the input while iterating."
+  ],
+  "interviewTips": [
+    "Ask about touching intervals first. Then: sort, one pass, compare with the last block."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sort by start, then one pass comparing with the last merged interval",
+    "oneLineStatement": "Given a list of intervals `[start, end]`, merge all overlapping ones and return the resulting non-overlapping intervals.",
+    "keyObservation": "Sort by start; one pass, extend the last block when the next start <= its end.",
+    "bestApproach": "Sort by start + single pass",
+    "shortAlgorithm": "Sort the intervals (by start, then end). -> For each interval: if `merged` is empty or `merged.back().end < start`, push it. -> Otherwise `merged.back().end = max(merged.back().end, end)`.",
+    "importantCode": "vector<vector<int>> mergeIntervals(vector<vector<int>> intervals) {\n    sort(intervals.begin(), intervals.end());\n    vector<vector<int>> merged;\n    for (const auto& iv : intervals) {\n        if (merged.empty() || merged.back()[1] < iv[0]) merged.push_back(iv);\n        else merged.back()[1] = max(merged.back()[1], iv[1]);\n    }\n    return merged;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "empty list",
+      "single interval",
+      "contained intervals",
+      "touching intervals"
+    ],
+    "commonMistake": "Not sorting first.",
+    "oneLineTakeaway": "sort; if last.end < start push else last.end = max(last.end, end)."
+  },
+  "relatedProblems": [
+    60
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source brute force returns the merged groups in order of first appearance in the input (not sorted), unlike the sorted approach; the book sorts its output for display and says so.",
+    "The source optimal version is wrapped in a `class Solution` with a method named `merge`, sorts the caller's vector, and iterates `for (auto interval : intervals)` (copying each interval); a free function, a sorted copy and `const auto&` are used here.",
+    "Complexity check: the source brute force restarts its scan after every absorption; this does not make it worse than O(N^2) (each scan absorbs at least one interval or ends a group), so its stated bound is correct."
+  ]
+}

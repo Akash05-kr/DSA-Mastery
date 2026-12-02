@@ -1,0 +1,298 @@
+{
+  "id": 1,
+  "sourceNo": "1",
+  "slug": "count-digits",
+  "title": "Count Digits",
+  "originalTitle": "1.Count Digits",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part A: Digit & Number Mathematics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Digit extraction loop (`% 10`, `/ 10`)"
+  ],
+  "sourcePageStart": 2,
+  "sourcePageEnd": 2,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 2–2; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an integer `n`, count how many decimal digits it has.",
+  "whatToCalculate": "number of digits in n (the sign is not counted)",
+  "inputFormat": "an integer n",
+  "outputFormat": "number of digits in n (the sign is not counted)",
+  "constraints": [
+    "`0` has exactly **1** digit. This is the only special case.",
+    "Negative numbers work with the same loop because C++ integer division truncates toward zero.",
+    "INT_MIN (-2147483648) is safe: we never negate n, we only divide it."
+  ],
+  "observations": [
+    "The number of divisions by 10 needed to reach 0 equals the digit count."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`n = 12345` has digits 1, 2, 3, 4, 5, so the answer is **5**.",
+      "explanation": "`n = 12345` has digits 1, 2, 3, 4, 5, so the answer is **5**."
+    }
+  ],
+  "intuition": [
+    "Dividing by 10 removes the last digit. So the number of times we can divide before hitting 0 is the digit count.",
+    "In an interview, say: \"each division by 10 strips one digit, so the loop runs once per digit, which is log10(n) times.\"",
+    "The trick generalises: `n % 10` reads the last digit and `n / 10` drops it. Almost every digit problem (reverse, palindrome, Armstrong, digit sum) is this same loop with a different body."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Repeated division by 10",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Count how many times `n` can be divided by 10 before it becomes 0.",
+      "correctnessExplanation": "Dividing by 10 in base 10 is the same as deleting the last digit, so the count of divisions equals the count of digits.",
+      "algorithmSteps": [
+        "If `n == 0`, return 1.",
+        "Set `count = 0`.",
+        "While `n != 0`: do `count++` and `n /= 10`.",
+        "Return `count`."
+      ],
+      "cppCode": "// Counts decimal digits of n. Works for 0 and negative numbers.\nint countDigits(int n) {\n    if (n == 0) return 1;  // the loop would return 0 for n == 0, but 0 has one digit\n    int count = 0;\n    while (n != 0) {  // stop when no digits remain\n        count++;  // we are about to remove one digit\n        n /= 10;  // truncates toward zero, so negatives also reach 0\n    }\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Counts decimal digits of n. Works for 0 and negative numbers.\nint countDigits(int n) {\n    if (n == 0) return 1;  // the loop would return 0 for n == 0, but 0 has one digit\n    int count = 0;\n    while (n != 0) {  // stop when no digits remain\n        count++;  // we are about to remove one digit\n        n /= 10;  // truncates toward zero, so negatives also reach 0\n    }\n    return count;\n}\n\nint main() {\n    int tests[] = {12345, 0, 7, -987, INT_MIN};\n    for (int n : tests) cout << n << \" -> \" << countDigits(n) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "12345 -> 5\n0 -> 1\n7 -> 1\n-987 -> 3\n-2147483648 -> 10",
+      "codeExplanation": [
+        "`n /= 10` on a negative number gives e.g. `-987 / 10 = -98` (truncation toward zero), so the loop still ends at 0."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log10 n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(log10 n): always one pass per digit"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each iteration removes one digit, so the loop runs exactly (number of digits) times, which is floor(log10 |n|) + 1. Only a few integer variables are used.",
+      "advantages": [
+        "Dividing by 10 in base 10 is the same as deleting the last digit, so the count of divisions equals the count of digits."
+      ],
+      "limitations": [
+        "Needs a special case for 0. For very large numbers beyond 64 bits you would count characters of a string instead."
+      ],
+      "dryRuns": [
+        {
+          "id": "p1-a1-dry1",
+          "title": "n = 12345",
+          "headers": [
+            "Iter",
+            "n (before)",
+            "count (before)",
+            "Action",
+            "n / 10"
+          ],
+          "rows": [
+            [
+              "1",
+              "12345",
+              "0",
+              "count = 1",
+              "12345 / 10 = 1234"
+            ],
+            [
+              "2",
+              "1234",
+              "1",
+              "count = 2",
+              "1234 / 10 = 123"
+            ],
+            [
+              "3",
+              "123",
+              "2",
+              "count = 3",
+              "123 / 10 = 12"
+            ],
+            [
+              "4",
+              "12",
+              "3",
+              "count = 4",
+              "12 / 10 = 1"
+            ],
+            [
+              "5",
+              "1",
+              "4",
+              "count = 5",
+              "1 / 10 = 0"
+            ],
+            [
+              "stop",
+              "0",
+              "5",
+              "n == 0, loop ends",
+              "return 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Iter": "1",
+                "n (before)": "12345",
+                "count (before)": "0",
+                "Action": "count = 1",
+                "n / 10": "12345 / 10 = 1234"
+              },
+              "dataStructureState": "Iter: 1 | n (before): 12345 | count (before): 0 | Action: count = 1 | n / 10: 12345 / 10 = 1234",
+              "action": "count = 1",
+              "explanation": "12345 / 10 = 1234",
+              "currentResult": "12345 / 10 = 1234"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Iter": "2",
+                "n (before)": "1234",
+                "count (before)": "1",
+                "Action": "count = 2",
+                "n / 10": "1234 / 10 = 123"
+              },
+              "dataStructureState": "Iter: 2 | n (before): 1234 | count (before): 1 | Action: count = 2 | n / 10: 1234 / 10 = 123",
+              "action": "count = 2",
+              "explanation": "1234 / 10 = 123",
+              "currentResult": "1234 / 10 = 123"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Iter": "3",
+                "n (before)": "123",
+                "count (before)": "2",
+                "Action": "count = 3",
+                "n / 10": "123 / 10 = 12"
+              },
+              "dataStructureState": "Iter: 3 | n (before): 123 | count (before): 2 | Action: count = 3 | n / 10: 123 / 10 = 12",
+              "action": "count = 3",
+              "explanation": "123 / 10 = 12",
+              "currentResult": "123 / 10 = 12"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Iter": "4",
+                "n (before)": "12",
+                "count (before)": "3",
+                "Action": "count = 4",
+                "n / 10": "12 / 10 = 1"
+              },
+              "dataStructureState": "Iter: 4 | n (before): 12 | count (before): 3 | Action: count = 4 | n / 10: 12 / 10 = 1",
+              "action": "count = 4",
+              "explanation": "12 / 10 = 1",
+              "currentResult": "12 / 10 = 1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Iter": "5",
+                "n (before)": "1",
+                "count (before)": "4",
+                "Action": "count = 5",
+                "n / 10": "1 / 10 = 0"
+              },
+              "dataStructureState": "Iter: 5 | n (before): 1 | count (before): 4 | Action: count = 5 | n / 10: 1 / 10 = 0",
+              "action": "count = 5",
+              "explanation": "1 / 10 = 0",
+              "currentResult": "1 / 10 = 0"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "stop",
+              "variables": {
+                "Iter": "stop",
+                "n (before)": "0",
+                "count (before)": "5",
+                "Action": "n == 0, loop ends",
+                "n / 10": "return 5"
+              },
+              "dataStructureState": "Iter: stop | n (before): 0 | count (before): 5 | Action: n == 0, loop ends | n / 10: return 5",
+              "action": "n == 0, loop ends",
+              "explanation": "return 5",
+              "currentResult": "return 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-1-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "12345 -> 5\n0 -> 1\n7 -> 1\n-987 -> 3\n-2147483648 -> 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested",
+      "note": "A one-liner `(int)log10(abs(n)) + 1` exists, but it relies on floating point and breaks for n = 0, so prefer the loop in interviews."
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Repeated division by 10",
+      "time": "O(log10 n)",
+      "space": "O(1)",
+      "advantage": "Dividing by 10 in base 10 is the same as deleting the last digit, so the count of divisions equals the count of digits",
+      "limitation": "Needs a special case for 0"
+    }
+  ],
+  "keyTakeaway": "The number of divisions by 10 needed to reach 0 equals the digit count.",
+  "patternClues": "Any problem that asks about \"digits of a number\" or \"number of digits\".",
+  "edgeCases": [
+    "n = 0",
+    "negative n",
+    "INT_MIN",
+    "single digit"
+  ],
+  "commonMistakes": [
+    "Forgetting `n == 0` (loop returns 0 instead of 1).",
+    "Using `while (n > 0)` which silently returns 0 for negative input.",
+    "Counting digits via `log10` without handling 0."
+  ],
+  "interviewTips": [
+    "State the invariant: \"after k iterations I have removed k digits\". Mention O(log10 n) = O(number of digits)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Digit extraction loop (`% 10`, `/ 10`)",
+    "oneLineStatement": "Given an integer `n`, count how many decimal digits it has.",
+    "keyObservation": "The number of divisions by 10 needed to reach 0 equals the digit count.",
+    "bestApproach": "Repeated division by 10",
+    "shortAlgorithm": "If `n == 0`, return 1. -> Set `count = 0`. -> While `n != 0`: do `count++` and `n /= 10`. -> Return `count`.",
+    "importantCode": "int countDigits(int n) {\n    if (n == 0) return 1;\n    int count = 0;\n    while (n != 0) { count++; n /= 10; }\n    return count;\n}",
+    "timeComplexity": "O(log10 n)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n = 0",
+      "negative n",
+      "INT_MIN",
+      "single digit"
+    ],
+    "commonMistake": "Forgetting `n == 0` (loop returns 0 instead of 1).",
+    "oneLineTakeaway": "Divide by 10 until zero; count the divisions; special-case 0."
+  },
+  "relatedProblems": [
+    2
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

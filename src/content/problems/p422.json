@@ -1,0 +1,347 @@
+{
+  "id": 422,
+  "sourceNo": "52",
+  "slug": "palindrome-partitioning-ii-front-partition-dp-53",
+  "title": "Palindrome Partitioning – II | Front Partition | (DP - 53)",
+  "originalTitle": "Palindrome Partitioning – II | Front Partition | (DP - 53)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Front Partitioning DP (Prefix Cuts)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Front Partition DP",
+    "Palindrome Precheck",
+    "-1 End Sentinel"
+  ],
+  "sourcePageStart": 1891,
+  "sourcePageEnd": 1895,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1891–1895",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a string `s`, return the **minimum number of cuts** needed to partition `s` so every substring is a palindrome.",
+  "whatToCalculate": "Minimum palindrome partition cuts.",
+  "inputFormat": "String `s`.",
+  "outputFormat": "Minimum palindrome partition cuts.",
+  "constraints": [
+    "`1 <= s.length <= 2000`."
+  ],
+  "observations": [
+    "Front partition `dp[i] = min(1 + dp[j + 1])` over palindromes `s[i..j]`; set `dp[n] = -1` to cancel the trailing cut."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "**Input**: `s = \"aab\"`\n**Output**: `1` (`\"aa\" | \"b\"`).",
+      "explanation": "**Input**: `s = \"aab\"`\n**Output**: `1` (`\"aa\" | \"b\"`)."
+    }
+  ],
+  "intuition": [
+    "**Front Partition DP (`f(i)`)**: scan `end` from `start` rightward; whenever `s[start..end]` is a palindrome, make `1` cut after `end` and recurse on `end + 1`! Notice why Tabulation sets `dp[n] = -1` (or checks `end == n - 1` -> `0`): a full palindrome covering up to `n - 1` needs `0` cuts (`1 + dp[n] = 1 + (-1) = 0`), whereas Memoization subtracts `1` or checks `isPalindrome(s, start, n-1)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Front-Partition Memoization",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Recurse on `start`: if `s[start..n-1]` is already a palindrome return `0`, otherwise take `1 + solve(end + 1)` over all palindromic prefixes `s[start..end]`.",
+      "correctnessExplanation": "Computes minimum cuts starting from each suffix `start` only once.",
+      "algorithmSteps": [
+        "Base case: `if (start == n || isPalindrome(s, start, n - 1)) return 0;`.",
+        "Try `end = start..n - 1`: if `s[start..end]` is a palindrome, minimize `1 + solve(end + 1)`."
+      ],
+      "cppCode": "class Solution {\n    bool isPalindrome(const string& s, int i, int j) {\n        while (i < j) if (s[i++] != s[j--]) return false;\n        return true;\n    }\n    int solve(const string& s, int start, vector<int>& dp) {\n        int n = s.size();\n        if (start == n || isPalindrome(s, start, n - 1)) return 0;\n        if (dp[start] != -1) return dp[start];\n        int mini = INT_MAX;\n        for (int end = start; end < n; end++) {\n            if (isPalindrome(s, start, end)) mini = min(mini, 1 + solve(s, end + 1, dp));\n        }\n        return dp[start] = mini;\n    }\npublic:\n    int minCut(const string& s) {\n        vector<int> dp(s.size(), -1);\n        return solve(s, 0, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    bool isPalindrome(const string& s, int i, int j) {\n        while (i < j) if (s[i++] != s[j--]) return false;\n        return true;\n    }\n    int solve(const string& s, int start, vector<int>& dp) {\n        int n = s.size();\n        if (start == n || isPalindrome(s, start, n - 1)) return 0;\n        if (dp[start] != -1) return dp[start];\n        int mini = INT_MAX;\n        for (int end = start; end < n; end++) {\n            if (isPalindrome(s, start, end)) mini = min(mini, 1 + solve(s, end + 1, dp));\n        }\n        return dp[start] = mini;\n    }\npublic:\n    int minCut(const string& s) {\n        vector<int> dp(s.size(), -1);\n        return solve(s, 0, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.minCut(\"aab\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3) without precomputed palindrome table (or `O(N^2)` with `isPal[N][N]`)",
+      "spaceComplexity": "O(N) + stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3) without precomputed palindrome table (or `O(N^2)` with `isPal[N][N]`)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) + stack"
+        }
+      ],
+      "complexityExplanation": "`N` states x `N` cut points x `O(N)` palindrome check (note precomputing `isPal[i][j]` reduces true runtime to `O(N^2)`!).",
+      "advantages": [
+        "Computes minimum cuts starting from each suffix `start` only once."
+      ],
+      "limitations": [
+        "Two-pointer `isPalindrome` runs `O(N^3)` worst case on inputs like `\"aaaa...a\"`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Front Partitioning 'aab'",
+          "headers": [
+            "start",
+            "Palindromic Prefix",
+            "Cuts Cost",
+            "dp[start]"
+          ],
+          "rows": [
+            [
+              "2 ('b')",
+              "'b' reaches end",
+              "0",
+              "0"
+            ],
+            [
+              "0 ('aab')",
+              "'a' (1+solve(1)), 'aa' (1+solve(2)=1)",
+              "1",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2 ('b')",
+              "variables": {
+                "start": "2 ('b')",
+                "Palindromic Prefix": "'b' reaches end",
+                "Cuts Cost": "0",
+                "dp[start]": "0"
+              },
+              "dataStructureState": "start: 2 ('b') | Palindromic Prefix: 'b' reaches end | Cuts Cost: 0 | dp[start]: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0 ('aab')",
+              "variables": {
+                "start": "0 ('aab')",
+                "Palindromic Prefix": "'a' (1+solve(1)), 'aa' (1+solve(2)=1)",
+                "Cuts Cost": "1",
+                "dp[start]": "1"
+              },
+              "dataStructureState": "start: 0 ('aab') | Palindromic Prefix: 'a' (1+solve(1)), 'aa' (1+solve(2)=1) | Cuts Cost: 1 | dp[start]: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation + O(N^2) Palindrome Table",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Precompute `isPal[i][j]` in `O(N^2)` (or sweep `i` backward with `dp[n] = -1` / `isPal`), dropping worst-case complexity to strict `O(N^2)`!",
+      "correctnessExplanation": "Avoids `O(N^3)` worst case on repetitive strings while keeping clean front-partition DP (`dp[n] = -1`).",
+      "algorithmSteps": [
+        "Precompute `isPal[i][j]` bottom-up (`s[i] == s[j] && (j - i <= 2 || isPal[i+1][j-1])`).",
+        "Set `dp[n] = -1` so partition reaching `n - 1` adds `1 + (-1) = 0` cuts.",
+        "Sweep `i = n - 1..0` and `j = i..n - 1`: if `isPal[i][j]`, minimize `1 + dp[j + 1]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minCut(const string& s) {\n        int n = s.size();\n        vector<vector<bool>> isPal(n, vector<bool>(n, false));\n        for (int i = n - 1; i >= 0; i--) {\n            for (int j = i; j < n; j++) {\n                isPal[i][j] = (s[i] == s[j]) && (j - i <= 2 || isPal[i + 1][j - 1]);\n            }\n        }\n        vector<int> dp(n + 1, 0);\n        dp[n] = -1;\n        for (int i = n - 1; i >= 0; i--) {\n            int mini = INT_MAX;\n            for (int j = i; j < n; j++) {\n                if (isPal[i][j]) mini = min(mini, 1 + dp[j + 1]);\n            }\n            dp[i] = mini;\n        }\n        return dp[0];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minCut(const string& s) {\n        int n = s.size();\n        vector<vector<bool>> isPal(n, vector<bool>(n, false));\n        for (int i = n - 1; i >= 0; i--) {\n            for (int j = i; j < n; j++) {\n                isPal[i][j] = (s[i] == s[j]) && (j - i <= 2 || isPal[i + 1][j - 1]);\n            }\n        }\n        vector<int> dp(n + 1, 0);\n        dp[n] = -1;\n        for (int i = n - 1; i >= 0; i--) {\n            int mini = INT_MAX;\n            for (int j = i; j < n; j++) {\n                if (isPal[i][j]) mini = min(mini, 1 + dp[j + 1]);\n            }\n            dp[i] = mini;\n        }\n        return dp[0];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.minCut(\"aab\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [
+        "Without `dp[n] = -1` (or explicit `j == n - 1 -> 0`), tabulation overcounts by `+1` trailing cut after index `n - 1`!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2) (with `isPal` table; `O(N)` if checking palindrome on the fly in `O(N^3)`)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) (with `isPal` table; `O(N)` if checking palindrome on the fly in `O(N^3)`)"
+        }
+      ],
+      "complexityExplanation": "Every `(i, j)` pair is checked in `O(1)` using precomputed `isPal`.",
+      "advantages": [
+        "Avoids `O(N^3)` worst case on repetitive strings while keeping clean front-partition DP (`dp[n] = -1`)."
+      ],
+      "limitations": [
+        "Remember `dp[n] = -1` automatically cancels the `+1` trailing cut after the whole string."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation dp[] with dp[n] = -1",
+          "headers": [
+            "i",
+            "Suffix s[i..]",
+            "Best Split",
+            "dp[i]"
+          ],
+          "rows": [
+            [
+              "3",
+              "\"\"",
+              "sentinel",
+              "-1"
+            ],
+            [
+              "2",
+              "\"b\"",
+              "cut after 'b': 1 + (-1)",
+              "0"
+            ],
+            [
+              "1",
+              "\"ab\"",
+              "'a'|'b': 1 + 0",
+              "1"
+            ],
+            [
+              "0",
+              "\"aab\"",
+              "'aa'|'b': 1 + 0",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Suffix s[i..]": "\"\"",
+                "Best Split": "sentinel",
+                "dp[i]": "-1"
+              },
+              "dataStructureState": "i: 3 | Suffix s[i..]: \"\" | Best Split: sentinel | dp[i]: -1",
+              "action": "sentinel",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Suffix s[i..]": "\"b\"",
+                "Best Split": "cut after 'b': 1 + (-1)",
+                "dp[i]": "0"
+              },
+              "dataStructureState": "i: 2 | Suffix s[i..]: \"b\" | Best Split: cut after 'b': 1 + (-1) | dp[i]: 0",
+              "action": "cut after 'b': 1 + (-1)",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Suffix s[i..]": "\"ab\"",
+                "Best Split": "'a'|'b': 1 + 0",
+                "dp[i]": "1"
+              },
+              "dataStructureState": "i: 1 | Suffix s[i..]: \"ab\" | Best Split: 'a'|'b': 1 + 0 | dp[i]: 1",
+              "action": "'a'|'b': 1 + 0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Suffix s[i..]": "\"aab\"",
+                "Best Split": "'aa'|'b': 1 + 0",
+                "dp[i]": "1"
+              },
+              "dataStructureState": "i: 0 | Suffix s[i..]: \"aab\" | Best Split: 'aa'|'b': 1 + 0 | dp[i]: 1",
+              "action": "'aa'|'b': 1 + 0",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Top-Down Front-Partition Memoization",
+      "time": "O(N^3) without precomputed palindrome table (or `O(N^2)` with `isPal[N][N]`)",
+      "space": "O(N) + stack",
+      "advantage": "Computes minimum cuts starting from each suffix `start` only once",
+      "limitation": "Two-pointer `isPalindrome` runs `O(N^3)` worst case on inputs like `\"aaaa"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Tabulation + O(N^2) Palindrome Table",
+      "time": "O(N^2)",
+      "space": "O(N^2) (with `isPal` table; `O(N)` if checking palindrome on the fly in `O(N^3)`)",
+      "advantage": "Avoids `O(N^3)` worst case on repetitive strings while keeping clean front-partition DP (`dp[n] = -1`)",
+      "limitation": "Remember `dp[n] = -1` automatically cancels the `+1` trailing cut after the whole string"
+    }
+  ],
+  "keyTakeaway": "Front partition `dp[i] = min(1 + dp[j + 1])` over palindromes `s[i..j]`; set `dp[n] = -1` to cancel the trailing cut.",
+  "patternClues": "Minimum cuts to partition string into palindromes; Front partition 1D DP",
+  "edgeCases": [
+    "Entire string already palindrome -> `0`",
+    "All distinct chars -> `n - 1`"
+  ],
+  "commonMistakes": [
+    "Returning `dp[0]` with `dp[n] = 0` (overcounts by 1!)",
+    "Claiming `O(N^2)` time while calling two-pointer `isPalindrome` inside `O(N^2)` loops (which is actually `O(N^3)`)"
+  ],
+  "interviewTips": [
+    "Always precompute `isPal[i][j]` when constraints reach `N = 2000` so worst-case runtime is genuinely `O(N^2)`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Front Partition DP, Palindrome Precheck, -1 End Sentinel",
+    "oneLineStatement": "Given a string `s`, return the **minimum number of cuts** needed to partition `s` so every substring is a palindrome.",
+    "keyObservation": "Front partition `dp[i] = min(1 + dp[j + 1])` over palindromes `s[i..j]`; set `dp[n] = -1` to cancel the trailing cut.",
+    "bestApproach": "Bottom-Up Tabulation + O(N^2) Palindrome Table",
+    "shortAlgorithm": "Precompute `isPal[i][j]` bottom-up (`s[i] == s[j] && (j - i <= 2 || isPal[i+1][j-1])`). -> Set `dp[n] = -1` so partition reaching `n - 1` adds `1 + (-1) = 0` cuts. -> Sweep `i = n - 1..0` and `j = i..n - 1`: if `isPal[i][j]`, minimize `1 + dp[j + 1]`.",
+    "importantCode": "class Solution {\npublic:\n    int minCut(const string& s) {\n        int n = s.size();\n        vector<vector<bool>> isPal(n, vector<bool>(n, false));\n        for (int i = n - 1; i >= 0; i--) {\n            for (int j = i; j < n; j++) {\n                isPal[i][j] = (s[i] == s[j]) && (j - i <= 2 || isPal[i + 1][j - 1]);\n            }\n        }\n        vector<int> dp(n + 1, 0);\n        dp[n] = -1;\n        for (int i = n - 1; i >= 0; i--) {\n            int mini = INT_MAX;\n            for (int j = i; j < n; j++) {\n                if (isPal[i][j]) mini = min(mini, 1 + dp[j + 1]);\n            }\n            dp[i] = mini;\n        }\n        return dp[0];\n    }\n};",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N^2) (with `isPal` table; `O(N)` if checking palindrome on the fly in `O(N^3)`)",
+    "edgeCases": [
+      "Entire string already palindrome -> `0`",
+      "All distinct chars -> `n - 1`"
+    ],
+    "commonMistake": "Returning `dp[0]` with `dp[n] = 0` (overcounts by 1!)",
+    "oneLineTakeaway": "Precompute `isPal[i][j]`, set `dp[n] = -1`, and sweep backward `dp[i] = min(1 + dp[j+1])`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF claimed `O(N^2)` time for two-pointer `isPalindrome` inside `O(N^2)` loops (actually `O(N^3)` worst case); added `O(N^2)` `isPal` precomputation in Approach 2 to achieve true `O(N^2)` runtime."
+  ]
+}

@@ -1,0 +1,438 @@
+{
+  "id": 321,
+  "sourceNo": "2",
+  "slug": "graph-representation-in-c",
+  "title": "Graph Representation in C++",
+  "originalTitle": "2. Graph Representation in C++",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Graph Foundations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Adjacency Matrix vs Adjacency List (`vec<vec>` / Weighted Pairs)"
+  ],
+  "sourcePageStart": 1368,
+  "sourcePageEnd": 1376,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1368–1376",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Store directed, undirected, and weighted graphs in C++ using both an **Adjacency Matrix** (`(n+1) x (n+1)`) and **Adjacency Lists** (`vector<vector<int>>` / `vector<vector<pair<int,int>>>`), replacing non-standard VLAs and `cin`.",
+  "whatToCalculate": "Stored graph queried cleanly.",
+  "inputFormat": "Vertex count `n` and edge list `(u, v [, wt])`.",
+  "outputFormat": "Stored graph queried cleanly.",
+  "constraints": [
+    "Adjacency Matrix requires `O(N^2)` memory (only viable for `N <= ~3000`); Adjacency List uses `O(V + 2E)` undirected / `O(V + E)` directed",
+    "Prefer `vector<vector<int>> adj(n + 1)` over VLA `vector<int> adj[n + 1]` for strict ISO C++17 portability!"
+  ],
+  "observations": [
+    "Use `vector<vector<int>>` (`O(V+E)` space) for `N <= 10^5`, and `vector<vector<pair<int,int>>>` for weighted edges — avoid `O(N^2)` matrix on large sparse graphs and avoid C99 VLAs!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `n` and edge list `(u, v [, wt])`.",
+      "output": "`edges = {(1,2),(1,3),(2,4),(3,4),(3,5),(4,5)}`: matrix `edge(1,2)=1, edge(5,1)=0`; undirected `adj[4] = 2 3 5`; directed `adj[3] = 4 5`.",
+      "explanation": "`edges = {(1,2),(1,3),(2,4),(3,4),(3,5),(4,5)}`: matrix `edge(1,2)=1, edge(5,1)=0`; undirected `adj[4] = 2 3 5`; directed `adj[3] = 4 5`."
+    }
+  ],
+  "intuition": [
+    "**Adjacency Matrix** checks whether edge `(u, v)` exists in `O(1)` at the cost of `O(N^2)` space. **Adjacency List** stores only existing neighbors so sparse graphs (`V = 10^5, E = 2*10^5`) fit easily in linear `O(V + E)` space!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Adjacency Matrix (`O(N^2)` Space)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Allocate `(n+1) x (n+1)` zero matrix and set `adj[u][v] = 1` (and `adj[v][u] = 1` if undirected).",
+      "correctnessExplanation": "`O(1)` edge existence lookup.",
+      "algorithmSteps": [
+        "Initialize `vector<vector<int>> adj(n+1, vector<int>(n+1, 0))`.",
+        "Mark `[u][v]` (and `[v][u]` for undirected)."
+      ],
+      "cppCode": "int main() {\n    int n = 5;\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    vector<vector<int>> adj(n + 1, vector<int>(n + 1, 0));\n    for (auto [u, v] : edges) {\n        adj[u][v] = 1;\n        adj[v][u] = 1;\n    }\n    cout << \"edge(1,2)=\" << adj[1][2] << \" edge(5,1)=\" << adj[5][1] << \"\\n\";\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 5;\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    vector<vector<int>> adj(n + 1, vector<int>(n + 1, 0));\n    for (auto [u, v] : edges) {\n        adj[u][v] = 1;\n        adj[v][u] = 1;\n    }\n    cout << \"edge(1,2)=\" << adj[1][2] << \" edge(5,1)=\" << adj[5][1] << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "edge(1,2)=1 edge(5,1)=0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + E) build / O(1) lookup",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E) build / O(1) lookup"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Allocates V*V cells even on sparse graphs.",
+      "advantages": [
+        "`O(1)` edge existence lookup."
+      ],
+      "limitations": [
+        "MLE for N > 10^4!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p321-a1-d1",
+          "title": "5x5 Matrix",
+          "headers": [
+            "Check",
+            "adj[u][v]"
+          ],
+          "rows": [
+            [
+              "(1, 2)",
+              "1"
+            ],
+            [
+              "(5, 1)",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 2)",
+              "variables": {
+                "Check": "(1, 2)",
+                "adj[u][v]": "1"
+              },
+              "dataStructureState": "Check: (1, 2) | adj[u][v]: 1",
+              "action": "(1, 2)",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(5, 1)",
+              "variables": {
+                "Check": "(5, 1)",
+                "adj[u][v]": "0"
+              },
+              "dataStructureState": "Check: (5, 1) | adj[u][v]: 0",
+              "action": "(5, 1)",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "edge(1,2)=1 edge(5,1)=0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Undirected Adjacency List (`O(V + 2E)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push `v` into `adj[u]` and `u` into `adj[v]`.",
+      "correctnessExplanation": "Optimal space for sparse undirected graphs.",
+      "algorithmSteps": [
+        "Allocate `vector<vector<int>> adj(n + 1)`.",
+        "Append both directions."
+      ],
+      "cppCode": "int main() {\n    int n = 5;\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    vector<vector<int>> adj(n + 1);\n    for (auto [u, v] : edges) {\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    cout << \"adj[4]:\";\n    for (int x : adj[4]) cout << \" \" << x;\n    cout << \"\\n\";\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 5;\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    vector<vector<int>> adj(n + 1);\n    for (auto [u, v] : edges) {\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    cout << \"adj[4]:\";\n    for (int x : adj[4]) cout << \" \" << x;\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "adj[4]: 2 3 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + 2E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + 2E)"
+        }
+      ],
+      "complexityExplanation": "Each edge appears in two neighbor vectors.",
+      "advantages": [
+        "Optimal space for sparse undirected graphs."
+      ],
+      "limitations": [
+        "Checking specific edge `(u, v)` takes `O(deg(u))`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p321-a2-d1",
+          "title": "Undirected List",
+          "headers": [
+            "Node",
+            "adj[node]"
+          ],
+          "rows": [
+            [
+              "4",
+              "[2, 3, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "Node": "4",
+                "adj[node]": "[2, 3, 5]"
+              },
+              "dataStructureState": "Node: 4 | adj[node]: [2, 3, 5]",
+              "action": "4",
+              "explanation": "[2, 3, 5]",
+              "currentResult": "[2, 3, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "adj[4]: 2 3 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Directed Adjacency List (`O(V + E)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Append `v` ONLY into `adj[u]` for directed edge `u -> v`.",
+      "correctnessExplanation": "Stores every directed edge exactly once.",
+      "algorithmSteps": [
+        "Allocate `vector<vector<int>> adj(n + 1)`.",
+        "Execute `adj[u].push_back(v)` only."
+      ],
+      "cppCode": "int main() {\n    int n = 5;\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    vector<vector<int>> adj(n + 1);\n    for (auto [u, v] : edges) adj[u].push_back(v);\n    cout << \"adj[3]:\";\n    for (int x : adj[3]) cout << \" \" << x;\n    cout << \"\\n\";\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 5;\n    vector<pair<int, int>> edges = {{1,2},{1,3},{2,4},{3,4},{3,5},{4,5}};\n    vector<vector<int>> adj(n + 1);\n    for (auto [u, v] : edges) adj[u].push_back(v);\n    cout << \"adj[3]:\";\n    for (int x : adj[3]) cout << \" \" << x;\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "adj[3]: 4 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Each edge stored once.",
+      "advantages": [
+        "Stores every directed edge exactly once."
+      ],
+      "limitations": [
+        "Finding incoming neighbors requires building reverse transpose list `adjRev`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p321-a3-d1",
+          "title": "Directed List",
+          "headers": [
+            "Node",
+            "adj[node]"
+          ],
+          "rows": [
+            [
+              "3",
+              "[4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "Node": "3",
+                "adj[node]": "[4, 5]"
+              },
+              "dataStructureState": "Node: 3 | adj[node]: [4, 5]",
+              "action": "3",
+              "explanation": "[4, 5]",
+              "currentResult": "[4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "adj[3]: 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a4",
+      "name": "Weighted Adjacency List (`pair<neighbor, wt>`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Store `{neighbor, weight}` inside `vector<vector<pair<int,int>>> adj(n + 1)`.",
+      "correctnessExplanation": "Directly consumed by Dijkstra (#347/#348), Prim (#359), and DAG Shortest Path (#346).",
+      "algorithmSteps": [
+        "Push `{v, wt}` (and `{u, wt}` if undirected) into `adj`."
+      ],
+      "cppCode": "int main() {\n    int n = 5;\n    vector<tuple<int, int, int>> edges = {{1,2,4},{1,3,2},{2,4,7},{3,4,1}};\n    vector<vector<pair<int, int>>> adj(n + 1);\n    for (auto [u, v, wt] : edges) {\n        adj[u].push_back({v, wt});\n        adj[v].push_back({u, wt});\n    }\n    cout << \"adj[1]:\";\n    for (auto [nbr, wt] : adj[1]) cout << \" (\" << nbr << \",\" << wt << \")\";\n    cout << \"\\n\";\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n = 5;\n    vector<tuple<int, int, int>> edges = {{1,2,4},{1,3,2},{2,4,7},{3,4,1}};\n    vector<vector<pair<int, int>>> adj(n + 1);\n    for (auto [u, v, wt] : edges) {\n        adj[u].push_back({v, wt});\n        adj[v].push_back({u, wt});\n    }\n    cout << \"adj[1]:\";\n    for (auto [nbr, wt] : adj[1]) cout << \" (\" << nbr << \",\" << wt << \")\";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "adj[1]: (2,4) (3,2)",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + 2E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + 2E)"
+        }
+      ],
+      "complexityExplanation": "One pair per directed half-edge.",
+      "advantages": [
+        "Directly consumed by Dijkstra (#347/#348), Prim (#359), and DAG Shortest Path (#346)."
+      ],
+      "limitations": [
+        "In dense graphs, weight matrix `w[u][v]` may be preferred (e.g. Floyd-Warshall)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p321-a4-d1",
+          "title": "Weighted List",
+          "headers": [
+            "Node",
+            "Neighbors (node, wt)"
+          ],
+          "rows": [
+            [
+              "1",
+              "(2,4), (3,2)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Node": "1",
+                "Neighbors (node, wt)": "(2,4), (3,2)"
+              },
+              "dataStructureState": "Node: 1 | Neighbors (node, wt): (2,4), (3,2)",
+              "action": "1",
+              "explanation": "(2,4), (3,2)",
+              "currentResult": "(2,4), (3,2)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a4",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "adj[1]: (2,4) (3,2)",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Adjacency Matrix (`O(N^2)` Space)",
+      "time": "O(V + E) build / O(1) lookup",
+      "space": "O(N^2)",
+      "advantage": "`O(1)` edge existence lookup",
+      "limitation": "MLE for N > 10^4!"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Undirected Adjacency List (`O(V + 2E)` Space)",
+      "time": "O(V + E)",
+      "space": "O(V + 2E)",
+      "advantage": "Optimal space for sparse undirected graphs",
+      "limitation": "Checking specific edge `(u, v)` takes `O(deg(u))`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Directed Adjacency List (`O(V + E)` Space)",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "advantage": "Stores every directed edge exactly once",
+      "limitation": "Finding incoming neighbors requires building reverse transpose list `adjRev`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Weighted Adjacency List (`pair<neighbor, wt>`)",
+      "time": "O(V + E)",
+      "space": "O(V + 2E)",
+      "advantage": "Directly consumed by Dijkstra (#347/#348), Prim (#359), and DAG Shortest Path (#346)",
+      "limitation": "In dense graphs, weight matrix `w[u][v]` may be preferred (e"
+    }
+  ],
+  "keyTakeaway": "Use `vector<vector<int>>` (`O(V+E)` space) for `N <= 10^5`, and `vector<vector<pair<int,int>>>` for weighted edges — avoid `O(N^2)` matrix on large sparse graphs and avoid C99 VLAs!",
+  "patternClues": "Store undirected, directed, or weighted graph in C++.",
+  "edgeCases": [
+    "1-based (`1..n`) vs 0-based (`0..n-1`) vertex numbering -> size `(n + 1)` vs `n`"
+  ],
+  "commonMistakes": [
+    "Using non-standard VLAs (`int adj[n+1][n+1];`, `vector<int> adj[n+1];`) which fail `-pedantic` / MSVC builds.",
+    "Leaving `cin >>` inside interactive snippets without deterministic data."
+  ],
+  "interviewTips": [
+    "Always check whether input nodes are 0-indexed or 1-indexed BEFORE sizing `adj` and `vis`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Adjacency Matrix vs Adjacency List (`vec<vec>` / Weighted Pairs)",
+    "oneLineStatement": "Store directed, undirected, and weighted graphs in C++ using both an **Adjacency Matrix** (`(n+1) x (n+1)`) and **Adjacency Lists** (`vector<vector<int>>` / `vector<vector<pair<int,int>>>`), replacing non-standard VLAs and `cin`.",
+    "keyObservation": "Use `vector<vector<int>>` (`O(V+E)` space) for `N <= 10^5`, and `vector<vector<pair<int,int>>>` for weighted edges — avoid `O(N^2)` matrix on large sparse graphs and avoid C99 VLAs!",
+    "bestApproach": "Weighted Adjacency List (`pair<neighbor, wt>`)",
+    "shortAlgorithm": "Push `{v, wt}` (and `{u, wt}` if undirected) into `adj`.",
+    "importantCode": "int main() {\n    int n = 5;\n    vector<tuple<int, int, int>> edges = {{1,2,4},{1,3,2},{2,4,7},{3,4,1}};\n    vector<vector<pair<int, int>>> adj(n + 1);\n    for (auto [u, v, wt] : edges) {\n        adj[u].push_back({v, wt});\n        adj[v].push_back({u, wt});\n    }\n    cout << \"adj[1]:\";\n    for (auto [nbr, wt] : adj[1]) cout << \" (\" << nbr << \",\" << wt << \")\";\n    cout << \"\\n\";\n    return 0;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V + 2E)",
+    "edgeCases": [
+      "1-based (`1..n`) vs 0-based (`0..n-1`) vertex numbering -> size `(n + 1)` vs `n`"
+    ],
+    "commonMistake": "Using non-standard VLAs (`int adj[n+1][n+1];`, `vector<int> adj[n+1];`) which fail `-pedantic` / MSVC builds.",
+    "oneLineTakeaway": "Adjacency Matrix `O(N^2)` for dense lookup; Adjacency List `vec<vec>` (`O(V+E)`) or `{nbr, wt}` pairs for sparse graphs."
+  },
+  "relatedProblems": [
+    320,
+    323,
+    324
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's blocking `cin >>` calls and non-ISO VLAs (`int adj[n+1][n+1]`, `vector<int> adj[n+1]`) with portable `std::vector` and self-contained verification output."
+  ]
+}

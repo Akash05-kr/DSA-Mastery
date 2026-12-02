@@ -1,0 +1,459 @@
+{
+  "id": 382,
+  "sourceNo": "12",
+  "slug": "minimum-maximum-falling-path-sum-dp-12",
+  "title": "Minimum / Maximum Falling Path Sum (DP 12)",
+  "originalTitle": "Minimum / Maximum Falling Path Sum (DP 12)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2D Variable Start & End Grid DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Grid DP",
+    "3-Direction Transition",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1667,
+  "sourcePageEnd": 1674,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1667–1674",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `n x m` integer matrix, start at **any cell in the first row** and finish at **any cell in the last row**. From `(i, j)`, move to `(i + 1, j)`, `(i + 1, j - 1)`, or `(i + 1, j + 1)`. Return the **minimum falling path sum**.",
+  "whatToCalculate": "Minimum falling path sum from row `0` to row `n - 1`.",
+  "inputFormat": "`n x m` integer matrix.",
+  "outputFormat": "Minimum falling path sum from row `0` to row `n - 1`.",
+  "constraints": [
+    "`1 <= n, m <= 100`; `-100 <= matrix[i][j] <= 100`."
+  ],
+  "observations": [
+    "Any-start, any-end grid DP sweeps upward using `down`, `downLeft`, and `downRight` with `O(M)` row compression."
+  ],
+  "examples": [
+    {
+      "input": "`n x m` integer matrix.",
+      "output": "**Input**: `[[1,4,3,1],[2,3,-1,-1],[1,1,-1,8]]`\n**Output**: `-1` (`(0,3)=1 -> (1,2)=-1 -> (2,2)=-1` sums to `-1`).",
+      "explanation": "**Input**: `[[1,4,3,1],[2,3,-1,-1],[1,1,-1,8]]`\n**Output**: `-1` (`(0,3)=1 -> (1,2)=-1 -> (2,2)=-1` sums to `-1`)."
+    }
+  ],
+  "intuition": [
+    "Unlike Triangle (fixed start), both start and end columns are variable. `dp[row][col]` tracks minimum falling cost starting at `(row, col)` and ending anywhere in row `n - 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization (All Start Columns)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Memoize `dfs(row, col)` using an explicit visited sentinel (`INT_MAX` instead of `-1`, since negative path sums like `-1` occur cleanly!), and minimize across `col = 0..m-1`.",
+      "correctnessExplanation": "Computes every reachable state once without false cache hits when actual cell sums equal `-1`.",
+      "algorithmSteps": [
+        "Out of column bounds: return `1e9`.",
+        "Last row (`row == n - 1`): return `matrix[row][col]`.",
+        "Take `matrix[row][col] + min({down, downLeft, downRight})` and sweep `col = 0..m-1`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int dfs(int row, int col, const vector<vector<int>>& matrix, vector<vector<int>>& dp) {\n        int n = matrix.size(), m = matrix[0].size();\n        if (col < 0 || col >= m) return 1e9;\n        if (row == n - 1) return matrix[row][col];\n        if (dp[row][col] != INT_MAX) return dp[row][col];\n        int down = dfs(row + 1, col, matrix, dp);\n        int downLeft = dfs(row + 1, col - 1, matrix, dp);\n        int downRight = dfs(row + 1, col + 1, matrix, dp);\n        return dp[row][col] = matrix[row][col] + min({down, downLeft, downRight});\n    }\n\n    int minFallingPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<vector<int>> dp(n, vector<int>(m, INT_MAX));\n        int ans = 1e9;\n        for (int col = 0; col < m; col++) ans = min(ans, dfs(0, col, matrix, dp));\n        return ans;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int dfs(int row, int col, const vector<vector<int>>& matrix, vector<vector<int>>& dp) {\n        int n = matrix.size(), m = matrix[0].size();\n        if (col < 0 || col >= m) return 1e9;\n        if (row == n - 1) return matrix[row][col];\n        if (dp[row][col] != INT_MAX) return dp[row][col];\n        int down = dfs(row + 1, col, matrix, dp);\n        int downLeft = dfs(row + 1, col - 1, matrix, dp);\n        int downRight = dfs(row + 1, col + 1, matrix, dp);\n        return dp[row][col] = matrix[row][col] + min({down, downLeft, downRight});\n    }\n\n    int minFallingPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<vector<int>> dp(n, vector<int>(m, INT_MAX));\n        int ans = 1e9;\n        for (int col = 0; col < m; col++) ans = min(ans, dfs(0, col, matrix, dp));\n        return ans;\n    }\n};\n\nint main() {\n    vector<vector<int>> matrix{{1, 4, 3, 1}, {2, 3, -1, -1}, {1, 1, -1, 8}};\n    Solution obj;\n    cout << obj.minFallingPathSum(matrix) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "-1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Each `(row, col)` state computed once.",
+      "advantages": [
+        "Computes every reachable state once without false cache hits when actual cell sums equal `-1`."
+      ],
+      "limitations": [
+        "Sentinel `-1` in memo table would collide with negative sums like `-1`; fixed by using `INT_MAX`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Falling Path DP from Bottom Up",
+          "headers": [
+            "Row",
+            "col 0",
+            "col 1",
+            "col 2",
+            "col 3"
+          ],
+          "rows": [
+            [
+              "2 (base)",
+              "1",
+              "1",
+              "-1",
+              "8"
+            ],
+            [
+              "1",
+              "3",
+              "2",
+              "-2",
+              "-2"
+            ],
+            [
+              "0",
+              "3",
+              "2",
+              "1",
+              "-1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2 (base)",
+              "variables": {
+                "Row": "2 (base)",
+                "col 0": "1",
+                "col 1": "1",
+                "col 2": "-1",
+                "col 3": "8"
+              },
+              "dataStructureState": "Row: 2 (base) | col 0: 1 | col 1: 1 | col 2: -1 | col 3: 8",
+              "action": "-1",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "col 0": "3",
+                "col 1": "2",
+                "col 2": "-2",
+                "col 3": "-2"
+              },
+              "dataStructureState": "Row: 1 | col 0: 3 | col 1: 2 | col 2: -2 | col 3: -2",
+              "action": "-2",
+              "explanation": "-2",
+              "currentResult": "-2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "col 0": "3",
+                "col 1": "2",
+                "col 2": "1",
+                "col 3": "-1"
+              },
+              "dataStructureState": "Row: 0 | col 0: 3 | col 1: 2 | col 2: 1 | col 3: -1",
+              "action": "1",
+              "explanation": "-1",
+              "currentResult": "-1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Initialize row `n - 1` and compute upward to row `0`, returning `*min_element(dp[0])`.",
+      "correctnessExplanation": "Eliminates recursion and sentinel ambiguity completely.",
+      "algorithmSteps": [
+        "Copy `matrix[n - 1]` to `dp[n - 1]`.",
+        "Sweep `row = n - 2..0`, computing min of 3 reachable cells in `row + 1`.",
+        "Return minimum across `dp[0]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minFallingPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<vector<int>> dp(n, vector<int>(m, 0));\n        dp[n - 1] = matrix[n - 1];\n        for (int row = n - 2; row >= 0; row--) {\n            for (int col = 0; col < m; col++) {\n                int down = dp[row + 1][col];\n                int downLeft = (col > 0) ? dp[row + 1][col - 1] : (int)1e9;\n                int downRight = (col < m - 1) ? dp[row + 1][col + 1] : (int)1e9;\n                dp[row][col] = matrix[row][col] + min({down, downLeft, downRight});\n            }\n        }\n        return *min_element(dp[0].begin(), dp[0].end());\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minFallingPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<vector<int>> dp(n, vector<int>(m, 0));\n        dp[n - 1] = matrix[n - 1];\n        for (int row = n - 2; row >= 0; row--) {\n            for (int col = 0; col < m; col++) {\n                int down = dp[row + 1][col];\n                int downLeft = (col > 0) ? dp[row + 1][col - 1] : (int)1e9;\n                int downRight = (col < m - 1) ? dp[row + 1][col + 1] : (int)1e9;\n                dp[row][col] = matrix[row][col] + min({down, downLeft, downRight});\n            }\n        }\n        return *min_element(dp[0].begin(), dp[0].end());\n    }\n};\n\nint main() {\n    vector<vector<int>> matrix{{1, 4, 3, 1}, {2, 3, -1, -1}, {1, 1, -1, 8}};\n    Solution obj;\n    cout << obj.minFallingPathSum(matrix) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "-1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Visits all `N * M` cells once.",
+      "advantages": [
+        "Eliminates recursion and sentinel ambiguity completely."
+      ],
+      "limitations": [
+        "Stores full `N x M` DP table."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Matrix",
+          "headers": [
+            "Row",
+            "Values"
+          ],
+          "rows": [
+            [
+              "2",
+              "[1, 1, -1, 8]"
+            ],
+            [
+              "1",
+              "[3, 2, -2, -2]"
+            ],
+            [
+              "0",
+              "[3, 2, 1, -1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "Row": "2",
+                "Values": "[1, 1, -1, 8]"
+              },
+              "dataStructureState": "Row: 2 | Values: [1, 1, -1, 8]",
+              "action": "2",
+              "explanation": "[1, 1, -1, 8]",
+              "currentResult": "[1, 1, -1, 8]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "Values": "[3, 2, -2, -2]"
+              },
+              "dataStructureState": "Row: 1 | Values: [3, 2, -2, -2]",
+              "action": "1",
+              "explanation": "[3, 2, -2, -2]",
+              "currentResult": "[3, 2, -2, -2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "Values": "[3, 2, 1, -1]"
+              },
+              "dataStructureState": "Row: 0 | Values: [3, 2, 1, -1]",
+              "action": "0",
+              "explanation": "[3, 2, 1, -1]",
+              "currentResult": "[3, 2, 1, -1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(M) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track one rolling 1D vector `dp` initialized to `matrix[n - 1]` and sweep upward.",
+      "correctnessExplanation": "Optimal `O(N * M)` time and `O(M)` extra memory.",
+      "algorithmSteps": [
+        "Start `dp = matrix[n - 1]`.",
+        "For `row = n - 2..0`, compute `curr[col]` from `dp[col-1..col+1]` and replace `dp = curr`.",
+        "Return `*min_element(dp.begin(), dp.end())`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int minFallingPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<int> dp = matrix[n - 1];\n        for (int row = n - 2; row >= 0; row--) {\n            vector<int> curr(m, 0);\n            for (int col = 0; col < m; col++) {\n                int down = dp[col];\n                int downLeft = (col > 0) ? dp[col - 1] : (int)1e9;\n                int downRight = (col < m - 1) ? dp[col + 1] : (int)1e9;\n                curr[col] = matrix[row][col] + min({down, downLeft, downRight});\n            }\n            dp = curr;\n        }\n        return *min_element(dp.begin(), dp.end());\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int minFallingPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<int> dp = matrix[n - 1];\n        for (int row = n - 2; row >= 0; row--) {\n            vector<int> curr(m, 0);\n            for (int col = 0; col < m; col++) {\n                int down = dp[col];\n                int downLeft = (col > 0) ? dp[col - 1] : (int)1e9;\n                int downRight = (col < m - 1) ? dp[col + 1] : (int)1e9;\n                curr[col] = matrix[row][col] + min({down, downLeft, downRight});\n            }\n            dp = curr;\n        }\n        return *min_element(dp.begin(), dp.end());\n    }\n};\n\nint main() {\n    vector<vector<int>> matrix{{1, 4, 3, 1}, {2, 3, -1, -1}, {1, 1, -1, 8}};\n    Solution obj;\n    cout << obj.minFallingPathSum(matrix) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "-1",
+      "codeExplanation": [
+        "Do not use `-1` as unvisited sentinel in memoization when `matrix` can contain negative numbers (`-1` itself can be a valid path sum!)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "Processes each cell in constant time with a single 1D row buffer.",
+      "advantages": [
+        "Optimal `O(N * M)` time and `O(M)` extra memory."
+      ],
+      "limitations": [
+        "For **Maximum** Falling Path Sum, simply replace `min` with `max` and `1e9` with `-1e9`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling Row dp[]",
+          "headers": [
+            "After Row",
+            "dp[0..3]"
+          ],
+          "rows": [
+            [
+              "2",
+              "[1, 1, -1, 8]"
+            ],
+            [
+              "1",
+              "[3, 2, -2, -2]"
+            ],
+            [
+              "0",
+              "[3, 2, 1, -1] (min = -1)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "After Row": "2",
+                "dp[0..3]": "[1, 1, -1, 8]"
+              },
+              "dataStructureState": "After Row: 2 | dp[0..3]: [1, 1, -1, 8]",
+              "action": "2",
+              "explanation": "[1, 1, -1, 8]",
+              "currentResult": "[1, 1, -1, 8]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "After Row": "1",
+                "dp[0..3]": "[3, 2, -2, -2]"
+              },
+              "dataStructureState": "After Row: 1 | dp[0..3]: [3, 2, -2, -2]",
+              "action": "1",
+              "explanation": "[3, 2, -2, -2]",
+              "currentResult": "[3, 2, -2, -2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "After Row": "0",
+                "dp[0..3]": "[3, 2, 1, -1] (min = -1)"
+              },
+              "dataStructureState": "After Row: 0 | dp[0..3]: [3, 2, 1, -1] (min = -1)",
+              "action": "0",
+              "explanation": "[3, 2, 1, -1] (min = -1)",
+              "currentResult": "[3, 2, 1, -1] (min = -1)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization (All Start Columns)",
+      "time": "O(N * M)",
+      "space": "O(N * M) + O(N) stack",
+      "advantage": "Computes every reachable state once without false cache hits when actual cell sums equal `-1`",
+      "limitation": "Sentinel `-1` in memo table would collide with negative sums like `-1`; fixed by using `INT_MAX`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Eliminates recursion and sentinel ambiguity completely",
+      "limitation": "Stores full `N x M` DP table"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(M) Space Optimization",
+      "time": "O(N * M)",
+      "space": "O(M)",
+      "advantage": "Optimal `O(N * M)` time and `O(M)` extra memory",
+      "limitation": "For **Maximum** Falling Path Sum, simply replace `min` with `max` and `1e9` with `-1e9`"
+    }
+  ],
+  "keyTakeaway": "Any-start, any-end grid DP sweeps upward using `down`, `downLeft`, and `downRight` with `O(M)` row compression.",
+  "patternClues": "Start anywhere in row 0, end anywhere in row n-1; Down / diag-left / diag-right moves",
+  "edgeCases": [
+    "`1 x 1` matrix",
+    "All-negative path sums (use `INT_MAX` unvisited sentinel)"
+  ],
+  "commonMistakes": [
+    "Using `-1` memo sentinel on negative grids",
+    "Missing `col > 0` or `col < m - 1` bounds"
+  ],
+  "interviewTips": [
+    "Initialize `dp` with `INT_MAX` in memoization whenever negative numbers can make a subproblem sum equal `-1`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Grid DP, 3-Direction Transition, Space Optimization",
+    "oneLineStatement": "Given an `n x m` integer matrix, start at **any cell in the first row** and finish at **any cell in the last row**. From `(i, j)`, move to `(i + 1, j)`, `(i + 1, j - 1)`, or `(i + 1, j + 1)`. Return the **minimum falling path sum**.",
+    "keyObservation": "Any-start, any-end grid DP sweeps upward using `down`, `downLeft`, and `downRight` with `O(M)` row compression.",
+    "bestApproach": "O(M) Space Optimization",
+    "shortAlgorithm": "Start `dp = matrix[n - 1]`. -> For `row = n - 2..0`, compute `curr[col]` from `dp[col-1..col+1]` and replace `dp = curr`. -> Return `*min_element(dp.begin(), dp.end())`.",
+    "importantCode": "class Solution {\npublic:\n    int minFallingPathSum(const vector<vector<int>>& matrix) {\n        int n = matrix.size(), m = matrix[0].size();\n        vector<int> dp = matrix[n - 1];\n        for (int row = n - 2; row >= 0; row--) {\n            vector<int> curr(m, 0);\n            for (int col = 0; col < m; col++) {\n                int down = dp[col];\n                int downLeft = (col > 0) ? dp[col - 1] : (int)1e9;\n                int downRight = (col < m - 1) ? dp[col + 1] : (int)1e9;\n                curr[col] = matrix[row][col] + min({down, downLeft, downRight});\n            }\n            dp = curr;\n        }\n        return *min_element(dp.begin(), dp.end());\n    }\n};",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "`1 x 1` matrix",
+      "All-negative path sums (use `INT_MAX` unvisited sentinel)"
+    ],
+    "commonMistake": "Using `-1` memo sentinel on negative grids",
+    "oneLineTakeaway": "Sweep upward computing `matrix[r][c] + min(down, downLeft, downRight)` in `O(M)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF prose claimed sample `[[1,4,3,1],[2,3,-1,-1],[1,1,-1,8]]` gave `4 -> -1 -> 8 = 11` (wrong path & not minimum); actual minimum falling path sum is `-1` (`1 + (-1) + (-1)`). Also changed memo unvisited sentinel `-1` to `INT_MAX` because `-1` is a real subproblem sum in this example."
+  ]
+}

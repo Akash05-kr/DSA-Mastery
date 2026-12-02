@@ -1,0 +1,209 @@
+{
+  "id": 124,
+  "sourceNo": "2",
+  "slug": "delete-last-node-of-a-linked-list",
+  "title": "Delete Last Node of a Linked List",
+  "originalTitle": "2. Delete Last Node of a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Singly Linked List Basics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two-Ahead Traversal"
+  ],
+  "sourcePageStart": 428,
+  "sourcePageEnd": 433,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 428–433",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Delete the last (tail) node of a singly linked list and return the updated head.",
+  "whatToCalculate": "Updated `head` after removing the tail node.",
+  "inputFormat": "Singly linked list `head`.",
+  "outputFormat": "Updated `head` after removing the tail node.",
+  "constraints": [
+    "Must guard `head == nullptr` and `head->next == nullptr` (1 node) before reading `temp->next->next`"
+  ],
+  "observations": [
+    "Guard 0- and 1-node lists, then walk while `temp->next->next != nullptr`."
+  ],
+  "examples": [
+    {
+      "input": "Singly linked list `head`.",
+      "output": "`12 -> 5 -> 8 -> 7` -> `12 -> 5 -> 8`; `42` -> `Empty`.",
+      "explanation": "`12 -> 5 -> 8 -> 7` -> `12 -> 5 -> 8`; `42` -> `Empty`."
+    }
+  ],
+  "intuition": [
+    "In a singly linked list, you cannot step backward from the tail, so you stop at the second-to-last node (`temp->next->next == nullptr`), free `temp->next`, and terminate `temp->next = nullptr`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Stop at Second-to-Last Node",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Advance `temp` while `temp->next->next != nullptr`, delete tail, and null-terminate.",
+      "correctnessExplanation": "Stopping one node before the tail exposes the predecessor link that must become `nullptr`.",
+      "algorithmSteps": [
+        "If `head == nullptr` return `nullptr`.",
+        "If `head->next == nullptr`, `delete head` and return `nullptr`.",
+        "Walk while `temp->next->next != nullptr`, then `delete temp->next; temp->next = nullptr;`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteTail(Node* head) {\n    if (!head) return nullptr;\n    if (!head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* temp = head;\n    while (temp->next->next != nullptr) temp = temp->next;\n    delete temp->next;\n    temp->next = nullptr;\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteTail(Node* head) {\n    if (!head) return nullptr;\n    if (!head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* temp = head;\n    while (temp->next->next != nullptr) temp = temp->next;\n    delete temp->next;\n    temp->next = nullptr;\n    return head;\n}\n\nint main() {\n    Node* head = buildLL({12, 5, 8, 7});\n    head = deleteTail(head);\n    printLL(head);\n    Node* single = buildLL({42});\n    single = deleteTail(single);\n    cout << (single ? \"Non-empty\" : \"Empty\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "12 -> 5 -> 8\nEmpty",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single linear scan to second-to-last node.",
+      "advantages": [
+        "Stopping one node before the tail exposes the predecessor link that must become `nullptr`."
+      ],
+      "limitations": [
+        "Tail deletion is O(N) unless a doubly linked list or predecessor pointer is kept."
+      ],
+      "dryRuns": [
+        {
+          "id": "p124-d1",
+          "title": "12 -> 5 -> 8 -> 7",
+          "headers": [
+            "temp->data",
+            "temp->next->next",
+            "Action"
+          ],
+          "rows": [
+            [
+              "12",
+              "8 (non-null)",
+              "advance temp"
+            ],
+            [
+              "5",
+              "7 (non-null)",
+              "advance temp"
+            ],
+            [
+              "8",
+              "nullptr",
+              "delete 7; 8->next = nullptr"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "12",
+              "variables": {
+                "temp->data": "12",
+                "temp->next->next": "8 (non-null)",
+                "Action": "advance temp"
+              },
+              "dataStructureState": "temp->data: 12 | temp->next->next: 8 (non-null) | Action: advance temp",
+              "action": "8 (non-null)",
+              "explanation": "advance temp",
+              "currentResult": "advance temp"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "temp->data": "5",
+                "temp->next->next": "7 (non-null)",
+                "Action": "advance temp"
+              },
+              "dataStructureState": "temp->data: 5 | temp->next->next: 7 (non-null) | Action: advance temp",
+              "action": "7 (non-null)",
+              "explanation": "advance temp",
+              "currentResult": "advance temp"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "8",
+              "variables": {
+                "temp->data": "8",
+                "temp->next->next": "nullptr",
+                "Action": "delete 7; 8->next = nullptr"
+              },
+              "dataStructureState": "temp->data: 8 | temp->next->next: nullptr | Action: delete 7; 8->next = nullptr",
+              "action": "nullptr",
+              "explanation": "delete 7; 8->next = nullptr",
+              "currentResult": "delete 7; 8->next = nullptr"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "12 -> 5 -> 8\nEmpty",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Stop at Second-to-Last Node",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Stopping one node before the tail exposes the predecessor link that must become `nullptr`",
+      "limitation": "Tail deletion is O(N) unless a doubly linked list or predecessor pointer is kept"
+    }
+  ],
+  "keyTakeaway": "Guard 0- and 1-node lists, then walk while `temp->next->next != nullptr`.",
+  "patternClues": "Remove last element of singly linked list.",
+  "edgeCases": [
+    "Empty list",
+    "Single-node list (`head->next == nullptr`)",
+    "Two-node list"
+  ],
+  "commonMistakes": [
+    "Dereferencing `temp->next->next` when the list has 0 or 1 nodes."
+  ],
+  "interviewTips": [
+    "Always explicitly `delete` removed heap nodes in C++ interviews to avoid leaks."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Two-Ahead Traversal",
+    "oneLineStatement": "Delete the last (tail) node of a singly linked list and return the updated head.",
+    "keyObservation": "Guard 0- and 1-node lists, then walk while `temp->next->next != nullptr`.",
+    "bestApproach": "Stop at Second-to-Last Node",
+    "shortAlgorithm": "If `head == nullptr` return `nullptr`. -> If `head->next == nullptr`, `delete head` and return `nullptr`. -> Walk while `temp->next->next != nullptr`, then `delete temp->next; temp->next = nullptr;`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteTail(Node* head) {\n    if (!head) return nullptr;\n    if (!head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* temp = head;\n    while (temp->next->next != nullptr) temp = temp->next;\n    delete temp->next;\n    temp->next = nullptr;\n    return head;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty list",
+      "Single-node list (`head->next == nullptr`)",
+      "Two-node list"
+    ],
+    "commonMistake": "Dereferencing `temp->next->next` when the list has 0 or 1 nodes.",
+    "oneLineTakeaway": "Stop at `temp->next->next == nullptr`, delete `temp->next`, set to `nullptr`."
+  },
+  "relatedProblems": [
+    123,
+    129
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added explicit `head == nullptr` guard (source accessed `head->next` directly)."
+  ]
+}

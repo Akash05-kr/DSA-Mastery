@@ -1,0 +1,315 @@
+{
+  "id": 269,
+  "sourceNo": "16",
+  "slug": "non-overlapping-intervals",
+  "title": "Non-overlapping Intervals",
+  "originalTitle": "16. Non-overlapping Intervals",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Interval Scheduling",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Inverse N-Meetings (Earliest End Keep)"
+  ],
+  "sourcePageStart": 1100,
+  "sourcePageEnd": 1104,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1100–1104",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `intervals[i] = [start, end]`, return the **minimum** number of intervals to remove so the rest are non-overlapping (touching endpoints `[1,2]` and `[2,3]` do NOT overlap).",
+  "whatToCalculate": "Minimum removals count.",
+  "inputFormat": "List of `[start, end]` intervals.",
+  "outputFormat": "Minimum removals count.",
+  "constraints": [
+    "Minimizing removals == Maximizing non-overlapping kept intervals (exact complement of N Meetings #259)! Sort by ascending **end** time and drop whenever `cur[0] < prevEnd`!"
+  ],
+  "observations": [
+    "Minimum removals = `N - maxNonOverlapping`: sort ascending by **end time**, drop if `cur[0] < prevEnd`."
+  ],
+  "examples": [
+    {
+      "input": "List of `[start, end]` intervals.",
+      "output": "`{{1,2},{2,3},{3,4},{1,3}} -> 1`; `{{1,3},{2,4},{3,5},{1,2}} -> 2`.",
+      "explanation": "`{{1,2},{2,3},{3,4},{1,3}} -> 1`; `{{1,3},{2,4},{3,5},{1,2}} -> 2`."
+    }
+  ],
+  "intuition": [
+    "Sort intervals by finishing time `a[1] < b[1]`. Keeping the interval that finishes earliest always leaves the maximum space for subsequent intervals; any later interval whose start `< prevEnd` must be removed."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bitmask Subset Verification (`O(2^N)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Check every subset of intervals, sort, verify no `sub[i][0] < sub[i-1][1]`, return `n - maxKeep`.",
+      "correctnessExplanation": "Exhaustively tests all subsets.",
+      "algorithmSteps": [
+        "Bitmask `0..(1<<n)-1`, sort subset, check overlap."
+      ],
+      "cppCode": "int eraseOverlapBrute(vector<vector<int>> intervals) {\n    int n = (int)intervals.size(), maxKeep = 0;\n    for (int mask = 0; mask < (1 << n); mask++) {\n        vector<vector<int>> sub;\n        for (int i = 0; i < n; i++) if (mask & (1 << i)) sub.push_back(intervals[i]);\n        sort(sub.begin(), sub.end());\n        bool ok = true;\n        for (int i = 1; i < (int)sub.size(); i++) {\n            if (sub[i][0] < sub[i - 1][1]) { ok = false; break; }\n        }\n        if (ok) maxKeep = max(maxKeep, (int)sub.size());\n    }\n    return n - maxKeep;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint eraseOverlapBrute(vector<vector<int>> intervals) {\n    int n = (int)intervals.size(), maxKeep = 0;\n    for (int mask = 0; mask < (1 << n); mask++) {\n        vector<vector<int>> sub;\n        for (int i = 0; i < n; i++) if (mask & (1 << i)) sub.push_back(intervals[i]);\n        sort(sub.begin(), sub.end());\n        bool ok = true;\n        for (int i = 1; i < (int)sub.size(); i++) {\n            if (sub[i][0] < sub[i - 1][1]) { ok = false; break; }\n        }\n        if (ok) maxKeep = max(maxKeep, (int)sub.size());\n    }\n    return n - maxKeep;\n}\n\nint main() {\n    cout << eraseOverlapBrute({{1, 2}, {2, 3}, {3, 4}, {1, 3}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N * 2^N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N * 2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Exponential subsets.",
+      "advantages": [
+        "Exhaustively tests all subsets."
+      ],
+      "limitations": [
+        "Only feasible for N <= 20."
+      ],
+      "dryRuns": [
+        {
+          "id": "p269-a1-d1",
+          "title": "n=4",
+          "headers": [
+            "Best kept subset",
+            "Removals"
+          ],
+          "rows": [
+            [
+              "[1,2],[2,3],[3,4] (3)",
+              "4 - 3 = 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1,2],[2,3],[3,4] (3)",
+              "variables": {
+                "Best kept subset": "[1,2],[2,3],[3,4] (3)",
+                "Removals": "4 - 3 = 1"
+              },
+              "dataStructureState": "Best kept subset: [1,2],[2,3],[3,4] (3) | Removals: 4 - 3 = 1",
+              "action": "[1,2],[2,3],[3,4] (3)",
+              "explanation": "4 - 3 = 1",
+              "currentResult": "4 - 3 = 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Sort by End Time Greedy (`O(N log N), O(1)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort by ascending `end`, track `prevEnd`; if `start < prevEnd` remove (`count++`), else update `prevEnd = end`.",
+      "correctnessExplanation": "Dual of Activity Selection (#259): keeping earliest-ending maximizes kept intervals, hence minimizes removals.",
+      "algorithmSteps": [
+        "Guard `n <= 1 -> 0`.",
+        "Sort by `a[1] < b[1]`.",
+        "Track `prevEnd = intervals[0][1]`; for `i = 1..n-1`: if `intervals[i][0] < prevEnd` `removals++`, else `prevEnd = intervals[i][1]`."
+      ],
+      "cppCode": "int eraseOverlapIntervals(vector<vector<int>> intervals) {\n    int n = (int)intervals.size();\n    if (n <= 1) return 0;\n    sort(intervals.begin(), intervals.end(), [](const vector<int>& a, const vector<int>& b) {\n        return a[1] < b[1];\n    });\n    int removals = 0, prevEnd = intervals[0][1];\n    for (int i = 1; i < n; i++) {\n        if (intervals[i][0] < prevEnd) removals++; // Overlap -> drop current (which ends later!)\n        else prevEnd = intervals[i][1];\n    }\n    return removals;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint eraseOverlapIntervals(vector<vector<int>> intervals) {\n    int n = (int)intervals.size();\n    if (n <= 1) return 0;\n    sort(intervals.begin(), intervals.end(), [](const vector<int>& a, const vector<int>& b) {\n        return a[1] < b[1];\n    });\n    int removals = 0, prevEnd = intervals[0][1];\n    for (int i = 1; i < n; i++) {\n        if (intervals[i][0] < prevEnd) removals++; // Overlap -> drop current (which ends later!)\n        else prevEnd = intervals[i][1];\n    }\n    return removals;\n}\n\nint main() {\n    cout << eraseOverlapIntervals({{1, 2}, {2, 3}, {3, 4}, {1, 3}}) << \"\\n\";\n    cout << eraseOverlapIntervals({{1, 3}, {2, 4}, {3, 5}, {1, 2}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Sorting dominates linear removal sweep.",
+      "advantages": [
+        "Dual of Activity Selection (#259): keeping earliest-ending maximizes kept intervals, hence minimizes removals."
+      ],
+      "limitations": [
+        "Verify whether touching boundaries count as overlap (here `[1,2]` and `[2,3]` do NOT, so `< prevEnd`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p269-a2-d1",
+          "title": "sorted [[1,2],[1,3],[2,3],[3,4]]",
+          "headers": [
+            "Interval",
+            "prevEnd",
+            "Action"
+          ],
+          "rows": [
+            [
+              "[1,2]",
+              "2",
+              "keep first"
+            ],
+            [
+              "[1,3]",
+              "2",
+              "1 < 2 overlap -> remove (count=1)"
+            ],
+            [
+              "[2,3]",
+              "2",
+              "2 >= 2 ok -> keep, prevEnd=3"
+            ],
+            [
+              "[3,4]",
+              "3",
+              "3 >= 3 ok -> keep -> return 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1,2]",
+              "variables": {
+                "Interval": "[1,2]",
+                "prevEnd": "2",
+                "Action": "keep first"
+              },
+              "dataStructureState": "Interval: [1,2] | prevEnd: 2 | Action: keep first",
+              "action": "2",
+              "explanation": "keep first",
+              "currentResult": "keep first"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[1,3]",
+              "variables": {
+                "Interval": "[1,3]",
+                "prevEnd": "2",
+                "Action": "1 < 2 overlap -> remove (count=1)"
+              },
+              "dataStructureState": "Interval: [1,3] | prevEnd: 2 | Action: 1 < 2 overlap -> remove (count=1)",
+              "action": "2",
+              "explanation": "1 < 2 overlap -> remove (count=1)",
+              "currentResult": "1 < 2 overlap -> remove (count=1)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "[2,3]",
+              "variables": {
+                "Interval": "[2,3]",
+                "prevEnd": "2",
+                "Action": "2 >= 2 ok -> keep, prevEnd=3"
+              },
+              "dataStructureState": "Interval: [2,3] | prevEnd: 2 | Action: 2 >= 2 ok -> keep, prevEnd=3",
+              "action": "2",
+              "explanation": "2 >= 2 ok -> keep, prevEnd=3",
+              "currentResult": "2 >= 2 ok -> keep, prevEnd=3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "[3,4]",
+              "variables": {
+                "Interval": "[3,4]",
+                "prevEnd": "3",
+                "Action": "3 >= 3 ok -> keep -> return 1"
+              },
+              "dataStructureState": "Interval: [3,4] | prevEnd: 3 | Action: 3 >= 3 ok -> keep -> return 1",
+              "action": "3",
+              "explanation": "3 >= 3 ok -> keep -> return 1",
+              "currentResult": "3 >= 3 ok -> keep -> return 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Bitmask Subset Verification (`O(2^N)`)",
+      "time": "O(N log N * 2^N)",
+      "space": "O(N)",
+      "advantage": "Exhaustively tests all subsets",
+      "limitation": "Only feasible for N <= 20"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Sort by End Time Greedy (`O(N log N), O(1)`)",
+      "time": "O(N log N)",
+      "space": "O(1) aux",
+      "advantage": "Dual of Activity Selection (#259): keeping earliest-ending maximizes kept intervals, hence minimizes removals",
+      "limitation": "Verify whether touching boundaries count as overlap (here `[1,2]` and `[2,3]` do NOT, so `< prevEnd`)"
+    }
+  ],
+  "keyTakeaway": "Minimum removals = `N - maxNonOverlapping`: sort ascending by **end time**, drop if `cur[0] < prevEnd`.",
+  "patternClues": "Minimum interval removals to make remaining disjoint.",
+  "edgeCases": [
+    "Empty or 1 interval -> 0",
+    "Touching `[1, 2], [2, 3]` -> 0 removals"
+  ],
+  "commonMistakes": [
+    "Sorting by *start time* instead of *end time* (`[1, 100], [2, 3], [4, 5]` — sorting by start keeps `[1, 100]` unless you explicitly drop longer end!) or using `<=` instead of `<` on touching intervals."
+  ],
+  "interviewTips": [
+    "Always highlight how #259 (N Meetings) and #269 (Erase Overlap) are the EXACT SAME algorithm (`N - kept = removed`)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Inverse N-Meetings (Earliest End Keep)",
+    "oneLineStatement": "Given `intervals[i] = [start, end]`, return the **minimum** number of intervals to remove so the rest are non-overlapping (touching endpoints `[1,2]` and `[2,3]` do NOT overlap).",
+    "keyObservation": "Minimum removals = `N - maxNonOverlapping`: sort ascending by **end time**, drop if `cur[0] < prevEnd`.",
+    "bestApproach": "Sort by End Time Greedy (`O(N log N), O(1)`)",
+    "shortAlgorithm": "Guard `n <= 1 -> 0`. -> Sort by `a[1] < b[1]`. -> Track `prevEnd = intervals[0][1]`; for `i = 1..n-1`: if `intervals[i][0] < prevEnd` `removals++`, else `prevEnd = intervals[i][1]`.",
+    "importantCode": "int eraseOverlapIntervals(vector<vector<int>> intervals) {\n    int n = (int)intervals.size();\n    if (n <= 1) return 0;\n    sort(intervals.begin(), intervals.end(), [](const vector<int>& a, const vector<int>& b) {\n        return a[1] < b[1];\n    });\n    int removals = 0, prevEnd = intervals[0][1];\n    for (int i = 1; i < n; i++) {\n        if (intervals[i][0] < prevEnd) removals++; // Overlap -> drop current (which ends later!)\n        else prevEnd = intervals[i][1];\n    }\n    return removals;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(1) aux",
+    "edgeCases": [
+      "Empty or 1 interval -> 0",
+      "Touching `[1, 2], [2, 3]` -> 0 removals"
+    ],
+    "commonMistake": "Sorting by *start time* instead of *end time* (`[1, 100], [2, 3], [4, 5]` — sorting by start keeps `[1, 100]` unless you explicitly drop longer end!) or using `<=` instead of `<` on touching intervals.",
+    "oneLineTakeaway": "Sort by `end` ascending; increment `removals` if `start < prevEnd`, else `prevEnd = end`."
+  },
+  "relatedProblems": [
+    259,
+    268
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `n <= 1` empty guard (source accessed `intervals[0][1]` unconditionally)."
+  ]
+}

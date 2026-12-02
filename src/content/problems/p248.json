@@ -1,0 +1,211 @@
+{
+  "id": 248,
+  "sourceNo": "11",
+  "slug": "design-twitter",
+  "title": "Design Twitter",
+  "originalTitle": "11. Design Twitter",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "K-Way Heap Merge",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "K-Way Max-Heap Merge (Top 10 Recent)"
+  ],
+  "sourcePageStart": 992,
+  "sourcePageEnd": 996,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 992–996",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Design a simplified Twitter supporting `postTweet`, `follow`, `unfollow`, and `getNewsFeed` (10 most recent tweet IDs from the user and followed users).",
+  "whatToCalculate": "10 most recent tweet IDs per `getNewsFeed`.",
+  "inputFormat": "Twitter API calls.",
+  "outputFormat": "10 most recent tweet IDs per `getNewsFeed`.",
+  "constraints": [
+    "Guard `if (followerId != followeeId)` in `follow()` so self-following doesn't duplicate a user's own tweets in their feed!",
+    "Since each user's tweet vector is ALREADY chronological (newest at back), running a K-way Max-Heap merge pulling at most 10 tweets avoids scanning every user's full tweet history!"
+  ],
+  "observations": [
+    "Store `{timer++, tweetId}` chronologically per user, guard `followerId != followeeId`, and K-way Max-Heap merge just the back pointers up to 10."
+  ],
+  "examples": [
+    {
+      "input": "Twitter API calls.",
+      "output": "`post(1,2), post(2,6)` -> `feed(1)=[2]`; `follow(1,2)` -> `feed(1)=[6, 2]`.",
+      "explanation": "`post(1,2), post(2,6)` -> `feed(1)=[2]`; `follow(1,2)` -> `feed(1)=[6, 2]`."
+    }
+  ],
+  "intuition": [
+    "Instead of scanning ALL `T` historical tweets from every followee on each `getNewsFeed`, push only the latest tweet pointer `(time, tweetId, uid, idx)` per user (`<= F + 1` entries) into a Max-Heap and extract up to `10` recent tweets cleanly!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "K-Way Max-Heap Merge Over Latest User Tweets (`O(F log F + 10 log F)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push only the newest tweet index of `userId` and each followee into a Max-Heap, popping top 10 and stepping `idx - 1`.",
+      "correctnessExplanation": "Only examines at most `F + 10` tweets total rather than all historical tweets across all followees.",
+      "algorithmSteps": [
+        "`postTweet`: append `{timer++, tweetId}` to `tweets[userId]`.",
+        "`follow`/`unfollow`: update `following[followerId]` (ignore self-follow).",
+        "`getNewsFeed`: seed Max-Heap with back of `userId` + each followee, pop up to 10 pulling `idx - 1`."
+      ],
+      "cppCode": "class Twitter {\n    unordered_map<int, vector<pair<int, int>>> tweets; // userId -> {(time, tweetId)}\n    unordered_map<int, unordered_set<int>> following;\n    int timer = 0;\npublic:\n    void postTweet(int userId, int tweetId) {\n        tweets[userId].push_back({timer++, tweetId});\n    }\n    void follow(int followerId, int followeeId) {\n        if (followerId != followeeId) following[followerId].insert(followeeId);\n    }\n    void unfollow(int followerId, int followeeId) {\n        following[followerId].erase(followeeId);\n    }\n    vector<int> getNewsFeed(int userId) {\n        // Max-heap K-way merge over user's + followees' sorted (newest-at-back) tweet lists!\n        using Entry = tuple<int, int, int, int>; // (timestamp, tweetId, listOwnerId, idxInVec)\n        priority_queue<Entry> pq;\n        auto pushLatest = [&](int uid) {\n            auto it = tweets.find(uid);\n            if (it != tweets.end() && !it->second.empty()) {\n                int last = (int)it->second.size() - 1;\n                auto [t, tid] = it->second[last];\n                pq.push({t, tid, uid, last});\n            }\n        };\n        pushLatest(userId);\n        for (int f : following[userId]) pushLatest(f);\n        vector<int> res;\n        while (!pq.empty() && (int)res.size() < 10) {\n            auto [t, tid, uid, idx] = pq.top();\n            pq.pop();\n            res.push_back(tid);\n            if (idx > 0) {\n                auto [nt, ntid] = tweets[uid][idx - 1];\n                pq.push({nt, ntid, uid, idx - 1});\n            }\n        }\n        return res;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Twitter {\n    unordered_map<int, vector<pair<int, int>>> tweets; // userId -> {(time, tweetId)}\n    unordered_map<int, unordered_set<int>> following;\n    int timer = 0;\npublic:\n    void postTweet(int userId, int tweetId) {\n        tweets[userId].push_back({timer++, tweetId});\n    }\n    void follow(int followerId, int followeeId) {\n        if (followerId != followeeId) following[followerId].insert(followeeId);\n    }\n    void unfollow(int followerId, int followeeId) {\n        following[followerId].erase(followeeId);\n    }\n    vector<int> getNewsFeed(int userId) {\n        // Max-heap K-way merge over user's + followees' sorted (newest-at-back) tweet lists!\n        using Entry = tuple<int, int, int, int>; // (timestamp, tweetId, listOwnerId, idxInVec)\n        priority_queue<Entry> pq;\n        auto pushLatest = [&](int uid) {\n            auto it = tweets.find(uid);\n            if (it != tweets.end() && !it->second.empty()) {\n                int last = (int)it->second.size() - 1;\n                auto [t, tid] = it->second[last];\n                pq.push({t, tid, uid, last});\n            }\n        };\n        pushLatest(userId);\n        for (int f : following[userId]) pushLatest(f);\n        vector<int> res;\n        while (!pq.empty() && (int)res.size() < 10) {\n            auto [t, tid, uid, idx] = pq.top();\n            pq.pop();\n            res.push_back(tid);\n            if (idx > 0) {\n                auto [nt, ntid] = tweets[uid][idx - 1];\n                pq.push({nt, ntid, uid, idx - 1});\n            }\n        }\n        return res;\n    }\n};\n\nint main() {\n    Twitter tw;\n    tw.postTweet(1, 2); tw.postTweet(2, 6);\n    for (int x : tw.getNewsFeed(1)) cout << x << \" \";\n    cout << \"\\n\";\n    tw.follow(1, 2);\n    for (int x : tw.getNewsFeed(1)) cout << x << \" \";\n    cout << \"\\n\";\n    tw.unfollow(1, 2); tw.postTweet(1, 7);\n    for (int x : tw.getNewsFeed(1)) cout << x << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2 \n6 2 \n7 2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map",
+        "unordered_set",
+        "priority_queue"
+      ],
+      "timeComplexity": "post/follow/unfollow: O(1); getNewsFeed: O((F + 10) log F)",
+      "spaceComplexity": "O(Tweets + Edges)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "post/follow/unfollow: O(1); getNewsFeed: O((F + 10) log F)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(Tweets + Edges)"
+        }
+      ],
+      "complexityExplanation": "K-way merge touches only O(F) newest tweets instead of all T history.",
+      "advantages": [
+        "Only examines at most `F + 10` tweets total rather than all historical tweets across all followees."
+      ],
+      "limitations": [
+        "Even faster than scanning every tweet with a size-10 min-heap."
+      ],
+      "dryRuns": [
+        {
+          "id": "p248-d1",
+          "title": "tw operations",
+          "headers": [
+            "Op",
+            "Feed(1) Top 10"
+          ],
+          "rows": [
+            [
+              "post(1,2), post(2,6)",
+              "[2]"
+            ],
+            [
+              "follow(1,2)",
+              "[6, 2]"
+            ],
+            [
+              "unfollow(1,2), post(1,7)",
+              "[7, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "post(1,2), post(2,6)",
+              "variables": {
+                "Op": "post(1,2), post(2,6)",
+                "Feed(1) Top 10": "[2]"
+              },
+              "dataStructureState": "Op: post(1,2), post(2,6) | Feed(1) Top 10: [2]",
+              "action": "post(1,2), post(2,6)",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "follow(1,2)",
+              "variables": {
+                "Op": "follow(1,2)",
+                "Feed(1) Top 10": "[6, 2]"
+              },
+              "dataStructureState": "Op: follow(1,2) | Feed(1) Top 10: [6, 2]",
+              "action": "follow(1,2)",
+              "explanation": "[6, 2]",
+              "currentResult": "[6, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "unfollow(1,2), post(1,7)",
+              "variables": {
+                "Op": "unfollow(1,2), post(1,7)",
+                "Feed(1) Top 10": "[7, 2]"
+              },
+              "dataStructureState": "Op: unfollow(1,2), post(1,7) | Feed(1) Top 10: [7, 2]",
+              "action": "unfollow(1,2), post(1,7)",
+              "explanation": "[7, 2]",
+              "currentResult": "[7, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 \n6 2 \n7 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "K-Way Max-Heap Merge Over Latest User Tweets (`O(F log F + 10 log F)`)",
+      "time": "post/follow/unfollow: O(1); getNewsFeed: O((F + 10) log F)",
+      "space": "O(Tweets + Edges)",
+      "advantage": "Only examines at most `F + 10` tweets total rather than all historical tweets across all followees",
+      "limitation": "Even faster than scanning every tweet with a size-10 min-heap"
+    }
+  ],
+  "keyTakeaway": "Store `{timer++, tweetId}` chronologically per user, guard `followerId != followeeId`, and K-way Max-Heap merge just the back pointers up to 10.",
+  "patternClues": "Design Twitter news feed (top 10 recent across K sorted streams).",
+  "edgeCases": [
+    "Self-follow (`followerId == followeeId`)",
+    "Unfollow someone not followed",
+    "User with 0 tweets"
+  ],
+  "commonMistakes": [
+    "Allowing `follow(1, 1)` (self-follow duplicates own tweets in feed!).",
+    "Scanning all `O(TotalTweets)` history instead of just K latest pointers."
+  ],
+  "interviewTips": [
+    "Mention why K-way merge from `.back()` scales cleanly to millions of historical tweets (`O(F log F)` vs `O(TotalTweets)`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue",
+    "unordered_map",
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "K-Way Max-Heap Merge (Top 10 Recent)",
+    "oneLineStatement": "Design a simplified Twitter supporting `postTweet`, `follow`, `unfollow`, and `getNewsFeed` (10 most recent tweet IDs from the user and followed users).",
+    "keyObservation": "Store `{timer++, tweetId}` chronologically per user, guard `followerId != followeeId`, and K-way Max-Heap merge just the back pointers up to 10.",
+    "bestApproach": "K-Way Max-Heap Merge Over Latest User Tweets (`O(F log F + 10 log F)`)",
+    "shortAlgorithm": "`postTweet`: append `{timer++, tweetId}` to `tweets[userId]`. -> `follow`/`unfollow`: update `following[followerId]` (ignore self-follow). -> `getNewsFeed`: seed Max-Heap with back of `userId` + each followee, pop up to 10 pulling `idx - 1`.",
+    "importantCode": "class Twitter {\n    unordered_map<int, vector<pair<int, int>>> tweets; // userId -> {(time, tweetId)}\n    unordered_map<int, unordered_set<int>> following;\n    int timer = 0;\npublic:\n    void postTweet(int userId, int tweetId) {\n        tweets[userId].push_back({timer++, tweetId});\n    }\n    void follow(int followerId, int followeeId) {\n        if (followerId != followeeId) following[followerId].insert(followeeId);\n    }\n    void unfollow(int followerId, int followeeId) {\n        following[followerId].erase(followeeId);\n    }\n    vector<int> getNewsFeed(int userId) {\n        // Max-heap K-way merge over user's + followees' sorted (newest-at-back) tweet lists!\n        using Entry = tuple<int, int, int, int>; // (timestamp, tweetId, listOwnerId, idxInVec)\n        priority_queue<Entry> pq;\n        auto pushLatest = [&](int uid) {\n            auto it = tweets.find(uid);\n            if (it != tweets.end() && !it->second.empty()) {\n                int last = (int)it->second.size() - 1;\n                auto [t, tid] = it->second[last];\n                pq.push({t, tid, uid, last});\n            }\n        };\n        pushLatest(userId);\n        for (int f : following[userId]) pushLatest(f);\n        vector<int> res;\n        while (!pq.empty() && (int)res.size() < 10) {\n            auto [t, tid, uid, idx] = pq.top();\n            pq.pop();\n            res.push_back(tid);\n            if (idx > 0) {\n                auto [nt, ntid] = tweets[uid][idx - 1];\n                pq.push({nt, ntid, uid, idx - 1});\n            }\n        }\n        return res;\n    }\n};",
+    "timeComplexity": "post/follow/unfollow: O(1); getNewsFeed: O((F + 10) log F)",
+    "spaceComplexity": "O(Tweets + Edges)",
+    "edgeCases": [
+      "Self-follow (`followerId == followeeId`)",
+      "Unfollow someone not followed",
+      "User with 0 tweets"
+    ],
+    "commonMistake": "Allowing `follow(1, 1)` (self-follow duplicates own tweets in feed!).",
+    "oneLineTakeaway": "Chronological per-user tweet lists + self-follow guard + K-way Max-Heap merge (cap 10)."
+  },
+  "relatedProblems": [
+    244
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded source full-tweet scan to K-way Max-Heap merge from each user's `.back()` (`O(F log F)` instead of scanning all historical tweets) and added self-follow guard."
+  ]
+}

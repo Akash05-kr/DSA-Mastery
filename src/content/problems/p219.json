@@ -1,0 +1,418 @@
+{
+  "id": 219,
+  "sourceNo": "25",
+  "slug": "area-of-largest-rectangle-in-histogram",
+  "title": "Area of Largest Rectangle in Histogram",
+  "originalTitle": "25. Area of Largest Rectangle in Histogram",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Monotonic Stack Geometry",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Single-Pass Monotonic Increasing Stack",
+    "PSE + NSE Boundaries"
+  ],
+  "sourcePageStart": 811,
+  "sourcePageEnd": 817,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 811–817",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the area of the largest rectangle that fits inside a histogram of bar heights `heights[]` (each bar has width `1`).",
+  "whatToCalculate": "Maximum rectangular area.",
+  "inputFormat": "Non-negative bar heights array `heights`.",
+  "outputFormat": "Maximum rectangular area.",
+  "constraints": [
+    "Bar `h` extends left to just after its Previous Smaller Element (`leftBound = st.top()`) and right to just before its Next Smaller Element (`rightBound = i`) -> width = `i - st.top() - 1` (or `i` if stack emptied)!",
+    "Include sentinel `i == n` to flush every remaining bar at the end"
+  ],
+  "observations": [
+    "Pop bar when `histo[i] <= histo[st.top()]` (`i == n` flushes end); `width = st.empty() ? i : i - st.top() - 1`."
+  ],
+  "examples": [
+    {
+      "input": "Non-negative bar heights array `heights`.",
+      "output": "`[2, 1, 5, 6, 2, 3]` -> `10` (`5 x 2`); `[2, 4]` -> `4`.",
+      "explanation": "`[2, 1, 5, 6, 2, 3]` -> `10` (`5 x 2`); `[2, 4]` -> `4`."
+    }
+  ],
+  "intuition": [
+    "In a two-pass solution, precompute PSE and NSE bounds for every bar.",
+    "In the optimal single-pass solution, maintain an increasing stack of bar indices: whenever `histo[i] <= histo[st.top()]`, `i` is the exact right boundary of the popped bar and the new `st.top()` underneath is its exact left boundary!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Subarray Running-Minimum Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try every `[i..j]` span tracking minimum height and `minH * (j - i + 1)`.",
+      "correctnessExplanation": "Checks all contiguous rectangles.",
+      "algorithmSteps": [
+        "Double loop over `[i..j]`."
+      ],
+      "cppCode": "int largestRectBrute(const vector<int>& h) {\n    int n = (int)h.size(), maxArea = 0;\n    for (int i = 0; i < n; i++) {\n        int minH = INT_MAX;\n        for (int j = i; j < n; j++) {\n            minH = min(minH, h[j]);\n            maxArea = max(maxArea, minH * (j - i + 1));\n        }\n    }\n    return maxArea;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint largestRectBrute(const vector<int>& h) {\n    int n = (int)h.size(), maxArea = 0;\n    for (int i = 0; i < n; i++) {\n        int minH = INT_MAX;\n        for (int j = i; j < n; j++) {\n            minH = min(minH, h[j]);\n            maxArea = max(maxArea, minH * (j - i + 1));\n        }\n    }\n    return maxArea;\n}\n\nint main() {\n    cout << largestRectBrute({2, 1, 5, 6, 2, 3}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic bar pairs.",
+      "advantages": [
+        "Checks all contiguous rectangles."
+      ],
+      "limitations": [
+        "TLE for N = 10^5."
+      ],
+      "dryRuns": [
+        {
+          "id": "p219-a1-d1",
+          "title": "[2,1,5,6,2,3]",
+          "headers": [
+            "[i..j]",
+            "minH",
+            "Area"
+          ],
+          "rows": [
+            [
+              "[2..3]",
+              "5",
+              "5*2=10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[2..3]",
+              "variables": {
+                "[i..j]": "[2..3]",
+                "minH": "5",
+                "Area": "5*2=10"
+              },
+              "dataStructureState": "[i..j]: [2..3] | minH: 5 | Area: 5*2=10",
+              "action": "5",
+              "explanation": "5*2=10",
+              "currentResult": "5*2=10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two-Pass Left/Right Smaller Arrays",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Compute `left[i]` (PSE+1) and `right[i]` (NSE-1) arrays, then maximize `h[i] * (right[i] - left[i] + 1)`.",
+      "correctnessExplanation": "Explicitly materializes both boundaries.",
+      "algorithmSteps": [
+        "Left-to-right stack for `left[i]`, right-to-left stack for `right[i]`."
+      ],
+      "cppCode": "int largestRectTwoPass(const vector<int>& h) {\n    int n = (int)h.size();\n    vector<int> left(n), right(n);\n    stack<int> st;\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && h[st.top()] >= h[i]) st.pop();\n        left[i] = st.empty() ? 0 : st.top() + 1;\n        st.push(i);\n    }\n    while (!st.empty()) st.pop();\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && h[st.top()] >= h[i]) st.pop();\n        right[i] = st.empty() ? n - 1 : st.top() - 1;\n        st.push(i);\n    }\n    int maxA = 0;\n    for (int i = 0; i < n; i++) maxA = max(maxA, h[i] * (right[i] - left[i] + 1));\n    return maxA;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint largestRectTwoPass(const vector<int>& h) {\n    int n = (int)h.size();\n    vector<int> left(n), right(n);\n    stack<int> st;\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && h[st.top()] >= h[i]) st.pop();\n        left[i] = st.empty() ? 0 : st.top() + 1;\n        st.push(i);\n    }\n    while (!st.empty()) st.pop();\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && h[st.top()] >= h[i]) st.pop();\n        right[i] = st.empty() ? n - 1 : st.top() - 1;\n        st.push(i);\n    }\n    int maxA = 0;\n    for (int i = 0; i < n; i++) maxA = max(maxA, h[i] * (right[i] - left[i] + 1));\n    return maxA;\n}\n\nint main() {\n    cout << largestRectTwoPass({2, 1, 5, 6, 2, 3}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "10",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(3N) = O(N)",
+      "spaceComplexity": "O(3N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(3N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(3N)"
+        }
+      ],
+      "complexityExplanation": "Two stack passes + 2 boundary arrays.",
+      "advantages": [
+        "Explicitly materializes both boundaries."
+      ],
+      "limitations": [
+        "Uses 3x arrays vs 1 single-pass stack."
+      ],
+      "dryRuns": [
+        {
+          "id": "p219-a2-d1",
+          "title": "bar 2 (h=5)",
+          "headers": [
+            "left[2]",
+            "right[2]",
+            "Area"
+          ],
+          "rows": [
+            [
+              "2",
+              "3",
+              "5 * (3-2+1) = 10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "left[2]": "2",
+                "right[2]": "3",
+                "Area": "5 * (3-2+1) = 10"
+              },
+              "dataStructureState": "left[2]: 2 | right[2]: 3 | Area: 5 * (3-2+1) = 10",
+              "action": "3",
+              "explanation": "5 * (3-2+1) = 10",
+              "currentResult": "5 * (3-2+1) = 10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Single-Pass Monotonic Increasing Stack + Sentinel",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain increasing indices; when popped by smaller `histo[i]` (or `i == n`), compute area using `width = st.empty() ? i : i - st.top() - 1`.",
+      "correctnessExplanation": "Popping reveals BOTH right boundary `i` and left boundary (new `st.top()`) simultaneously in one pass!",
+      "algorithmSteps": [
+        "Loop `i = 0..n` (sentinel `i == n`).",
+        "While `!st.empty() && (i == n || histo[st.top()] >= histo[i])`: pop `h`, compute `width`, update `maxA`.",
+        "Push `i`."
+      ],
+      "cppCode": "int largestRectangleArea(const vector<int>& histo) {\n    int n = (int)histo.size(), maxA = 0;\n    stack<int> st;\n    for (int i = 0; i <= n; i++) {\n        while (!st.empty() && (i == n || histo[st.top()] >= histo[i])) {\n            int height = histo[st.top()];\n            st.pop();\n            int width = st.empty() ? i : (i - st.top() - 1);\n            maxA = max(maxA, height * width);\n        }\n        st.push(i);\n    }\n    return maxA;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint largestRectangleArea(const vector<int>& histo) {\n    int n = (int)histo.size(), maxA = 0;\n    stack<int> st;\n    for (int i = 0; i <= n; i++) {\n        while (!st.empty() && (i == n || histo[st.top()] >= histo[i])) {\n            int height = histo[st.top()];\n            st.pop();\n            int width = st.empty() ? i : (i - st.top() - 1);\n            maxA = max(maxA, height * width);\n        }\n        st.push(i);\n    }\n    return maxA;\n}\n\nint main() {\n    cout << largestRectangleArea({2, 1, 5, 6, 2, 3}) << \"\\n\";\n    cout << largestRectangleArea({2, 4}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "10\n4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One pass, single stack of indices.",
+      "advantages": [
+        "Popping reveals BOTH right boundary `i` and left boundary (new `st.top()`) simultaneously in one pass!"
+      ],
+      "limitations": [
+        "Core subroutine for Maximal Rectangle (#220)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p219-a3-d1",
+          "title": "[2, 1, 5, 6, 2, 3]",
+          "headers": [
+            "i (h[i])",
+            "Popped h",
+            "New top",
+            "Width * h"
+          ],
+          "rows": [
+            [
+              "1 (1)",
+              "2",
+              "empty",
+              "1 * 2 = 2"
+            ],
+            [
+              "4 (2)",
+              "6",
+              "2 (val 5)",
+              "(4 - 2 - 1) * 6 = 6"
+            ],
+            [
+              "4 (2)",
+              "5",
+              "1 (val 1)",
+              "(4 - 1 - 1) * 5 = 10!"
+            ],
+            [
+              "6 (end)",
+              "3, 2, 1",
+              "...",
+              "maxA = 10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1 (1)",
+              "variables": {
+                "i (h[i])": "1 (1)",
+                "Popped h": "2",
+                "New top": "empty",
+                "Width * h": "1 * 2 = 2"
+              },
+              "dataStructureState": "i (h[i]): 1 (1) | Popped h: 2 | New top: empty | Width * h: 1 * 2 = 2",
+              "action": "empty",
+              "explanation": "1 * 2 = 2",
+              "currentResult": "1 * 2 = 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4 (2)",
+              "variables": {
+                "i (h[i])": "4 (2)",
+                "Popped h": "6",
+                "New top": "2 (val 5)",
+                "Width * h": "(4 - 2 - 1) * 6 = 6"
+              },
+              "dataStructureState": "i (h[i]): 4 (2) | Popped h: 6 | New top: 2 (val 5) | Width * h: (4 - 2 - 1) * 6 = 6",
+              "action": "2 (val 5)",
+              "explanation": "(4 - 2 - 1) * 6 = 6",
+              "currentResult": "(4 - 2 - 1) * 6 = 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4 (2)",
+              "variables": {
+                "i (h[i])": "4 (2)",
+                "Popped h": "5",
+                "New top": "1 (val 1)",
+                "Width * h": "(4 - 1 - 1) * 5 = 10!"
+              },
+              "dataStructureState": "i (h[i]): 4 (2) | Popped h: 5 | New top: 1 (val 1) | Width * h: (4 - 1 - 1) * 5 = 10!",
+              "action": "1 (val 1)",
+              "explanation": "(4 - 1 - 1) * 5 = 10!",
+              "currentResult": "(4 - 1 - 1) * 5 = 10!"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "6 (end)",
+              "variables": {
+                "i (h[i])": "6 (end)",
+                "Popped h": "3, 2, 1",
+                "New top": "...",
+                "Width * h": "maxA = 10"
+              },
+              "dataStructureState": "i (h[i]): 6 (end) | Popped h: 3, 2, 1 | New top: ... | Width * h: maxA = 10",
+              "action": "...",
+              "explanation": "maxA = 10",
+              "currentResult": "maxA = 10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "10\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Subarray Running-Minimum Scan",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Checks all contiguous rectangles",
+      "limitation": "TLE for N = 10^5"
+    },
+    {
+      "approach": "Better",
+      "technique": "Two-Pass Left/Right Smaller Arrays",
+      "time": "O(3N) = O(N)",
+      "space": "O(3N)",
+      "advantage": "Explicitly materializes both boundaries",
+      "limitation": "Uses 3x arrays vs 1 single-pass stack"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single-Pass Monotonic Increasing Stack + Sentinel",
+      "time": "O(2N) = O(N)",
+      "space": "O(N)",
+      "advantage": "Popping reveals BOTH right boundary `i` and left boundary (new `st",
+      "limitation": "Core subroutine for Maximal Rectangle (#220)"
+    }
+  ],
+  "keyTakeaway": "Pop bar when `histo[i] <= histo[st.top()]` (`i == n` flushes end); `width = st.empty() ? i : i - st.top() - 1`.",
+  "patternClues": "Largest rectangular area under histogram in one O(N) pass.",
+  "edgeCases": [
+    "Strictly increasing `[1,2,3,4]` (only flushed at `i == n`!)",
+    "Zeros `[0, 0]` -> 0",
+    "Single bar"
+  ],
+  "commonMistakes": [
+    "Forgetting the `i == n` flush iteration (leaves increasing trailing bars uncomputed!).",
+    "Confusing `width = i - st.top() - 1` vs `i - st.top()` (exclusive of both boundary bars!)."
+  ],
+  "interviewTips": [
+    "Always trace `i == n` flush manually on `[1, 2, 3]` to verify widths `1, 2, 3`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Single-Pass Monotonic Increasing Stack, PSE + NSE Boundaries",
+    "oneLineStatement": "Find the area of the largest rectangle that fits inside a histogram of bar heights `heights[]` (each bar has width `1`).",
+    "keyObservation": "Pop bar when `histo[i] <= histo[st.top()]` (`i == n` flushes end); `width = st.empty() ? i : i - st.top() - 1`.",
+    "bestApproach": "Single-Pass Monotonic Increasing Stack + Sentinel",
+    "shortAlgorithm": "Loop `i = 0..n` (sentinel `i == n`). -> While `!st.empty() && (i == n || histo[st.top()] >= histo[i])`: pop `h`, compute `width`, update `maxA`. -> Push `i`.",
+    "importantCode": "int largestRectangleArea(const vector<int>& histo) {\n    int n = (int)histo.size(), maxA = 0;\n    stack<int> st;\n    for (int i = 0; i <= n; i++) {\n        while (!st.empty() && (i == n || histo[st.top()] >= histo[i])) {\n            int height = histo[st.top()];\n            st.pop();\n            int width = st.empty() ? i : (i - st.top() - 1);\n            maxA = max(maxA, height * width);\n        }\n        st.push(i);\n    }\n    return maxA;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Strictly increasing `[1,2,3,4]` (only flushed at `i == n`!)",
+      "Zeros `[0, 0]` -> 0",
+      "Single bar"
+    ],
+    "commonMistake": "Forgetting the `i == n` flush iteration (leaves increasing trailing bars uncomputed!).",
+    "oneLineTakeaway": "Single-pass increasing stack + `i == n` sentinel: width `i - st.top() - 1`."
+  },
+  "relatedProblems": [
+    211,
+    220
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

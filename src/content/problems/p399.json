@@ -1,0 +1,274 @@
+{
+  "id": 399,
+  "sourceNo": "29",
+  "slug": "minimum-insertions-to-make-string-palindrome-dp-29",
+  "title": "Minimum Insertions to Make String Palindrome (DP - 29)",
+  "originalTitle": "Minimum Insertions to Make String Palindrome (DP - 29)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Palindrome Complement via LPS",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "n - LPS Formula",
+    "LCS Reduction",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1776,
+  "sourcePageEnd": 1781,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1776–1781",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a string `s`, return the **minimum number of character insertions** (at any positions) needed to make `s` a palindrome.",
+  "whatToCalculate": "Minimum insertions required.",
+  "inputFormat": "String `s` of length `N`.",
+  "outputFormat": "Minimum insertions required.",
+  "constraints": [
+    "`1 <= s.length <= 1000`."
+  ],
+  "observations": [
+    "Keep LPS intact; remaining `n - LPS(s)` characters each require 1 mirrored insertion."
+  ],
+  "examples": [
+    {
+      "input": "String `s` of length `N`.",
+      "output": "**Input**: `s = \"abcaa\"`\n**Output**: `2` (keep LPS `\"aaa\"` of length `3`; mirror unmatched `'b'` and `'c'` -> `5 - 3 = 2`).",
+      "explanation": "**Input**: `s = \"abcaa\"`\n**Output**: `2` (keep LPS `\"aaa\"` of length `3`; mirror unmatched `'b'` and `'c'` -> `5 - 3 = 2`)."
+    }
+  ],
+  "intuition": [
+    "Keep the **Longest Palindromic Subsequence (LPS)** of `s` untouched because those characters are already symmetrically paired! Every remaining character outside the LPS needs exactly one mirrored copy inserted on the opposite side -> `answer = n - LPS(s)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "2D Tabulation (n - LPS)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Compute `LPS(s) = LCS(s, reverse(s))` using a 2D DP grid and subtract from `s.size()`.",
+      "correctnessExplanation": "Proves optimality via keeping maximum already-palindromic portion.",
+      "algorithmSteps": [
+        "Reverse `s` to `t`.",
+        "Run 2D LCS `(n + 1) x (n + 1)` returning `lps`.",
+        "Return `n - lps`."
+      ],
+      "cppCode": "class Solution {\n    int lcs(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        return dp[n][m];\n    }\npublic:\n    int minInsertion(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        return (int)s.size() - lcs(s, t);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int lcs(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        return dp[n][m];\n    }\npublic:\n    int minInsertion(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        return (int)s.size() - lcs(s, t);\n    }\n};\n\nint main() {\n    Solution obj;\n    cout << obj.minInsertion(\"abcaa\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Direct `LCS(s, rev(s))` cost.",
+      "advantages": [
+        "Proves optimality via keeping maximum already-palindromic portion."
+      ],
+      "limitations": [
+        "Allocates full 2D matrix."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Complement Counting on 'abcaa'",
+          "headers": [
+            "n",
+            "LPS ('aaa')",
+            "Unpaired Chars (n - LPS)"
+          ],
+          "rows": [
+            [
+              "5",
+              "3",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "n": "5",
+                "LPS ('aaa')": "3",
+                "Unpaired Chars (n - LPS)": "2"
+              },
+              "dataStructureState": "n: 5 | LPS ('aaa'): 3 | Unpaired Chars (n - LPS): 2",
+              "action": "3",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "O(N) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Use two 1D rolling arrays for `LCS(s, reverse(s))`, then return `n - prev[n]`.",
+      "correctnessExplanation": "Achieves optimal `O(N)` space cleanly.",
+      "algorithmSteps": [
+        "Reverse `s` into `t`.",
+        "Run rolling `prev`, `cur` LCS DP and return `n - prev[n]`."
+      ],
+      "cppCode": "class Solution {\n    int lcs(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\npublic:\n    int minInsertion(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        return (int)s.size() - lcs(s, t);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int lcs(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\npublic:\n    int minInsertion(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        return (int)s.size() - lcs(s, t);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.minInsertion(\"abcaa\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Single rolling pass over `N` characters.",
+      "advantages": [
+        "Achieves optimal `O(N)` space cleanly."
+      ],
+      "limitations": [
+        "Minimum deletions to make a palindrome has the exact same answer `n - LPS(s)`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "1D Space-Optimized Complement",
+          "headers": [
+            "Input",
+            "LPS",
+            "Min Insertions"
+          ],
+          "rows": [
+            [
+              "ba",
+              "1",
+              "1"
+            ],
+            [
+              "abcaa",
+              "3",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "ba",
+              "variables": {
+                "Input": "ba",
+                "LPS": "1",
+                "Min Insertions": "1"
+              },
+              "dataStructureState": "Input: ba | LPS: 1 | Min Insertions: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "abcaa",
+              "variables": {
+                "Input": "abcaa",
+                "LPS": "3",
+                "Min Insertions": "2"
+              },
+              "dataStructureState": "Input: abcaa | LPS: 3 | Min Insertions: 2",
+              "action": "3",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "2D Tabulation (n - LPS)",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Proves optimality via keeping maximum already-palindromic portion",
+      "limitation": "Allocates full 2D matrix"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(N) Space Optimization",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Achieves optimal `O(N)` space cleanly",
+      "limitation": "Minimum deletions to make a palindrome has the exact same answer `n - LPS(s)`!"
+    }
+  ],
+  "keyTakeaway": "Keep LPS intact; remaining `n - LPS(s)` characters each require 1 mirrored insertion.",
+  "patternClues": "Minimum insertions/deletions to form palindrome",
+  "edgeCases": [
+    "Already palindrome -> `0`",
+    "All distinct chars -> `n - 1`"
+  ],
+  "commonMistakes": [
+    "Inserting characters even around palindromic pairs"
+  ],
+  "interviewTips": [
+    "Fun fact: minimum **insertions** AND minimum **deletions** to turn `s` into a palindrome both equal `n - LPS(s)`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "n - LPS Formula, LCS Reduction, Space Optimization",
+    "oneLineStatement": "Given a string `s`, return the **minimum number of character insertions** (at any positions) needed to make `s` a palindrome.",
+    "keyObservation": "Keep LPS intact; remaining `n - LPS(s)` characters each require 1 mirrored insertion.",
+    "bestApproach": "O(N) Space Optimization",
+    "shortAlgorithm": "Reverse `s` into `t`. -> Run rolling `prev`, `cur` LCS DP and return `n - prev[n]`.",
+    "importantCode": "class Solution {\n    int lcs(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\npublic:\n    int minInsertion(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        return (int)s.size() - lcs(s, t);\n    }\n};",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Already palindrome -> `0`",
+      "All distinct chars -> `n - 1`"
+    ],
+    "commonMistake": "Inserting characters even around palindromic pairs",
+    "oneLineTakeaway": "Compute `LPS(s) = LCS(s, rev(s))` in `O(N)` space and return `n - LPS`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,762 @@
+{
+  "id": 28,
+  "sourceNo": "2",
+  "slug": "find-second-smallest-and-second-largest-element-in-an-array",
+  "title": "Find Second Smallest and Second Largest Element in an Array",
+  "originalTitle": "2. Find Second Smallest and Second Largest Element in an array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 1: Basics, Rotations, Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Track the top two (and bottom two) values in one pass"
+  ],
+  "sourcePageStart": 39,
+  "sourcePageEnd": 42,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 39–42; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array, find the second smallest and the second largest **distinct** values.",
+  "whatToCalculate": "second smallest and second largest (or -1 if they do not exist)",
+  "inputFormat": "array of N integers",
+  "outputFormat": "second smallest and second largest (or -1 if they do not exist)",
+  "constraints": [
+    "\"Second\" means second **distinct**: in `[1, 2, 4, 5, 7, 7]` the second largest is 5, not 7 (the source itself warns about this in a Hinglish note, but its sorting code does not handle it).",
+    "If there are fewer than two distinct values (`[3, 3]`, `[5]`, `[]`) there is no second element: return -1. (If -1 can be a real value in your data, return a flag or `optional` instead.)",
+    "Using `INT_MAX` / `INT_MIN` as \"not found\" markers is dangerous because they can be genuine array values; here a `long long` sentinel that no `int` can equal is used."
+  ],
+  "observations": [
+    "Keep two trackers per side; the second best only changes when a value is strictly between best and second best."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 2, 4, 6, 7, 5]` -> second smallest **2**, second largest **6**.",
+      "explanation": "`[1, 2, 4, 6, 7, 5]` -> second smallest **2**, second largest **6**."
+    }
+  ],
+  "intuition": [
+    "Sorting makes it easy but costs O(N log N), and duplicates need special handling.",
+    "Two passes: pass 1 finds the smallest and largest; pass 2 finds the best value that is **not equal** to them.",
+    "One pass: maintain the top two (and bottom two) values together. When a new value beats the best, the old best becomes the second best; otherwise it may still beat the second best (but only if it is not a duplicate of the best)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort, remove duplicates, pick by position",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Sort the array, collapse duplicates, then read positions 1 and size-2.",
+      "correctnessExplanation": "Sort the array, collapse duplicates, then read positions 1 and size-2.",
+      "algorithmSteps": [
+        "Copy and sort the array.",
+        "Remove adjacent duplicates (`unique` + `erase`).",
+        "If fewer than two values remain, return -1 and -1.",
+        "Otherwise return `u[1]` and `u[size - 2]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> viaSorting(vector<int> a) {  // returns {second smallest, second largest}\n    sort(a.begin(), a.end());\n    a.erase(unique(a.begin(), a.end()), a.end());  // keep each value once\n    if (a.size() < 2) return {-1, -1};  // nothing to return: also avoids a[1] out of bounds\n    return {a[1], a[a.size() - 2]};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> viaSorting(vector<int> a) {  // returns {second smallest, second largest}\n    sort(a.begin(), a.end());\n    a.erase(unique(a.begin(), a.end()), a.end());  // keep each value once\n    if (a.size() < 2) return {-1, -1};  // nothing to return: also avoids a[1] out of bounds\n    return {a[1], a[a.size() - 2]};\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 4, 6, 7, 5}, {1, 2, 4, 5, 7, 7}, {3, 3}, {5}, {}, {2, 1},\n                                 {INT_MAX, 1, INT_MAX}, {-5, -1, -3}};\n    for (const auto& a : tests) {\n        auto [ss, sl] = viaSorting(a);\n        cout << show(a) << \" -> second smallest \" << ss << \", second largest \" << sl << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 4, 6, 7, 5] -> second smallest 2, second largest 6\n[1, 2, 4, 5, 7, 7] -> second smallest 2, second largest 5\n[3, 3] -> second smallest -1, second largest -1\n[5] -> second smallest -1, second largest -1\n[] -> second smallest -1, second largest -1\n[2, 1] -> second smallest 2, second largest 1\n[2147483647, 1, 2147483647] -> second smallest 2147483647, second largest 1\n[-5, -1, -3] -> second smallest -3, second largest -3",
+      "codeExplanation": [
+        "`return` after the size check matters: the source prints -1 -1 for `n < 2` but then keeps going and reads `arr[1]`."
+      ],
+      "stlUsed": [
+        "`unique(first, last)` moves duplicates to the end and returns the new end; pair it with `erase`."
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N) (the copy)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) with the copy"
+        }
+      ],
+      "complexityExplanation": "Sorting costs N log N; `unique` is a single linear pass.",
+      "advantages": [],
+      "limitations": [
+        "Slower than needed; the source version (plain `arr[1]`, `arr[n-2]`) is **wrong with duplicates** and reads out of bounds when `n < 2`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p28-a1-dry1",
+          "title": "arr = [1, 2, 4, 5, 7, 7] (duplicates)",
+          "headers": [
+            "Step",
+            "Action",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "sort",
+              "[1, 2, 4, 5, 7, 7]"
+            ],
+            [
+              "2",
+              "remove duplicates (unique + erase)",
+              "[1, 2, 4, 5, 7]"
+            ],
+            [
+              "3",
+              "second smallest = u[1], second largest = u[size-2]",
+              "2 and 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Action": "sort",
+                "Result": "[1, 2, 4, 5, 7, 7]"
+              },
+              "dataStructureState": "Step: 1 | Action: sort | Result: [1, 2, 4, 5, 7, 7]",
+              "action": "sort",
+              "explanation": "[1, 2, 4, 5, 7, 7]",
+              "currentResult": "[1, 2, 4, 5, 7, 7]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Action": "remove duplicates (unique + erase)",
+                "Result": "[1, 2, 4, 5, 7]"
+              },
+              "dataStructureState": "Step: 2 | Action: remove duplicates (unique + erase) | Result: [1, 2, 4, 5, 7]",
+              "action": "remove duplicates (unique + erase)",
+              "explanation": "[1, 2, 4, 5, 7]",
+              "currentResult": "[1, 2, 4, 5, 7]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Action": "second smallest = u[1], second largest = u[size-2]",
+                "Result": "2 and 5"
+              },
+              "dataStructureState": "Step: 3 | Action: second smallest = u[1], second largest = u[size-2] | Result: 2 and 5",
+              "action": "second smallest = u[1], second largest = u[size-2]",
+              "explanation": "2 and 5",
+              "currentResult": "2 and 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-28-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 4, 6, 7, 5] -> second smallest 2, second largest 6\n[1, 2, 4, 5, 7, 7] -> second smallest 2, second largest 5\n[3, 3] -> second smallest -1, second largest -1\n[5] -> second smallest -1, second largest -1\n[] -> second smallest -1, second largest -1\n[2, 1] -> second smallest 2, second largest 1\n[2147483647, 1, 2147483647] -> second smallest 2147483647, second largest 1\n[-5, -1, -3] -> second smallest -3, second largest -3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two passes",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Pass 1: find the smallest and largest. Pass 2: find the smallest value different from the smallest, and the largest value different from the largest.",
+      "correctnessExplanation": "After pass 1 we know which values are excluded; pass 2 then picks the extreme among the rest.",
+      "algorithmSteps": [
+        "Pass 1: compute `small` and `large`.",
+        "Pass 2: for each `x`: if `x != small` and `x < secondSmall`, update; if `x != large` and `x > secondLarge`, update.",
+        "Convert unchanged sentinels to -1."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> twoPass(const vector<int>& a) {\n    if (a.empty()) return {-1, -1};\n    long long small = LLONG_MAX, large = LLONG_MIN;\n    for (int x : a) {  // pass 1: extremes\n        small = min(small, (long long)x);\n        large = max(large, (long long)x);\n    }\n    long long secondSmall = LLONG_MAX, secondLarge = LLONG_MIN;  // sentinels no int can equal\n    for (int x : a) {  // pass 2: best value that is not the extreme\n        if (x != small && x < secondSmall) secondSmall = x;\n        if (x != large && x > secondLarge) secondLarge = x;\n    }\n    // never found: all values equal\n    int ss = (secondSmall == LLONG_MAX) ? -1 : (int)secondSmall;\n    int sl = (secondLarge == LLONG_MIN) ? -1 : (int)secondLarge;\n    return {ss, sl};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> twoPass(const vector<int>& a) {\n    if (a.empty()) return {-1, -1};\n    long long small = LLONG_MAX, large = LLONG_MIN;\n    for (int x : a) {  // pass 1: extremes\n        small = min(small, (long long)x);\n        large = max(large, (long long)x);\n    }\n    long long secondSmall = LLONG_MAX, secondLarge = LLONG_MIN;  // sentinels no int can equal\n    for (int x : a) {  // pass 2: best value that is not the extreme\n        if (x != small && x < secondSmall) secondSmall = x;\n        if (x != large && x > secondLarge) secondLarge = x;\n    }\n    // never found: all values equal\n    int ss = (secondSmall == LLONG_MAX) ? -1 : (int)secondSmall;\n    int sl = (secondLarge == LLONG_MIN) ? -1 : (int)secondLarge;\n    return {ss, sl};\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 4, 6, 7, 5}, {1, 2, 4, 5, 7, 7}, {3, 3}, {5}, {}, {2, 1},\n                                 {INT_MAX, 1, INT_MAX}, {-5, -1, -3}};\n    for (const auto& a : tests) {\n        auto [ss, sl] = twoPass(a);\n        cout << show(a) << \" -> second smallest \" << ss << \", second largest \" << sl << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 4, 6, 7, 5] -> second smallest 2, second largest 6\n[1, 2, 4, 5, 7, 7] -> second smallest 2, second largest 5\n[3, 3] -> second smallest -1, second largest -1\n[5] -> second smallest -1, second largest -1\n[] -> second smallest -1, second largest -1\n[2, 1] -> second smallest 2, second largest 1\n[2147483647, 1, 2147483647] -> second smallest 2147483647, second largest 1\n[-5, -1, -3] -> second smallest -3, second largest -3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)  (2N steps)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two sequential loops of N iterations each: 2N operations, which is O(N). Only four scalars are stored.",
+      "advantages": [
+        "After pass 1 we know which values are excluded; pass 2 then picks the extreme among the rest."
+      ],
+      "limitations": [
+        "Walks the array twice and the source version leaks `INT_MAX` / `INT_MIN` for inputs like `[3, 3]`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p28-a2-dry1",
+          "title": "arr = [1, 2, 4, 6, 7, 5]",
+          "headers": [
+            "Pass",
+            "x",
+            "Test",
+            "second smallest so far",
+            "second largest so far"
+          ],
+          "rows": [
+            [
+              "pass 1",
+              "-",
+              "small = 1, large = 7",
+              "-",
+              "-"
+            ],
+            [
+              "pass 2",
+              "1",
+              "x != small ? False   x != large ? True",
+              "-",
+              "1"
+            ],
+            [
+              "pass 2",
+              "2",
+              "x != small ? True   x != large ? True",
+              "2",
+              "2"
+            ],
+            [
+              "pass 2",
+              "4",
+              "x != small ? True   x != large ? True",
+              "2",
+              "4"
+            ],
+            [
+              "pass 2",
+              "6",
+              "x != small ? True   x != large ? True",
+              "2",
+              "6"
+            ],
+            [
+              "pass 2",
+              "7",
+              "x != small ? True   x != large ? False",
+              "2",
+              "6"
+            ],
+            [
+              "pass 2",
+              "5",
+              "x != small ? True   x != large ? True",
+              "2",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "pass 1",
+              "variables": {
+                "Pass": "pass 1",
+                "x": "-",
+                "Test": "small = 1, large = 7",
+                "second smallest so far": "-",
+                "second largest so far": "-"
+              },
+              "dataStructureState": "Pass: pass 1 | x: - | Test: small = 1, large = 7 | second smallest so far: - | second largest so far: -",
+              "action": "-",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "pass 2",
+              "variables": {
+                "Pass": "pass 2",
+                "x": "1",
+                "Test": "x != small ? False   x != large ? True",
+                "second smallest so far": "-",
+                "second largest so far": "1"
+              },
+              "dataStructureState": "Pass: pass 2 | x: 1 | Test: x != small ? False   x != large ? True | second smallest so far: - | second largest so far: 1",
+              "action": "-",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "pass 2",
+              "variables": {
+                "Pass": "pass 2",
+                "x": "2",
+                "Test": "x != small ? True   x != large ? True",
+                "second smallest so far": "2",
+                "second largest so far": "2"
+              },
+              "dataStructureState": "Pass: pass 2 | x: 2 | Test: x != small ? True   x != large ? True | second smallest so far: 2 | second largest so far: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "pass 2",
+              "variables": {
+                "Pass": "pass 2",
+                "x": "4",
+                "Test": "x != small ? True   x != large ? True",
+                "second smallest so far": "2",
+                "second largest so far": "4"
+              },
+              "dataStructureState": "Pass: pass 2 | x: 4 | Test: x != small ? True   x != large ? True | second smallest so far: 2 | second largest so far: 4",
+              "action": "2",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "pass 2",
+              "variables": {
+                "Pass": "pass 2",
+                "x": "6",
+                "Test": "x != small ? True   x != large ? True",
+                "second smallest so far": "2",
+                "second largest so far": "6"
+              },
+              "dataStructureState": "Pass: pass 2 | x: 6 | Test: x != small ? True   x != large ? True | second smallest so far: 2 | second largest so far: 6",
+              "action": "2",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "pass 2",
+              "variables": {
+                "Pass": "pass 2",
+                "x": "7",
+                "Test": "x != small ? True   x != large ? False",
+                "second smallest so far": "2",
+                "second largest so far": "6"
+              },
+              "dataStructureState": "Pass: pass 2 | x: 7 | Test: x != small ? True   x != large ? False | second smallest so far: 2 | second largest so far: 6",
+              "action": "2",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "pass 2",
+              "variables": {
+                "Pass": "pass 2",
+                "x": "5",
+                "Test": "x != small ? True   x != large ? True",
+                "second smallest so far": "2",
+                "second largest so far": "6"
+              },
+              "dataStructureState": "Pass: pass 2 | x: 5 | Test: x != small ? True   x != large ? True | second smallest so far: 2 | second largest so far: 6",
+              "action": "2",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-28-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 4, 6, 7, 5] -> second smallest 2, second largest 6\n[1, 2, 4, 5, 7, 7] -> second smallest 2, second largest 5\n[3, 3] -> second smallest -1, second largest -1\n[5] -> second smallest -1, second largest -1\n[] -> second smallest -1, second largest -1\n[2, 1] -> second smallest 2, second largest 1\n[2147483647, 1, 2147483647] -> second smallest 2147483647, second largest 1\n[-5, -1, -3] -> second smallest -3, second largest -3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Single pass",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain the two smallest and two largest values together while scanning once.",
+      "correctnessExplanation": "Invariant: after each element, the four trackers hold the true two smallest and two largest distinct values seen so far.",
+      "algorithmSteps": [
+        "Initialise all four trackers to sentinels.",
+        "For each `x`: if `x < small`, shift (`secondSmall = small`, `small = x`); else if `x < secondSmall` and `x != small`, set `secondSmall = x`.",
+        "Do the mirrored update for `large` / `secondLarge`.",
+        "Convert unchanged sentinels to -1."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> secondSmallestLargest(const vector<int>& a) {\n    long long small = LLONG_MAX, secondSmall = LLONG_MAX;  // sentinels: no int equals these\n    long long large = LLONG_MIN, secondLarge = LLONG_MIN;\n    for (int x : a) {\n        if (x < small) { secondSmall = small; small = x; }  // new minimum\n        // between small and secondSmall\n        else if (x < secondSmall && x != small) secondSmall = x;\n        if (x > large) { secondLarge = large; large = x; }  // new maximum\n        // between secondLarge and large\n        else if (x > secondLarge && x != large) secondLarge = x;\n    }\n    // fewer than 2 distinct values\n    int ss = (secondSmall == LLONG_MAX) ? -1 : (int)secondSmall;\n    int sl = (secondLarge == LLONG_MIN) ? -1 : (int)secondLarge;\n    return {ss, sl};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> secondSmallestLargest(const vector<int>& a) {\n    long long small = LLONG_MAX, secondSmall = LLONG_MAX;  // sentinels: no int equals these\n    long long large = LLONG_MIN, secondLarge = LLONG_MIN;\n    for (int x : a) {\n        if (x < small) { secondSmall = small; small = x; }  // new minimum\n        // between small and secondSmall\n        else if (x < secondSmall && x != small) secondSmall = x;\n        if (x > large) { secondLarge = large; large = x; }  // new maximum\n        // between secondLarge and large\n        else if (x > secondLarge && x != large) secondLarge = x;\n    }\n    // fewer than 2 distinct values\n    int ss = (secondSmall == LLONG_MAX) ? -1 : (int)secondSmall;\n    int sl = (secondLarge == LLONG_MIN) ? -1 : (int)secondLarge;\n    return {ss, sl};\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 4, 6, 7, 5}, {1, 2, 4, 5, 7, 7}, {3, 3}, {5}, {}, {2, 1},\n                                 {INT_MAX, 1, INT_MAX}, {-5, -1, -3}};\n    for (const auto& a : tests) {\n        auto [ss, sl] = secondSmallestLargest(a);\n        cout << show(a) << \" -> second smallest \" << ss << \", second largest \" << sl << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 4, 6, 7, 5] -> second smallest 2, second largest 6\n[1, 2, 4, 5, 7, 7] -> second smallest 2, second largest 5\n[3, 3] -> second smallest -1, second largest -1\n[5] -> second smallest -1, second largest -1\n[] -> second smallest -1, second largest -1\n[2, 1] -> second smallest 2, second largest 1\n[2147483647, 1, 2147483647] -> second smallest 2147483647, second largest 1\n[-5, -1, -3] -> second smallest -3, second largest -3",
+      "codeExplanation": [
+        "`x != large` in the second branch stops a duplicate of the maximum (`7` seen again) from being recorded as the second maximum.",
+        "The sentinels are `long long` extremes: `INT_MAX` can be a real element (test `{INT_MAX, 1, INT_MAX}`), a `long long` sentinel cannot be."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One loop of N iterations with O(1) work in the body, four scalars of extra storage.",
+      "advantages": [
+        "Invariant: after each element, the four trackers hold the true two smallest and two largest distinct values seen so far."
+      ],
+      "limitations": [
+        "Slightly more case analysis than the two-pass version; `-1` as \"not found\" is ambiguous if -1 is a legal value."
+      ],
+      "dryRuns": [
+        {
+          "id": "p28-a3-dry1",
+          "title": "arr = [1, 2, 4, 7, 7, 5]",
+          "headers": [
+            "x",
+            "small",
+            "2nd small",
+            "large",
+            "2nd large",
+            "What happened"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "-",
+              "1",
+              "-",
+              "1 < small: 2nd small = old small, small = 1; 1 > large: 2nd large = old large, large = 1"
+            ],
+            [
+              "2",
+              "1",
+              "2",
+              "2",
+              "1",
+              "2 between: 2nd small = 2; 2 > large: 2nd large = old large, large = 2"
+            ],
+            [
+              "4",
+              "1",
+              "2",
+              "4",
+              "2",
+              "4 > large: 2nd large = old large, large = 4"
+            ],
+            [
+              "7",
+              "1",
+              "2",
+              "7",
+              "4",
+              "7 > large: 2nd large = old large, large = 7"
+            ],
+            [
+              "7",
+              "1",
+              "2",
+              "7",
+              "4",
+              "no change (duplicate or not in the top two)"
+            ],
+            [
+              "5",
+              "1",
+              "2",
+              "7",
+              "5",
+              "5 between: 2nd large = 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "x": "1",
+                "small": "1",
+                "2nd small": "-",
+                "large": "1",
+                "2nd large": "-",
+                "What happened": "1 < small: 2nd small = old small, small = 1; 1 > large: 2nd large = old large, large = 1"
+              },
+              "dataStructureState": "x: 1 | small: 1 | 2nd small: - | large: 1 | 2nd large: - | What happened: 1 < small: 2nd small = old small, small = 1; 1 > large: 2nd large = old large, large = 1",
+              "action": "-",
+              "explanation": "1 < small: 2nd small = old small, small = 1; 1 > large: 2nd large = old large, large = 1",
+              "currentResult": "1 < small: 2nd small = old small, small = 1; 1 > large: 2nd large = old large, large = 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "x": "2",
+                "small": "1",
+                "2nd small": "2",
+                "large": "2",
+                "2nd large": "1",
+                "What happened": "2 between: 2nd small = 2; 2 > large: 2nd large = old large, large = 2"
+              },
+              "dataStructureState": "x: 2 | small: 1 | 2nd small: 2 | large: 2 | 2nd large: 1 | What happened: 2 between: 2nd small = 2; 2 > large: 2nd large = old large, large = 2",
+              "action": "1",
+              "explanation": "2 between: 2nd small = 2; 2 > large: 2nd large = old large, large = 2",
+              "currentResult": "2 between: 2nd small = 2; 2 > large: 2nd large = old large, large = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "x": "4",
+                "small": "1",
+                "2nd small": "2",
+                "large": "4",
+                "2nd large": "2",
+                "What happened": "4 > large: 2nd large = old large, large = 4"
+              },
+              "dataStructureState": "x: 4 | small: 1 | 2nd small: 2 | large: 4 | 2nd large: 2 | What happened: 4 > large: 2nd large = old large, large = 4",
+              "action": "2",
+              "explanation": "4 > large: 2nd large = old large, large = 4",
+              "currentResult": "4 > large: 2nd large = old large, large = 4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "7",
+              "variables": {
+                "x": "7",
+                "small": "1",
+                "2nd small": "2",
+                "large": "7",
+                "2nd large": "4",
+                "What happened": "7 > large: 2nd large = old large, large = 7"
+              },
+              "dataStructureState": "x: 7 | small: 1 | 2nd small: 2 | large: 7 | 2nd large: 4 | What happened: 7 > large: 2nd large = old large, large = 7",
+              "action": "4",
+              "explanation": "7 > large: 2nd large = old large, large = 7",
+              "currentResult": "7 > large: 2nd large = old large, large = 7"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "7",
+              "variables": {
+                "x": "7",
+                "small": "1",
+                "2nd small": "2",
+                "large": "7",
+                "2nd large": "4",
+                "What happened": "no change (duplicate or not in the top two)"
+              },
+              "dataStructureState": "x: 7 | small: 1 | 2nd small: 2 | large: 7 | 2nd large: 4 | What happened: no change (duplicate or not in the top two)",
+              "action": "4",
+              "explanation": "no change (duplicate or not in the top two)",
+              "currentResult": "no change (duplicate or not in the top two)"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "x": "5",
+                "small": "1",
+                "2nd small": "2",
+                "large": "7",
+                "2nd large": "5",
+                "What happened": "5 between: 2nd large = 5"
+              },
+              "dataStructureState": "x: 5 | small: 1 | 2nd small: 2 | large: 7 | 2nd large: 5 | What happened: 5 between: 2nd large = 5",
+              "action": "5",
+              "explanation": "5 between: 2nd large = 5",
+              "currentResult": "5 between: 2nd large = 5"
+            }
+          ]
+        },
+        {
+          "id": "p28-a3-dry2-1",
+          "title": "Why `x != small` matters: a duplicate of the maximum must not become the second maximum",
+          "headers": [
+            "x",
+            "small",
+            "2nd small",
+            "large",
+            "2nd large",
+            "What happened"
+          ],
+          "rows": [
+            [
+              "5",
+              "5",
+              "-",
+              "5",
+              "-",
+              "5 < small: 2nd small = old small, small = 5; 5 > large: 2nd large = old large, large = 5"
+            ],
+            [
+              "7",
+              "5",
+              "7",
+              "7",
+              "5",
+              "7 between: 2nd small = 7; 7 > large: 2nd large = old large, large = 7"
+            ],
+            [
+              "7",
+              "5",
+              "7",
+              "7",
+              "5",
+              "no change (duplicate or not in the top two)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "x": "5",
+                "small": "5",
+                "2nd small": "-",
+                "large": "5",
+                "2nd large": "-",
+                "What happened": "5 < small: 2nd small = old small, small = 5; 5 > large: 2nd large = old large, large = 5"
+              },
+              "dataStructureState": "x: 5 | small: 5 | 2nd small: - | large: 5 | 2nd large: - | What happened: 5 < small: 2nd small = old small, small = 5; 5 > large: 2nd large = old large, large = 5",
+              "action": "-",
+              "explanation": "5 < small: 2nd small = old small, small = 5; 5 > large: 2nd large = old large, large = 5",
+              "currentResult": "5 < small: 2nd small = old small, small = 5; 5 > large: 2nd large = old large, large = 5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "7",
+              "variables": {
+                "x": "7",
+                "small": "5",
+                "2nd small": "7",
+                "large": "7",
+                "2nd large": "5",
+                "What happened": "7 between: 2nd small = 7; 7 > large: 2nd large = old large, large = 7"
+              },
+              "dataStructureState": "x: 7 | small: 5 | 2nd small: 7 | large: 7 | 2nd large: 5 | What happened: 7 between: 2nd small = 7; 7 > large: 2nd large = old large, large = 7",
+              "action": "5",
+              "explanation": "7 between: 2nd small = 7; 7 > large: 2nd large = old large, large = 7",
+              "currentResult": "7 between: 2nd small = 7; 7 > large: 2nd large = old large, large = 7"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "7",
+              "variables": {
+                "x": "7",
+                "small": "5",
+                "2nd small": "7",
+                "large": "7",
+                "2nd large": "5",
+                "What happened": "no change (duplicate or not in the top two)"
+              },
+              "dataStructureState": "x: 7 | small: 5 | 2nd small: 7 | large: 7 | 2nd large: 5 | What happened: no change (duplicate or not in the top two)",
+              "action": "5",
+              "explanation": "no change (duplicate or not in the top two)",
+              "currentResult": "no change (duplicate or not in the top two)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-28-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 4, 6, 7, 5] -> second smallest 2, second largest 6\n[1, 2, 4, 5, 7, 7] -> second smallest 2, second largest 5\n[3, 3] -> second smallest -1, second largest -1\n[5] -> second smallest -1, second largest -1\n[] -> second smallest -1, second largest -1\n[2, 1] -> second smallest 2, second largest 1\n[2147483647, 1, 2147483647] -> second smallest 2147483647, second largest 1\n[-5, -1, -3] -> second smallest -3, second largest -3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Sort, remove duplicates, pick by position",
+      "time": "O(N log N)",
+      "space": "O(N) (the copy)",
+      "advantage": "Sort the array, collapse duplicates, then read positions 1 and size-2",
+      "limitation": "Slower than needed; the source version (plain `arr[1]`, `arr[n-2]`) is **wrong with duplicates** and reads out of bounds when `n < 2`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Two passes",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "After pass 1 we know which values are excluded; pass 2 then picks the extreme among the rest",
+      "limitation": "Walks the array twice and the source version leaks `INT_MAX` / `INT_MIN` for inputs like `[3, 3]`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single pass",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: after each element, the four trackers hold the true two smallest and two largest distinct values seen so far",
+      "limitation": "Slightly more case analysis than the two-pass version; `-1` as \"not found\" is ambiguous if -1 is a legal value"
+    }
+  ],
+  "keyTakeaway": "Keep two trackers per side; the second best only changes when a value is strictly between best and second best.",
+  "patternClues": "\"Second largest / smallest\", \"k-th largest\" (generalises to a heap), \"top two\".",
+  "edgeCases": [
+    "n = 0 or 1",
+    "all equal elements",
+    "duplicates of the max",
+    "INT_MAX / INT_MIN as genuine values",
+    "negative numbers"
+  ],
+  "commonMistakes": [
+    "Using `arr[1]` / `arr[n-2]` after sorting without removing duplicates.",
+    "Printing -1 for small n but forgetting to `return`.",
+    "Using `INT_MAX` / `INT_MIN` as the \"empty\" marker.",
+    "Forgetting `x != small` / `x != large`."
+  ],
+  "interviewTips": [
+    "Clarify \"distinct\" first. Then walk from sorting to two passes to one pass, and mention the sentinel pitfall."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`unique(first, last)` moves duplicates to the end and returns the new end; pair it with `erase`."
+  ],
+  "quickRevision": {
+    "pattern": "Track the top two (and bottom two) values in one pass",
+    "oneLineStatement": "Given an array, find the second smallest and the second largest **distinct** values.",
+    "keyObservation": "Keep two trackers per side; the second best only changes when a value is strictly between best and second best.",
+    "bestApproach": "Single pass",
+    "shortAlgorithm": "Initialise all four trackers to sentinels. -> For each `x`: if `x < small`, shift (`secondSmall = small`, `small = x`); else if `x < secondSmall` and `x != small`, set `secondSmall = x`. -> Do the mirrored update for `large` / `secondLarge`. -> Convert unchanged sentinels to -1.",
+    "importantCode": "long long small = LLONG_MAX, secondSmall = LLONG_MAX;\nlong long large = LLONG_MIN, secondLarge = LLONG_MIN;\nfor (int x : a) {\n    if (x < small) { secondSmall = small; small = x; }\n    else if (x < secondSmall && x != small) secondSmall = x;\n    if (x > large) { secondLarge = large; large = x; }\n    else if (x > secondLarge && x != large) secondLarge = x;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n = 0 or 1",
+      "all equal elements",
+      "duplicates of the max",
+      "INT_MAX / INT_MIN as genuine values"
+    ],
+    "commonMistake": "Using `arr[1]` / `arr[n-2]` after sorting without removing duplicates.",
+    "oneLineTakeaway": "One pass with two trackers per side; a new best pushes the old best down."
+  },
+  "relatedProblems": [
+    27
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** source Approach 1 (sorting) gives `Second largest is 7` for `[1, 2, 4, 5, 7, 7]` (should be 5) because it uses `arr[n-2]` without removing duplicates; the source text notes the issue but the code does not fix it.",
+    "**Tested:** with `n = 1` the source prints `-1 -1` and then continues to `arr[1]` (AddressSanitizer: stack-buffer-overflow). The `if (n == 0 || n == 1)` check has no `return`. Approach 2 contains the identical check (by reading the code; only Approach 1 was run).",
+    "**Tested:** source Approach 3 returns `INT_MIN` for the second largest of `[3, 3]` instead of -1 (the sentinel leaks). Approach 2 initialises its sentinels the same way, so by reading the code it prints `INT_MAX` / `INT_MIN` for all-equal input (not run separately). All three versions here return -1 via a `long long` sentinel."
+  ]
+}

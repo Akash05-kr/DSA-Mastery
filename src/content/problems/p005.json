@@ -1,0 +1,345 @@
+{
+  "id": 5,
+  "sourceNo": "5",
+  "slug": "armstrong-numbers",
+  "title": "Armstrong Numbers",
+  "originalTitle": "5. Armstrong Numbers",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part A: Digit & Number Mathematics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Digit extraction + accumulate a function of each digit"
+  ],
+  "sourcePageStart": 8,
+  "sourcePageEnd": 8,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 8–8; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "A number is an Armstrong number if the sum of its digits, each raised to the power of the number of digits, equals the number itself. Check whether a given `n` is one.",
+  "whatToCalculate": "true / false",
+  "inputFormat": "an integer n",
+  "outputFormat": "true / false",
+  "constraints": [
+    "`153 = 1^3 + 5^3 + 3^3`. The exponent equals the **digit count** of n (3 here).",
+    "Single-digit numbers (0..9) are Armstrong numbers: `d^1 = d`.",
+    "Sums can exceed 32 bits (e.g. 10 digits of 9^10 about 3.4e10), so use `long long`."
+  ],
+  "observations": [
+    "Digit count = exponent; sum d^count over the digits; compare with the original."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`153`: 1 + 125 + 27 = 153, so **true**. `123`: 1 + 8 + 27 = 36, so **false**.",
+      "explanation": "`153`: 1 + 125 + 27 = 153, so **true**. `123`: 1 + 8 + 27 = 36, so **false**."
+    }
+  ],
+  "intuition": [
+    "Two passes over the digits: first learn how many digits there are (the exponent), then add `d^count` for each digit.",
+    "Compare the sum with the original. The loop destroys `n`, so keep a copy (or iterate with a temporary).",
+    "Use an integer power loop. The source used `pow()` (floating point); the C++ standard does not guarantee an exact result for integer arguments, so a platform whose `pow` returns 124.99999 for `pow(5, 3)` would truncate to 124 and give a wrong answer."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Count digits, then sum digit^count",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Count digits to get the exponent `k`, then sum `d^k` over all digits and compare with `n`.",
+      "correctnessExplanation": "The definition is literally the digit-power sum, so computing it directly and comparing is correct by definition.",
+      "algorithmSteps": [
+        "If `n < 0`, return false. If `n == 0`, return true.",
+        "Count the digits `k`.",
+        "For each digit `d` (via `% 10`, `/ 10`): add `d^k`, computed with an integer loop.",
+        "Return `sum == n`."
+      ],
+      "cppCode": "bool isArmstrong(int n) {\n    if (n < 0) return false;\n    int digits = 0;\n    for (int t = n; t > 0; t /= 10) digits++;  // exponent = number of digits\n    if (n == 0) digits = 1;  // 0 = 0^1, an Armstrong number\n    long long sum = 0;\n    for (int t = n; t > 0; t /= 10) {\n        int d = t % 10;  // current digit\n        long long p = 1;\n        for (int k = 0; k < digits; k++) p *= d;  // integer d^digits, no floating point\n        sum += p;\n    }\n    return sum == n;  // for n == 0 the loop skips, sum = 0\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isArmstrong(int n) {\n    if (n < 0) return false;\n    int digits = 0;\n    for (int t = n; t > 0; t /= 10) digits++;  // exponent = number of digits\n    if (n == 0) digits = 1;  // 0 = 0^1, an Armstrong number\n    long long sum = 0;\n    for (int t = n; t > 0; t /= 10) {\n        int d = t % 10;  // current digit\n        long long p = 1;\n        for (int k = 0; k < digits; k++) p *= d;  // integer d^digits, no floating point\n        sum += p;\n    }\n    return sum == n;  // for n == 0 the loop skips, sum = 0\n}\n\nint main() {\n    int tests[] = {153, 370, 371, 407, 123, 0, 9, 10, 9474, 548834, 9926315, 1634};\n    for (int n : tests) cout << n << \" \" << isArmstrong(n) << \"\\n\";\n    cout << \"Armstrong numbers below 1000:\";\n    for (int i = 0; i < 1000; i++) if (isArmstrong(i)) cout << \" \" << i;\n    cout << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "153 1\n370 1\n371 1\n407 1\n123 0\n0 1\n9 1\n10 0\n9474 1\n548834 1\n9926315 1\n1634 1\nArmstrong numbers below 1000: 0 1 2 3 4 5 6 7 8 9 153 370 371 407",
+      "codeExplanation": [
+        "`for (int t = n; t > 0; t /= 10)` iterates on a copy `t`, so `n` stays available for the final comparison.",
+        "The integer loop `p *= d` replaces `pow(d, digits)` to avoid floating-point rounding."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log10 n * log10 n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time (all cases)",
+          "complexity": "O(D^2) where D = log10 n is the digit count (<= 10 for int)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "There are D = log10 n digits and computing each power takes D multiplications, so about D*D operations. For a 32-bit int D <= 10, so this is at most about 100 steps. (Fast exponentiation would reduce it to D log D, unnecessary here.) Space is O(1).",
+      "advantages": [
+        "The definition is literally the digit-power sum, so computing it directly and comparing is correct by definition."
+      ],
+      "limitations": [
+        "Only meaningful for small ranges of n; the notion is a puzzle rather than a general algorithm."
+      ],
+      "dryRuns": [
+        {
+          "id": "p5-a1-dry1",
+          "title": "n = 153 (true case)",
+          "headers": [
+            "Digit #",
+            "d",
+            "d^3",
+            "running sum"
+          ],
+          "rows": [
+            [
+              "1",
+              "3",
+              "3^3 = 27",
+              "0 + 27 = 27"
+            ],
+            [
+              "2",
+              "5",
+              "5^3 = 125",
+              "27 + 125 = 152"
+            ],
+            [
+              "3",
+              "1",
+              "1^3 = 1",
+              "152 + 1 = 153"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "sum = 153, original = 153, equal? True"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Digit #": "1",
+                "d": "3",
+                "d^3": "3^3 = 27",
+                "running sum": "0 + 27 = 27"
+              },
+              "dataStructureState": "Digit #: 1 | d: 3 | d^3: 3^3 = 27 | running sum: 0 + 27 = 27",
+              "action": "3^3 = 27",
+              "explanation": "0 + 27 = 27",
+              "currentResult": "0 + 27 = 27"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Digit #": "2",
+                "d": "5",
+                "d^3": "5^3 = 125",
+                "running sum": "27 + 125 = 152"
+              },
+              "dataStructureState": "Digit #: 2 | d: 5 | d^3: 5^3 = 125 | running sum: 27 + 125 = 152",
+              "action": "5^3 = 125",
+              "explanation": "27 + 125 = 152",
+              "currentResult": "27 + 125 = 152"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Digit #": "3",
+                "d": "1",
+                "d^3": "1^3 = 1",
+                "running sum": "152 + 1 = 153"
+              },
+              "dataStructureState": "Digit #: 3 | d: 1 | d^3: 1^3 = 1 | running sum: 152 + 1 = 153",
+              "action": "1^3 = 1",
+              "explanation": "152 + 1 = 153",
+              "currentResult": "152 + 1 = 153"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "end",
+              "variables": {
+                "Digit #": "end",
+                "d": "-",
+                "d^3": "-",
+                "running sum": "sum = 153, original = 153, equal? True"
+              },
+              "dataStructureState": "Digit #: end | d: - | d^3: - | running sum: sum = 153, original = 153, equal? True",
+              "action": "-",
+              "explanation": "sum = 153, original = 153, equal? True",
+              "currentResult": "sum = 153, original = 153, equal? True"
+            }
+          ]
+        },
+        {
+          "id": "p5-a1-dry2-1",
+          "title": "False case (n = 123)",
+          "headers": [
+            "Digit #",
+            "d",
+            "d^3",
+            "running sum"
+          ],
+          "rows": [
+            [
+              "1",
+              "3",
+              "3^3 = 27",
+              "0 + 27 = 27"
+            ],
+            [
+              "2",
+              "2",
+              "2^3 = 8",
+              "27 + 8 = 35"
+            ],
+            [
+              "3",
+              "1",
+              "1^3 = 1",
+              "35 + 1 = 36"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "sum = 36, original = 123, equal? False"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Digit #": "1",
+                "d": "3",
+                "d^3": "3^3 = 27",
+                "running sum": "0 + 27 = 27"
+              },
+              "dataStructureState": "Digit #: 1 | d: 3 | d^3: 3^3 = 27 | running sum: 0 + 27 = 27",
+              "action": "3^3 = 27",
+              "explanation": "0 + 27 = 27",
+              "currentResult": "0 + 27 = 27"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Digit #": "2",
+                "d": "2",
+                "d^3": "2^3 = 8",
+                "running sum": "27 + 8 = 35"
+              },
+              "dataStructureState": "Digit #: 2 | d: 2 | d^3: 2^3 = 8 | running sum: 27 + 8 = 35",
+              "action": "2^3 = 8",
+              "explanation": "27 + 8 = 35",
+              "currentResult": "27 + 8 = 35"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Digit #": "3",
+                "d": "1",
+                "d^3": "1^3 = 1",
+                "running sum": "35 + 1 = 36"
+              },
+              "dataStructureState": "Digit #: 3 | d: 1 | d^3: 1^3 = 1 | running sum: 35 + 1 = 36",
+              "action": "1^3 = 1",
+              "explanation": "35 + 1 = 36",
+              "currentResult": "35 + 1 = 36"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "end",
+              "variables": {
+                "Digit #": "end",
+                "d": "-",
+                "d^3": "-",
+                "running sum": "sum = 36, original = 123, equal? False"
+              },
+              "dataStructureState": "Digit #: end | d: - | d^3: - | running sum: sum = 36, original = 123, equal? False",
+              "action": "-",
+              "explanation": "sum = 36, original = 123, equal? False",
+              "currentResult": "sum = 36, original = 123, equal? False"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-5-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "153 1\n370 1\n371 1\n407 1\n123 0\n0 1\n9 1\n10 0\n9474 1\n548834 1\n9926315 1\n1634 1\nArmstrong numbers below 1000: 0 1 2 3 4 5 6 7 8 9 153 370 371 407",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Count digits, then sum digit^count",
+      "time": "O(log10 n * log10 n)",
+      "space": "O(1)",
+      "advantage": "The definition is literally the digit-power sum, so computing it directly and comparing is correct by definition",
+      "limitation": "Only meaningful for small ranges of n; the notion is a puzzle rather than a general algorithm"
+    }
+  ],
+  "keyTakeaway": "Digit count = exponent; sum d^count over the digits; compare with the original.",
+  "patternClues": "Phrases like \"sum of digits each raised to the power of the number of digits\" (also \"narcissistic number\").",
+  "edgeCases": [
+    "0",
+    "single digits",
+    "negative n",
+    "large 7-digit cases",
+    "overflow of the sum"
+  ],
+  "commonMistakes": [
+    "Using `pow()` on integers and relying on double-to-int truncation (works on glibc, not guaranteed everywhere).",
+    "Computing `log10(n)` for n = 0 (undefined).",
+    "Using `int` for the sum.",
+    "Modifying n and then comparing with the modified value."
+  ],
+  "interviewTips": [
+    "Say you avoid `pow` on integers because of floating-point error; mention the exponent depends on the digit count, not always 3."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Digit extraction + accumulate a function of each digit",
+    "oneLineStatement": "A number is an Armstrong number if the sum of its digits, each raised to the power of the number of digits, equals the number itself. Check whether a given `n` is one.",
+    "keyObservation": "Digit count = exponent; sum d^count over the digits; compare with the original.",
+    "bestApproach": "Count digits, then sum digit^count",
+    "shortAlgorithm": "If `n < 0`, return false. If `n == 0`, return true. -> Count the digits `k`. -> For each digit `d` (via `% 10`, `/ 10`): add `d^k`, computed with an integer loop. -> Return `sum == n`.",
+    "importantCode": "bool isArmstrong(int n) {\n    if (n < 0) return false;\n    int digits = 0;\n    for (int t = n; t > 0; t /= 10) digits++;\n    if (n == 0) digits = 1;\n    long long sum = 0;\n    for (int t = n; t > 0; t /= 10) {\n        long long p = 1;\n        for (int k = 0; k < digits; k++) p *= t % 10;\n        sum += p;\n    }\n    return sum == n;\n}",
+    "timeComplexity": "O(log10 n * log10 n)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "0",
+      "single digits",
+      "negative n",
+      "large 7-digit cases"
+    ],
+    "commonMistake": "Using `pow()` on integers and relying on double-to-int truncation (works on glibc, not guaranteed everywhere).",
+    "oneLineTakeaway": "Count digits k; sum d^k with an integer power; compare to the original."
+  },
+  "relatedProblems": [
+    4
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source: `digits = log10(n) + 1` casts `log10(0) = -inf` to `int` for `n = 0`, which is undefined behaviour in the standard (when tested with glibc it still happened to return the right answer, true).",
+    "Source: `sum += pow(d, digits)` converts a `double` to `int` by truncation. **Tested:** with glibc the source gave no wrong answer for any n in [1, 20,000,000] and `pow(d, k)` was exact for all digits 0-9 and k up to 10, so this is a **portability risk, not an observed failure**: the standard does not promise exact results, and some other platforms/compilers return values like 124.99999. Replaced with integer arithmetic to be safe everywhere.",
+    "Source used `int sum`; 10-digit inputs can overflow it (9^10 x 10 is about 3.5e10). Replaced with `long long`."
+  ]
+}

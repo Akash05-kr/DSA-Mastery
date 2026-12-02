@@ -1,0 +1,214 @@
+{
+  "id": 167,
+  "sourceNo": "16",
+  "slug": "combination-sum-iii",
+  "title": "Combination Sum III",
+  "originalTitle": "16. Combination Sum III",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Combination & Subset Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bounded Range Pruning"
+  ],
+  "sourcePageStart": 599,
+  "sourcePageEnd": 602,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 599–602",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all valid combinations of `k` distinct numbers from `1` through `9` that sum up to `n`.",
+  "whatToCalculate": "All valid `k`-tuples summing to `n`.",
+  "inputFormat": "Integers `k` (`1 <= k <= 9`) and `n` (`1 <= n <= 45`).",
+  "outputFormat": "All valid `k`-tuples summing to `n`.",
+  "constraints": [
+    "Maximum sum using digits `1..9` is `45`",
+    "Since digits `1..9` increase strictly, break early when `i > rem`"
+  ],
+  "observations": [
+    "Loop `i = start..9` with `i > rem` break and leaf check `(curr.size() == k && rem == 0)`."
+  ],
+  "examples": [
+    {
+      "input": "Integers `k` (`1 <= k <= 9`) and `n` (`1 <= n <= 45`).",
+      "output": "`k = 3, n = 9` -> `1 2 6`, `1 3 5`, `2 3 4`.",
+      "explanation": "`k = 3, n = 9` -> `1 2 6`, `1 3 5`, `2 3 4`."
+    }
+  ],
+  "intuition": [
+    "Loop choices `i` from `start` to `9` (ensuring strictly increasing order so no permutation duplicates occur). Stop immediately if `curr.size() == k` or `i > rem`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Pruned Backtracking on Digits `1..9`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Try strictly increasing digits `start..9`, pruning when `i > rem` or `curr.size() == k`.",
+      "correctnessExplanation": "At most `C(9, k) <= 126` combinations exist, making search practically constant-bounded.",
+      "algorithmSteps": [
+        "If `curr.size() == k`, add `curr` iff `rem == 0`, return.",
+        "Loop `i = start..9`: break if `i > rem`, push `i`, recurse `i + 1, rem - i`, pop."
+      ],
+      "cppCode": "void solveComb3(int start, int k, int rem, vector<int>& curr, vector<vector<int>>& ans) {\n    if ((int)curr.size() == k) {\n        if (rem == 0) ans.push_back(curr);\n        return;\n    }\n    for (int i = start; i <= 9; i++) {\n        if (i > rem) break; // Sorted pruning: larger i cannot sum to rem\n        curr.push_back(i);\n        solveComb3(i + 1, k, rem - i, curr, ans);\n        curr.pop_back();\n    }\n}\n\nvector<vector<int>> combinationSum3(int k, int n) {\n    vector<vector<int>> ans;\n    vector<int> curr;\n    solveComb3(1, k, n, curr, ans);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid solveComb3(int start, int k, int rem, vector<int>& curr, vector<vector<int>>& ans) {\n    if ((int)curr.size() == k) {\n        if (rem == 0) ans.push_back(curr);\n        return;\n    }\n    for (int i = start; i <= 9; i++) {\n        if (i > rem) break; // Sorted pruning: larger i cannot sum to rem\n        curr.push_back(i);\n        solveComb3(i + 1, k, rem - i, curr, ans);\n        curr.pop_back();\n    }\n}\n\nvector<vector<int>> combinationSum3(int k, int n) {\n    vector<vector<int>> ans;\n    vector<int> curr;\n    solveComb3(1, k, n, curr, ans);\n    return ans;\n}\n\nint main() {\n    auto res = combinationSum3(3, 9);\n    for (auto& v : res) {\n        for (int x : v) cout << x << \" \";\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "1 2 6 \n1 3 5 \n2 3 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(C(9, k) * k) <= O(k * 2^9)",
+      "spaceComplexity": "O(k)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(C(9, k) * k) <= O(k * 2^9)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(k)"
+        }
+      ],
+      "complexityExplanation": "Search space bounded by 9 digits.",
+      "advantages": [
+        "At most `C(9, k) <= 126` combinations exist, making search practically constant-bounded."
+      ],
+      "limitations": [
+        "Only valid for digits 1..9."
+      ],
+      "dryRuns": [
+        {
+          "id": "p167-d1",
+          "title": "k = 3, n = 9",
+          "headers": [
+            "start",
+            "curr",
+            "rem",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1,2,6]",
+              "0",
+              "size==3 && rem==0 -> push"
+            ],
+            [
+              "1",
+              "[1,3,5]",
+              "0",
+              "push"
+            ],
+            [
+              "2",
+              "[2,3,4]",
+              "0",
+              "push"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "start": "1",
+                "curr": "[1,2,6]",
+                "rem": "0",
+                "Result": "size==3 && rem==0 -> push"
+              },
+              "dataStructureState": "start: 1 | curr: [1,2,6] | rem: 0 | Result: size==3 && rem==0 -> push",
+              "action": "0",
+              "explanation": "size==3 && rem==0 -> push",
+              "currentResult": "size==3 && rem==0 -> push"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "start": "1",
+                "curr": "[1,3,5]",
+                "rem": "0",
+                "Result": "push"
+              },
+              "dataStructureState": "start: 1 | curr: [1,3,5] | rem: 0 | Result: push",
+              "action": "0",
+              "explanation": "push",
+              "currentResult": "push"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "start": "2",
+                "curr": "[2,3,4]",
+                "rem": "0",
+                "Result": "push"
+              },
+              "dataStructureState": "start: 2 | curr: [2,3,4] | rem: 0 | Result: push",
+              "action": "0",
+              "explanation": "push",
+              "currentResult": "push"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 6 \n1 3 5 \n2 3 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Pruned Backtracking on Digits `1..9`",
+      "time": "O(C(9, k) * k) <= O(k * 2^9)",
+      "space": "O(k)",
+      "advantage": "At most `C(9, k) <= 126` combinations exist, making search practically constant-bounded",
+      "limitation": "Only valid for digits 1"
+    }
+  ],
+  "keyTakeaway": "Loop `i = start..9` with `i > rem` break and leaf check `(curr.size() == k && rem == 0)`.",
+  "patternClues": "Select k distinct digits from 1..9 summing to n.",
+  "edgeCases": [
+    "k = 3, n = 7 -> [[1,2,4]]",
+    "n > 45 -> []",
+    "k = 1, n = 9 -> [[9]]"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (i > rem) break` or letting `curr.size()` grow beyond `k`."
+  ],
+  "interviewTips": [
+    "Point out the tiny fixed search bound `C(9, k) <= 126` (`k=4 or 5`) when discussing time complexity."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bounded Range Pruning",
+    "oneLineStatement": "Find all valid combinations of `k` distinct numbers from `1` through `9` that sum up to `n`.",
+    "keyObservation": "Loop `i = start..9` with `i > rem` break and leaf check `(curr.size() == k && rem == 0)`.",
+    "bestApproach": "Pruned Backtracking on Digits `1..9`",
+    "shortAlgorithm": "If `curr.size() == k`, add `curr` iff `rem == 0`, return. -> Loop `i = start..9`: break if `i > rem`, push `i`, recurse `i + 1, rem - i`, pop.",
+    "importantCode": "void solveComb3(int start, int k, int rem, vector<int>& curr, vector<vector<int>>& ans) {\n    if ((int)curr.size() == k) {\n        if (rem == 0) ans.push_back(curr);\n        return;\n    }\n    for (int i = start; i <= 9; i++) {\n        if (i > rem) break; // Sorted pruning: larger i cannot sum to rem\n        curr.push_back(i);\n        solveComb3(i + 1, k, rem - i, curr, ans);\n        curr.pop_back();\n    }\n}\n\nvector<vector<int>> combinationSum3(int k, int n) {\n    vector<vector<int>> ans;\n    vector<int> curr;\n    solveComb3(1, k, n, curr, ans);\n    return ans;\n}",
+    "timeComplexity": "O(C(9, k) * k) <= O(k * 2^9)",
+    "spaceComplexity": "O(k)",
+    "edgeCases": [
+      "k = 3, n = 7 -> [[1,2,4]]",
+      "n > 45 -> []",
+      "k = 1, n = 9 -> [[9]]"
+    ],
+    "commonMistake": "Forgetting `if (i > rem) break` or letting `curr.size()` grow beyond `k`.",
+    "oneLineTakeaway": "Increasing digit loop `start..9` with size-k base case and `i > rem` pruning."
+  },
+  "relatedProblems": [
+    163,
+    164
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

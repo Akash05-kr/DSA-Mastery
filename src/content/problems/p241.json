@@ -1,0 +1,206 @@
+{
+  "id": 241,
+  "sourceNo": "4",
+  "slug": "convert-min-heap-to-max-heap",
+  "title": "Convert Min Heap to Max Heap",
+  "originalTitle": "4. Convert Min Heap to Max Heap",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Binary Heap Foundations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bottom-Up `O(N)` Floyd Build-Heap"
+  ],
+  "sourcePageStart": 959,
+  "sourcePageEnd": 961,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 959–961",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert an array representing a Min-Heap into a valid Max-Heap in-place in `O(N)` time.",
+  "whatToCalculate": "Valid Max-Heap arrangement.",
+  "inputFormat": "Integer array `arr`.",
+  "outputFormat": "Valid Max-Heap arrangement.",
+  "constraints": [
+    "Bottom-up `heapifyDown` from `(N - 2) / 2` down to `0` builds ANY heap in **`O(N)` linear time** (NOT `O(N log N)`!) because most nodes sit near the bottom with small height!"
+  ],
+  "observations": [
+    "Run bottom-up `maxHeapifyDown` from `(N - 2) / 2` down to `0` -> strict `O(N)` time, `O(1)` iterative space."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr`.",
+      "output": "`{3, 5, 9, 6, 8, 20, 10, 12, 18, 9}` -> `20 18 10 12 9 9 3 5 6 8`.",
+      "explanation": "`{3, 5, 9, 6, 8, 20, 10, 12, 18, 9}` -> `20 18 10 12 9 9 3 5 6 8`."
+    }
+  ],
+  "intuition": [
+    "Ignore that the input is a Min-Heap: build a Max-Heap from scratch in-place by running iterative `maxHeapifyDown` backward from the last internal node `(n - 2) / 2` up to root `0`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bottom-Up Iterative Build-Max-Heap (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sift-down internal nodes from `(n - 2) / 2` down to `0` iteratively.",
+      "correctnessExplanation": "Sum over heights `h` of `(N / 2^(h+1)) * h <= O(N)` strictly, and iterative sift-down guarantees `O(1)` auxiliary space!",
+      "algorithmSteps": [
+        "Guard `n <= 1`.",
+        "Loop `i = (n - 2) / 2` down to `0`: run `maxHeapifyDown(arr, i, n)`."
+      ],
+      "cppCode": "void maxHeapifyDown(vector<int>& arr, int i, int n) {\n    while (true) {\n        int l = 2 * i + 1, r = 2 * i + 2, largest = i;\n        if (l < n && arr[l] > arr[largest]) largest = l;\n        if (r < n && arr[r] > arr[largest]) largest = r;\n        if (largest == i) break;\n        swap(arr[i], arr[largest]);\n        i = largest;\n    }\n}\n\nvoid convertMinToMaxHeap(vector<int>& arr) {\n    int n = (int)arr.size();\n    if (n <= 1) return;\n    for (int i = (n - 2) / 2; i >= 0; i--) maxHeapifyDown(arr, i, n);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid maxHeapifyDown(vector<int>& arr, int i, int n) {\n    while (true) {\n        int l = 2 * i + 1, r = 2 * i + 2, largest = i;\n        if (l < n && arr[l] > arr[largest]) largest = l;\n        if (r < n && arr[r] > arr[largest]) largest = r;\n        if (largest == i) break;\n        swap(arr[i], arr[largest]);\n        i = largest;\n    }\n}\n\nvoid convertMinToMaxHeap(vector<int>& arr) {\n    int n = (int)arr.size();\n    if (n <= 1) return;\n    for (int i = (n - 2) / 2; i >= 0; i--) maxHeapifyDown(arr, i, n);\n}\n\nint main() {\n    vector<int> arr = {3, 5, 9, 6, 8, 20, 10, 12, 18, 9};\n    convertMinToMaxHeap(arr);\n    for (size_t i = 0; i < arr.size(); i++) cout << (i ? \" \" : \"\") << arr[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "20 18 10 12 9 9 3 5 6 8",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N) tight linear bound",
+      "spaceComplexity": "O(1) iterative",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) tight linear bound"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) iterative"
+        }
+      ],
+      "complexityExplanation": "Bottom-up build heap runs in O(N), not O(N log N).",
+      "advantages": [
+        "Sum over heights `h` of `(N / 2^(h+1)) * h <= O(N)` strictly, and iterative sift-down guarantees `O(1)` auxiliary space!"
+      ],
+      "limitations": [
+        "Top-down repeated insertion takes O(N log N); bottom-up sift-down takes O(N)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p241-d1",
+          "title": "n = 10, start i = 4",
+          "headers": [
+            "Node i (val)",
+            "Children",
+            "Action"
+          ],
+          "rows": [
+            [
+              "4 (8)",
+              "9 (9)",
+              "swap 8 <-> 9"
+            ],
+            [
+              "2 (9)",
+              "20, 10",
+              "swap 9 <-> 20"
+            ],
+            [
+              "0 (3)",
+              "18, 20",
+              "sift 3 down -> root becomes 20!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4 (8)",
+              "variables": {
+                "Node i (val)": "4 (8)",
+                "Children": "9 (9)",
+                "Action": "swap 8 <-> 9"
+              },
+              "dataStructureState": "Node i (val): 4 (8) | Children: 9 (9) | Action: swap 8 <-> 9",
+              "action": "9 (9)",
+              "explanation": "swap 8 <-> 9",
+              "currentResult": "swap 8 <-> 9"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2 (9)",
+              "variables": {
+                "Node i (val)": "2 (9)",
+                "Children": "20, 10",
+                "Action": "swap 9 <-> 20"
+              },
+              "dataStructureState": "Node i (val): 2 (9) | Children: 20, 10 | Action: swap 9 <-> 20",
+              "action": "20, 10",
+              "explanation": "swap 9 <-> 20",
+              "currentResult": "swap 9 <-> 20"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0 (3)",
+              "variables": {
+                "Node i (val)": "0 (3)",
+                "Children": "18, 20",
+                "Action": "sift 3 down -> root becomes 20!"
+              },
+              "dataStructureState": "Node i (val): 0 (3) | Children: 18, 20 | Action: sift 3 down -> root becomes 20!",
+              "action": "18, 20",
+              "explanation": "sift 3 down -> root becomes 20!",
+              "currentResult": "sift 3 down -> root becomes 20!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "20 18 10 12 9 9 3 5 6 8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Iterative Build-Max-Heap (`O(N)`)",
+      "time": "O(N) tight linear bound",
+      "space": "O(1) iterative",
+      "advantage": "Sum over heights `h` of `(N / 2^(h+1)) * h <= O(N)` strictly, and iterative sift-down guarantees `O(1)` auxiliary space!",
+      "limitation": "Top-down repeated insertion takes O(N log N); bottom-up sift-down takes O(N)"
+    }
+  ],
+  "keyTakeaway": "Run bottom-up `maxHeapifyDown` from `(N - 2) / 2` down to `0` -> strict `O(N)` time, `O(1)` iterative space.",
+  "patternClues": "Convert Min-Heap to Max-Heap (or array to Heap in O(N)).",
+  "edgeCases": [
+    "n == 0 or 1 -> early return",
+    "Recursive vs iterative `heapifyDown` (`O(log N)` vs `O(1)` stack)"
+  ],
+  "commonMistakes": [
+    "Claiming Build-Heap complexity is `O(N log N)` — bottom-up `heapify` is strictly `O(N)`!"
+  ],
+  "interviewTips": [
+    "Be ready to cite the geometric series `sum(h / 2^(h+1)) = 2` proving `O(N)` time!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bottom-Up `O(N)` Floyd Build-Heap",
+    "oneLineStatement": "Convert an array representing a Min-Heap into a valid Max-Heap in-place in `O(N)` time.",
+    "keyObservation": "Run bottom-up `maxHeapifyDown` from `(N - 2) / 2` down to `0` -> strict `O(N)` time, `O(1)` iterative space.",
+    "bestApproach": "Bottom-Up Iterative Build-Max-Heap (`O(N)`)",
+    "shortAlgorithm": "Guard `n <= 1`. -> Loop `i = (n - 2) / 2` down to `0`: run `maxHeapifyDown(arr, i, n)`.",
+    "importantCode": "void maxHeapifyDown(vector<int>& arr, int i, int n) {\n    while (true) {\n        int l = 2 * i + 1, r = 2 * i + 2, largest = i;\n        if (l < n && arr[l] > arr[largest]) largest = l;\n        if (r < n && arr[r] > arr[largest]) largest = r;\n        if (largest == i) break;\n        swap(arr[i], arr[largest]);\n        i = largest;\n    }\n}\n\nvoid convertMinToMaxHeap(vector<int>& arr) {\n    int n = (int)arr.size();\n    if (n <= 1) return;\n    for (int i = (n - 2) / 2; i >= 0; i--) maxHeapifyDown(arr, i, n);\n}",
+    "timeComplexity": "O(N) tight linear bound",
+    "spaceComplexity": "O(1) iterative",
+    "edgeCases": [
+      "n == 0 or 1 -> early return",
+      "Recursive vs iterative `heapifyDown` (`O(log N)` vs `O(1)` stack)"
+    ],
+    "commonMistake": "Claiming Build-Heap complexity is `O(N log N)` — bottom-up `heapify` is strictly `O(N)`!",
+    "oneLineTakeaway": "Bottom-up iterative `maxHeapifyDown` from `(n - 2) / 2` down to `0` in O(N), O(1)."
+  },
+  "relatedProblems": [
+    239,
+    240
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Converted recursive `MaxHeapify` (`O(log N)` stack) to iterative loop (`O(1)` stack) and added `n <= 1` guard cleanly."
+  ]
+}

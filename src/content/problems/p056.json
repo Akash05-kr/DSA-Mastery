@@ -1,0 +1,747 @@
+{
+  "id": 56,
+  "sourceNo": "30",
+  "slug": "majority-elements-n-3-times-find-the-elements-that-appears-more-than-n-3-times-in-the-array",
+  "title": "Majority Elements (More Than N/3 Times)",
+  "originalTitle": "30. Majority Elements(>N/3 times) | Find the elements that appears more than N/3 times in the array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Extended Boyer-Moore voting with two candidates"
+  ],
+  "sourcePageStart": 146,
+  "sourcePageEnd": 149,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 146–149; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all elements that appear **more than `floor(N/3)` times**. There can be at most two of them.",
+  "whatToCalculate": "all elements with frequency > floor(N/3) (at most 2)",
+  "inputFormat": "array of N integers",
+  "outputFormat": "all elements with frequency > floor(N/3) (at most 2)",
+  "constraints": [
+    "At most two elements can exceed N/3 occurrences (three would need more than N elements in total).",
+    "The output order is not fixed by the problem (the source shows `11 33` for one approach and `33 11` for another); results are sorted for display here.",
+    "\"Greater than N/3\" is strict with integer division: for `N = 6` the threshold is 2, so an element needs at least 3 occurrences."
+  ],
+  "observations": [
+    "Boyer-Moore with two candidates: a third distinct value cancels one vote from each; always verify."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[11, 33, 33, 11, 33, 11]` -> `[11, 33]` (each appears 3 times, threshold `6 / 3 = 2`).",
+      "explanation": "`[11, 33, 33, 11, 33, 11]` -> `[11, 33]` (each appears 3 times, threshold `6 / 3 = 2`)."
+    }
+  ],
+  "intuition": [
+    "Brute force counts every candidate: O(N^2). A hash map of counts that records an element when its count reaches `floor(N/3) + 1` is O(N) average.",
+    "**Extended Boyer-Moore voting:** keep two candidates with two counters. A new value matching a candidate increments its counter; otherwise it takes an empty slot; if neither candidate slot is free, it cancels one vote from **each** candidate. Three different values cancel each other out, so any value occurring more than N/3 times survives as a candidate. Verify both candidates with a second pass.",
+    "It generalises: to find elements above N/k keep k - 1 candidates."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Count every element with a nested loop",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each element not yet in the answer, count its occurrences; add it if the count exceeds N/3.",
+      "correctnessExplanation": "For each element not yet in the answer, count its occurrences; add it if the count exceeds N/3.",
+      "algorithmSteps": [
+        "For each `v[i]` not already collected: `cnt` = its occurrences.",
+        "If `cnt > n / 3`, add it. Stop once two are found."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> majorityBrute(const vector<int>& v) {\n    int n = (int)v.size();\n    vector<int> ls;  // answers (at most two)\n    for (int i = 0; i < n; i++) {\n        if (ls.empty() || ls[0] != v[i]) {  // skip a value that is already an answer\n            int cnt = 0;\n            for (int j = 0; j < n; j++)\n                if (v[j] == v[i]) cnt++;  // count v[i] by linear search\n            if (cnt > n / 3) ls.push_back(v[i]);\n        }\n        if (ls.size() == 2) break;  // at most two elements can qualify\n    }\n    return ls;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> majorityBrute(const vector<int>& v) {\n    int n = (int)v.size();\n    vector<int> ls;  // answers (at most two)\n    for (int i = 0; i < n; i++) {\n        if (ls.empty() || ls[0] != v[i]) {  // skip a value that is already an answer\n            int cnt = 0;\n            for (int j = 0; j < n; j++)\n                if (v[j] == v[i]) cnt++;  // count v[i] by linear search\n            if (cnt > n / 3) ls.push_back(v[i]);\n        }\n        if (ls.size() == 2) break;  // at most two elements can qualify\n    }\n    return ls;\n}\n\nint main() {\n    vector<vector<int>> tests = {{11, 33, 33, 11, 33, 11}, {1, 2}, {1}, {}, {1, 1, 1, 3, 3, 2, 2, 2}, {1, 2, 3}, {4, 4, 4, 4},\n                                 {2, 2, 1, 1, 3, 3}, {3, 3, 4, 2, 4, 4, 2, 4, 4}};\n    for (const auto& a : tests) {\n        vector<int> r = majorityBrute(a);\n        sort(r.begin(), r.end());  // the problem does not fix an output order: sort for display\n        cout << show(a) << \" -> \" << show(r) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[11, 33, 33, 11, 33, 11] -> [11, 33]\n[1, 2] -> [1, 2]\n[1] -> [1]\n[] -> []\n[1, 1, 1, 3, 3, 2, 2, 2] -> [1, 2]\n[1, 2, 3] -> []\n[4, 4, 4, 4] -> [4]\n[2, 2, 1, 1, 3, 3] -> []\n[3, 3, 4, 2, 4, 4, 2, 4, 4] -> [4]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each candidate triggers a scan of N elements; at most two answers are stored.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p56-a1-dry1",
+          "title": "v = [11, 33, 33, 11, 33, 11]",
+          "headers": [
+            "i",
+            "v[i]",
+            "count",
+            "Test",
+            "answers"
+          ],
+          "rows": [
+            [
+              "0",
+              "11",
+              "3",
+              "3 > 2 ? yes: add",
+              "[11]"
+            ],
+            [
+              "1",
+              "33",
+              "3",
+              "3 > 2 ? yes: add",
+              "[11, 33]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "v[i]": "11",
+                "count": "3",
+                "Test": "3 > 2 ? yes: add",
+                "answers": "[11]"
+              },
+              "dataStructureState": "i: 0 | v[i]: 11 | count: 3 | Test: 3 > 2 ? yes: add | answers: [11]",
+              "action": "3 > 2 ? yes: add",
+              "explanation": "[11]",
+              "currentResult": "[11]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "v[i]": "33",
+                "count": "3",
+                "Test": "3 > 2 ? yes: add",
+                "answers": "[11, 33]"
+              },
+              "dataStructureState": "i: 1 | v[i]: 33 | count: 3 | Test: 3 > 2 ? yes: add | answers: [11, 33]",
+              "action": "3 > 2 ? yes: add",
+              "explanation": "[11, 33]",
+              "currentResult": "[11, 33]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-56-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[11, 33, 33, 11, 33, 11] -> [11, 33]\n[1, 2] -> [1, 2]\n[1] -> [1]\n[] -> []\n[1, 1, 1, 3, 3, 2, 2, 2] -> [1, 2]\n[1, 2, 3] -> []\n[4, 4, 4, 4] -> [4]\n[2, 2, 1, 1, 3, 3] -> []\n[3, 3, 4, 2, 4, 4, 2, 4, 4] -> [4]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Hash map: record at count floor(N/3) + 1",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Count occurrences in a map; add an element to the answer the moment its count reaches `floor(N/3) + 1`.",
+      "correctnessExplanation": "Count occurrences in a map; add an element to the answer the moment its count reaches `floor(N/3) + 1`.",
+      "algorithmSteps": [
+        "`mini = n / 3 + 1`; empty map and answer list.",
+        "For each element: `counts[x]++`; if it equals `mini`, add `x`.",
+        "Stop when two answers are found."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> majorityMap(const vector<int>& v) {\n    int n = (int)v.size();\n    vector<int> ls;\n    map<int, int> counts;\n    int mini = n / 3 + 1;  // smallest count that is \"more than n/3\"\n    for (int x : v) {\n        counts[x]++;\n        // reported exactly once, when the threshold is first reached\n        if (counts[x] == mini) ls.push_back(x);\n        if (ls.size() == 2) break;\n    }\n    return ls;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> majorityMap(const vector<int>& v) {\n    int n = (int)v.size();\n    vector<int> ls;\n    map<int, int> counts;\n    int mini = n / 3 + 1;  // smallest count that is \"more than n/3\"\n    for (int x : v) {\n        counts[x]++;\n        // reported exactly once, when the threshold is first reached\n        if (counts[x] == mini) ls.push_back(x);\n        if (ls.size() == 2) break;\n    }\n    return ls;\n}\n\nint main() {\n    vector<vector<int>> tests = {{11, 33, 33, 11, 33, 11}, {1, 2}, {1}, {}, {1, 1, 1, 3, 3, 2, 2, 2}, {1, 2, 3}, {4, 4, 4, 4},\n                                 {2, 2, 1, 1, 3, 3}, {3, 3, 4, 2, 4, 4, 2, 4, 4}};\n    for (const auto& a : tests) {\n        vector<int> r = majorityMap(a);\n        sort(r.begin(), r.end());  // the problem does not fix an output order: sort for display\n        cout << show(a) << \" -> \" << show(r) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[11, 33, 33, 11, 33, 11] -> [11, 33]\n[1, 2] -> [1, 2]\n[1] -> [1]\n[] -> []\n[1, 1, 1, 3, 3, 2, 2, 2] -> [1, 2]\n[1, 2, 3] -> []\n[4, 4, 4, 4] -> [4]\n[2, 2, 1, 1, 3, 3] -> []\n[3, 3, 4, 2, 4, 4, 2, 4, 4] -> [4]",
+      "codeExplanation": [
+        "Adding the element when its count is **exactly** `mini` guarantees each element is added at most once."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N) (O(N) average with unordered_map)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "N insertions into an ordered map at O(log D) each (D distinct values). With `unordered_map` it is O(N) on average.",
+      "advantages": [],
+      "limitations": [
+        "O(N) extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p56-a2-dry1",
+          "title": "v = [11, 33, 33, 11, 33, 11]",
+          "headers": [
+            "i",
+            "v[i]",
+            "counts",
+            "Action",
+            "answers"
+          ],
+          "rows": [
+            [
+              "0",
+              "11",
+              "{11:1}",
+              "-",
+              "[]"
+            ],
+            [
+              "1",
+              "33",
+              "{11:1, 33:1}",
+              "-",
+              "[]"
+            ],
+            [
+              "2",
+              "33",
+              "{11:1, 33:2}",
+              "-",
+              "[]"
+            ],
+            [
+              "3",
+              "11",
+              "{11:2, 33:2}",
+              "-",
+              "[]"
+            ],
+            [
+              "4",
+              "33",
+              "{11:2, 33:3}",
+              "count reaches 3: add",
+              "[33]"
+            ],
+            [
+              "5",
+              "11",
+              "{11:3, 33:3}",
+              "count reaches 3: add",
+              "[33, 11]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "v[i]": "11",
+                "counts": "{11:1}",
+                "Action": "-",
+                "answers": "[]"
+              },
+              "dataStructureState": "i: 0 | v[i]: 11 | counts: {11:1} | Action: - | answers: []",
+              "action": "-",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "v[i]": "33",
+                "counts": "{11:1, 33:1}",
+                "Action": "-",
+                "answers": "[]"
+              },
+              "dataStructureState": "i: 1 | v[i]: 33 | counts: {11:1, 33:1} | Action: - | answers: []",
+              "action": "-",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "v[i]": "33",
+                "counts": "{11:1, 33:2}",
+                "Action": "-",
+                "answers": "[]"
+              },
+              "dataStructureState": "i: 2 | v[i]: 33 | counts: {11:1, 33:2} | Action: - | answers: []",
+              "action": "-",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "v[i]": "11",
+                "counts": "{11:2, 33:2}",
+                "Action": "-",
+                "answers": "[]"
+              },
+              "dataStructureState": "i: 3 | v[i]: 11 | counts: {11:2, 33:2} | Action: - | answers: []",
+              "action": "-",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "v[i]": "33",
+                "counts": "{11:2, 33:3}",
+                "Action": "count reaches 3: add",
+                "answers": "[33]"
+              },
+              "dataStructureState": "i: 4 | v[i]: 33 | counts: {11:2, 33:3} | Action: count reaches 3: add | answers: [33]",
+              "action": "count reaches 3: add",
+              "explanation": "[33]",
+              "currentResult": "[33]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "v[i]": "11",
+                "counts": "{11:3, 33:3}",
+                "Action": "count reaches 3: add",
+                "answers": "[33, 11]"
+              },
+              "dataStructureState": "i: 5 | v[i]: 11 | counts: {11:3, 33:3} | Action: count reaches 3: add | answers: [33, 11]",
+              "action": "count reaches 3: add",
+              "explanation": "[33, 11]",
+              "currentResult": "[33, 11]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-56-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[11, 33, 33, 11, 33, 11] -> [11, 33]\n[1, 2] -> [1, 2]\n[1] -> [1]\n[] -> []\n[1, 1, 1, 3, 3, 2, 2, 2] -> [1, 2]\n[1, 2, 3] -> []\n[4, 4, 4, 4] -> [4]\n[2, 2, 1, 1, 3, 3] -> []\n[3, 3, 4, 2, 4, 4, 2, 4, 4] -> [4]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Extended Boyer-Moore with two candidates",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain two candidates and counters; cancel one vote from each when a third distinct value appears; verify the candidates.",
+      "correctnessExplanation": "Each cancellation removes one occurrence of three different values. A value occurring more than N/3 times has more occurrences than the total number of cancellation rounds can remove, so it is still a candidate when the vote pass ends.",
+      "algorithmSteps": [
+        "Vote pass: if `x == el1`, `cnt1++`; else if `x == el2`, `cnt2++`; else if `cnt1 == 0`, `el1 = x`, `cnt1 = 1`; else if `cnt2 == 0`, `el2 = x`, `cnt2 = 1`; else `cnt1--`, `cnt2--`.",
+        "Count the real occurrences of `el1` and `el2`.",
+        "Return each one whose count exceeds `n / 3`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> majorityBoyerMoore(const vector<int>& v) {\n    int n = (int)v.size();\n    int cnt1 = 0, cnt2 = 0, el1 = 0, el2 = 0;\n    for (int x : v) {  // pass 1: find at most two candidates\n        if (cnt1 > 0 && x == el1) cnt1++;\n        else if (cnt2 > 0 && x == el2) cnt2++;\n        else if (cnt1 == 0) { el1 = x; cnt1 = 1; }\n        else if (cnt2 == 0) { el2 = x; cnt2 = 1; }\n        else { cnt1--; cnt2--; }  // x differs from both: it cancels one vote of each\n    }\n    cnt1 = cnt2 = 0;  // pass 2: verify the candidates\n    for (int x : v) {\n        if (x == el1) cnt1++;\n        else if (x == el2) cnt2++;\n    }\n    vector<int> ans;\n    if (cnt1 > n / 3) ans.push_back(el1);\n    if (cnt2 > n / 3) ans.push_back(el2);\n    return ans;\n}\n\n// reference for the cross-check (counts with a map)\nvector<int> majorityBrute(const vector<int>& v) {\n    map<int, int> c;\n    for (int x : v) c[x]++;\n    vector<int> r;\n    for (const auto& e : c) if (e.second > (int)v.size() / 3) r.push_back(e.first);\n    return r;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> majorityBoyerMoore(const vector<int>& v) {\n    int n = (int)v.size();\n    int cnt1 = 0, cnt2 = 0, el1 = 0, el2 = 0;\n    for (int x : v) {  // pass 1: find at most two candidates\n        if (cnt1 > 0 && x == el1) cnt1++;\n        else if (cnt2 > 0 && x == el2) cnt2++;\n        else if (cnt1 == 0) { el1 = x; cnt1 = 1; }\n        else if (cnt2 == 0) { el2 = x; cnt2 = 1; }\n        else { cnt1--; cnt2--; }  // x differs from both: it cancels one vote of each\n    }\n    cnt1 = cnt2 = 0;  // pass 2: verify the candidates\n    for (int x : v) {\n        if (x == el1) cnt1++;\n        else if (x == el2) cnt2++;\n    }\n    vector<int> ans;\n    if (cnt1 > n / 3) ans.push_back(el1);\n    if (cnt2 > n / 3) ans.push_back(el2);\n    return ans;\n}\n\n// reference for the cross-check (counts with a map)\nvector<int> majorityBrute(const vector<int>& v) {\n    map<int, int> c;\n    for (int x : v) c[x]++;\n    vector<int> r;\n    for (const auto& e : c) if (e.second > (int)v.size() / 3) r.push_back(e.first);\n    return r;\n}\n\nint main() {\n    vector<vector<int>> tests = {{11, 33, 33, 11, 33, 11}, {1, 2}, {1}, {}, {1, 1, 1, 3, 3, 2, 2, 2}, {1, 2, 3}, {4, 4, 4, 4},\n                                 {2, 2, 1, 1, 3, 3}, {3, 3, 4, 2, 4, 4, 2, 4, 4}};\n    for (const auto& a : tests) {\n        vector<int> r = majorityBoyerMoore(a);\n        sort(r.begin(), r.end());  // the problem does not fix an output order: sort for display\n        cout << show(a) << \" -> \" << show(r) << \"\\n\";\n    }\n    mt19937 rng(17);\n    bool ok = true;\n    for (int t = 0; t < 5000 && ok; t++) {\n        vector<int> a(rng() % 14);\n        for (int& x : a) x = rng() % 5;\n        vector<int> r = majorityBoyerMoore(a);\n        sort(r.begin(), r.end());\n        if (r != majorityBrute(a)) ok = false;\n    }\n    cout << \"random cross-check (5000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[11, 33, 33, 11, 33, 11] -> [11, 33]\n[1, 2] -> [1, 2]\n[1] -> [1]\n[] -> []\n[1, 1, 1, 3, 3, 2, 2, 2] -> [1, 2]\n[1, 2, 3] -> []\n[4, 4, 4, 4] -> [4]\n[2, 2, 1, 1, 3, 3] -> []\n[3, 3, 4, 2, 4, 4, 2, 4, 4] -> [4]\nrandom cross-check (5000 arrays): all agree",
+      "codeExplanation": [
+        "Checks run in the order: matches `el1`, matches `el2`, free slot 1, free slot 2, cancel. Matching a candidate before taking a free slot prevents the two candidates from becoming equal.",
+        "The source version was **tested** against ground truth on 200,000 random arrays and never failed, so no correction was needed."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two passes of N steps each, four scalar variables.",
+      "advantages": [
+        "Each cancellation removes one occurrence of three different values. A value occurring more than N/3 times has more occurrences than the total number of cancellation rounds can remove, so it is still a candidate when the vote pass ends."
+      ],
+      "limitations": [
+        "The candidates are only candidates: the verification pass is mandatory because a value surviving the voting need not exceed N/3."
+      ],
+      "dryRuns": [
+        {
+          "id": "p56-a3-dry1",
+          "title": "v = [11, 33, 33, 11, 33, 11]",
+          "headers": [
+            "i",
+            "v[i]",
+            "Action",
+            "candidate 1",
+            "candidate 2"
+          ],
+          "rows": [
+            [
+              "0",
+              "11",
+              "cnt1 == 0: el1 = 11",
+              "el1=11 cnt1=1",
+              "el2=0 cnt2=0"
+            ],
+            [
+              "1",
+              "33",
+              "cnt2 == 0: el2 = 33",
+              "el1=11 cnt1=1",
+              "el2=33 cnt2=1"
+            ],
+            [
+              "2",
+              "33",
+              "33 == el2: cnt2++",
+              "el1=11 cnt1=1",
+              "el2=33 cnt2=2"
+            ],
+            [
+              "3",
+              "11",
+              "11 == el1: cnt1++",
+              "el1=11 cnt1=2",
+              "el2=33 cnt2=2"
+            ],
+            [
+              "4",
+              "33",
+              "33 == el2: cnt2++",
+              "el1=11 cnt1=2",
+              "el2=33 cnt2=3"
+            ],
+            [
+              "5",
+              "11",
+              "11 == el1: cnt1++",
+              "el1=11 cnt1=3",
+              "el2=33 cnt2=3"
+            ],
+            [
+              "verify",
+              "-",
+              "count(el1=11) = 3, count(el2=33) = 3; threshold n/3 = 2",
+              "",
+              "answer: [11, 33]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "v[i]": "11",
+                "Action": "cnt1 == 0: el1 = 11",
+                "candidate 1": "el1=11 cnt1=1",
+                "candidate 2": "el2=0 cnt2=0"
+              },
+              "dataStructureState": "i: 0 | v[i]: 11 | Action: cnt1 == 0: el1 = 11 | candidate 1: el1=11 cnt1=1 | candidate 2: el2=0 cnt2=0",
+              "action": "el1=11 cnt1=1",
+              "explanation": "el2=0 cnt2=0",
+              "currentResult": "el2=0 cnt2=0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "v[i]": "33",
+                "Action": "cnt2 == 0: el2 = 33",
+                "candidate 1": "el1=11 cnt1=1",
+                "candidate 2": "el2=33 cnt2=1"
+              },
+              "dataStructureState": "i: 1 | v[i]: 33 | Action: cnt2 == 0: el2 = 33 | candidate 1: el1=11 cnt1=1 | candidate 2: el2=33 cnt2=1",
+              "action": "el1=11 cnt1=1",
+              "explanation": "el2=33 cnt2=1",
+              "currentResult": "el2=33 cnt2=1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "v[i]": "33",
+                "Action": "33 == el2: cnt2++",
+                "candidate 1": "el1=11 cnt1=1",
+                "candidate 2": "el2=33 cnt2=2"
+              },
+              "dataStructureState": "i: 2 | v[i]: 33 | Action: 33 == el2: cnt2++ | candidate 1: el1=11 cnt1=1 | candidate 2: el2=33 cnt2=2",
+              "action": "el1=11 cnt1=1",
+              "explanation": "el2=33 cnt2=2",
+              "currentResult": "el2=33 cnt2=2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "v[i]": "11",
+                "Action": "11 == el1: cnt1++",
+                "candidate 1": "el1=11 cnt1=2",
+                "candidate 2": "el2=33 cnt2=2"
+              },
+              "dataStructureState": "i: 3 | v[i]: 11 | Action: 11 == el1: cnt1++ | candidate 1: el1=11 cnt1=2 | candidate 2: el2=33 cnt2=2",
+              "action": "el1=11 cnt1=2",
+              "explanation": "el2=33 cnt2=2",
+              "currentResult": "el2=33 cnt2=2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "v[i]": "33",
+                "Action": "33 == el2: cnt2++",
+                "candidate 1": "el1=11 cnt1=2",
+                "candidate 2": "el2=33 cnt2=3"
+              },
+              "dataStructureState": "i: 4 | v[i]: 33 | Action: 33 == el2: cnt2++ | candidate 1: el1=11 cnt1=2 | candidate 2: el2=33 cnt2=3",
+              "action": "el1=11 cnt1=2",
+              "explanation": "el2=33 cnt2=3",
+              "currentResult": "el2=33 cnt2=3"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "v[i]": "11",
+                "Action": "11 == el1: cnt1++",
+                "candidate 1": "el1=11 cnt1=3",
+                "candidate 2": "el2=33 cnt2=3"
+              },
+              "dataStructureState": "i: 5 | v[i]: 11 | Action: 11 == el1: cnt1++ | candidate 1: el1=11 cnt1=3 | candidate 2: el2=33 cnt2=3",
+              "action": "el1=11 cnt1=3",
+              "explanation": "el2=33 cnt2=3",
+              "currentResult": "el2=33 cnt2=3"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "verify",
+              "variables": {
+                "i": "verify",
+                "v[i]": "-",
+                "Action": "count(el1=11) = 3, count(el2=33) = 3; threshold n/3 = 2",
+                "candidate 1": "",
+                "candidate 2": "answer: [11, 33]"
+              },
+              "dataStructureState": "i: verify | v[i]: - | Action: count(el1=11) = 3, count(el2=33) = 3; threshold n/3 = 2 | candidate 1:  | candidate 2: answer: [11, 33]",
+              "action": "",
+              "explanation": "answer: [11, 33]",
+              "currentResult": "answer: [11, 33]"
+            }
+          ]
+        },
+        {
+          "id": "p56-a3-dry2-1",
+          "title": "No majority exists (v = [1, 2, 3]): the verification pass rejects both candidates",
+          "headers": [
+            "i",
+            "v[i]",
+            "Action",
+            "candidate 1",
+            "candidate 2"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "cnt1 == 0: el1 = 1",
+              "el1=1 cnt1=1",
+              "el2=0 cnt2=0"
+            ],
+            [
+              "1",
+              "2",
+              "cnt2 == 0: el2 = 2",
+              "el1=1 cnt1=1",
+              "el2=2 cnt2=1"
+            ],
+            [
+              "2",
+              "3",
+              "differs from both: cnt1--, cnt2--",
+              "el1=1 cnt1=0",
+              "el2=2 cnt2=0"
+            ],
+            [
+              "verify",
+              "-",
+              "count(el1=1) = 1, count(el2=2) = 1; threshold n/3 = 1",
+              "",
+              "answer: []"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "v[i]": "1",
+                "Action": "cnt1 == 0: el1 = 1",
+                "candidate 1": "el1=1 cnt1=1",
+                "candidate 2": "el2=0 cnt2=0"
+              },
+              "dataStructureState": "i: 0 | v[i]: 1 | Action: cnt1 == 0: el1 = 1 | candidate 1: el1=1 cnt1=1 | candidate 2: el2=0 cnt2=0",
+              "action": "el1=1 cnt1=1",
+              "explanation": "el2=0 cnt2=0",
+              "currentResult": "el2=0 cnt2=0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "v[i]": "2",
+                "Action": "cnt2 == 0: el2 = 2",
+                "candidate 1": "el1=1 cnt1=1",
+                "candidate 2": "el2=2 cnt2=1"
+              },
+              "dataStructureState": "i: 1 | v[i]: 2 | Action: cnt2 == 0: el2 = 2 | candidate 1: el1=1 cnt1=1 | candidate 2: el2=2 cnt2=1",
+              "action": "el1=1 cnt1=1",
+              "explanation": "el2=2 cnt2=1",
+              "currentResult": "el2=2 cnt2=1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "v[i]": "3",
+                "Action": "differs from both: cnt1--, cnt2--",
+                "candidate 1": "el1=1 cnt1=0",
+                "candidate 2": "el2=2 cnt2=0"
+              },
+              "dataStructureState": "i: 2 | v[i]: 3 | Action: differs from both: cnt1--, cnt2-- | candidate 1: el1=1 cnt1=0 | candidate 2: el2=2 cnt2=0",
+              "action": "el1=1 cnt1=0",
+              "explanation": "el2=2 cnt2=0",
+              "currentResult": "el2=2 cnt2=0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "verify",
+              "variables": {
+                "i": "verify",
+                "v[i]": "-",
+                "Action": "count(el1=1) = 1, count(el2=2) = 1; threshold n/3 = 1",
+                "candidate 1": "",
+                "candidate 2": "answer: []"
+              },
+              "dataStructureState": "i: verify | v[i]: - | Action: count(el1=1) = 1, count(el2=2) = 1; threshold n/3 = 1 | candidate 1:  | candidate 2: answer: []",
+              "action": "",
+              "explanation": "answer: []",
+              "currentResult": "answer: []"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-56-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[11, 33, 33, 11, 33, 11] -> [11, 33]\n[1, 2] -> [1, 2]\n[1] -> [1]\n[] -> []\n[1, 1, 1, 3, 3, 2, 2, 2] -> [1, 2]\n[1, 2, 3] -> []\n[4, 4, 4, 4] -> [4]\n[2, 2, 1, 1, 3, 3] -> []\n[3, 3, 4, 2, 4, 4, 2, 4, 4] -> [4]\nrandom cross-check (5000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Count every element with a nested loop",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "For each element not yet in the answer, count its occurrences; add it if the count exceeds N/3",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Better",
+      "technique": "Hash map: record at count floor(N/3) + 1",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Count occurrences in a map; add an element to the answer the moment its count reaches `floor(N/3) + 1`",
+      "limitation": "O(N) extra memory"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Extended Boyer-Moore with two candidates",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Each cancellation removes one occurrence of three different values",
+      "limitation": "The candidates are only candidates: the verification pass is mandatory because a value surviving the voting need not exceed N/3"
+    }
+  ],
+  "keyTakeaway": "Boyer-Moore with two candidates: a third distinct value cancels one vote from each; always verify.",
+  "patternClues": "\"Elements appearing more than N/3 (N/k) times\", majority generalisations.",
+  "edgeCases": [
+    "empty array",
+    "N < 3 (threshold 0: every distinct element qualifies)",
+    "no qualifying element",
+    "two qualifying elements"
+  ],
+  "commonMistakes": [
+    "Skipping the verification pass.",
+    "Using `>= n/3`.",
+    "Letting both candidates hold the same value.",
+    "Assuming a particular output order."
+  ],
+  "interviewTips": [
+    "Explain \"three different values cancel out\" and why at most two elements can qualify; always verify."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Extended Boyer-Moore voting with two candidates",
+    "oneLineStatement": "Find all elements that appear **more than `floor(N/3)` times**. There can be at most two of them.",
+    "keyObservation": "Boyer-Moore with two candidates: a third distinct value cancels one vote from each; always verify.",
+    "bestApproach": "Extended Boyer-Moore with two candidates",
+    "shortAlgorithm": "Vote pass: if `x == el1`, `cnt1++`; else if `x == el2`, `cnt2++`; else if `cnt1 == 0`, `el1 = x`, `cnt1 = 1`; else if `cnt2 == 0`, `el2 = x`, `cnt2 = 1`; else `cnt1--`, `cnt2--`. -> Count the real occurrences of `el1` and `el2`. -> Return each one whose count exceeds `n / 3`.",
+    "importantCode": "vector<int> majorityBoyerMoore(const vector<int>& v) {\n    int n = (int)v.size(), cnt1 = 0, cnt2 = 0, el1 = 0, el2 = 0;\n    for (int x : v) {\n        if (cnt1 > 0 && x == el1) cnt1++;\n        else if (cnt2 > 0 && x == el2) cnt2++;\n        else if (cnt1 == 0) { el1 = x; cnt1 = 1; }\n        else if (cnt2 == 0) { el2 = x; cnt2 = 1; }\n        else { cnt1--; cnt2--; }\n    }\n    cnt1 = cnt2 = 0;\n    for (int x : v) { if (x == el1) cnt1++; else if (x == el2) cnt2++; }\n    vector<int> ans;\n    if (cnt1 > n / 3) ans.push_back(el1);\n    if (cnt2 > n / 3) ans.push_back(el2);\n    return ans;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "N < 3 (threshold 0: every distinct element qualifies)",
+      "no qualifying element",
+      "two qualifying elements"
+    ],
+    "commonMistake": "Skipping the verification pass.",
+    "oneLineTakeaway": "Two candidates + counters, cancel when a third value appears, verify."
+  },
+  "relatedProblems": [
+    55
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested, no bug found:** the source extended Boyer-Moore matched a map-based ground truth on 200,000 random arrays (values 0-4, length up to 11).",
+    "The source shows `11 33` for the brute force and `33 11` for the map approach (and the same input again for Boyer-Moore); the problem does not define an order, so results are sorted for display.",
+    "Source passes vectors by value in two versions (`vector<int> v`); passed by `const&` here.",
+    "The source's statement \"Your map version is correct\" is an editor's note, not part of the algorithm."
+  ]
+}

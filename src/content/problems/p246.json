@@ -1,0 +1,305 @@
+{
+  "id": 246,
+  "sourceNo": "9",
+  "slug": "task-scheduler",
+  "title": "Task Scheduler",
+  "originalTitle": "9. Task Scheduler",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Greedy Heap Scheduling",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Max-Heap Cooldown Cycle",
+    "Max-Frequency Frame Math"
+  ],
+  "sourcePageStart": 984,
+  "sourcePageEnd": 987,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 984–987",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given tasks `'A'..'Z'` (1 unit each) and cooldown `n` between identical tasks, find the minimum CPU intervals (including idles) to complete all tasks.",
+  "whatToCalculate": "Minimum total CPU intervals.",
+  "inputFormat": "Task letters and cooldown `n >= 0`.",
+  "outputFormat": "Minimum total CPU intervals.",
+  "constraints": [
+    "Most frequent tasks constrain idle time! Put the `maxFreq` task on a grid of `maxFreq - 1` frames of width `n + 1`, plus `maxCount` trailing slots for tasks tied at `maxFreq`",
+    "If enough other tasks fill all idle gaps, answer is simply `tasks.size()`!"
+  ],
+  "observations": [
+    "Either simulate `(n + 1)`-wide Max-Heap rounds (`O(N)`) OR use `max(N, (maxFreq - 1)*(n + 1) + maxCount)` directly!"
+  ],
+  "examples": [
+    {
+      "input": "Task letters and cooldown `n >= 0`.",
+      "output": "`['A','A','A','B','B','B'], n=2 -> 8`; `['A','C','A','B','D','B'], n=1 -> 6`.",
+      "explanation": "`['A','A','A','B','B','B'], n=2 -> 8`; `['A','C','A','B','D','B'], n=1 -> 6`."
+    }
+  ],
+  "intuition": [
+    "Simulation uses a Max-Heap to execute up to `n + 1` distinct highest-frequency tasks per cycle, padding idle slots if remaining tasks stay non-empty.",
+    "Closed-form math counts frames directly: `max(N, (maxFreq - 1) * (n + 1) + maxCount)` in `O(N)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Max-Heap `(n + 1)`-Cycle Simulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Pop up to `n + 1` highest-frequency tasks per round, decrement, re-push, and add idle remainder if heap non-empty.",
+      "correctnessExplanation": "Always scheduling the most frequent available task avoids stranding a high-count task alone with forced idles at the end.",
+      "algorithmSteps": [
+        "Count `freq[26]` and push >0 into Max-Heap.",
+        "In each `(n + 1)` round: pop available tasks, decrement, hold remaining in `temp`, re-push; add idle `cycle - used` unless heap is empty."
+      ],
+      "cppCode": "int leastIntervalHeap(const vector<char>& tasks, int n) {\n    int freq[26] = {0};\n    for (char t : tasks) freq[t - 'A']++;\n    priority_queue<int> maxHeap;\n    for (int f : freq) if (f > 0) maxHeap.push(f);\n    int time = 0;\n    while (!maxHeap.empty()) {\n        vector<int> temp;\n        int cycle = n + 1, used = 0;\n        while (used < cycle && !maxHeap.empty()) {\n            int cnt = maxHeap.top(); maxHeap.pop();\n            if (cnt - 1 > 0) temp.push_back(cnt - 1);\n            time++; used++;\n        }\n        for (int x : temp) maxHeap.push(x);\n        if (maxHeap.empty()) break;\n        time += (cycle - used); // Idle slots until next frame\n    }\n    return time;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint leastIntervalHeap(const vector<char>& tasks, int n) {\n    int freq[26] = {0};\n    for (char t : tasks) freq[t - 'A']++;\n    priority_queue<int> maxHeap;\n    for (int f : freq) if (f > 0) maxHeap.push(f);\n    int time = 0;\n    while (!maxHeap.empty()) {\n        vector<int> temp;\n        int cycle = n + 1, used = 0;\n        while (used < cycle && !maxHeap.empty()) {\n            int cnt = maxHeap.top(); maxHeap.pop();\n            if (cnt - 1 > 0) temp.push_back(cnt - 1);\n            time++; used++;\n        }\n        for (int x : temp) maxHeap.push(x);\n        if (maxHeap.empty()) break;\n        time += (cycle - used); // Idle slots until next frame\n    }\n    return time;\n}\n\nint main() {\n    cout << leastIntervalHeap({'A','A','A','B','B','B'}, 2) << \"\\n\";\n    cout << leastIntervalHeap({'A','C','A','B','D','B'}, 1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "8\n6",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N log 26) = O(N)",
+      "spaceComplexity": "O(1) (<= 26 entries)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log 26) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (<= 26 entries)"
+        }
+      ],
+      "complexityExplanation": "Max-Heap has <= 26 elements.",
+      "advantages": [
+        "Always scheduling the most frequent available task avoids stranding a high-count task alone with forced idles at the end."
+      ],
+      "limitations": [
+        "Also constructs an actual valid execution schedule."
+      ],
+      "dryRuns": [
+        {
+          "id": "p246-a1-d1",
+          "title": "AAABBB, n=2",
+          "headers": [
+            "Cycle (width 3)",
+            "Executed",
+            "Total time"
+          ],
+          "rows": [
+            [
+              "1",
+              "A, B, idle",
+              "3"
+            ],
+            [
+              "2",
+              "A, B, idle",
+              "6"
+            ],
+            [
+              "3",
+              "A, B (heap empty -> stop!)",
+              "8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Cycle (width 3)": "1",
+                "Executed": "A, B, idle",
+                "Total time": "3"
+              },
+              "dataStructureState": "Cycle (width 3): 1 | Executed: A, B, idle | Total time: 3",
+              "action": "A, B, idle",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Cycle (width 3)": "2",
+                "Executed": "A, B, idle",
+                "Total time": "6"
+              },
+              "dataStructureState": "Cycle (width 3): 2 | Executed: A, B, idle | Total time: 6",
+              "action": "A, B, idle",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Cycle (width 3)": "3",
+                "Executed": "A, B (heap empty -> stop!)",
+                "Total time": "8"
+              },
+              "dataStructureState": "Cycle (width 3): 3 | Executed: A, B (heap empty -> stop!) | Total time: 8",
+              "action": "A, B (heap empty -> stop!)",
+              "explanation": "8",
+              "currentResult": "8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8\n6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Closed-Form Max-Frequency Frame Formula (`Supp.`)",
+      "classification": "optimal",
+      "sourceType": "supplementary",
+      "intuition": "Compute `max((int)tasks.size(), (maxFreq - 1) * (n + 1) + maxCount)` directly.",
+      "correctnessExplanation": "The `(maxFreq - 1)` gaps of size `n + 1` hold all tasks cleanly whenever `tasks.size() <= frameSlots`; otherwise excess tasks interleave into frames without any idle time!",
+      "algorithmSteps": [
+        "Find `maxFreq` across 26 letters and `maxCount` (how many letters hit `maxFreq`).",
+        "Return `max((int)tasks.size(), (maxFreq - 1) * (n + 1) + maxCount)`."
+      ],
+      "cppCode": "int leastIntervalMath(const vector<char>& tasks, int n) {\n    int freq[26] = {0}, maxFreq = 0, maxCount = 0;\n    for (char t : tasks) maxFreq = max(maxFreq, ++freq[t - 'A']);\n    for (int f : freq) if (f == maxFreq) maxCount++;\n    int frameSlots = (maxFreq - 1) * (n + 1) + maxCount;\n    return max((int)tasks.size(), frameSlots);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint leastIntervalMath(const vector<char>& tasks, int n) {\n    int freq[26] = {0}, maxFreq = 0, maxCount = 0;\n    for (char t : tasks) maxFreq = max(maxFreq, ++freq[t - 'A']);\n    for (int f : freq) if (f == maxFreq) maxCount++;\n    int frameSlots = (maxFreq - 1) * (n + 1) + maxCount;\n    return max((int)tasks.size(), frameSlots);\n}\n\nint main() {\n    cout << leastIntervalMath({'A','A','A','B','B','B'}, 2) << \"\\n\";\n    cout << leastIntervalMath({'A','C','A','B','D','B'}, 1) << \"\\n\";\n    cout << leastIntervalMath({'A','A','A','B','B','B'}, 0) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "8\n6\n6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two 26-letter passes, zero heap operations.",
+      "advantages": [
+        "The `(maxFreq - 1)` gaps of size `n + 1` hold all tasks cleanly whenever `tasks.size() <= frameSlots`; otherwise excess tasks interleave into frames without any idle time!"
+      ],
+      "limitations": [
+        "Returns count only (use Heap simulation if interviewer asks for actual schedule)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p246-a2-d1",
+          "title": "AAABBB, n=2",
+          "headers": [
+            "maxFreq",
+            "maxCount",
+            "frameSlots",
+            "max(6, frame)"
+          ],
+          "rows": [
+            [
+              "3",
+              "2",
+              "(3-1)*(2+1)+2 = 8",
+              "max(6, 8) = 8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "maxFreq": "3",
+                "maxCount": "2",
+                "frameSlots": "(3-1)*(2+1)+2 = 8",
+                "max(6, frame)": "max(6, 8) = 8"
+              },
+              "dataStructureState": "maxFreq: 3 | maxCount: 2 | frameSlots: (3-1)*(2+1)+2 = 8 | max(6, frame): max(6, 8) = 8",
+              "action": "(3-1)*(2+1)+2 = 8",
+              "explanation": "max(6, 8) = 8",
+              "currentResult": "max(6, 8) = 8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8\n6\n6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Max-Heap `(n + 1)`-Cycle Simulation",
+      "time": "O(N log 26) = O(N)",
+      "space": "O(1) (<= 26 entries)",
+      "advantage": "Always scheduling the most frequent available task avoids stranding a high-count task alone with forced idles at the end",
+      "limitation": "Also constructs an actual valid execution schedule"
+    },
+    {
+      "approach": "Optimal (Supp.)",
+      "technique": "Closed-Form Max-Frequency Frame Formula (`Supp.`)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "The `(maxFreq - 1)` gaps of size `n + 1` hold all tasks cleanly whenever `tasks",
+      "limitation": "Returns count only (use Heap simulation if interviewer asks for actual schedule)"
+    }
+  ],
+  "keyTakeaway": "Either simulate `(n + 1)`-wide Max-Heap rounds (`O(N)`) OR use `max(N, (maxFreq - 1)*(n + 1) + maxCount)` directly!",
+  "patternClues": "CPU Task Scheduler with cooldown N.",
+  "edgeCases": [
+    "n == 0 -> tasks.size()",
+    "Multiple tasks tied at `maxFreq`",
+    "Idle slots exceeded by extra tasks"
+  ],
+  "commonMistakes": [
+    "Forgetting `max((int)tasks.size(), ...)` in formula when non-max tasks overflow idle slots (`AAABCD, n=1` gives formula `2*2 + 1 = 5 < 6`!)."
+  ],
+  "interviewTips": [
+    "Present the Heap simulation first (constructive intuition), then show the 4-line math formula as O(1)-heap optimization!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Max-Heap Cooldown Cycle, Max-Frequency Frame Math",
+    "oneLineStatement": "Given tasks `'A'..'Z'` (1 unit each) and cooldown `n` between identical tasks, find the minimum CPU intervals (including idles) to complete all tasks.",
+    "keyObservation": "Either simulate `(n + 1)`-wide Max-Heap rounds (`O(N)`) OR use `max(N, (maxFreq - 1)*(n + 1) + maxCount)` directly!",
+    "bestApproach": "Closed-Form Max-Frequency Frame Formula (`Supp.`)",
+    "shortAlgorithm": "Find `maxFreq` across 26 letters and `maxCount` (how many letters hit `maxFreq`). -> Return `max((int)tasks.size(), (maxFreq - 1) * (n + 1) + maxCount)`.",
+    "importantCode": "int leastIntervalMath(const vector<char>& tasks, int n) {\n    int freq[26] = {0}, maxFreq = 0, maxCount = 0;\n    for (char t : tasks) maxFreq = max(maxFreq, ++freq[t - 'A']);\n    for (int f : freq) if (f == maxFreq) maxCount++;\n    int frameSlots = (maxFreq - 1) * (n + 1) + maxCount;\n    return max((int)tasks.size(), frameSlots);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n == 0 -> tasks.size()",
+      "Multiple tasks tied at `maxFreq`",
+      "Idle slots exceeded by extra tasks"
+    ],
+    "commonMistake": "Forgetting `max((int)tasks.size(), ...)` in formula when non-max tasks overflow idle slots (`AAABCD, n=1` gives formula `2*2 + 1 = 5 < 6`!).",
+    "oneLineTakeaway": "Max-Heap `(n + 1)` cycles OR `max(N, (maxFreq - 1)*(n + 1) + maxCount)`."
+  },
+  "relatedProblems": [
+    253
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added supplementary `O(N)` closed-form `leastIntervalMath` alongside source Max-Heap simulation cleanly."
+  ]
+}

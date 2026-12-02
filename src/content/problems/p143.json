@@ -1,0 +1,384 @@
+{
+  "id": 143,
+  "sourceNo": "21",
+  "slug": "add-1-to-a-number-represented-by-ll",
+  "title": "Add 1 to a number represented by LL",
+  "originalTitle": "20. Add 1 to a number represented by LL",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Linked List Arithmetic",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Reverse + Carry Propagation",
+    "Recursion Backtracking"
+  ],
+  "sourcePageStart": 506,
+  "sourcePageEnd": 510,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 506–510",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Add `1` to a non-negative integer whose digits are stored forward (most significant digit at head) in a singly linked list.",
+  "whatToCalculate": "Updated `head` after adding `1`.",
+  "inputFormat": "Head pointer `head` representing digits of an integer.",
+  "outputFormat": "Updated `head` after adding `1`.",
+  "constraints": [
+    "Carry propagates from least significant digit (tail) leftward",
+    "All `9`s (`9 -> 9 -> 9`) grows the list by one leading node (`1 -> 0 -> 0 -> 0`)"
+  ],
+  "observations": [
+    "Either recurse to `nullptr` returning carry `1` (O(N) stack) or reverse, propagate carry, and reverse back (O(1) space)."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` representing digits of an integer.",
+      "output": "`1 -> 5 -> 9` -> `1 -> 6 -> 0`; `9 -> 9 -> 9` -> `1 -> 0 -> 0 -> 0`.",
+      "explanation": "`1 -> 5 -> 9` -> `1 -> 6 -> 0`; `9 -> 9 -> 9` -> `1 -> 0 -> 0 -> 0`."
+    }
+  ],
+  "intuition": [
+    "Iteratively (`O(1)` space): reverse the list so the least-significant digit is first, propagate carry, and reverse back.",
+    "Recursively (`O(N)` stack, no reversals): recurse to the end (`nullptr` returns initial carry `1`) and propagate carries on unwind."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive Backtracking Carry (No Reversal)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Recurse to tail (`nullptr` returns 1) and apply carry on stack unwind.",
+      "correctnessExplanation": "Recursion stack visits digits from tail back to head without reversing links.",
+      "algorithmSteps": [
+        "Base: `!node -> return 1`.",
+        "Compute `sum = node->data + addOneCarry(node->next)`.",
+        "If final carry from head is 1, prepend `new Node(1, head)`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint addOneCarry(Node* node) {\n    if (!node) return 1;\n    int carry = addOneCarry(node->next);\n    int sum = node->data + carry;\n    node->data = sum % 10;\n    return sum / 10;\n}\n\nNode* addOneRecursive(Node* head) {\n    int carry = addOneCarry(head);\n    if (carry) return new Node(carry, head);\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint addOneCarry(Node* node) {\n    if (!node) return 1;\n    int carry = addOneCarry(node->next);\n    int sum = node->data + carry;\n    node->data = sum % 10;\n    return sum / 10;\n}\n\nNode* addOneRecursive(Node* head) {\n    int carry = addOneCarry(head);\n    if (carry) return new Node(carry, head);\n    return head;\n}\n\nint main() {\n    printLL(addOneRecursive(buildLL({1, 5, 9})));\n    printLL(addOneRecursive(buildLL({9, 9, 9})));\n    return 0;\n}",
+      "expectedOutput": "1 -> 6 -> 0\n1 -> 0 -> 0 -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) recursion stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "Each digit visited once on unwind.",
+      "advantages": [
+        "Recursion stack visits digits from tail back to head without reversing links."
+      ],
+      "limitations": [
+        "Stack overflow risk if list length > 10^5."
+      ],
+      "dryRuns": [
+        {
+          "id": "p143-a1-d1",
+          "title": "9 -> 9 -> 9",
+          "headers": [
+            "Unwind Node",
+            "carry in",
+            "new digit",
+            "carry out"
+          ],
+          "rows": [
+            [
+              "tail null",
+              "1",
+              "-",
+              "1"
+            ],
+            [
+              "9 (3rd)",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "9 (2nd)",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "9 (head)",
+              "1",
+              "0",
+              "1 -> prepend Node(1)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "tail null",
+              "variables": {
+                "Unwind Node": "tail null",
+                "carry in": "1",
+                "new digit": "-",
+                "carry out": "1"
+              },
+              "dataStructureState": "Unwind Node: tail null | carry in: 1 | new digit: - | carry out: 1",
+              "action": "-",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "9 (3rd)",
+              "variables": {
+                "Unwind Node": "9 (3rd)",
+                "carry in": "1",
+                "new digit": "0",
+                "carry out": "1"
+              },
+              "dataStructureState": "Unwind Node: 9 (3rd) | carry in: 1 | new digit: 0 | carry out: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "9 (2nd)",
+              "variables": {
+                "Unwind Node": "9 (2nd)",
+                "carry in": "1",
+                "new digit": "0",
+                "carry out": "1"
+              },
+              "dataStructureState": "Unwind Node: 9 (2nd) | carry in: 1 | new digit: 0 | carry out: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "9 (head)",
+              "variables": {
+                "Unwind Node": "9 (head)",
+                "carry in": "1",
+                "new digit": "0",
+                "carry out": "1 -> prepend Node(1)"
+              },
+              "dataStructureState": "Unwind Node: 9 (head) | carry in: 1 | new digit: 0 | carry out: 1 -> prepend Node(1)",
+              "action": "0",
+              "explanation": "1 -> prepend Node(1)",
+              "currentResult": "1 -> prepend Node(1)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 6 -> 0\n1 -> 0 -> 0 -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Reverse + Add Carry + Reverse Back",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Reverse list, add carry = 1 stopping early once carry becomes 0, handle final carry, and reverse back.",
+      "correctnessExplanation": "Two reversals keep auxiliary memory O(1) while touching every node O(1) times.",
+      "algorithmSteps": [
+        "Guard `!head -> return new Node(1)`.",
+        "Reverse list.",
+        "Propagate carry=1; if carry reaches end, append `Node(1)`.",
+        "Reverse list back."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* revForAdd(Node* head) {\n    Node *prev = nullptr, *cur = head;\n    while (cur) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }\n    return prev;\n}\n\nNode* addOneIterative(Node* head) {\n    if (!head) return new Node(1);\n    head = revForAdd(head);\n    int carry = 1;\n    Node* cur = head;\n    while (cur && carry) {\n        int sum = cur->data + carry;\n        cur->data = sum % 10;\n        carry = sum / 10;\n        if (carry && !cur->next) {\n            cur->next = new Node(1);\n            carry = 0;\n        }\n        cur = cur->next;\n    }\n    return revForAdd(head);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* revForAdd(Node* head) {\n    Node *prev = nullptr, *cur = head;\n    while (cur) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }\n    return prev;\n}\n\nNode* addOneIterative(Node* head) {\n    if (!head) return new Node(1);\n    head = revForAdd(head);\n    int carry = 1;\n    Node* cur = head;\n    while (cur && carry) {\n        int sum = cur->data + carry;\n        cur->data = sum % 10;\n        carry = sum / 10;\n        if (carry && !cur->next) {\n            cur->next = new Node(1);\n            carry = 0;\n        }\n        cur = cur->next;\n    }\n    return revForAdd(head);\n}\n\nint main() {\n    printLL(addOneIterative(buildLL({1, 5, 9})));\n    printLL(addOneIterative(buildLL({9, 9, 9})));\n    return 0;\n}",
+      "expectedOutput": "1 -> 6 -> 0\n1 -> 0 -> 0 -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(3N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(3N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Three linear passes maximum, zero recursion stack.",
+      "advantages": [
+        "Two reversals keep auxiliary memory O(1) while touching every node O(1) times."
+      ],
+      "limitations": [
+        "Modifies link structure temporarily during reversals."
+      ],
+      "dryRuns": [
+        {
+          "id": "p143-a2-d1",
+          "title": "1 -> 5 -> 9",
+          "headers": [
+            "Stage",
+            "List State",
+            "carry"
+          ],
+          "rows": [
+            [
+              "Reverse",
+              "9 -> 5 -> 1",
+              "1"
+            ],
+            [
+              "Add 9+1",
+              "0 -> 5 -> 1",
+              "1"
+            ],
+            [
+              "Add 5+1",
+              "0 -> 6 -> 1",
+              "0"
+            ],
+            [
+              "Reverse",
+              "1 -> 6 -> 0",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Reverse",
+              "variables": {
+                "Stage": "Reverse",
+                "List State": "9 -> 5 -> 1",
+                "carry": "1"
+              },
+              "dataStructureState": "Stage: Reverse | List State: 9 -> 5 -> 1 | carry: 1",
+              "action": "9 -> 5 -> 1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Add 9+1",
+              "variables": {
+                "Stage": "Add 9+1",
+                "List State": "0 -> 5 -> 1",
+                "carry": "1"
+              },
+              "dataStructureState": "Stage: Add 9+1 | List State: 0 -> 5 -> 1 | carry: 1",
+              "action": "0 -> 5 -> 1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Add 5+1",
+              "variables": {
+                "Stage": "Add 5+1",
+                "List State": "0 -> 6 -> 1",
+                "carry": "0"
+              },
+              "dataStructureState": "Stage: Add 5+1 | List State: 0 -> 6 -> 1 | carry: 0",
+              "action": "0 -> 6 -> 1",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "Reverse",
+              "variables": {
+                "Stage": "Reverse",
+                "List State": "1 -> 6 -> 0",
+                "carry": "0"
+              },
+              "dataStructureState": "Stage: Reverse | List State: 1 -> 6 -> 0 | carry: 0",
+              "action": "1 -> 6 -> 0",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 6 -> 0\n1 -> 0 -> 0 -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Recursive Backtracking Carry (No Reversal)",
+      "time": "O(N)",
+      "space": "O(N) recursion stack",
+      "advantage": "Recursion stack visits digits from tail back to head without reversing links",
+      "limitation": "Stack overflow risk if list length > 10^5"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Reverse + Add Carry + Reverse Back",
+      "time": "O(3N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Two reversals keep auxiliary memory O(1) while touching every node O(1) times",
+      "limitation": "Modifies link structure temporarily during reversals"
+    }
+  ],
+  "keyTakeaway": "Either recurse to `nullptr` returning carry `1` (O(N) stack) or reverse, propagate carry, and reverse back (O(1) space).",
+  "patternClues": "Add 1 to forward-digit linked list.",
+  "edgeCases": [
+    "All 9s (`9->9->9`)",
+    "Zero (`0 -> 1`)",
+    "Empty list (`nullptr -> 1`)"
+  ],
+  "commonMistakes": [
+    "Forgetting the final carry node on `9 -> 9 -> 9 -> 1 -> 0 -> 0 -> 0`.",
+    "Mutating head pointer while finding tail, then failing to restore list."
+  ],
+  "interviewTips": [
+    "Mention trade-off: recursive solution avoids reversal pointers cleanly if `N <= 10^4`, while iterative gives strict `O(1)` space."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Reverse + Carry Propagation, Recursion Backtracking",
+    "oneLineStatement": "Add `1` to a non-negative integer whose digits are stored forward (most significant digit at head) in a singly linked list.",
+    "keyObservation": "Either recurse to `nullptr` returning carry `1` (O(N) stack) or reverse, propagate carry, and reverse back (O(1) space).",
+    "bestApproach": "Reverse + Add Carry + Reverse Back",
+    "shortAlgorithm": "Guard `!head -> return new Node(1)`. -> Reverse list. -> Propagate carry=1; if carry reaches end, append `Node(1)`. -> Reverse list back.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* revForAdd(Node* head) {\n    Node *prev = nullptr, *cur = head;\n    while (cur) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }\n    return prev;\n}\n\nNode* addOneIterative(Node* head) {\n    if (!head) return new Node(1);\n    head = revForAdd(head);\n    int carry = 1;\n    Node* cur = head;\n    while (cur && carry) {\n        int sum = cur->data + carry;\n        cur->data = sum % 10;\n        carry = sum / 10;\n        if (carry && !cur->next) {\n            cur->next = new Node(1);\n            carry = 0;\n        }\n        cur = cur->next;\n    }\n    return revForAdd(head);\n}",
+    "timeComplexity": "O(3N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "All 9s (`9->9->9`)",
+      "Zero (`0 -> 1`)",
+      "Empty list (`nullptr -> 1`)"
+    ],
+    "commonMistake": "Forgetting the final carry node on `9 -> 9 -> 9 -> 1 -> 0 -> 0 -> 0`.",
+    "oneLineTakeaway": "Reverse-add-reverse (O(1) space) or tail-unwind recursion (O(N) stack, zero reversals)."
+  },
+  "relatedProblems": [
+    132,
+    144
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `head == nullptr` guard in iterative approach returning `new Node(1)` and stopped carry loop early when `carry == 0`."
+  ]
+}

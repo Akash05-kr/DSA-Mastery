@@ -1,0 +1,319 @@
+{
+  "id": 222,
+  "sourceNo": "28",
+  "slug": "stock-span-problem",
+  "title": "Stock Span Problem",
+  "originalTitle": "28. Stock Span Problem",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Monotonic Stack",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Previous Greater Element (Online Span)"
+  ],
+  "sourcePageStart": 828,
+  "sourcePageEnd": 832,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 828–832",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Compute the Stock Span for each day `i`: the maximum number of consecutive days immediately preceding `i` (including day `i`) with `price <= price[i]`.",
+  "whatToCalculate": "Span integer per day.",
+  "inputFormat": "Daily price array `arr`.",
+  "outputFormat": "Span integer per day.",
+  "constraints": [
+    "Equivalent to finding the index of the **Previous Strictly Greater Element** (`PGE`): `span = i - pgeIdx` (or `i + 1` if none exists)!"
+  ],
+  "observations": [
+    "Stock Span[i] = `i - PGE_index` (`i + 1` if stack empty) using L->R monotonic decreasing stack popping `<=`."
+  ],
+  "examples": [
+    {
+      "input": "Daily price array `arr`.",
+      "output": "`[120, 100, 60, 80, 90, 110, 115]` -> `1 1 1 2 3 5 6`.",
+      "explanation": "`[120, 100, 60, 80, 90, 110, 115]` -> `1 1 1 2 3 5 6`."
+    }
+  ],
+  "intuition": [
+    "Maintain a monotonic decreasing stack of day indices (online streaming friendly!). Pop all past days with price `<= arr[i]`; the remaining top is the nearest day with strictly higher price, giving `span = i - st.top()`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Backward Streak Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Walk backward from `i` counting consecutive prices `<= arr[i]`.",
+      "correctnessExplanation": "Counts consecutive qualifying days directly.",
+      "algorithmSteps": [
+        "Break on first `arr[j] > arr[i]`."
+      ],
+      "cppCode": "vector<int> stockSpanBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n);\n    for (int i = 0; i < n; i++) {\n        int span = 0;\n        for (int j = i; j >= 0 && arr[j] <= arr[i]; j--) span++;\n        ans[i] = span;\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> stockSpanBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n);\n    for (int i = 0; i < n; i++) {\n        int span = 0;\n        for (int j = i; j >= 0 && arr[j] <= arr[i]; j--) span++;\n        ans[i] = span;\n    }\n    return ans;\n}\n\nint main() {\n    auto r = stockSpanBrute({120, 100, 60, 80, 90, 110, 115});\n    for (size_t i = 0; i < r.size(); i++) cout << (i ? \" \" : \"\") << r[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 1 1 2 3 5 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Quadratic backward scans on ascending prices.",
+      "advantages": [
+        "Counts consecutive qualifying days directly."
+      ],
+      "limitations": [
+        "Slow on monotonically rising streams."
+      ],
+      "dryRuns": [
+        {
+          "id": "p222-a1-d1",
+          "title": "day 5 (110)",
+          "headers": [
+            "Backward",
+            "Span"
+          ],
+          "rows": [
+            [
+              "110>=90,80,60,100 (<120)",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "110>=90,80,60,100 (<120)",
+              "variables": {
+                "Backward": "110>=90,80,60,100 (<120)",
+                "Span": "5"
+              },
+              "dataStructureState": "Backward: 110>=90,80,60,100 (<120) | Span: 5",
+              "action": "110>=90,80,60,100 (<120)",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 1 1 2 3 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Online Monotonic Decreasing Stack (`i - PGE`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Pop indices with `arr[st.top()] <= arr[i]`, compute `st.empty() ? i + 1 : i - st.top()`, push `i`.",
+      "correctnessExplanation": "Only days strictly taller than all intermediate days can cap future spans.",
+      "algorithmSteps": [
+        "For each day `i`: pop while `arr[st.top()] <= arr[i]`.",
+        "`ans[i] = st.empty() ? i + 1 : i - st.top()`.",
+        "Push `i`."
+      ],
+      "cppCode": "vector<int> stockSpan(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n);\n    stack<int> st; // Decreasing prices (stores day indices)\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && arr[st.top()] <= arr[i]) st.pop();\n        ans[i] = st.empty() ? (i + 1) : (i - st.top());\n        st.push(i);\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> stockSpan(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n);\n    stack<int> st; // Decreasing prices (stores day indices)\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && arr[st.top()] <= arr[i]) st.pop();\n        ans[i] = st.empty() ? (i + 1) : (i - st.top());\n        st.push(i);\n    }\n    return ans;\n}\n\nint main() {\n    auto r = stockSpan({120, 100, 60, 80, 90, 110, 115});\n    for (size_t i = 0; i < r.size(); i++) cout << (i ? \" \" : \"\") << r[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 1 1 2 3 5 6",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Amortized O(1) per streaming `next(price)` call.",
+      "advantages": [
+        "Only days strictly taller than all intermediate days can cap future spans."
+      ],
+      "limitations": [
+        "Naturally supports LeetCode 901 `StockSpanner` online class."
+      ],
+      "dryRuns": [
+        {
+          "id": "p222-a2-d1",
+          "title": "[120, 100, 60, 80, 90, 110, 115]",
+          "headers": [
+            "Day i (price)",
+            "Popped",
+            "Top idx",
+            "Span"
+          ],
+          "rows": [
+            [
+              "0 (120)",
+              "-",
+              "empty",
+              "0+1 = 1"
+            ],
+            [
+              "1 (100)",
+              "-",
+              "0 (120)",
+              "1-0 = 1"
+            ],
+            [
+              "2 (60)",
+              "-",
+              "1 (100)",
+              "2-1 = 1"
+            ],
+            [
+              "5 (110)",
+              "90,80,60,100",
+              "0 (120)",
+              "5-0 = 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (120)",
+              "variables": {
+                "Day i (price)": "0 (120)",
+                "Popped": "-",
+                "Top idx": "empty",
+                "Span": "0+1 = 1"
+              },
+              "dataStructureState": "Day i (price): 0 (120) | Popped: - | Top idx: empty | Span: 0+1 = 1",
+              "action": "empty",
+              "explanation": "0+1 = 1",
+              "currentResult": "0+1 = 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (100)",
+              "variables": {
+                "Day i (price)": "1 (100)",
+                "Popped": "-",
+                "Top idx": "0 (120)",
+                "Span": "1-0 = 1"
+              },
+              "dataStructureState": "Day i (price): 1 (100) | Popped: - | Top idx: 0 (120) | Span: 1-0 = 1",
+              "action": "0 (120)",
+              "explanation": "1-0 = 1",
+              "currentResult": "1-0 = 1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (60)",
+              "variables": {
+                "Day i (price)": "2 (60)",
+                "Popped": "-",
+                "Top idx": "1 (100)",
+                "Span": "2-1 = 1"
+              },
+              "dataStructureState": "Day i (price): 2 (60) | Popped: - | Top idx: 1 (100) | Span: 2-1 = 1",
+              "action": "1 (100)",
+              "explanation": "2-1 = 1",
+              "currentResult": "2-1 = 1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5 (110)",
+              "variables": {
+                "Day i (price)": "5 (110)",
+                "Popped": "90,80,60,100",
+                "Top idx": "0 (120)",
+                "Span": "5-0 = 5"
+              },
+              "dataStructureState": "Day i (price): 5 (110) | Popped: 90,80,60,100 | Top idx: 0 (120) | Span: 5-0 = 5",
+              "action": "0 (120)",
+              "explanation": "5-0 = 5",
+              "currentResult": "5-0 = 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 1 1 2 3 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Backward Streak Scan",
+      "time": "O(N^2)",
+      "space": "O(1) aux",
+      "advantage": "Counts consecutive qualifying days directly",
+      "limitation": "Slow on monotonically rising streams"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Online Monotonic Decreasing Stack (`i - PGE`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Only days strictly taller than all intermediate days can cap future spans",
+      "limitation": "Naturally supports LeetCode 901 `StockSpanner` online class"
+    }
+  ],
+  "keyTakeaway": "Stock Span[i] = `i - PGE_index` (`i + 1` if stack empty) using L->R monotonic decreasing stack popping `<=`.",
+  "patternClues": "Consecutive previous days <= current price (Previous Greater Element).",
+  "edgeCases": [
+    "All equal `[50, 50, 50] -> [1, 2, 3]`",
+    "Strictly increasing -> `[1, 2, ..., N]`"
+  ],
+  "commonMistakes": [
+    "Popping strictly `<` instead of `<=` (stops early on equal prices instead of absorbing them into the span!)."
+  ],
+  "interviewTips": [
+    "Mention LeetCode 901 `StockSpanner` online variant: store `{price, span}` pairs on stack and accumulate `span += st.top().second`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Previous Greater Element (Online Span)",
+    "oneLineStatement": "Compute the Stock Span for each day `i`: the maximum number of consecutive days immediately preceding `i` (including day `i`) with `price <= price[i]`.",
+    "keyObservation": "Stock Span[i] = `i - PGE_index` (`i + 1` if stack empty) using L->R monotonic decreasing stack popping `<=`.",
+    "bestApproach": "Online Monotonic Decreasing Stack (`i - PGE`)",
+    "shortAlgorithm": "For each day `i`: pop while `arr[st.top()] <= arr[i]`. -> `ans[i] = st.empty() ? i + 1 : i - st.top()`. -> Push `i`.",
+    "importantCode": "vector<int> stockSpan(const vector<int>& arr) {\n    int n = (int)arr.size();\n    vector<int> ans(n);\n    stack<int> st; // Decreasing prices (stores day indices)\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && arr[st.top()] <= arr[i]) st.pop();\n        ans[i] = st.empty() ? (i + 1) : (i - st.top());\n        st.push(i);\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "All equal `[50, 50, 50] -> [1, 2, 3]`",
+      "Strictly increasing -> `[1, 2, ..., N]`"
+    ],
+    "commonMistake": "Popping strictly `<` instead of `<=` (stops early on equal prices instead of absorbing them into the span!).",
+    "oneLineTakeaway": "L->R monotonic decreasing stack pops `<=`: span = `i - st.top()` (or `i + 1`)."
+  },
+  "relatedProblems": [
+    209
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

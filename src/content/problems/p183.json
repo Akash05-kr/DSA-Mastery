@@ -1,0 +1,224 @@
+{
+  "id": 183,
+  "sourceNo": "7",
+  "slug": "swap-two-numbers",
+  "title": "Swap two numbers",
+  "originalTitle": "7. Swap two numbers",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "XOR Cancellation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "In-Place XOR Swap"
+  ],
+  "sourcePageStart": 671,
+  "sourcePageEnd": 671,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 671–671",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Swap two integer variables `a` and `b` in-place without allocating a temporary variable.",
+  "whatToCalculate": "Swapped values.",
+  "inputFormat": "Two integer references `a`, `b`.",
+  "outputFormat": "Swapped values.",
+  "constraints": [
+    "MUST guard `if (&a == &b) return;` — XORing a memory address with itself sets it to `0`!",
+    "Works across negative numbers safely without overflow (unlike `a = a + b` arithmetic swap)"
+  ],
+  "observations": [
+    "Three XORs (`a ^= b; b ^= a; a ^= b;`) swap distinct locations without overflow, PROVIDED `&a != &b`."
+  ],
+  "examples": [
+    {
+      "input": "Two integer references `a`, `b`.",
+      "output": "`a = 5, b = 10` -> `a = 10, b = 5`.",
+      "explanation": "`a = 5, b = 10` -> `a = 10, b = 5`."
+    }
+  ],
+  "intuition": [
+    "Because `(x ^ y) ^ y == x`, three XOR assignments exchange two distinct registers without extra storage."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Alias-Guarded 3-XOR Swap",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Guard `&a == &b`, then perform `a ^= b; b ^= a; a ^= b;`.",
+      "correctnessExplanation": "Cancellation `(a ^ b) ^ b = a` restores `a` in `b`, then `(a ^ b) ^ a = b` restores `b` in `a`.",
+      "algorithmSteps": [
+        "If `&a == &b` return.",
+        "`a ^= b; b ^= a; a ^= b;`."
+      ],
+      "cppCode": "void swapXOR(int& a, int& b) {\n    if (&a == &b) return; // Crucial: self-swap with XOR zeroes the variable!\n    a = a ^ b;\n    b = a ^ b;\n    a = a ^ b;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid swapXOR(int& a, int& b) {\n    if (&a == &b) return; // Crucial: self-swap with XOR zeroes the variable!\n    a = a ^ b;\n    b = a ^ b;\n    a = a ^ b;\n}\n\nint main() {\n    int a = 5, b = 10;\n    swapXOR(a, b);\n    cout << \"a = \" << a << \", b = \" << b << \"\\n\";\n    swapXOR(a, a);\n    cout << \"Self-swap safe: a = \" << a << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "a = 10, b = 5\nSelf-swap safe: a = 10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Three XOR ops, no temporary variable.",
+      "advantages": [
+        "Cancellation `(a ^ b) ^ b = a` restores `a` in `b`, then `(a ^ b) ^ a = b` restores `b` in `a`."
+      ],
+      "limitations": [
+        "In production code, `std::swap(a, b)` is faster (pipelining/aliasing-safe)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p183-d1",
+          "title": "a=5, b=10",
+          "headers": [
+            "Step",
+            "a",
+            "b"
+          ],
+          "rows": [
+            [
+              "init",
+              "5",
+              "10"
+            ],
+            [
+              "a = a ^ b",
+              "5^10 = 15",
+              "10"
+            ],
+            [
+              "b = a ^ b",
+              "15",
+              "15^10 = 5"
+            ],
+            [
+              "a = a ^ b",
+              "15^5 = 10",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init",
+              "variables": {
+                "Step": "init",
+                "a": "5",
+                "b": "10"
+              },
+              "dataStructureState": "Step: init | a: 5 | b: 10",
+              "action": "5",
+              "explanation": "10",
+              "currentResult": "10"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "a = a ^ b",
+              "variables": {
+                "Step": "a = a ^ b",
+                "a": "5^10 = 15",
+                "b": "10"
+              },
+              "dataStructureState": "Step: a = a ^ b | a: 5^10 = 15 | b: 10",
+              "action": "5^10 = 15",
+              "explanation": "10",
+              "currentResult": "10"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "b = a ^ b",
+              "variables": {
+                "Step": "b = a ^ b",
+                "a": "15",
+                "b": "15^10 = 5"
+              },
+              "dataStructureState": "Step: b = a ^ b | a: 15 | b: 15^10 = 5",
+              "action": "15",
+              "explanation": "15^10 = 5",
+              "currentResult": "15^10 = 5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "a = a ^ b",
+              "variables": {
+                "Step": "a = a ^ b",
+                "a": "15^5 = 10",
+                "b": "5"
+              },
+              "dataStructureState": "Step: a = a ^ b | a: 15^5 = 10 | b: 5",
+              "action": "15^5 = 10",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "a = 10, b = 5\nSelf-swap safe: a = 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Alias-Guarded 3-XOR Swap",
+      "time": "O(1)",
+      "space": "O(1)",
+      "advantage": "Cancellation `(a ^ b) ^ b = a` restores `a` in `b`, then `(a ^ b) ^ a = b` restores `b` in `a`",
+      "limitation": "In production code, `std::swap(a, b)` is faster (pipelining/aliasing-safe)"
+    }
+  ],
+  "keyTakeaway": "Three XORs (`a ^= b; b ^= a; a ^= b;`) swap distinct locations without overflow, PROVIDED `&a != &b`.",
+  "patternClues": "Temp-free variable swap via XOR.",
+  "edgeCases": [
+    "a == b (same value at different addresses works; same address zeroes without guard!)",
+    "Negative numbers"
+  ],
+  "commonMistakes": [
+    "Forgetting `&a == &b` guard (calling `swapXOR(arr[i], arr[j])` when `i == j` wipes `arr[i]` to `0`!)."
+  ],
+  "interviewTips": [
+    "Mention why modern compilers prefer `temp` / `std::swap` (`temp` avoids data dependency chain and self-alias bug)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "In-Place XOR Swap",
+    "oneLineStatement": "Swap two integer variables `a` and `b` in-place without allocating a temporary variable.",
+    "keyObservation": "Three XORs (`a ^= b; b ^= a; a ^= b;`) swap distinct locations without overflow, PROVIDED `&a != &b`.",
+    "bestApproach": "Alias-Guarded 3-XOR Swap",
+    "shortAlgorithm": "If `&a == &b` return. -> `a ^= b; b ^= a; a ^= b;`.",
+    "importantCode": "void swapXOR(int& a, int& b) {\n    if (&a == &b) return; // Crucial: self-swap with XOR zeroes the variable!\n    a = a ^ b;\n    b = a ^ b;\n    a = a ^ b;\n}",
+    "timeComplexity": "O(1)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "a == b (same value at different addresses works; same address zeroes without guard!)",
+      "Negative numbers"
+    ],
+    "commonMistake": "Forgetting `&a == &b` guard (calling `swapXOR(arr[i], arr[j])` when `i == j` wipes `arr[i]` to `0`!).",
+    "oneLineTakeaway": "`if (&a == &b) return;` + three XOR steps."
+  },
+  "relatedProblems": [
+    186
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `if (&a == &b) return;` alias guard to prevent zeroing self-swaps."
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "id": 238,
+  "sourceNo": "1",
+  "slug": "introduction-to-priority-queues-using-binary-heaps",
+  "title": "Introduction to Priority Queues using Binary Heaps",
+  "originalTitle": "1.Introduction to Priority Queues using Binary Heaps",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Binary Heap Foundations",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Complete Binary Tree Array Heap"
+  ],
+  "sourcePageStart": 936,
+  "sourcePageEnd": 951,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 936–951",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Understand Priority Queues implemented via array-backed Binary Heaps: Complete Binary Tree parent/child indexing (`2i+1`, `2i+2`, `(i-1)/2`), `insert` (sift-up), `heapify` (sift-down), `extractMin`, `decreaseKey`, and `delete`.",
+  "whatToCalculate": "Minimum key after each step.",
+  "inputFormat": "Sequence of Min-Heap operations.",
+  "outputFormat": "Minimum key after each step.",
+  "constraints": [
+    "0-based array indexing: `left = 2i + 1`, `right = 2i + 2`, `parent = (i - 1) / 2`",
+    "`Insert` & `DecreaseKey` bubble **UP**; `ExtractMin` & `Heapify` bubble **DOWN**"
+  ],
+  "observations": [
+    "Insert/DecreaseKey bubble UP (`(i-1)/2`); ExtractMin/Heapify bubble DOWN (`2i+1, 2i+2`)."
+  ],
+  "examples": [
+    {
+      "input": "Sequence of Min-Heap operations.",
+      "output": "`{4,1,2,6,7,3,8,5} -> min 1`; `insert(-1) -> -1`; `decreaseKey(3,-2) -> -2`; `extractMin -> -1`; `delete(0) -> 1`.",
+      "explanation": "`{4,1,2,6,7,3,8,5} -> min 1`; `insert(-1) -> -1`; `decreaseKey(3,-2) -> -2`; `extractMin -> -1`; `delete(0) -> 1`."
+    }
+  ],
+  "intuition": [
+    "Because a binary heap is always a complete binary tree, storing it flat in an array eliminates child pointers while maintaining `O(log N)` insertion/extraction and `O(1)` top lookup."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Array-Backed Binary Min-Heap Operations",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Maintain complete-tree array invariants with iterative sift-up and sift-down.",
+      "correctnessExplanation": "Height of an `N`-node complete tree is `floor(log2 N)`, bounding all mutations at `O(log N)`.",
+      "algorithmSteps": [
+        "`insert`: append to `arr.back()` and sift-up while `arr[parent] > arr[k]`.",
+        "`extractMin`: move `arr.back()` to `arr[0]`, pop back, sift-down `heapifyDown(0)`.",
+        "`delete(i)`: `decreaseKey(i, INT_MIN)` to lift to root, then `extractMin()`."
+      ],
+      "cppCode": "class BinaryMinHeap {\n    vector<int> arr;\n    int parent(int i) const { return (i - 1) / 2; }\n    int left(int i) const { return 2 * i + 1; }\n    int right(int i) const { return 2 * i + 2; }\n    void heapifyDown(int idx) {\n        int n = (int)arr.size();\n        while (true) {\n            int l = left(idx), r = right(idx), smallest = idx;\n            if (l < n && arr[l] < arr[smallest]) smallest = l;\n            if (r < n && arr[r] < arr[smallest]) smallest = r;\n            if (smallest == idx) break;\n            swap(arr[idx], arr[smallest]);\n            idx = smallest;\n        }\n    }\npublic:\n    void insert(int x) {\n        arr.push_back(x);\n        int k = (int)arr.size() - 1;\n        while (k > 0 && arr[parent(k)] > arr[k]) {\n            swap(arr[parent(k)], arr[k]);\n            k = parent(k);\n        }\n    }\n    int getMin() const { return arr.empty() ? INT_MAX : arr[0]; }\n    int extractMin() {\n        if (arr.empty()) return INT_MAX;\n        int mini = arr[0];\n        arr[0] = arr.back();\n        arr.pop_back();\n        if (!arr.empty()) heapifyDown(0);\n        return mini;\n    }\n    void decreaseKey(int i, int val) {\n        if (i < 0 || i >= (int)arr.size()) return;\n        arr[i] = val;\n        while (i > 0 && arr[parent(i)] > arr[i]) {\n            swap(arr[parent(i)], arr[i]);\n            i = parent(i);\n        }\n    }\n    void removeAt(int i) {\n        decreaseKey(i, INT_MIN);\n        extractMin();\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass BinaryMinHeap {\n    vector<int> arr;\n    int parent(int i) const { return (i - 1) / 2; }\n    int left(int i) const { return 2 * i + 1; }\n    int right(int i) const { return 2 * i + 2; }\n    void heapifyDown(int idx) {\n        int n = (int)arr.size();\n        while (true) {\n            int l = left(idx), r = right(idx), smallest = idx;\n            if (l < n && arr[l] < arr[smallest]) smallest = l;\n            if (r < n && arr[r] < arr[smallest]) smallest = r;\n            if (smallest == idx) break;\n            swap(arr[idx], arr[smallest]);\n            idx = smallest;\n        }\n    }\npublic:\n    void insert(int x) {\n        arr.push_back(x);\n        int k = (int)arr.size() - 1;\n        while (k > 0 && arr[parent(k)] > arr[k]) {\n            swap(arr[parent(k)], arr[k]);\n            k = parent(k);\n        }\n    }\n    int getMin() const { return arr.empty() ? INT_MAX : arr[0]; }\n    int extractMin() {\n        if (arr.empty()) return INT_MAX;\n        int mini = arr[0];\n        arr[0] = arr.back();\n        arr.pop_back();\n        if (!arr.empty()) heapifyDown(0);\n        return mini;\n    }\n    void decreaseKey(int i, int val) {\n        if (i < 0 || i >= (int)arr.size()) return;\n        arr[i] = val;\n        while (i > 0 && arr[parent(i)] > arr[i]) {\n            swap(arr[parent(i)], arr[i]);\n            i = parent(i);\n        }\n    }\n    void removeAt(int i) {\n        decreaseKey(i, INT_MIN);\n        extractMin();\n    }\n};\n\nint main() {\n    BinaryMinHeap h;\n    for (int x : {4, 1, 2, 6, 7, 3, 8, 5}) h.insert(x);\n    cout << h.getMin() << \" \";\n    h.insert(-1); cout << h.getMin() << \" \";\n    h.decreaseKey(3, -2); cout << h.getMin() << \" \";\n    h.extractMin(); cout << h.getMin() << \" \";\n    h.removeAt(0); cout << h.getMin() << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 -1 -2 -1 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log N) insert/pop/delete; O(1) getMin",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N) insert/pop/delete; O(1) getMin"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Tree height is O(log N); iterative sift-down uses O(1) stack.",
+      "advantages": [
+        "Height of an `N`-node complete tree is `floor(log2 N)`, bounding all mutations at `O(log N)`."
+      ],
+      "limitations": [
+        "In C++ STL, `priority_queue<int>` is Max-Heap; `greater<int>` makes Min-Heap."
+      ],
+      "dryRuns": [
+        {
+          "id": "p238-d1",
+          "title": "Heap ops",
+          "headers": [
+            "Op",
+            "Direction",
+            "New Min"
+          ],
+          "rows": [
+            [
+              "insert(-1)",
+              "sift UP",
+              "-1"
+            ],
+            [
+              "decreaseKey(3,-2)",
+              "sift UP",
+              "-2"
+            ],
+            [
+              "extractMin()",
+              "sift DOWN",
+              "-1"
+            ],
+            [
+              "removeAt(0)",
+              "sift UP+DOWN",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "insert(-1)",
+              "variables": {
+                "Op": "insert(-1)",
+                "Direction": "sift UP",
+                "New Min": "-1"
+              },
+              "dataStructureState": "Op: insert(-1) | Direction: sift UP | New Min: -1",
+              "action": "sift UP",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "decreaseKey(3,-2)",
+              "variables": {
+                "Op": "decreaseKey(3,-2)",
+                "Direction": "sift UP",
+                "New Min": "-2"
+              },
+              "dataStructureState": "Op: decreaseKey(3,-2) | Direction: sift UP | New Min: -2",
+              "action": "sift UP",
+              "explanation": "-2",
+              "currentResult": "-2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "extractMin()",
+              "variables": {
+                "Op": "extractMin()",
+                "Direction": "sift DOWN",
+                "New Min": "-1"
+              },
+              "dataStructureState": "Op: extractMin() | Direction: sift DOWN | New Min: -1",
+              "action": "sift DOWN",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "removeAt(0)",
+              "variables": {
+                "Op": "removeAt(0)",
+                "Direction": "sift UP+DOWN",
+                "New Min": "1"
+              },
+              "dataStructureState": "Op: removeAt(0) | Direction: sift UP+DOWN | New Min: 1",
+              "action": "sift UP+DOWN",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -1 -2 -1 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Array-Backed Binary Min-Heap Operations",
+      "time": "O(log N) insert/pop/delete; O(1) getMin",
+      "space": "O(N)",
+      "advantage": "Height of an `N`-node complete tree is `floor(log2 N)`, bounding all mutations at `O(log N)`",
+      "limitation": "In C++ STL, `priority_queue<int>` is Max-Heap; `greater<int>` makes Min-Heap"
+    }
+  ],
+  "keyTakeaway": "Insert/DecreaseKey bubble UP (`(i-1)/2`); ExtractMin/Heapify bubble DOWN (`2i+1, 2i+2`).",
+  "patternClues": "Core Binary Heap data structure operations & indexing.",
+  "edgeCases": [
+    "Extract/delete on empty heap",
+    "Single-element `extractMin()`"
+  ],
+  "commonMistakes": [
+    "Leaking raw `new int[]` buffers or writing recursive `Heapify` (`O(log N)` stack) instead of clean `vector<int>` + iterative sift-down (`O(1)` aux)."
+  ],
+  "interviewTips": [
+    "Point out C++ STL `std::priority_queue` is Max-Heap by default; pass `priority_queue<T, vector<T>, greater<T>>` for Min-Heap."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Complete Binary Tree Array Heap",
+    "oneLineStatement": "Understand Priority Queues implemented via array-backed Binary Heaps: Complete Binary Tree parent/child indexing (`2i+1`, `2i+2`, `(i-1)/2`), `insert` (sift-up), `heapify` (sift-down), `extractMin`, `decreaseKey`, and `delete`.",
+    "keyObservation": "Insert/DecreaseKey bubble UP (`(i-1)/2`); ExtractMin/Heapify bubble DOWN (`2i+1, 2i+2`).",
+    "bestApproach": "Array-Backed Binary Min-Heap Operations",
+    "shortAlgorithm": "`insert`: append to `arr.back()` and sift-up while `arr[parent] > arr[k]`. -> `extractMin`: move `arr.back()` to `arr[0]`, pop back, sift-down `heapifyDown(0)`. -> `delete(i)`: `decreaseKey(i, INT_MIN)` to lift to root, then `extractMin()`.",
+    "importantCode": "class BinaryMinHeap {\n    vector<int> arr;\n    int parent(int i) const { return (i - 1) / 2; }\n    int left(int i) const { return 2 * i + 1; }\n    int right(int i) const { return 2 * i + 2; }\n    void heapifyDown(int idx) {\n        int n = (int)arr.size();\n        while (true) {\n            int l = left(idx), r = right(idx), smallest = idx;\n            if (l < n && arr[l] < arr[smallest]) smallest = l;\n            if (r < n && arr[r] < arr[smallest]) smallest = r;\n            if (smallest == idx) break;\n            swap(arr[idx], arr[smallest]);\n            idx = smallest;\n        }\n    }\npublic:\n    void insert(int x) {\n        arr.push_back(x);\n        int k = (int)arr.size() - 1;\n        while (k > 0 && arr[parent(k)] > arr[k]) {\n            swap(arr[parent(k)], arr[k]);\n            k = parent(k);\n        }\n    }\n    int getMin() const { return arr.empty() ? INT_MAX : arr[0]; }\n    int extractMin() {\n        if (arr.empty()) return INT_MAX;\n        int mini = arr[0];\n        arr[0] = arr.back();\n        arr.pop_back();\n        if (!arr.empty()) heapifyDown(0);\n        return mini;\n    }\n    void decreaseKey(int i, int val) {\n        if (i < 0 || i >= (int)arr.size()) return;\n        arr[i] = val;\n        while (i > 0 && arr[parent(i)] > arr[i]) {\n            swap(arr[parent(i)], arr[i]);\n            i = parent(i);\n        }\n    }\n    void removeAt(int i) {\n        decreaseKey(i, INT_MIN);\n        extractMin();\n    }\n};",
+    "timeComplexity": "O(log N) insert/pop/delete; O(1) getMin",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Extract/delete on empty heap",
+      "Single-element `extractMin()`"
+    ],
+    "commonMistake": "Leaking raw `new int[]` buffers or writing recursive `Heapify` (`O(log N)` stack) instead of clean `vector<int>` + iterative sift-down (`O(1)` aux).",
+    "oneLineTakeaway": "Complete tree in array (`(i-1)/2`, `2i+1`, `2i+2`): bubble up on insert, down on extract."
+  },
+  "relatedProblems": [
+    239
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cleaned source stray `#include` line 163, extra closing brace line 349, and replaced raw `new[]` buffer with RAII `vector<int>`."
+  ]
+}

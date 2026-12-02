@@ -1,0 +1,431 @@
+{
+  "id": 24,
+  "sourceNo": "24",
+  "slug": "recursive-bubble-sort",
+  "title": "Recursive Bubble Sort",
+  "originalTitle": "24. Recursive Bubble Sort",
+  "topic": "Sorting",
+  "topicSlug": "sorting",
+  "subtopic": "Sorting Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Outer loop of a sort turned into recursion on `n`"
+  ],
+  "sourcePageStart": 31,
+  "sourcePageEnd": 31,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 31–31; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement bubble sort recursively: one pass bubbles the maximum to the end, then recurse on the first `n - 1` elements.",
+  "whatToCalculate": "the same array sorted ascending",
+  "inputFormat": "array of N integers",
+  "outputFormat": "the same array sorted ascending",
+  "constraints": [
+    "One pass over `arr[0..n-1]` places the largest element at index `n - 1`; the remaining problem is the same on `n - 1` elements.",
+    "Base case: `n <= 1`. The source used `n == 1`, which recurses forever for an **empty** array (n = 0 -> n - 1 = -1 -> ...), crashing with a stack overflow.",
+    "Recursion depth is N, so stack space is O(N); a loop version needs O(1)."
+  ],
+  "observations": [
+    "Bubble sort with the outer loop as recursion on n; use `n <= 1` as the base case."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[4, 3, 2, 1]`: pass for n = 4 -> `[3, 2, 1, 4]`; n = 3 -> `[2, 1, 3, 4]`; n = 2 -> `[1, 2, 3, 4]`; n = 1 stops.",
+      "explanation": "`[4, 3, 2, 1]`: pass for n = 4 -> `[3, 2, 1, 4]`; n = 3 -> `[2, 1, 3, 4]`; n = 2 -> `[1, 2, 3, 4]`; n = 1 stops."
+    }
+  ],
+  "intuition": [
+    "Replace the outer `for` loop of bubble sort by recursion on the size: `sort(n)` = one pass + `sort(n - 1)`.",
+    "The early-exit flag translates to: if a pass swapped nothing, return immediately without recursing."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "One pass, then recurse on n - 1",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Do one bubbling pass over the first `n` elements, then call the function for `n - 1`.",
+      "correctnessExplanation": "After the pass the maximum is at position n-1 (final). Sorting the first n-1 elements recursively finishes the job.",
+      "algorithmSteps": [
+        "If `n <= 1`, return.",
+        "For `i = 0` to `n - 2`: swap `arr[i]` and `arr[i+1]` if out of order.",
+        "Recurse with `n - 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint comparisons = 0;  // only used for the demo output\n\nvoid bubbleSortRecursive(vector<int>& arr, int n) {\n    if (n <= 1) return;  // base case ('<=' also protects n = 0)\n    for (int i = 0; i < n - 1; i++) {  // one pass over arr[0..n-1]\n        comparisons++;\n        if (arr[i] > arr[i + 1]) swap(arr[i], arr[i + 1]);\n    }  // now arr[n-1] holds the maximum\n    bubbleSortRecursive(arr, n - 1);  // sort the first n-1 elements\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint comparisons = 0;  // only used for the demo output\n\nvoid bubbleSortRecursive(vector<int>& arr, int n) {\n    if (n <= 1) return;  // base case ('<=' also protects n = 0)\n    for (int i = 0; i < n - 1; i++) {  // one pass over arr[0..n-1]\n        comparisons++;\n        if (arr[i] > arr[i + 1]) swap(arr[i], arr[i + 1]);\n    }  // now arr[n-1] holds the maximum\n    bubbleSortRecursive(arr, n - 1);  // sort the first n-1 elements\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 3, 2, 1}, {1, 2, 3, 4}, {}, {5}, {2, 1, 2, 1}};\n    for (auto a : tests) {\n        string before = show(a);\n        comparisons = 0;\n        bubbleSortRecursive(a, (int)a.size());\n        cout << before << \" -> \" << show(a) << \", comparisons = \" << comparisons << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[4, 3, 2, 1] -> [1, 2, 3, 4], comparisons = 6\n[1, 2, 3, 4] -> [1, 2, 3, 4], comparisons = 6\n[] -> [], comparisons = 0\n[5] -> [5], comparisons = 0\n[2, 1, 2, 1] -> [1, 1, 2, 2], comparisons = 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N^2) (no early exit)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "Pass for size n costs n - 1 comparisons, so the total is (N-1) + (N-2) + ... + 1 = N(N-1)/2, i.e. O(N^2) for every input (this version has no early exit). The recursion goes N levels deep.",
+      "advantages": [
+        "After the pass the maximum is at position n-1 (final). Sorting the first n-1 elements recursively finishes the job."
+      ],
+      "limitations": [
+        "Always quadratic; O(N) recursion stack; the source's `n == 1` base case fails for an empty array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p24-a1-dry1",
+          "title": "arr = [4, 3, 2, 1]",
+          "headers": [
+            "Call",
+            "Work",
+            "Swaps in the pass",
+            "Array after"
+          ],
+          "rows": [
+            [
+              "n = 4",
+              "one pass over arr[0..3]",
+              "swap(0,1), swap(1,2), swap(2,3)",
+              "[3, 2, 1, 4]"
+            ],
+            [
+              "n = 3",
+              "one pass over arr[0..2]",
+              "swap(0,1), swap(1,2)",
+              "[2, 1, 3, 4]"
+            ],
+            [
+              "n = 2",
+              "one pass over arr[0..1]",
+              "swap(0,1)",
+              "[1, 2, 3, 4]"
+            ],
+            [
+              "n = 1",
+              "base case, return",
+              "-",
+              "[1, 2, 3, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "n = 4",
+              "variables": {
+                "Call": "n = 4",
+                "Work": "one pass over arr[0..3]",
+                "Swaps in the pass": "swap(0,1), swap(1,2), swap(2,3)",
+                "Array after": "[3, 2, 1, 4]"
+              },
+              "dataStructureState": "Call: n = 4 | Work: one pass over arr[0..3] | Swaps in the pass: swap(0,1), swap(1,2), swap(2,3) | Array after: [3, 2, 1, 4]",
+              "action": "swap(0,1), swap(1,2), swap(2,3)",
+              "explanation": "[3, 2, 1, 4]",
+              "currentResult": "[3, 2, 1, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "n = 3",
+              "variables": {
+                "Call": "n = 3",
+                "Work": "one pass over arr[0..2]",
+                "Swaps in the pass": "swap(0,1), swap(1,2)",
+                "Array after": "[2, 1, 3, 4]"
+              },
+              "dataStructureState": "Call: n = 3 | Work: one pass over arr[0..2] | Swaps in the pass: swap(0,1), swap(1,2) | Array after: [2, 1, 3, 4]",
+              "action": "swap(0,1), swap(1,2)",
+              "explanation": "[2, 1, 3, 4]",
+              "currentResult": "[2, 1, 3, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "n = 2",
+              "variables": {
+                "Call": "n = 2",
+                "Work": "one pass over arr[0..1]",
+                "Swaps in the pass": "swap(0,1)",
+                "Array after": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "Call: n = 2 | Work: one pass over arr[0..1] | Swaps in the pass: swap(0,1) | Array after: [1, 2, 3, 4]",
+              "action": "swap(0,1)",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "n = 1",
+              "variables": {
+                "Call": "n = 1",
+                "Work": "base case, return",
+                "Swaps in the pass": "-",
+                "Array after": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "Call: n = 1 | Work: base case, return | Swaps in the pass: - | Array after: [1, 2, 3, 4]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-24-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 3, 2, 1] -> [1, 2, 3, 4], comparisons = 6\n[1, 2, 3, 4] -> [1, 2, 3, 4], comparisons = 6\n[] -> [], comparisons = 0\n[5] -> [5], comparisons = 0\n[2, 1, 2, 1] -> [1, 1, 2, 2], comparisons = 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Recursive with early exit (swapped flag)",
+      "classification": "better",
+      "sourceType": "supplementary",
+      "intuition": "Same recursion but return immediately when a pass makes no swap.",
+      "correctnessExplanation": "Same recursion but return immediately when a pass makes no swap.",
+      "algorithmSteps": [
+        "If `n <= 1`, return.",
+        "Do a pass and set `swapped` if any swap occurs.",
+        "If `!swapped`, return.",
+        "Recurse with `n - 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint comparisons = 0;\n\nvoid bubbleSortRecursiveOpt(vector<int>& arr, int n) {\n    if (n <= 1) return;\n    bool swapped = false;\n    for (int i = 0; i < n - 1; i++) {\n        comparisons++;\n        if (arr[i] > arr[i + 1]) { swap(arr[i], arr[i + 1]); swapped = true; }\n    }\n    if (!swapped) return;  // already sorted: stop recursing\n    bubbleSortRecursiveOpt(arr, n - 1);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint comparisons = 0;\n\nvoid bubbleSortRecursiveOpt(vector<int>& arr, int n) {\n    if (n <= 1) return;\n    bool swapped = false;\n    for (int i = 0; i < n - 1; i++) {\n        comparisons++;\n        if (arr[i] > arr[i + 1]) { swap(arr[i], arr[i + 1]); swapped = true; }\n    }\n    if (!swapped) return;  // already sorted: stop recursing\n    bubbleSortRecursiveOpt(arr, n - 1);\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 3, 2, 1}, {1, 2, 3, 4}, {}, {5}, {2, 1, 2, 1}};\n    for (auto a : tests) {\n        string before = show(a);\n        comparisons = 0;\n        bubbleSortRecursiveOpt(a, (int)a.size());\n        cout << before << \" -> \" << show(a) << \", comparisons = \" << comparisons << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[4, 3, 2, 1] -> [1, 2, 3, 4], comparisons = 6\n[1, 2, 3, 4] -> [1, 2, 3, 4], comparisons = 3\n[] -> [], comparisons = 0\n[5] -> [5], comparisons = 0\n[2, 1, 2, 1] -> [1, 1, 2, 2], comparisons = 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2) worst, O(N) best",
+      "spaceComplexity": "O(N) stack worst, O(1) best",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Average / Worst time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack worst case"
+        }
+      ],
+      "complexityExplanation": "On sorted input the first pass finds no swap and returns: N-1 comparisons, one stack frame. On reverse-sorted input every pass swaps, giving N(N-1)/2 comparisons and depth N.",
+      "advantages": [],
+      "limitations": [
+        "Still quadratic on average."
+      ],
+      "dryRuns": [
+        {
+          "id": "p24-a2-dry1",
+          "title": "arr = [1, 2, 3, 4] (best case)",
+          "headers": [
+            "Call",
+            "Work",
+            "Swaps in the pass",
+            "Array after"
+          ],
+          "rows": [
+            [
+              "n = 4",
+              "one pass over arr[0..3]",
+              "no swaps -> return early",
+              "[1, 2, 3, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "n = 4",
+              "variables": {
+                "Call": "n = 4",
+                "Work": "one pass over arr[0..3]",
+                "Swaps in the pass": "no swaps -> return early",
+                "Array after": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "Call: n = 4 | Work: one pass over arr[0..3] | Swaps in the pass: no swaps -> return early | Array after: [1, 2, 3, 4]",
+              "action": "no swaps -> return early",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            }
+          ]
+        },
+        {
+          "id": "p24-a2-dry2",
+          "title": "arr = [1, 2, 3, 4] (best case)",
+          "headers": [
+            "Call",
+            "Work",
+            "Swaps in the pass",
+            "Array after"
+          ],
+          "rows": [
+            [
+              "n = 4",
+              "one pass over arr[0..3]",
+              "swap(0,1), swap(1,2), swap(2,3)",
+              "[3, 2, 1, 4]"
+            ],
+            [
+              "n = 3",
+              "one pass over arr[0..2]",
+              "swap(0,1), swap(1,2)",
+              "[2, 1, 3, 4]"
+            ],
+            [
+              "n = 2",
+              "one pass over arr[0..1]",
+              "swap(0,1)",
+              "[1, 2, 3, 4]"
+            ],
+            [
+              "n = 1",
+              "base case, return",
+              "-",
+              "[1, 2, 3, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "n = 4",
+              "variables": {
+                "Call": "n = 4",
+                "Work": "one pass over arr[0..3]",
+                "Swaps in the pass": "swap(0,1), swap(1,2), swap(2,3)",
+                "Array after": "[3, 2, 1, 4]"
+              },
+              "dataStructureState": "Call: n = 4 | Work: one pass over arr[0..3] | Swaps in the pass: swap(0,1), swap(1,2), swap(2,3) | Array after: [3, 2, 1, 4]",
+              "action": "swap(0,1), swap(1,2), swap(2,3)",
+              "explanation": "[3, 2, 1, 4]",
+              "currentResult": "[3, 2, 1, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "n = 3",
+              "variables": {
+                "Call": "n = 3",
+                "Work": "one pass over arr[0..2]",
+                "Swaps in the pass": "swap(0,1), swap(1,2)",
+                "Array after": "[2, 1, 3, 4]"
+              },
+              "dataStructureState": "Call: n = 3 | Work: one pass over arr[0..2] | Swaps in the pass: swap(0,1), swap(1,2) | Array after: [2, 1, 3, 4]",
+              "action": "swap(0,1), swap(1,2)",
+              "explanation": "[2, 1, 3, 4]",
+              "currentResult": "[2, 1, 3, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "n = 2",
+              "variables": {
+                "Call": "n = 2",
+                "Work": "one pass over arr[0..1]",
+                "Swaps in the pass": "swap(0,1)",
+                "Array after": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "Call: n = 2 | Work: one pass over arr[0..1] | Swaps in the pass: swap(0,1) | Array after: [1, 2, 3, 4]",
+              "action": "swap(0,1)",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "n = 1",
+              "variables": {
+                "Call": "n = 1",
+                "Work": "base case, return",
+                "Swaps in the pass": "-",
+                "Array after": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "Call: n = 1 | Work: base case, return | Swaps in the pass: - | Array after: [1, 2, 3, 4]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-24-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 3, 2, 1] -> [1, 2, 3, 4], comparisons = 6\n[1, 2, 3, 4] -> [1, 2, 3, 4], comparisons = 3\n[] -> [], comparisons = 0\n[5] -> [5], comparisons = 0\n[2, 1, 2, 1] -> [1, 1, 2, 2], comparisons = 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "One pass, then recurse on n - 1",
+      "time": "O(N^2)",
+      "space": "O(N) stack",
+      "advantage": "After the pass the maximum is at position n-1 (final)",
+      "limitation": "Always quadratic; O(N) recursion stack; the source's `n == 1` base case fails for an empty array"
+    },
+    {
+      "approach": "Better (Supp.)",
+      "technique": "Recursive with early exit (swapped flag)",
+      "time": "O(N^2) worst, O(N) best",
+      "space": "O(N) stack worst, O(1) best",
+      "advantage": "Same recursion but return immediately when a pass makes no swap",
+      "limitation": "Still quadratic on average"
+    }
+  ],
+  "keyTakeaway": "Bubble sort with the outer loop as recursion on n; use `n <= 1` as the base case.",
+  "patternClues": "Teaching exercise: \"implement X sort recursively\".",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "already sorted",
+    "duplicates"
+  ],
+  "commonMistakes": [
+    "Base case `n == 1` instead of `n <= 1` (infinite recursion for an empty array).",
+    "Recursing with the same `n`."
+  ],
+  "interviewTips": [
+    "Explain that the recursion replaces only the outer loop. Mention the stack cost O(N)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Outer loop of a sort turned into recursion on `n`",
+    "oneLineStatement": "Implement bubble sort recursively: one pass bubbles the maximum to the end, then recurse on the first `n - 1` elements.",
+    "keyObservation": "Bubble sort with the outer loop as recursion on n; use `n <= 1` as the base case.",
+    "bestApproach": "Recursive with early exit (swapped flag)",
+    "shortAlgorithm": "If `n <= 1`, return. -> Do a pass and set `swapped` if any swap occurs. -> If `!swapped`, return. -> Recurse with `n - 1`.",
+    "importantCode": "void bubbleSortRecursive(vector<int>& arr, int n) {\n    if (n <= 1) return;\n    for (int i = 0; i < n - 1; i++)\n        if (arr[i] > arr[i + 1]) swap(arr[i], arr[i + 1]);\n    bubbleSortRecursive(arr, n - 1);\n}",
+    "timeComplexity": "O(N^2) worst, O(N) best",
+    "spaceComplexity": "O(N) stack worst, O(1) best",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "already sorted",
+      "duplicates"
+    ],
+    "commonMistake": "Base case `n == 1` instead of `n <= 1` (infinite recursion for an empty array).",
+    "oneLineTakeaway": "One bubbling pass, then recurse on n-1; stop at n <= 1."
+  },
+  "relatedProblems": [
+    23
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source base case is `if (n == 1) return;`. For an empty vector `n = 0`, so the recursion never stops (stack overflow). Changed to `n <= 1`.",
+    "Source lists space as O(n) due to the recursion stack, which is correct (depth n)."
+  ]
+}

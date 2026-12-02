@@ -1,0 +1,311 @@
+{
+  "id": 258,
+  "sourceNo": "5",
+  "slug": "valid-parenthesis-checker",
+  "title": "Valid Parenthesis Checker",
+  "originalTitle": "5. Valid Parenthesis Checker",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Interval / Range State Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Open-Bracket Interval `[minOpen, maxOpen]`"
+  ],
+  "sourcePageStart": 1051,
+  "sourcePageEnd": 1055,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1051–1055",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given string `s` of `'('`, `')'`, and wildcard `'*'` (which may become `'('`, `')'`, or `\"\"`), return whether `s` can form a valid balanced parentheses string.",
+  "whatToCalculate": "`True` or `False`.",
+  "inputFormat": "String `s` containing `(`, `)`, `*`.",
+  "outputFormat": "`True` or `False`.",
+  "constraints": [
+    "Instead of branching `3^N` ways on `'*'`, maintain the contiguous interval `[minOpen, maxOpen]` of achievable valid open-parenthesis counts!",
+    "If `maxOpen < 0`, return `false` immediately; always clamp `minOpen = max(0, minOpen)` (never commit `'*' -> ')'` when open count would turn negative!)"
+  ],
+  "observations": [
+    "Track `[minOpen, maxOpen]`: `maxOpen < 0` fails immediately, clamp `minOpen = max(0, minOpen)`, check `minOpen == 0` at end."
+  ],
+  "examples": [
+    {
+      "input": "String `s` containing `(`, `)`, `*`.",
+      "output": "`\"(*))\" -> True`; `\"*(()\" -> False`; `\"(**(*))\" -> True`.",
+      "explanation": "`\"(*))\" -> True`; `\"*(()\" -> False`; `\"(**(*))\" -> True`."
+    }
+  ],
+  "intuition": [
+    "At every step, valid open-bracket counts always form a single contiguous integer interval `[minOpen, maxOpen]`.",
+    "`'('` shifts both up by 1, `')'` shifts both down by 1, and `'*'` widens the interval `[minOpen - 1, maxOpen + 1]`. Clamping `minOpen >= 0` discards invalid negative paths while keeping `0 in [minOpen, maxOpen]` check exact at the end."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "3-Branch Recursion on `'*'` (`O(3^N)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Branch on `\"\"`, `'('`, and `')'` whenever encountering `'*'`.",
+      "correctnessExplanation": "Explores all possible wildcard assignments.",
+      "algorithmSteps": [
+        "Base: `open < 0 -> false`, `i == n -> open == 0`."
+      ],
+      "cppCode": "bool validBruteRec(const string& s, int i, int open) {\n    if (open < 0) return false;\n    if (i == (int)s.size()) return open == 0;\n    if (s[i] == '(') return validBruteRec(s, i + 1, open + 1);\n    if (s[i] == ')') return validBruteRec(s, i + 1, open - 1);\n    return validBruteRec(s, i + 1, open) ||\n           validBruteRec(s, i + 1, open + 1) ||\n           validBruteRec(s, i + 1, open - 1);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool validBruteRec(const string& s, int i, int open) {\n    if (open < 0) return false;\n    if (i == (int)s.size()) return open == 0;\n    if (s[i] == '(') return validBruteRec(s, i + 1, open + 1);\n    if (s[i] == ')') return validBruteRec(s, i + 1, open - 1);\n    return validBruteRec(s, i + 1, open) ||\n           validBruteRec(s, i + 1, open + 1) ||\n           validBruteRec(s, i + 1, open - 1);\n}\n\nint main() {\n    cout << (validBruteRec(\"(*))\", 0, 0) ? \"True\" : \"False\") << \"\\n\";\n    cout << (validBruteRec(\"*(()\", 0, 0) ? \"True\" : \"False\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "True\nFalse",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(3^N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(3^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Exponential branching on wildcards.",
+      "advantages": [
+        "Explores all possible wildcard assignments."
+      ],
+      "limitations": [
+        "TLE when `N > 20`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p258-a1-d1",
+          "title": "\"(*))\"",
+          "headers": [
+            "branch",
+            "Result"
+          ],
+          "rows": [
+            [
+              "*( -> '('",
+              "True"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "*( -> '('",
+              "variables": {
+                "branch": "*( -> '('",
+                "Result": "True"
+              },
+              "dataStructureState": "branch: *( -> '(' | Result: True",
+              "action": "*( -> '('",
+              "explanation": "True",
+              "currentResult": "True"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "True\nFalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Greedy `[minOpen, maxOpen]` Range Tracking (`O(N), O(1)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track `[minOpen, maxOpen]`; abort if `maxOpen < 0`, clamp `minOpen >= 0`, return `minOpen == 0`.",
+      "correctnessExplanation": "Because all achievable counts change by steps of `{-1, 0, +1}`, the reachable non-negative set is always a contiguous range `[minOpen, maxOpen]`.",
+      "algorithmSteps": [
+        "`'('`: `min++, max++`; `')'`: `min--, max--`; `'*'`: `min--, max++`.",
+        "If `max < 0` return `false`; `min = max(min, 0)`.",
+        "Return `min == 0`."
+      ],
+      "cppCode": "bool checkValidString(const string& s) {\n    int minOpen = 0, maxOpen = 0;\n    for (char c : s) {\n        if (c == '(') {\n            minOpen++; maxOpen++;\n        } else if (c == ')') {\n            minOpen--; maxOpen--;\n        } else { // '*'\n            minOpen--; // as ')'\n            maxOpen++; // as '('\n        }\n        if (maxOpen < 0) return false; // Even turning all '*' to '(' isn't enough!\n        minOpen = max(minOpen, 0);     // Clamp invalid <0 branch (use '*' as empty instead)\n    }\n    return minOpen == 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool checkValidString(const string& s) {\n    int minOpen = 0, maxOpen = 0;\n    for (char c : s) {\n        if (c == '(') {\n            minOpen++; maxOpen++;\n        } else if (c == ')') {\n            minOpen--; maxOpen--;\n        } else { // '*'\n            minOpen--; // as ')'\n            maxOpen++; // as '('\n        }\n        if (maxOpen < 0) return false; // Even turning all '*' to '(' isn't enough!\n        minOpen = max(minOpen, 0);     // Clamp invalid <0 branch (use '*' as empty instead)\n    }\n    return minOpen == 0;\n}\n\nint main() {\n    cout << (checkValidString(\"(*))\") ? \"True\" : \"False\") << \"\\n\";\n    cout << (checkValidString(\"*(()\") ? \"True\" : \"False\") << \"\\n\";\n    cout << (checkValidString(\"(**(*))\") ? \"True\" : \"False\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "True\nFalse\nTrue",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single linear scan with two integers.",
+      "advantages": [
+        "Because all achievable counts change by steps of `{-1, 0, +1}`, the reachable non-negative set is always a contiguous range `[minOpen, maxOpen]`."
+      ],
+      "limitations": [
+        "Check `maxOpen < 0` BEFORE returning at loop end!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p258-a2-d1",
+          "title": "s = \"(*))\"",
+          "headers": [
+            "char",
+            "minOpen (clamped)",
+            "maxOpen"
+          ],
+          "rows": [
+            [
+              "(",
+              "1",
+              "1"
+            ],
+            [
+              "*",
+              "max(0, 0) = 0",
+              "2"
+            ],
+            [
+              ")",
+              "max(-1, 0) = 0",
+              "1"
+            ],
+            [
+              ")",
+              "max(-1, 0) = 0",
+              "0 -> minOpen==0 True!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(",
+              "variables": {
+                "char": "(",
+                "minOpen (clamped)": "1",
+                "maxOpen": "1"
+              },
+              "dataStructureState": "char: ( | minOpen (clamped): 1 | maxOpen: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "*",
+              "variables": {
+                "char": "*",
+                "minOpen (clamped)": "max(0, 0) = 0",
+                "maxOpen": "2"
+              },
+              "dataStructureState": "char: * | minOpen (clamped): max(0, 0) = 0 | maxOpen: 2",
+              "action": "max(0, 0) = 0",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": ")",
+              "variables": {
+                "char": ")",
+                "minOpen (clamped)": "max(-1, 0) = 0",
+                "maxOpen": "1"
+              },
+              "dataStructureState": "char: ) | minOpen (clamped): max(-1, 0) = 0 | maxOpen: 1",
+              "action": "max(-1, 0) = 0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": ")",
+              "variables": {
+                "char": ")",
+                "minOpen (clamped)": "max(-1, 0) = 0",
+                "maxOpen": "0 -> minOpen==0 True!"
+              },
+              "dataStructureState": "char: ) | minOpen (clamped): max(-1, 0) = 0 | maxOpen: 0 -> minOpen==0 True!",
+              "action": "max(-1, 0) = 0",
+              "explanation": "0 -> minOpen==0 True!",
+              "currentResult": "0 -> minOpen==0 True!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "True\nFalse\nTrue",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "3-Branch Recursion on `'*'` (`O(3^N)`)",
+      "time": "O(3^N)",
+      "space": "O(N)",
+      "advantage": "Explores all possible wildcard assignments",
+      "limitation": "TLE when `N > 20`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Greedy `[minOpen, maxOpen]` Range Tracking (`O(N), O(1)`)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Because all achievable counts change by steps of `{-1, 0, +1}`, the reachable non-negative set is always a contiguous range `[minOpen, maxOpen]`",
+      "limitation": "Check `maxOpen < 0` BEFORE returning at loop end!"
+    }
+  ],
+  "keyTakeaway": "Track `[minOpen, maxOpen]`: `maxOpen < 0` fails immediately, clamp `minOpen = max(0, minOpen)`, check `minOpen == 0` at end.",
+  "patternClues": "Balanced parentheses with `'*'` wildcards in O(1) space.",
+  "edgeCases": [
+    "\")(\" -> false immediately at index 0 (`maxOpen = -1`)",
+    "All stars `\"***\" -> true`"
+  ],
+  "commonMistakes": [
+    "Forgetting `minOpen = max(minOpen, 0)` (allows negative count inside string to recover later with `'('` — e.g. `\")(\"` with `'*'` wouldn't catch unmatched `')'` prefix properly without clamping!).",
+    "Checking `maxOpen < 0` ONLY at the end instead of inside the loop (misses `\")(\"`!)."
+  ],
+  "interviewTips": [
+    "Always trace `\")(\"` (`maxOpen < 0` at index 0) AND `\"(**\"` (`minOpen = 0` at end) to prove both bounds!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Open-Bracket Interval `[minOpen, maxOpen]`",
+    "oneLineStatement": "Given string `s` of `'('`, `')'`, and wildcard `'*'` (which may become `'('`, `')'`, or `\"\"`), return whether `s` can form a valid balanced parentheses string.",
+    "keyObservation": "Track `[minOpen, maxOpen]`: `maxOpen < 0` fails immediately, clamp `minOpen = max(0, minOpen)`, check `minOpen == 0` at end.",
+    "bestApproach": "Greedy `[minOpen, maxOpen]` Range Tracking (`O(N), O(1)`)",
+    "shortAlgorithm": "`'('`: `min++, max++`; `')'`: `min--, max--`; `'*'`: `min--, max++`. -> If `max < 0` return `false`; `min = max(min, 0)`. -> Return `min == 0`.",
+    "importantCode": "bool checkValidString(const string& s) {\n    int minOpen = 0, maxOpen = 0;\n    for (char c : s) {\n        if (c == '(') {\n            minOpen++; maxOpen++;\n        } else if (c == ')') {\n            minOpen--; maxOpen--;\n        } else { // '*'\n            minOpen--; // as ')'\n            maxOpen++; // as '('\n        }\n        if (maxOpen < 0) return false; // Even turning all '*' to '(' isn't enough!\n        minOpen = max(minOpen, 0);     // Clamp invalid <0 branch (use '*' as empty instead)\n    }\n    return minOpen == 0;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "\")(\" -> false immediately at index 0 (`maxOpen = -1`)",
+      "All stars `\"***\" -> true`"
+    ],
+    "commonMistake": "Forgetting `minOpen = max(minOpen, 0)` (allows negative count inside string to recover later with `'('` — e.g. `\")(\"` with `'*'` wouldn't catch unmatched `')'` prefix properly without clamping!).",
+    "oneLineTakeaway": "`[minOpen, maxOpen]` interval clamped at `0`, fail early if `maxOpen < 0`, finish `minOpen == 0`."
+  },
+  "relatedProblems": [
+    201
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced blocking `cin >> s` with self-contained verified test suite in `main()` and removed Hinglish comments."
+  ]
+}

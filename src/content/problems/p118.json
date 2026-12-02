@@ -1,0 +1,197 @@
+{
+  "id": 118,
+  "sourceNo": "20",
+  "slug": "z-function",
+  "title": "Z Function",
+  "originalTitle": "20. Z Function",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Pattern Searching",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Z-Function (Z-Box)"
+  ],
+  "sourcePageStart": 402,
+  "sourcePageEnd": 403,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 402–403",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all 0-based occurrences of `pattern` in `text` in strict O(N + M) time using the Z-function.",
+  "whatToCalculate": "List of 0-based match indices.",
+  "inputFormat": "Strings `text` and `pattern`.",
+  "outputFormat": "List of 0-based match indices.",
+  "constraints": [
+    "Sentinel separator must not occur in `pattern` or `text`",
+    "`Z[i]` = length of longest substring starting at `i` that matches a prefix of `s`"
+  ],
+  "observations": [
+    "Build Z-array on `pattern + sep + text` using the Z-box `[left, right]`; matches have `Z[i] == m`."
+  ],
+  "examples": [
+    {
+      "input": "Strings `text` and `pattern`.",
+      "output": "`text = \"xyzabxyzabxyz\", pattern = \"xyz\"` -> `[0, 5, 10]`.",
+      "explanation": "`text = \"xyzabxyzabxyz\", pattern = \"xyz\"` -> `[0, 5, 10]`."
+    }
+  ],
+  "intuition": [
+    "Maintain the rightmost `[left, right]` interval matching a prefix (Z-box). Inside it, `z[i]` starts at `min(right - i + 1, z[i - left])` instead of 0."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Z-Algorithm on `pattern + sep + text`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute Z-array on combined string; any index with `z[i] == m` marks a match at `i - m - 1`.",
+      "correctnessExplanation": "`right` advances at most `N + M` times across the entire run, guaranteeing linear time.",
+      "algorithmSteps": [
+        "Form `combined = pattern + sep + text`.",
+        "Maintain `[left, right]` Z-box and compute `z[i]`.",
+        "Collect `i - m - 1` wherever `z[i] == m`."
+      ],
+      "cppCode": "vector<int> computeZArray(const string& s) {\n    int n = (int)s.size();\n    vector<int> z(n, 0);\n    int left = 0, right = 0;\n    for (int i = 1; i < n; i++) {\n        if (i <= right) z[i] = min(right - i + 1, z[i - left]);\n        while (i + z[i] < n && s[z[i]] == s[i + z[i]]) z[i]++;\n        if (i + z[i] - 1 > right) { left = i; right = i + z[i] - 1; }\n    }\n    return z;\n}\n\nvector<int> zFunctionSearch(const string& text, const string& pattern) {\n    vector<int> res;\n    if (pattern.empty() || pattern.size() > text.size()) return res;\n    string combined = pattern + '\u0001' + text;\n    vector<int> z = computeZArray(combined);\n    int m = (int)pattern.size();\n    for (int i = m + 1; i < (int)combined.size(); i++) {\n        if (z[i] == m) res.push_back(i - m - 1);\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> computeZArray(const string& s) {\n    int n = (int)s.size();\n    vector<int> z(n, 0);\n    int left = 0, right = 0;\n    for (int i = 1; i < n; i++) {\n        if (i <= right) z[i] = min(right - i + 1, z[i - left]);\n        while (i + z[i] < n && s[z[i]] == s[i + z[i]]) z[i]++;\n        if (i + z[i] - 1 > right) { left = i; right = i + z[i] - 1; }\n    }\n    return z;\n}\n\nvector<int> zFunctionSearch(const string& text, const string& pattern) {\n    vector<int> res;\n    if (pattern.empty() || pattern.size() > text.size()) return res;\n    string combined = pattern + '\u0001' + text;\n    vector<int> z = computeZArray(combined);\n    int m = (int)pattern.size();\n    for (int i = m + 1; i < (int)combined.size(); i++) {\n        if (z[i] == m) res.push_back(i - m - 1);\n    }\n    return res;\n}\n\nint main() {\n    for (int idx : zFunctionSearch(\"xyzabxyzabxyz\", \"xyz\")) cout << idx << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 5 10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(N + M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + M)"
+        }
+      ],
+      "complexityExplanation": "Combined string and Z-array have length N + M + 1.",
+      "advantages": [
+        "`right` advances at most `N + M` times across the entire run, guaranteeing linear time."
+      ],
+      "limitations": [
+        "Uses O(N + M) space vs KMP's O(M) space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p118-d1",
+          "title": "pat=\"xyz\", text=\"xyzabxyz\"",
+          "headers": [
+            "i",
+            "Char",
+            "Z[i]",
+            "Z-box [L,R] / Match"
+          ],
+          "rows": [
+            [
+              "4",
+              "x",
+              "3",
+              "match at text index 4-3-1 = 0"
+            ],
+            [
+              "9",
+              "x",
+              "3",
+              "match at text index 9-3-1 = 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "Char": "x",
+                "Z[i]": "3",
+                "Z-box [L,R] / Match": "match at text index 4-3-1 = 0"
+              },
+              "dataStructureState": "i: 4 | Char: x | Z[i]: 3 | Z-box [L,R] / Match: match at text index 4-3-1 = 0",
+              "action": "3",
+              "explanation": "match at text index 4-3-1 = 0",
+              "currentResult": "match at text index 4-3-1 = 0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "9",
+              "variables": {
+                "i": "9",
+                "Char": "x",
+                "Z[i]": "3",
+                "Z-box [L,R] / Match": "match at text index 9-3-1 = 5"
+              },
+              "dataStructureState": "i: 9 | Char: x | Z[i]: 3 | Z-box [L,R] / Match: match at text index 9-3-1 = 5",
+              "action": "3",
+              "explanation": "match at text index 9-3-1 = 5",
+              "currentResult": "match at text index 9-3-1 = 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 5 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Z-Algorithm on `pattern + sep + text`",
+      "time": "O(N + M)",
+      "space": "O(N + M)",
+      "advantage": "`right` advances at most `N + M` times across the entire run, guaranteeing linear time",
+      "limitation": "Uses O(N + M) space vs KMP's O(M) space"
+    }
+  ],
+  "keyTakeaway": "Build Z-array on `pattern + sep + text` using the Z-box `[left, right]`; matches have `Z[i] == m`.",
+  "patternClues": "Linear-time pattern matching / prefix-substring matching.",
+  "edgeCases": [
+    "Empty pattern",
+    "Overlapping matches \"aaaa\" / \"aa\"",
+    "Pattern longer than text"
+  ],
+  "commonMistakes": [
+    "Choosing separator `'$'` when `text` or `pattern` might contain `'$'`."
+  ],
+  "interviewTips": [
+    "Explain why `right` only moves forward so the inner `while` loop executes at most `N+M` total increments."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Z-Function (Z-Box)",
+    "oneLineStatement": "Find all 0-based occurrences of `pattern` in `text` in strict O(N + M) time using the Z-function.",
+    "keyObservation": "Build Z-array on `pattern + sep + text` using the Z-box `[left, right]`; matches have `Z[i] == m`.",
+    "bestApproach": "Z-Algorithm on `pattern + sep + text`",
+    "shortAlgorithm": "Form `combined = pattern + sep + text`. -> Maintain `[left, right]` Z-box and compute `z[i]`. -> Collect `i - m - 1` wherever `z[i] == m`.",
+    "importantCode": "vector<int> computeZArray(const string& s) {\n    int n = (int)s.size();\n    vector<int> z(n, 0);\n    int left = 0, right = 0;\n    for (int i = 1; i < n; i++) {\n        if (i <= right) z[i] = min(right - i + 1, z[i - left]);\n        while (i + z[i] < n && s[z[i]] == s[i + z[i]]) z[i]++;\n        if (i + z[i] - 1 > right) { left = i; right = i + z[i] - 1; }\n    }\n    return z;\n}\n\nvector<int> zFunctionSearch(const string& text, const string& pattern) {\n    vector<int> res;\n    if (pattern.empty() || pattern.size() > text.size()) return res;\n    string combined = pattern + '\u0001' + text;\n    vector<int> z = computeZArray(combined);\n    int m = (int)pattern.size();\n    for (int i = m + 1; i < (int)combined.size(); i++) {\n        if (z[i] == m) res.push_back(i - m - 1);\n    }\n    return res;\n}",
+    "timeComplexity": "O(N + M)",
+    "spaceComplexity": "O(N + M)",
+    "edgeCases": [
+      "Empty pattern",
+      "Overlapping matches \"aaaa\" / \"aa\"",
+      "Pattern longer than text"
+    ],
+    "commonMistake": "Choosing separator `'$'` when `text` or `pattern` might contain `'$'`.",
+    "oneLineTakeaway": "Z-box `[left, right]` reuses prefix matches -> `z[i] == m` gives all matches in O(N+M)."
+  },
+  "relatedProblems": [
+    117,
+    119
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used non-printable `\\x01` separator (safer than `'$'` for general text) and added empty-pattern guard."
+  ]
+}

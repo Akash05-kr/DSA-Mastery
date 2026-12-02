@@ -1,0 +1,428 @@
+{
+  "id": 228,
+  "sourceNo": "3",
+  "slug": "fruit-into-baskets",
+  "title": "Fruit Into Baskets",
+  "originalTitle": "3. Fruit Into Baskets",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "At-Most-K Distinct Window",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "At Most 2 Distinct Types",
+    "Two-State Streak Tracker"
+  ],
+  "sourcePageStart": 865,
+  "sourcePageEnd": 870,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 865–870",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the length of the longest contiguous subarray containing at most `2` distinct fruit types.",
+  "whatToCalculate": "Maximum number of fruits collectable.",
+  "inputFormat": "Integer array `fruits`.",
+  "outputFormat": "Maximum number of fruits collectable.",
+  "constraints": [
+    "Literally 'Longest Subarray with At Most 2 Distinct Elements'!",
+    "State-machine optimization drops hash-map overhead completely by tracking only `lastFruit`, `secondLastFruit`, and consecutive `lastStreak`"
+  ],
+  "observations": [
+    "Equivalent to Longest Subarray with At Most 2 Distinct Types; map window generalizes to `K`, `lastStreak` solves `K=2` in registers."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `fruits`.",
+      "output": "`[1, 2, 1] -> 3`; `[1, 2, 3, 2, 2] -> 4`; `[1, 2, 1, 2, 3] -> 4`.",
+      "explanation": "`[1, 2, 1] -> 3`; `[1, 2, 3, 2, 2] -> 4`; `[1, 2, 1, 2, 3] -> 4`."
+    }
+  ],
+  "intuition": [
+    "Maintain an `atMost(2)` sliding window with a frequency map (`O(N)` time, `O(1)` 3-entry map), OR track the last two types directly: when a third type arrives, the surviving suffix starts with the trailing consecutive streak of `lastFruit` plus `1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Brute Force Distinct Check",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try every subarray breaking once `basket.size() > 2`.",
+      "correctnessExplanation": "Enumerates all starts.",
+      "algorithmSteps": [
+        "Break at 3rd fruit type."
+      ],
+      "cppCode": "int totalFruitBrute(const vector<int>& fruits) {\n    int n = (int)fruits.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        unordered_map<int, int> mp;\n        for (int j = i; j < n; j++) {\n            mp[fruits[j]]++;\n            if (mp.size() > 2) break;\n            best = max(best, j - i + 1);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint totalFruitBrute(const vector<int>& fruits) {\n    int n = (int)fruits.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        unordered_map<int, int> mp;\n        for (int j = i; j < n; j++) {\n            mp[fruits[j]]++;\n            if (mp.size() > 2) break;\n            best = max(best, j - i + 1);\n        }\n    }\n    return best;\n}\n\nint main() {\n    cout << totalFruitBrute({1, 2, 1}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic starts.",
+      "advantages": [
+        "Enumerates all starts."
+      ],
+      "limitations": [
+        "TLE for large inputs."
+      ],
+      "dryRuns": [
+        {
+          "id": "p228-a1-d1",
+          "title": "[1,2,1]",
+          "headers": [
+            "i..j",
+            "size"
+          ],
+          "rows": [
+            [
+              "0..2",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0..2",
+              "variables": {
+                "i..j": "0..2",
+                "size": "3"
+              },
+              "dataStructureState": "i..j: 0..2 | size: 3",
+              "action": "0..2",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Sliding Window with Frequency Map",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Expand `right`; when `mp.size() > 2` erase/decrement `fruits[left]` once and shift `left`.",
+      "correctnessExplanation": "Generalizes cleanly to any `K` distinct types (#234).",
+      "algorithmSteps": [
+        "Keep frequency map of window, `if (mp.size() > 2)` shrink once."
+      ],
+      "cppCode": "int totalFruitMap(const vector<int>& fruits) {\n    unordered_map<int, int> mp;\n    int left = 0, best = 0;\n    for (int right = 0; right < (int)fruits.size(); right++) {\n        mp[fruits[right]]++;\n        if (mp.size() > 2) {\n            mp[fruits[left]]--;\n            if (mp[fruits[left]] == 0) mp.erase(fruits[left]);\n            left++;\n        }\n        best = max(best, right - left + 1);\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint totalFruitMap(const vector<int>& fruits) {\n    unordered_map<int, int> mp;\n    int left = 0, best = 0;\n    for (int right = 0; right < (int)fruits.size(); right++) {\n        mp[fruits[right]]++;\n        if (mp.size() > 2) {\n            mp[fruits[left]]--;\n            if (mp[fruits[left]] == 0) mp.erase(fruits[left]);\n            left++;\n        }\n        best = max(best, right - left + 1);\n    }\n    return best;\n}\n\nint main() {\n    cout << totalFruitMap({1, 2, 3, 2, 2}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) (<= 3 map keys)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (<= 3 map keys)"
+        }
+      ],
+      "complexityExplanation": "Hash operations per step.",
+      "advantages": [
+        "Generalizes cleanly to any `K` distinct types (#234)."
+      ],
+      "limitations": [
+        "Slight hash map constant factor vs pure registers."
+      ],
+      "dryRuns": [
+        {
+          "id": "p228-a2-d1",
+          "title": "[1,2,3,2,2]",
+          "headers": [
+            "right",
+            "mp keys",
+            "best"
+          ],
+          "rows": [
+            [
+              "4",
+              "{2,3}",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "right": "4",
+                "mp keys": "{2,3}",
+                "best": "4"
+              },
+              "dataStructureState": "right: 4 | mp keys: {2,3} | best: 4",
+              "action": "{2,3}",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Zero-Map Streak Tracker (`O(N), O(1)` Registers)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track `last`, `secondLast`, and `lastStreak` to reset window in `O(1)` when a 3rd fruit appears.",
+      "correctnessExplanation": "Dropping a 3rd type only preserves the trailing run of the immediately preceding fruit (`lastStreak`) + 1.",
+      "algorithmSteps": [
+        "If `f == last || f == secondLast` `cur++`; else `cur = lastStreak + 1`.",
+        "Update `lastStreak`, `secondLast`, `last`.",
+        "Maximize `cur`."
+      ],
+      "cppCode": "int totalFruit(const vector<int>& fruits) {\n    int last = -1, secondLast = -1;\n    int lastStreak = 0, cur = 0, best = 0;\n    for (int f : fruits) {\n        if (f == last || f == secondLast) cur++;\n        else cur = lastStreak + 1;\n        if (f == last) lastStreak++;\n        else {\n            lastStreak = 1;\n            secondLast = last;\n            last = f;\n        }\n        best = max(best, cur);\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint totalFruit(const vector<int>& fruits) {\n    int last = -1, secondLast = -1;\n    int lastStreak = 0, cur = 0, best = 0;\n    for (int f : fruits) {\n        if (f == last || f == secondLast) cur++;\n        else cur = lastStreak + 1;\n        if (f == last) lastStreak++;\n        else {\n            lastStreak = 1;\n            secondLast = last;\n            last = f;\n        }\n        best = max(best, cur);\n    }\n    return best;\n}\n\nint main() {\n    cout << totalFruit({1, 2, 1}) << \"\\n\";\n    cout << totalFruit({1, 2, 3, 2, 2}) << \"\\n\";\n    cout << totalFruit({1, 2, 1, 2, 3}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n4\n4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Zero heap allocations or hashing.",
+      "advantages": [
+        "Dropping a 3rd type only preserves the trailing run of the immediately preceding fruit (`lastStreak`) + 1."
+      ],
+      "limitations": [
+        "Specialized to `K = 2` (for general `K` use #234 map)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p228-a3-d1",
+          "title": "[1, 2, 1, 2, 3]",
+          "headers": [
+            "fruit",
+            "last / 2nd",
+            "lastStreak",
+            "cur"
+          ],
+          "rows": [
+            [
+              "1",
+              "1 / -1",
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2 / 1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "1 / 2",
+              "1",
+              "3"
+            ],
+            [
+              "2",
+              "2 / 1",
+              "1",
+              "4"
+            ],
+            [
+              "3",
+              "3 / 2",
+              "1",
+              "1 + 1 = 2 (best=4)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "fruit": "1",
+                "last / 2nd": "1 / -1",
+                "lastStreak": "1",
+                "cur": "1"
+              },
+              "dataStructureState": "fruit: 1 | last / 2nd: 1 / -1 | lastStreak: 1 | cur: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "fruit": "2",
+                "last / 2nd": "2 / 1",
+                "lastStreak": "1",
+                "cur": "2"
+              },
+              "dataStructureState": "fruit: 2 | last / 2nd: 2 / 1 | lastStreak: 1 | cur: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "fruit": "1",
+                "last / 2nd": "1 / 2",
+                "lastStreak": "1",
+                "cur": "3"
+              },
+              "dataStructureState": "fruit: 1 | last / 2nd: 1 / 2 | lastStreak: 1 | cur: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "fruit": "2",
+                "last / 2nd": "2 / 1",
+                "lastStreak": "1",
+                "cur": "4"
+              },
+              "dataStructureState": "fruit: 2 | last / 2nd: 2 / 1 | lastStreak: 1 | cur: 4",
+              "action": "1",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "fruit": "3",
+                "last / 2nd": "3 / 2",
+                "lastStreak": "1",
+                "cur": "1 + 1 = 2 (best=4)"
+              },
+              "dataStructureState": "fruit: 3 | last / 2nd: 3 / 2 | lastStreak: 1 | cur: 1 + 1 = 2 (best=4)",
+              "action": "1",
+              "explanation": "1 + 1 = 2 (best=4)",
+              "currentResult": "1 + 1 = 2 (best=4)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n4\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Brute Force Distinct Check",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Enumerates all starts",
+      "limitation": "TLE for large inputs"
+    },
+    {
+      "approach": "Better",
+      "technique": "Sliding Window with Frequency Map",
+      "time": "O(N)",
+      "space": "O(1) (<= 3 map keys)",
+      "advantage": "Generalizes cleanly to any `K` distinct types (#234)",
+      "limitation": "Slight hash map constant factor vs pure registers"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Zero-Map Streak Tracker (`O(N), O(1)` Registers)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Dropping a 3rd type only preserves the trailing run of the immediately preceding fruit (`lastStreak`) + 1",
+      "limitation": "Specialized to `K = 2` (for general `K` use #234 map)"
+    }
+  ],
+  "keyTakeaway": "Equivalent to Longest Subarray with At Most 2 Distinct Types; map window generalizes to `K`, `lastStreak` solves `K=2` in registers.",
+  "patternClues": "Longest subarray with at most 2 distinct values.",
+  "edgeCases": [
+    "Fewer than 2 types -> N",
+    "Alternating 2 types -> N"
+  ],
+  "commonMistakes": [
+    "Assuming `fruits[left] == 0` check alone in map without `mp.erase(...)` (`mp.size()` still counts zero-valued keys!)."
+  ],
+  "interviewTips": [
+    "Always point out `if (mp[x] == 0) mp.erase(x);` — `mp.size()` doesn't drop unless zero entries are erased!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "At Most 2 Distinct Types, Two-State Streak Tracker",
+    "oneLineStatement": "Find the length of the longest contiguous subarray containing at most `2` distinct fruit types.",
+    "keyObservation": "Equivalent to Longest Subarray with At Most 2 Distinct Types; map window generalizes to `K`, `lastStreak` solves `K=2` in registers.",
+    "bestApproach": "Zero-Map Streak Tracker (`O(N), O(1)` Registers)",
+    "shortAlgorithm": "If `f == last || f == secondLast` `cur++`; else `cur = lastStreak + 1`. -> Update `lastStreak`, `secondLast`, `last`. -> Maximize `cur`.",
+    "importantCode": "int totalFruit(const vector<int>& fruits) {\n    int last = -1, secondLast = -1;\n    int lastStreak = 0, cur = 0, best = 0;\n    for (int f : fruits) {\n        if (f == last || f == secondLast) cur++;\n        else cur = lastStreak + 1;\n        if (f == last) lastStreak++;\n        else {\n            lastStreak = 1;\n            secondLast = last;\n            last = f;\n        }\n        best = max(best, cur);\n    }\n    return best;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Fewer than 2 types -> N",
+      "Alternating 2 types -> N"
+    ],
+    "commonMistake": "Assuming `fruits[left] == 0` check alone in map without `mp.erase(...)` (`mp.size()` still counts zero-valued keys!).",
+    "oneLineTakeaway": "At-most-2 distinct window (map for general K, `lastStreak + 1` for K=2)."
+  },
+  "relatedProblems": [
+    234
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,193 @@
+{
+  "id": 192,
+  "sourceNo": "16",
+  "slug": "sieve-of-eratosthenes",
+  "title": "Sieve of Eratosthenes",
+  "originalTitle": "16. Sieve of Eratosthenes",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "Bit-Math & Number Theory",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sieve of Eratosthenes + Prefix Sum"
+  ],
+  "sourcePageStart": 692,
+  "sourcePageEnd": 694,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 692–694",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `Q` range queries `[L, R]`, efficiently count how many prime numbers lie in each inclusive interval `[L, R]`.",
+  "whatToCalculate": "Prime count per query.",
+  "inputFormat": "2D list of `[L, R]` integer queries.",
+  "outputFormat": "Prime count per query.",
+  "constraints": [
+    "Mark multiples starting at `i * i` (smaller multiples `k * i` for `k < i` were already marked by smaller primes!)",
+    "Build a prefix-sum array `primeCount` so every `[L, R]` query answers in `O(1)`"
+  ],
+  "observations": [
+    "Start inner sieve marking at `1LL * i * i`, build `primeCount` prefix sums, and answer `[L, R]` in `O(1)`."
+  ],
+  "examples": [
+    {
+      "input": "2D list of `[L, R]` integer queries.",
+      "output": "`[2, 5] -> 3`, `[4, 7] -> 2`, `[0, 10] -> 4` (`2, 3, 5, 7`).",
+      "explanation": "`[2, 5] -> 3`, `[4, 7] -> 2`, `[0, 10] -> 4` (`2, 3, 5, 7`)."
+    }
+  ],
+  "intuition": [
+    "Precompute primality up to `maxR` in `O(N log log N)` using the Sieve of Eratosthenes, then turn `isPrime` into a prefix-sum array so arbitrarily many `[L, R]` queries finish in `O(1)` each."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sieve of Eratosthenes + Prefix Sums",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sieve multiples `i*i..maxR` up to `sqrt(maxR)`, then answer `[L, R]` via prefix difference.",
+      "correctnessExplanation": "Harmonic prime sum `sum(1/p)` yields `O(N log log N)` preprocessing plus `O(1)` per query.",
+      "algorithmSteps": [
+        "Find `maxVal = max(R)`.",
+        "Sieve primes up to `maxVal` starting inner loop at `j = i * i`.",
+        "Compute `primeCount` prefix array and answer `primeCount[R] - primeCount[L - 1]`."
+      ],
+      "cppCode": "vector<int> primesInRange(const vector<vector<int>>& queries) {\n    if (queries.empty()) return {};\n    int maxVal = 0;\n    for (const auto& q : queries) maxVal = max(maxVal, q[1]);\n    vector<bool> isPrime(max(2, maxVal + 1), true);\n    isPrime[0] = isPrime[1] = false;\n    for (long long i = 2; i * i <= maxVal; i++) {\n        if (isPrime[(size_t)i]) {\n            for (long long j = i * i; j <= maxVal; j += i) {\n                isPrime[(size_t)j] = false;\n            }\n        }\n    }\n    vector<int> primeCount(maxVal + 1, 0);\n    for (int i = 1; i <= maxVal; i++) {\n        primeCount[i] = primeCount[i - 1] + (isPrime[i] ? 1 : 0);\n    }\n    vector<int> res;\n    res.reserve(queries.size());\n    for (const auto& q : queries) {\n        int L = max(0, q[0]), R = q[1];\n        if (R < L) { res.push_back(0); continue; }\n        res.push_back(L == 0 ? primeCount[R] : primeCount[R] - primeCount[L - 1]);\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> primesInRange(const vector<vector<int>>& queries) {\n    if (queries.empty()) return {};\n    int maxVal = 0;\n    for (const auto& q : queries) maxVal = max(maxVal, q[1]);\n    vector<bool> isPrime(max(2, maxVal + 1), true);\n    isPrime[0] = isPrime[1] = false;\n    for (long long i = 2; i * i <= maxVal; i++) {\n        if (isPrime[(size_t)i]) {\n            for (long long j = i * i; j <= maxVal; j += i) {\n                isPrime[(size_t)j] = false;\n            }\n        }\n    }\n    vector<int> primeCount(maxVal + 1, 0);\n    for (int i = 1; i <= maxVal; i++) {\n        primeCount[i] = primeCount[i - 1] + (isPrime[i] ? 1 : 0);\n    }\n    vector<int> res;\n    res.reserve(queries.size());\n    for (const auto& q : queries) {\n        int L = max(0, q[0]), R = q[1];\n        if (R < L) { res.push_back(0); continue; }\n        res.push_back(L == 0 ? primeCount[R] : primeCount[R] - primeCount[L - 1]);\n    }\n    return res;\n}\n\nint main() {\n    for (int x : primesInRange({{2, 5}, {4, 7}, {0, 10}})) cout << x << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3 2 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(M log log M + Q)",
+      "spaceComplexity": "O(M) where M = maxR",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(M log log M + Q)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M) where M = maxR"
+        }
+      ],
+      "complexityExplanation": "Sieve takes O(M log log M); prefix lookup is O(1) per query.",
+      "advantages": [
+        "Harmonic prime sum `sum(1/p)` yields `O(N log log N)` preprocessing plus `O(1)` per query."
+      ],
+      "limitations": [
+        "Needs Segmented Sieve if `R` reaches `10^9+` while `R - L <= 10^6`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p192-d1",
+          "title": "maxVal = 10",
+          "headers": [
+            "i",
+            "Multiples Marked False",
+            "primeCount[0..10]"
+          ],
+          "rows": [
+            [
+              "2",
+              "4, 6, 8, 10",
+              "-"
+            ],
+            [
+              "3",
+              "9 (6 already marked)",
+              "[0,0,1,2,2,3,3,4,4,4,4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Multiples Marked False": "4, 6, 8, 10",
+                "primeCount[0..10]": "-"
+              },
+              "dataStructureState": "i: 2 | Multiples Marked False: 4, 6, 8, 10 | primeCount[0..10]: -",
+              "action": "4, 6, 8, 10",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Multiples Marked False": "9 (6 already marked)",
+                "primeCount[0..10]": "[0,0,1,2,2,3,3,4,4,4,4]"
+              },
+              "dataStructureState": "i: 3 | Multiples Marked False: 9 (6 already marked) | primeCount[0..10]: [0,0,1,2,2,3,3,4,4,4,4]",
+              "action": "9 (6 already marked)",
+              "explanation": "[0,0,1,2,2,3,3,4,4,4,4]",
+              "currentResult": "[0,0,1,2,2,3,3,4,4,4,4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3 2 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Sieve of Eratosthenes + Prefix Sums",
+      "time": "O(M log log M + Q)",
+      "space": "O(M) where M = maxR",
+      "advantage": "Harmonic prime sum `sum(1/p)` yields `O(N log log N)` preprocessing plus `O(1)` per query",
+      "limitation": "Needs Segmented Sieve if `R` reaches `10^9+` while `R - L <= 10^6`"
+    }
+  ],
+  "keyTakeaway": "Start inner sieve marking at `1LL * i * i`, build `primeCount` prefix sums, and answer `[L, R]` in `O(1)`.",
+  "patternClues": "Count primes in multiple range queries.",
+  "edgeCases": [
+    "L == 0 or 1",
+    "R < 2 (all zeros)",
+    "maxVal > 46340 -> `long long`"
+  ],
+  "commonMistakes": [
+    "Overflowing `int j = i * i` when `maxVal > 46340`.",
+    "Forgetting `L == 0` when indexing `primeCount[L - 1]`."
+  ],
+  "interviewTips": [
+    "Mention WHY starting at `i * i` works (any composite `k * i` with `k < i` already has a prime factor `<= k < i`!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sieve of Eratosthenes + Prefix Sum",
+    "oneLineStatement": "Given `Q` range queries `[L, R]`, efficiently count how many prime numbers lie in each inclusive interval `[L, R]`.",
+    "keyObservation": "Start inner sieve marking at `1LL * i * i`, build `primeCount` prefix sums, and answer `[L, R]` in `O(1)`.",
+    "bestApproach": "Sieve of Eratosthenes + Prefix Sums",
+    "shortAlgorithm": "Find `maxVal = max(R)`. -> Sieve primes up to `maxVal` starting inner loop at `j = i * i`. -> Compute `primeCount` prefix array and answer `primeCount[R] - primeCount[L - 1]`.",
+    "importantCode": "vector<int> primesInRange(const vector<vector<int>>& queries) {\n    if (queries.empty()) return {};\n    int maxVal = 0;\n    for (const auto& q : queries) maxVal = max(maxVal, q[1]);\n    vector<bool> isPrime(max(2, maxVal + 1), true);\n    isPrime[0] = isPrime[1] = false;\n    for (long long i = 2; i * i <= maxVal; i++) {\n        if (isPrime[(size_t)i]) {\n            for (long long j = i * i; j <= maxVal; j += i) {\n                isPrime[(size_t)j] = false;\n            }\n        }\n    }\n    vector<int> primeCount(maxVal + 1, 0);\n    for (int i = 1; i <= maxVal; i++) {\n        primeCount[i] = primeCount[i - 1] + (isPrime[i] ? 1 : 0);\n    }\n    vector<int> res;\n    res.reserve(queries.size());\n    for (const auto& q : queries) {\n        int L = max(0, q[0]), R = q[1];\n        if (R < L) { res.push_back(0); continue; }\n        res.push_back(L == 0 ? primeCount[R] : primeCount[R] - primeCount[L - 1]);\n    }\n    return res;\n}",
+    "timeComplexity": "O(M log log M + Q)",
+    "spaceComplexity": "O(M) where M = maxR",
+    "edgeCases": [
+      "L == 0 or 1",
+      "R < 2 (all zeros)",
+      "maxVal > 46340 -> `long long`"
+    ],
+    "commonMistake": "Overflowing `int j = i * i` when `maxVal > 46340`.",
+    "oneLineTakeaway": "Sieve `j = i * i` in O(M log log M) + prefix count O(1) per query."
+  },
+  "relatedProblems": [
+    190,
+    193
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Removed Hinglish inline text, upgraded `i * i` to `long long`, and guarded `R < L` / `maxVal < 1`."
+  ]
+}

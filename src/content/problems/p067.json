@@ -1,0 +1,607 @@
+{
+  "id": 67,
+  "sourceNo": "1",
+  "slug": "binary-search",
+  "title": "Binary Search",
+  "originalTitle": "1. Binary Search",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 1: Basics, Bounds, Rotated Arrays",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Halve the sorted search space by comparing with the middle element"
+  ],
+  "sourcePageStart": 199,
+  "sourcePageEnd": 200,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 199–200; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a **sorted** array of distinct integers and a target, return the index of the target or -1 if it is absent.",
+  "whatToCalculate": "index of the target, or -1",
+  "inputFormat": "sorted array of distinct integers, target",
+  "outputFormat": "index of the target, or -1",
+  "constraints": [
+    "The array must be sorted; binary search is wrong on unsorted data.",
+    "The source assumes distinct values. With duplicates the code still works but returns *some* index of the target (not necessarily the first or last).",
+    "`mid = low + (high - low) / 2` (not `(low + high) / 2`) cannot overflow `int` even for huge index ranges."
+  ],
+  "observations": [
+    "Compare with the middle, discard the half that cannot contain the target; invariant: the answer stays in [low, high]."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[3, 4, 6, 7, 9, 12, 16, 17]`, target 6 -> **2**; target 5 -> **-1**.",
+      "explanation": "`[3, 4, 6, 7, 9, 12, 16, 17]`, target 6 -> **2**; target 5 -> **-1**."
+    }
+  ],
+  "intuition": [
+    "Look at the middle element. If it equals the target, done. If the target is larger, everything left of the middle (and the middle itself) is too small, so discard that half; if smaller, discard the right half.",
+    "Each step halves the search space, so after at most `floor(log2 N) + 1` steps the range is empty: O(log N).",
+    "Everything in the next entries (bounds, first/last occurrence, rotated arrays, binary search on the answer) is this loop with a different **question** asked at `mid`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear search",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Scan from the left until the target is found.",
+      "correctnessExplanation": "Scan from the left until the target is found.",
+      "algorithmSteps": [
+        "For `i = 0 .. n-1`: if `a[i] == target`, return `i`.",
+        "Return -1."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint linearSearch(const vector<int>& a, int target) {\n    for (int i = 0; i < (int)a.size(); i++)\n        if (a[i] == target) return i;\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint linearSearch(const vector<int>& a, int target) {\n    for (int i = 0; i < (int)a.size(); i++)\n        if (a[i] == target) return i;\n    return -1;\n}\n\nint main() {\n    vector<int> base = {3, 4, 6, 7, 9, 12, 16, 17};\n    vector<pair<vector<int>, int>> tests = {{base, 6}, {base, 17}, {base, 3}, {base, 5}, {base, 100}, {base, -5}, {{}, 4}, {{5}, 5}, {{5}, 4}};\n    for (const auto& [a, t] : tests) cout << show(a) << \", target \" << t << \" -> \" << linearSearch(a, t) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 4, 6, 7, 9, 12, 16, 17], target 6 -> 2\n[3, 4, 6, 7, 9, 12, 16, 17], target 17 -> 7\n[3, 4, 6, 7, 9, 12, 16, 17], target 3 -> 0\n[3, 4, 6, 7, 9, 12, 16, 17], target 5 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target 100 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target -5 -> -1\n[], target 4 -> -1\n[5], target 5 -> 0\n[5], target 4 -> -1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Worst case (absent or last) inspects all N elements.",
+      "advantages": [],
+      "limitations": [
+        "Ignores that the array is sorted."
+      ],
+      "dryRuns": [
+        {
+          "id": "p67-a1-dry1",
+          "title": "a = [3, 4, 6, 7, 9, 12, 16, 17], target 6",
+          "headers": [
+            "i",
+            "a[i]",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "no"
+            ],
+            [
+              "1",
+              "4",
+              "no"
+            ],
+            [
+              "2",
+              "6",
+              "6 == 6: return 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "3",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 0 | a[i]: 3 | Result: no",
+              "action": "3",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "4",
+                "Result": "no"
+              },
+              "dataStructureState": "i: 1 | a[i]: 4 | Result: no",
+              "action": "4",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "6",
+                "Result": "6 == 6: return 2"
+              },
+              "dataStructureState": "i: 2 | a[i]: 6 | Result: 6 == 6: return 2",
+              "action": "6",
+              "explanation": "6 == 6: return 2",
+              "currentResult": "6 == 6: return 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-67-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 4, 6, 7, 9, 12, 16, 17], target 6 -> 2\n[3, 4, 6, 7, 9, 12, 16, 17], target 17 -> 7\n[3, 4, 6, 7, 9, 12, 16, 17], target 3 -> 0\n[3, 4, 6, 7, 9, 12, 16, 17], target 5 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target 100 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target -5 -> -1\n[], target 4 -> -1\n[5], target 5 -> 0\n[5], target 4 -> -1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Iterative binary search",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Keep `[low, high]` as the range that may still contain the target; test the middle and discard half.",
+      "correctnessExplanation": "Invariant: if the target is in the array, its index lies in [low, high]. Each branch discards only indices that cannot hold the target (a sorted array), so the invariant is preserved until the range is empty.",
+      "algorithmSteps": [
+        "`low = 0`, `high = n - 1`.",
+        "While `low <= high`: `mid = low + (high - low) / 2`.",
+        "If `a[mid] == target` return `mid`; if `a[mid] < target` set `low = mid + 1`; else `high = mid - 1`.",
+        "Return -1."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint binarySearch(const vector<int>& a, int target) {\n    int low = 0, high = (int)a.size() - 1;\n    while (low <= high) {  // the range [low, high] is non-empty\n        int mid = low + (high - low) / 2;  // overflow-safe midpoint\n        if (a[mid] == target) return mid;\n        else if (a[mid] < target) low = mid + 1;  // target can only be to the right\n        else high = mid - 1;  // target can only be to the left\n    }\n    return -1;  // range became empty\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint binarySearch(const vector<int>& a, int target) {\n    int low = 0, high = (int)a.size() - 1;\n    while (low <= high) {  // the range [low, high] is non-empty\n        int mid = low + (high - low) / 2;  // overflow-safe midpoint\n        if (a[mid] == target) return mid;\n        else if (a[mid] < target) low = mid + 1;  // target can only be to the right\n        else high = mid - 1;  // target can only be to the left\n    }\n    return -1;  // range became empty\n}\n\nint main() {\n    vector<int> base = {3, 4, 6, 7, 9, 12, 16, 17};\n    vector<pair<vector<int>, int>> tests = {{base, 6}, {base, 17}, {base, 3}, {base, 5}, {base, 100}, {base, -5}, {{}, 4}, {{5}, 5}, {{5}, 4}};\n    for (const auto& [a, t] : tests) cout << show(a) << \", target \" << t << \" -> \" << binarySearch(a, t) << \"\\n\";\n    mt19937 rng(3);  // randomised cross-check against std::binary_search\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        set<int> s;\n        int n = rng() % 12;\n        while ((int)s.size() < n) s.insert((int)(rng() % 40) - 10);\n        vector<int> a(s.begin(), s.end());\n        int t = (int)(rng() % 40) - 10;\n        int idx = binarySearch(a, t);\n        bool present = binary_search(a.begin(), a.end(), t);\n        if (present != (idx != -1) || (idx != -1 && a[idx] != t)) ok = false;\n    }\n    cout << \"random cross-check vs std::binary_search (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 4, 6, 7, 9, 12, 16, 17], target 6 -> 2\n[3, 4, 6, 7, 9, 12, 16, 17], target 17 -> 7\n[3, 4, 6, 7, 9, 12, 16, 17], target 3 -> 0\n[3, 4, 6, 7, 9, 12, 16, 17], target 5 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target 100 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target -5 -> -1\n[], target 4 -> -1\n[5], target 5 -> 0\n[5], target 4 -> -1\nrandom cross-check vs std::binary_search (3000 arrays): all agree",
+      "codeExplanation": [
+        "`mid = low + (high - low) / 2` (not `(low + high) / 2`) cannot overflow `int` even for huge index ranges.",
+        "The loop condition `low <= high` (not `<`) matters: a range with a single element still has to be tested."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1) (middle element is the target)"
+        },
+        {
+          "caseLabel": "Average / Worst time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Every iteration halves the range: N, N/2, N/4, ..., 1, so at most floor(log2 N) + 1 iterations, each O(1). Only three integers are stored.",
+      "advantages": [
+        "Invariant: if the target is in the array, its index lies in [low, high]. Each branch discards only indices that cannot hold the target (a sorted array), so the invariant is preserved until the range is empty."
+      ],
+      "limitations": [
+        "Needs sorted data and random access; each comparison gives only one bit of information."
+      ],
+      "dryRuns": [
+        {
+          "id": "p67-a2-dry1",
+          "title": "a = [3, 4, 6, 7, 9, 12, 16, 17], target 6",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "7",
+              "3",
+              "7",
+              "7 > 6: high = 2"
+            ],
+            [
+              "0",
+              "2",
+              "1",
+              "4",
+              "4 < 6: low = 2"
+            ],
+            [
+              "2",
+              "2",
+              "2",
+              "6",
+              "6 == 6: found, return 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "7",
+                "mid": "3",
+                "a[mid]": "7",
+                "Decision": "7 > 6: high = 2"
+              },
+              "dataStructureState": "low: 0 | high: 7 | mid: 3 | a[mid]: 7 | Decision: 7 > 6: high = 2",
+              "action": "7",
+              "explanation": "7 > 6: high = 2",
+              "currentResult": "7 > 6: high = 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "2",
+                "mid": "1",
+                "a[mid]": "4",
+                "Decision": "4 < 6: low = 2"
+              },
+              "dataStructureState": "low: 0 | high: 2 | mid: 1 | a[mid]: 4 | Decision: 4 < 6: low = 2",
+              "action": "4",
+              "explanation": "4 < 6: low = 2",
+              "currentResult": "4 < 6: low = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "2",
+                "mid": "2",
+                "a[mid]": "6",
+                "Decision": "6 == 6: found, return 2"
+              },
+              "dataStructureState": "low: 2 | high: 2 | mid: 2 | a[mid]: 6 | Decision: 6 == 6: found, return 2",
+              "action": "6",
+              "explanation": "6 == 6: found, return 2",
+              "currentResult": "6 == 6: found, return 2"
+            }
+          ]
+        },
+        {
+          "id": "p67-a2-dry2-1",
+          "title": "Target absent (target 5): the range closes without a hit",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "7",
+              "3",
+              "7",
+              "7 > 5: high = 2"
+            ],
+            [
+              "0",
+              "2",
+              "1",
+              "4",
+              "4 < 5: low = 2"
+            ],
+            [
+              "2",
+              "2",
+              "2",
+              "6",
+              "6 > 5: high = 1"
+            ],
+            [
+              "2",
+              "1",
+              "-",
+              "-",
+              "low > high: not found, return -1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "7",
+                "mid": "3",
+                "a[mid]": "7",
+                "Decision": "7 > 5: high = 2"
+              },
+              "dataStructureState": "low: 0 | high: 7 | mid: 3 | a[mid]: 7 | Decision: 7 > 5: high = 2",
+              "action": "7",
+              "explanation": "7 > 5: high = 2",
+              "currentResult": "7 > 5: high = 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "2",
+                "mid": "1",
+                "a[mid]": "4",
+                "Decision": "4 < 5: low = 2"
+              },
+              "dataStructureState": "low: 0 | high: 2 | mid: 1 | a[mid]: 4 | Decision: 4 < 5: low = 2",
+              "action": "4",
+              "explanation": "4 < 5: low = 2",
+              "currentResult": "4 < 5: low = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "2",
+                "mid": "2",
+                "a[mid]": "6",
+                "Decision": "6 > 5: high = 1"
+              },
+              "dataStructureState": "low: 2 | high: 2 | mid: 2 | a[mid]: 6 | Decision: 6 > 5: high = 1",
+              "action": "6",
+              "explanation": "6 > 5: high = 1",
+              "currentResult": "6 > 5: high = 1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "1",
+                "mid": "-",
+                "a[mid]": "-",
+                "Decision": "low > high: not found, return -1"
+              },
+              "dataStructureState": "low: 2 | high: 1 | mid: - | a[mid]: - | Decision: low > high: not found, return -1",
+              "action": "-",
+              "explanation": "low > high: not found, return -1",
+              "currentResult": "low > high: not found, return -1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-67-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 4, 6, 7, 9, 12, 16, 17], target 6 -> 2\n[3, 4, 6, 7, 9, 12, 16, 17], target 17 -> 7\n[3, 4, 6, 7, 9, 12, 16, 17], target 3 -> 0\n[3, 4, 6, 7, 9, 12, 16, 17], target 5 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target 100 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target -5 -> -1\n[], target 4 -> -1\n[5], target 5 -> 0\n[5], target 4 -> -1\nrandom cross-check vs std::binary_search (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Recursive binary search",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "The same idea written as a function that calls itself on the surviving half.",
+      "correctnessExplanation": "The same idea written as a function that calls itself on the surviving half.",
+      "algorithmSteps": [
+        "If `low > high`, return -1.",
+        "Compute `mid`; if `a[mid] == target` return `mid`.",
+        "Recurse on `[mid+1, high]` if `a[mid] < target`, else on `[low, mid-1]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint binarySearchRec(const vector<int>& a, int low, int high, int target) {\n    if (low > high) return -1;  // empty range: not found\n    int mid = low + (high - low) / 2;\n    if (a[mid] == target) return mid;\n    if (a[mid] < target) return binarySearchRec(a, mid + 1, high, target);\n    return binarySearchRec(a, low, mid - 1, target);\n}\n\nint search(const vector<int>& a, int target) {\n    return binarySearchRec(a, 0, (int)a.size() - 1, target);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint binarySearchRec(const vector<int>& a, int low, int high, int target) {\n    if (low > high) return -1;  // empty range: not found\n    int mid = low + (high - low) / 2;\n    if (a[mid] == target) return mid;\n    if (a[mid] < target) return binarySearchRec(a, mid + 1, high, target);\n    return binarySearchRec(a, low, mid - 1, target);\n}\n\nint search(const vector<int>& a, int target) {\n    return binarySearchRec(a, 0, (int)a.size() - 1, target);\n}\n\nint main() {\n    vector<int> base = {3, 4, 6, 7, 9, 12, 16, 17};\n    vector<pair<vector<int>, int>> tests = {{base, 6}, {base, 17}, {base, 3}, {base, 5}, {base, 100}, {base, -5}, {{}, 4}, {{5}, 5}, {{5}, 4}};\n    for (const auto& [a, t] : tests) cout << show(a) << \", target \" << t << \" -> \" << search(a, t) << \"\\n\";\n    mt19937 rng(3);  // randomised cross-check against std::binary_search\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        set<int> s;\n        int n = rng() % 12;\n        while ((int)s.size() < n) s.insert((int)(rng() % 40) - 10);\n        vector<int> a(s.begin(), s.end());\n        int t = (int)(rng() % 40) - 10;\n        int idx = search(a, t);\n        bool present = binary_search(a.begin(), a.end(), t);\n        if (present != (idx != -1) || (idx != -1 && a[idx] != t)) ok = false;\n    }\n    cout << \"random cross-check vs std::binary_search (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 4, 6, 7, 9, 12, 16, 17], target 6 -> 2\n[3, 4, 6, 7, 9, 12, 16, 17], target 17 -> 7\n[3, 4, 6, 7, 9, 12, 16, 17], target 3 -> 0\n[3, 4, 6, 7, 9, 12, 16, 17], target 5 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target 100 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target -5 -> -1\n[], target 4 -> -1\n[5], target 5 -> 0\n[5], target 4 -> -1\nrandom cross-check vs std::binary_search (3000 arrays): all agree",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(log N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(log N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "The same halving gives O(log N) calls; every pending call keeps its parameters on the stack, so the recursion depth (and stack space) is O(log N), unlike the O(1) iterative version.",
+      "advantages": [],
+      "limitations": [
+        "Uses O(log N) stack space; the iterative version is preferred in practice."
+      ],
+      "dryRuns": [
+        {
+          "id": "p67-a3-dry1",
+          "title": "a = [3, 4, 6, 7, 9, 12, 16, 17], target 6",
+          "headers": [
+            "Depth",
+            "low",
+            "high",
+            "mid",
+            "Action"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "7",
+              "3",
+              "7 > 6: recurse on [0, 2]"
+            ],
+            [
+              "1",
+              "0",
+              "2",
+              "1",
+              "4 < 6: recurse on [2, 2]"
+            ],
+            [
+              "2",
+              "2",
+              "2",
+              "2",
+              "a[2] = 6 == 6: return 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Depth": "0",
+                "low": "0",
+                "high": "7",
+                "mid": "3",
+                "Action": "7 > 6: recurse on [0, 2]"
+              },
+              "dataStructureState": "Depth: 0 | low: 0 | high: 7 | mid: 3 | Action: 7 > 6: recurse on [0, 2]",
+              "action": "3",
+              "explanation": "7 > 6: recurse on [0, 2]",
+              "currentResult": "7 > 6: recurse on [0, 2]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Depth": "1",
+                "low": "0",
+                "high": "2",
+                "mid": "1",
+                "Action": "4 < 6: recurse on [2, 2]"
+              },
+              "dataStructureState": "Depth: 1 | low: 0 | high: 2 | mid: 1 | Action: 4 < 6: recurse on [2, 2]",
+              "action": "1",
+              "explanation": "4 < 6: recurse on [2, 2]",
+              "currentResult": "4 < 6: recurse on [2, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Depth": "2",
+                "low": "2",
+                "high": "2",
+                "mid": "2",
+                "Action": "a[2] = 6 == 6: return 2"
+              },
+              "dataStructureState": "Depth: 2 | low: 2 | high: 2 | mid: 2 | Action: a[2] = 6 == 6: return 2",
+              "action": "2",
+              "explanation": "a[2] = 6 == 6: return 2",
+              "currentResult": "a[2] = 6 == 6: return 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-67-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 4, 6, 7, 9, 12, 16, 17], target 6 -> 2\n[3, 4, 6, 7, 9, 12, 16, 17], target 17 -> 7\n[3, 4, 6, 7, 9, 12, 16, 17], target 3 -> 0\n[3, 4, 6, 7, 9, 12, 16, 17], target 5 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target 100 -> -1\n[3, 4, 6, 7, 9, 12, 16, 17], target -5 -> -1\n[], target 4 -> -1\n[5], target 5 -> 0\n[5], target 4 -> -1\nrandom cross-check vs std::binary_search (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Linear search",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Scan from the left until the target is found",
+      "limitation": "Ignores that the array is sorted"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Iterative binary search",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "Invariant: if the target is in the array, its index lies in [low, high]",
+      "limitation": "Needs sorted data and random access; each comparison gives only one bit of information"
+    },
+    {
+      "approach": "Standard",
+      "technique": "Recursive binary search",
+      "time": "O(log N)",
+      "space": "O(log N) stack",
+      "advantage": "The same idea written as a function that calls itself on the surviving half",
+      "limitation": "Uses O(log N) stack space; the iterative version is preferred in practice"
+    }
+  ],
+  "keyTakeaway": "Compare with the middle, discard the half that cannot contain the target; invariant: the answer stays in [low, high].",
+  "patternClues": "\"Sorted array\" + search / membership; also the skeleton for lower bound, rotated arrays and \"binary search on the answer\".",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "target smaller / larger than everything",
+    "duplicates (some index is returned)"
+  ],
+  "commonMistakes": [
+    "`while (low < high)` instead of `<=` in the \"find exact target\" form.",
+    "`mid = (low + high) / 2` overflow on huge ranges.",
+    "Updating with `low = mid` / `high = mid` (infinite loop).",
+    "Using it on unsorted data."
+  ],
+  "interviewTips": [
+    "State the invariant and the O(log N) argument (halving). Mention the overflow-safe midpoint."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Halve the sorted search space by comparing with the middle element",
+    "oneLineStatement": "Given a **sorted** array of distinct integers and a target, return the index of the target or -1 if it is absent.",
+    "keyObservation": "Compare with the middle, discard the half that cannot contain the target; invariant: the answer stays in [low, high].",
+    "bestApproach": "Iterative binary search",
+    "shortAlgorithm": "`low = 0`, `high = n - 1`. -> While `low <= high`: `mid = low + (high - low) / 2`. -> If `a[mid] == target` return `mid`; if `a[mid] < target` set `low = mid + 1`; else `high = mid - 1`. -> Return -1.",
+    "importantCode": "int binarySearch(const vector<int>& a, int target) {\n    int low = 0, high = (int)a.size() - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] == target) return mid;\n        else if (a[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "target smaller / larger than everything",
+      "duplicates (some index is returned)"
+    ],
+    "commonMistake": "`while (low < high)` instead of `<=` in the \"find exact target\" form.",
+    "oneLineTakeaway": "while (low <= high): mid; ==: return; <: low = mid+1; >: high = mid-1."
+  },
+  "relatedProblems": [
+    66
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source text is in Hinglish; translated. Its iterative and recursive code is correct as written (it already uses the overflow-safe midpoint).",
+    "The source states the complexity of the recursive version as \"Space Complexity: O(1)\"; the recursion stack makes it **O(log N)**. Corrected here.",
+    "A linear-search baseline is added as a supplementary approach (the source gives only the two binary-search versions)."
+  ]
+}

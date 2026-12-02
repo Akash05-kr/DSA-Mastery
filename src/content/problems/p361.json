@@ -1,0 +1,227 @@
+{
+  "id": 361,
+  "sourceNo": "42",
+  "slug": "kruskals-algorithm-minimum-spanning-tree-g-47",
+  "title": "Kruskal’s Algorithm – Minimum Spanning Tree: G-47",
+  "originalTitle": "42. Kruskal’s Algorithm – Minimum Spanning Tree: G-47",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Minimum Spanning Trees (MST)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort Edges + DSU Acyclic Greedy Selection"
+  ],
+  "sourcePageStart": 1554,
+  "sourcePageEnd": 1558,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1554–1558",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Compute the weight sum of the **Minimum Spanning Tree (MST)** using **Kruskal's Algorithm**: sort edges by weight ascending and greedily unite disjoint components using Disjoint Set Union (DSU).",
+  "whatToCalculate": "Total weight sum of MST.",
+  "inputFormat": "Vertex count `V` and edge list `(wt, u, v)`.",
+  "outputFormat": "Total weight sum of MST.",
+  "constraints": [
+    "Sort all edges `{wt, u, v}` ascending by `wt` (`O(E log E)`)",
+    "Accept edge `(u, v)` IF AND ONLY IF `findUPar(u) != findUPar(v)` — automatically rejects any cycle-forming edge in `O(alpha(V))`!"
+  ],
+  "observations": [
+    "Kruskal's = `sort` `{wt, u, v}` ascending -> if `findUPar(u) != findUPar(v)` -> `sum += wt; union(u, v);` (`O(E log E)`)!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and edge list `(wt, u, v)`.",
+      "output": "Edges `[0-1(1), 1-2(2), 2-3(3), 0-3(4)]`: picks `1 + 2 + 3 = 6`, skips `(0, 3)` (same DSU component).",
+      "explanation": "Edges `[0-1(1), 1-2(2), 2-3(3), 0-3(4)]`: picks `1 + 2 + 3 = 6`, skips `(0, 3)` (same DSU component)."
+    }
+  ],
+  "intuition": [
+    "Kruskal grows multiple components simultaneously from lightest edges upward. Sorting edges guarantees the very first bridge connecting two separate components is strictly lightest across their cut, and DSU decides `sameComponent(u, v)` in practically `O(1)` time!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Edge-Sort + DSU Kruskal's MST (`O(E log E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort `{wt, u, v}` ascending; iterate edges uniting `u, v` and adding `wt` iff `ds.findUPar(u) != ds.findUPar(v)`.",
+      "correctnessExplanation": "Cut property proves the lightest cross-component edge belongs safely to an MST.",
+      "algorithmSteps": [
+        "Collect `(wt, u, v)` edge tuples and `sort`.",
+        "Initialize `DisjointSet ds(V)`.",
+        "For each `(wt, u, v)`: if `ds.findUPar(u) != ds.findUPar(v)`, add `wt` and `ds.unionBySize(u, v)`."
+      ],
+      "cppCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nint kruskalMST(int V, vector<tuple<int, int, int>>& edges) {\n    sort(edges.begin(), edges.end()); // sort ascending by weight\n    DisjointSet ds(V);\n    int mstWeight = 0, edgesUsed = 0;\n    for (auto [wt, u, v] : edges) {\n        if (ds.findUPar(u) != ds.findUPar(v)) {\n            mstWeight += wt;\n            ds.unionBySize(u, v);\n            if (++edgesUsed == V - 1) break;\n        }\n    }\n    return mstWeight;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nint kruskalMST(int V, vector<tuple<int, int, int>>& edges) {\n    sort(edges.begin(), edges.end()); // sort ascending by weight\n    DisjointSet ds(V);\n    int mstWeight = 0, edgesUsed = 0;\n    for (auto [wt, u, v] : edges) {\n        if (ds.findUPar(u) != ds.findUPar(v)) {\n            mstWeight += wt;\n            ds.unionBySize(u, v);\n            if (++edgesUsed == V - 1) break;\n        }\n    }\n    return mstWeight;\n}\n\nint main() {\n    vector<tuple<int, int, int>> edges = {{1, 0, 1}, {2, 1, 2}, {3, 2, 3}, {4, 0, 3}};\n    cout << kruskalMST(4, edges) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(E log E)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(E log E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Sorting edges dominates (`O(E log E)`); DSU scans are `O(E * alpha(V))`.",
+      "advantages": [
+        "Cut property proves the lightest cross-component edge belongs safely to an MST."
+      ],
+      "limitations": [
+        "Wait: if reading from undirected `adj[]` as in PDF, keep `if (u < v)` to avoid sorting every edge twice (still same result via DSU, just halves memory!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p361-d1",
+          "title": "Sorted edges 1, 2, 3, 4",
+          "headers": [
+            "Edge (wt, u, v)",
+            "Same Component?",
+            "Action & sum"
+          ],
+          "rows": [
+            [
+              "(1, 0, 1)",
+              "No",
+              "Union(0,1), sum=1"
+            ],
+            [
+              "(2, 1, 2)",
+              "No",
+              "Union(1,2), sum=3"
+            ],
+            [
+              "(3, 2, 3)",
+              "No",
+              "Union(2,3), sum=6"
+            ],
+            [
+              "(4, 0, 3)",
+              "YES (both root 0)!",
+              "SKIP cycle! Return 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 0, 1)",
+              "variables": {
+                "Edge (wt, u, v)": "(1, 0, 1)",
+                "Same Component?": "No",
+                "Action & sum": "Union(0,1), sum=1"
+              },
+              "dataStructureState": "Edge (wt, u, v): (1, 0, 1) | Same Component?: No | Action & sum: Union(0,1), sum=1",
+              "action": "No",
+              "explanation": "Union(0,1), sum=1",
+              "currentResult": "Union(0,1), sum=1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(2, 1, 2)",
+              "variables": {
+                "Edge (wt, u, v)": "(2, 1, 2)",
+                "Same Component?": "No",
+                "Action & sum": "Union(1,2), sum=3"
+              },
+              "dataStructureState": "Edge (wt, u, v): (2, 1, 2) | Same Component?: No | Action & sum: Union(1,2), sum=3",
+              "action": "No",
+              "explanation": "Union(1,2), sum=3",
+              "currentResult": "Union(1,2), sum=3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(3, 2, 3)",
+              "variables": {
+                "Edge (wt, u, v)": "(3, 2, 3)",
+                "Same Component?": "No",
+                "Action & sum": "Union(2,3), sum=6"
+              },
+              "dataStructureState": "Edge (wt, u, v): (3, 2, 3) | Same Component?: No | Action & sum: Union(2,3), sum=6",
+              "action": "No",
+              "explanation": "Union(2,3), sum=6",
+              "currentResult": "Union(2,3), sum=6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(4, 0, 3)",
+              "variables": {
+                "Edge (wt, u, v)": "(4, 0, 3)",
+                "Same Component?": "YES (both root 0)!",
+                "Action & sum": "SKIP cycle! Return 6"
+              },
+              "dataStructureState": "Edge (wt, u, v): (4, 0, 3) | Same Component?: YES (both root 0)! | Action & sum: SKIP cycle! Return 6",
+              "action": "YES (both root 0)!",
+              "explanation": "SKIP cycle! Return 6",
+              "currentResult": "SKIP cycle! Return 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Edge-Sort + DSU Kruskal's MST (`O(E log E)`)",
+      "time": "O(E log E)",
+      "space": "O(V + E)",
+      "advantage": "Cut property proves the lightest cross-component edge belongs safely to an MST",
+      "limitation": "Wait: if reading from undirected `adj[]` as in PDF, keep `if (u < v)` to avoid sorting every edge twice (still same result via DSU, just halves memory!)"
+    }
+  ],
+  "keyTakeaway": "Kruskal's = `sort` `{wt, u, v}` ascending -> if `findUPar(u) != findUPar(v)` -> `sum += wt; union(u, v);` (`O(E log E)`)!",
+  "patternClues": "MST weight from edge list or sparse/disconnected graph.",
+  "edgeCases": [
+    "Disconnected graph automatically yields Minimum Spanning Forest (`sum` of components' MSTs)"
+  ],
+  "commonMistakes": [
+    "Pushing duplicate `(wt, u, v)` & `(wt, v, u)` from undirected adjacency list wastes 2x sort time (filter `u < v` or sort given edge list directly!)."
+  ],
+  "interviewTips": [
+    "Always pair Kruskal (`O(E log E)` for sparse / edge-list inputs) cleanly with Prim (`O(E log V)` for dense / adj-list inputs)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Sort Edges + DSU Acyclic Greedy Selection",
+    "oneLineStatement": "Compute the weight sum of the **Minimum Spanning Tree (MST)** using **Kruskal's Algorithm**: sort edges by weight ascending and greedily unite disjoint components using Disjoint Set Union (DSU).",
+    "keyObservation": "Kruskal's = `sort` `{wt, u, v}` ascending -> if `findUPar(u) != findUPar(v)` -> `sum += wt; union(u, v);` (`O(E log E)`)!",
+    "bestApproach": "Edge-Sort + DSU Kruskal's MST (`O(E log E)`)",
+    "shortAlgorithm": "Collect `(wt, u, v)` edge tuples and `sort`. -> Initialize `DisjointSet ds(V)`. -> For each `(wt, u, v)`: if `ds.findUPar(u) != ds.findUPar(v)`, add `wt` and `ds.unionBySize(u, v)`.",
+    "importantCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nint kruskalMST(int V, vector<tuple<int, int, int>>& edges) {\n    sort(edges.begin(), edges.end()); // sort ascending by weight\n    DisjointSet ds(V);\n    int mstWeight = 0, edgesUsed = 0;\n    for (auto [wt, u, v] : edges) {\n        if (ds.findUPar(u) != ds.findUPar(v)) {\n            mstWeight += wt;\n            ds.unionBySize(u, v);\n            if (++edgesUsed == V - 1) break;\n        }\n    }\n    return mstWeight;\n}",
+    "timeComplexity": "O(E log E)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Disconnected graph automatically yields Minimum Spanning Forest (`sum` of components' MSTs)"
+    ],
+    "commonMistake": "Pushing duplicate `(wt, u, v)` & `(wt, v, u)` from undirected adjacency list wastes 2x sort time (filter `u < v` or sort given edge list directly!).",
+    "oneLineTakeaway": "Sort edges by weight ascending + DSU `findUPar(u) != findUPar(v)` cycle check -> `O(E log E)` MST."
+  },
+  "relatedProblems": [
+    359,
+    360,
+    362
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

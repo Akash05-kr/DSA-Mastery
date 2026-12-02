@@ -1,0 +1,607 @@
+{
+  "id": 18,
+  "sourceNo": "18",
+  "slug": "counting-frequencies-of-array-elements",
+  "title": "Counting Frequencies of Array Elements",
+  "originalTitle": "18. Counting Frequencies of Array Elements",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part C: Hashing",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Frequency map (hashing)"
+  ],
+  "sourcePageStart": 21,
+  "sourcePageEnd": 22,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 21–22; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array of integers, print how many times each distinct element occurs.",
+  "whatToCalculate": "each distinct value with its frequency",
+  "inputFormat": "array of N integers",
+  "outputFormat": "each distinct value with its frequency",
+  "constraints": [
+    "Values may be negative or as large as 10^9, so a plain `count[value]` array does not work in general.",
+    "Each distinct element must be printed once.",
+    "Output order is not specified by the problem; here we use first-occurrence order so the result is deterministic."
+  ],
+  "observations": [
+    "One pass of `freq[x]++` replaces N nested scans: O(N) instead of O(N^2)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[10, 5, 10, 15, 10, 5]` -> `10 -> 3`, `5 -> 2`, `15 -> 1`.",
+      "explanation": "`[10, 5, 10, 15, 10, 5]` -> `10 -> 3`, `5 -> 2`, `15 -> 1`."
+    }
+  ],
+  "intuition": [
+    "The naive way counts each element by scanning the rest of the array, with a `visited` marker to avoid printing duplicates twice. That is O(N^2).",
+    "The hash-map way: one pass, `freq[x]++` for every element. The map holds one entry per distinct value, so it stores at most N entries.",
+    "If the value range is small (for example letters), a fixed array `cnt[26]` does the same job with no hashing; if sorted output is needed, use `map<int,int>` (O(N log N))."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested loops with a visited array",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "For every not-yet-visited element, scan the rest of the array, count matches and mark them visited.",
+      "correctnessExplanation": "For every not-yet-visited element, scan the rest of the array, count matches and mark them visited.",
+      "algorithmSteps": [
+        "Create `visited[0..n-1] = false`.",
+        "For each `i`: skip if `visited[i]`.",
+        "Count `1 +` matches among `j > i` and mark those `visited`.",
+        "Print `arr[i] -> count`."
+      ],
+      "cppCode": "void freqBrute(const vector<int>& a) {\n    int n = (int)a.size();\n    // visited[j] = j already counted with an earlier equal value\n    vector<bool> visited(n, false);\n    for (int i = 0; i < n; i++) {\n        if (visited[i]) continue;  // this value was already reported\n        int count = 1;\n        for (int j = i + 1; j < n; j++) {\n            if (a[j] == a[i]) {\n                visited[j] = true;  // do not report it again later\n                count++;\n            }\n        }\n        cout << a[i] << \" -> \" << count << \"\\n\";\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid freqBrute(const vector<int>& a) {\n    int n = (int)a.size();\n    // visited[j] = j already counted with an earlier equal value\n    vector<bool> visited(n, false);\n    for (int i = 0; i < n; i++) {\n        if (visited[i]) continue;  // this value was already reported\n        int count = 1;\n        for (int j = i + 1; j < n; j++) {\n            if (a[j] == a[i]) {\n                visited[j] = true;  // do not report it again later\n                count++;\n            }\n        }\n        cout << a[i] << \" -> \" << count << \"\\n\";\n    }\n}\n\nint main() {\n    vector<vector<int>> tests = {{10, 5, 10, 15, 10, 5}, {-1, 1000000000, -1}};\n    for (size_t t = 0; t < tests.size(); t++) {\n        cout << \"Array \" << t + 1 << \":\\n\";\n        freqBrute(tests[t]);\n    }\n    return 0;\n}\n",
+      "expectedOutput": "Array 1:\n10 -> 3\n5 -> 2\n15 -> 1\nArray 2:\n-1 -> 2\n1000000000 -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2) worst case (all distinct)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) for `visited`"
+        }
+      ],
+      "complexityExplanation": "For every distinct value the inner loop scans the remaining elements, so in the worst case (all distinct) about N(N-1)/2 comparisons happen. The visited array has N flags.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic: too slow for N around 10^5."
+      ],
+      "dryRuns": [
+        {
+          "id": "p18-a1-dry1",
+          "title": "arr = [10, 5, 10, 15, 10, 5]",
+          "headers": [
+            "i",
+            "arr[i]",
+            "visited?",
+            "Scan of j > i",
+            "Action"
+          ],
+          "rows": [
+            [
+              "0",
+              "10",
+              "no",
+              "later matches at [2, 4]",
+              "print 10 -> 3"
+            ],
+            [
+              "1",
+              "5",
+              "no",
+              "later matches at [5]",
+              "print 5 -> 2"
+            ],
+            [
+              "2",
+              "10",
+              "yes",
+              "-",
+              "skip"
+            ],
+            [
+              "3",
+              "15",
+              "no",
+              "later matches at []",
+              "print 15 -> 1"
+            ],
+            [
+              "4",
+              "10",
+              "yes",
+              "-",
+              "skip"
+            ],
+            [
+              "5",
+              "5",
+              "yes",
+              "-",
+              "skip"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "arr[i]": "10",
+                "visited?": "no",
+                "Scan of j > i": "later matches at [2, 4]",
+                "Action": "print 10 -> 3"
+              },
+              "dataStructureState": "i: 0 | arr[i]: 10 | visited?: no | Scan of j > i: later matches at [2, 4] | Action: print 10 -> 3",
+              "action": "later matches at [2, 4]",
+              "explanation": "print 10 -> 3",
+              "currentResult": "print 10 -> 3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "5",
+                "visited?": "no",
+                "Scan of j > i": "later matches at [5]",
+                "Action": "print 5 -> 2"
+              },
+              "dataStructureState": "i: 1 | arr[i]: 5 | visited?: no | Scan of j > i: later matches at [5] | Action: print 5 -> 2",
+              "action": "later matches at [5]",
+              "explanation": "print 5 -> 2",
+              "currentResult": "print 5 -> 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "arr[i]": "10",
+                "visited?": "yes",
+                "Scan of j > i": "-",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 2 | arr[i]: 10 | visited?: yes | Scan of j > i: - | Action: skip",
+              "action": "-",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "arr[i]": "15",
+                "visited?": "no",
+                "Scan of j > i": "later matches at []",
+                "Action": "print 15 -> 1"
+              },
+              "dataStructureState": "i: 3 | arr[i]: 15 | visited?: no | Scan of j > i: later matches at [] | Action: print 15 -> 1",
+              "action": "later matches at []",
+              "explanation": "print 15 -> 1",
+              "currentResult": "print 15 -> 1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "arr[i]": "10",
+                "visited?": "yes",
+                "Scan of j > i": "-",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 4 | arr[i]: 10 | visited?: yes | Scan of j > i: - | Action: skip",
+              "action": "-",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "arr[i]": "5",
+                "visited?": "yes",
+                "Scan of j > i": "-",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 5 | arr[i]: 5 | visited?: yes | Scan of j > i: - | Action: skip",
+              "action": "-",
+              "explanation": "skip",
+              "currentResult": "skip"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-18-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "Array 1:\n10 -> 3\n5 -> 2\n15 -> 1\nArray 2:\n-1 -> 2\n1000000000 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "unordered_map frequency table",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "One pass counting with `freq[x]++`, then report each distinct value once.",
+      "correctnessExplanation": "A hash table gives O(1) average increment and lookup, so we replace the inner scan of the brute force by a single table access.",
+      "algorithmSteps": [
+        "Create `unordered_map<int,int> freq`.",
+        "For every element `x`: `freq[x]++`.",
+        "Walk the array again; for every value still in the map print its count and erase it so it is not printed twice."
+      ],
+      "cppCode": "void freqHash(const vector<int>& a) {\n    unordered_map<int, int> freq;\n    for (int x : a) freq[x]++;  // pass 1: count everything in O(N)\n    for (int x : a) {  // pass 2: report in first-occurrence order\n        auto it = freq.find(x);\n        if (it == freq.end()) continue;  // already reported\n        cout << x << \" -> \" << it->second << \"\\n\";\n        freq.erase(it);  // so duplicates are not printed again\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid freqHash(const vector<int>& a) {\n    unordered_map<int, int> freq;\n    for (int x : a) freq[x]++;  // pass 1: count everything in O(N)\n    for (int x : a) {  // pass 2: report in first-occurrence order\n        auto it = freq.find(x);\n        if (it == freq.end()) continue;  // already reported\n        cout << x << \" -> \" << it->second << \"\\n\";\n        freq.erase(it);  // so duplicates are not printed again\n    }\n}\n\nint main() {\n    vector<vector<int>> tests = {{10, 5, 10, 15, 10, 5}, {-1, 1000000000, -1}};\n    for (size_t t = 0; t < tests.size(); t++) {\n        cout << \"Array \" << t + 1 << \":\\n\";\n        freqHash(tests[t]);\n    }\n    return 0;\n}\n",
+      "expectedOutput": "Array 1:\n10 -> 3\n5 -> 2\n15 -> 1\nArray 2:\n-1 -> 2\n1000000000 -> 1",
+      "codeExplanation": [
+        "`erase(it)` after printing ensures each distinct value is reported exactly once while keeping the array order."
+      ],
+      "stlUsed": [
+        "`unordered_map::find`, `erase(iterator)`; `map<int,int>` would give sorted output in O(N log N)."
+      ],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(D) (D = distinct values, at most N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2) with adversarial collisions"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(D)"
+        }
+      ],
+      "complexityExplanation": "Pass 1 does N hash updates (O(1) average each); pass 2 does at most N lookups and D erases. The map stores one entry per distinct value.",
+      "advantages": [
+        "A hash table gives O(1) average increment and lookup, so we replace the inner scan of the brute force by a single table access."
+      ],
+      "limitations": [
+        "Worst-case O(N^2) only with pathological collisions; output order of a plain `unordered_map` iteration is unspecified (we avoid that by iterating over the array)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p18-a2-dry1",
+          "title": "arr = [10, 5, 10, 15, 10, 5]",
+          "headers": [
+            "Element",
+            "Action",
+            "Map after"
+          ],
+          "rows": [
+            [
+              "arr[0] = 10",
+              "freq[10]++",
+              "{10:1}"
+            ],
+            [
+              "arr[1] = 5",
+              "freq[5]++",
+              "{10:1, 5:1}"
+            ],
+            [
+              "arr[2] = 10",
+              "freq[10]++",
+              "{10:2, 5:1}"
+            ],
+            [
+              "arr[3] = 15",
+              "freq[15]++",
+              "{10:2, 5:1, 15:1}"
+            ],
+            [
+              "arr[4] = 10",
+              "freq[10]++",
+              "{10:3, 5:1, 15:1}"
+            ],
+            [
+              "arr[5] = 5",
+              "freq[5]++",
+              "{10:3, 5:2, 15:1}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "arr[0] = 10",
+              "variables": {
+                "Element": "arr[0] = 10",
+                "Action": "freq[10]++",
+                "Map after": "{10:1}"
+              },
+              "dataStructureState": "Element: arr[0] = 10 | Action: freq[10]++ | Map after: {10:1}",
+              "action": "freq[10]++",
+              "explanation": "{10:1}",
+              "currentResult": "{10:1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "arr[1] = 5",
+              "variables": {
+                "Element": "arr[1] = 5",
+                "Action": "freq[5]++",
+                "Map after": "{10:1, 5:1}"
+              },
+              "dataStructureState": "Element: arr[1] = 5 | Action: freq[5]++ | Map after: {10:1, 5:1}",
+              "action": "freq[5]++",
+              "explanation": "{10:1, 5:1}",
+              "currentResult": "{10:1, 5:1}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "arr[2] = 10",
+              "variables": {
+                "Element": "arr[2] = 10",
+                "Action": "freq[10]++",
+                "Map after": "{10:2, 5:1}"
+              },
+              "dataStructureState": "Element: arr[2] = 10 | Action: freq[10]++ | Map after: {10:2, 5:1}",
+              "action": "freq[10]++",
+              "explanation": "{10:2, 5:1}",
+              "currentResult": "{10:2, 5:1}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "arr[3] = 15",
+              "variables": {
+                "Element": "arr[3] = 15",
+                "Action": "freq[15]++",
+                "Map after": "{10:2, 5:1, 15:1}"
+              },
+              "dataStructureState": "Element: arr[3] = 15 | Action: freq[15]++ | Map after: {10:2, 5:1, 15:1}",
+              "action": "freq[15]++",
+              "explanation": "{10:2, 5:1, 15:1}",
+              "currentResult": "{10:2, 5:1, 15:1}"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "arr[4] = 10",
+              "variables": {
+                "Element": "arr[4] = 10",
+                "Action": "freq[10]++",
+                "Map after": "{10:3, 5:1, 15:1}"
+              },
+              "dataStructureState": "Element: arr[4] = 10 | Action: freq[10]++ | Map after: {10:3, 5:1, 15:1}",
+              "action": "freq[10]++",
+              "explanation": "{10:3, 5:1, 15:1}",
+              "currentResult": "{10:3, 5:1, 15:1}"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "arr[5] = 5",
+              "variables": {
+                "Element": "arr[5] = 5",
+                "Action": "freq[5]++",
+                "Map after": "{10:3, 5:2, 15:1}"
+              },
+              "dataStructureState": "Element: arr[5] = 5 | Action: freq[5]++ | Map after: {10:3, 5:2, 15:1}",
+              "action": "freq[5]++",
+              "explanation": "{10:3, 5:2, 15:1}",
+              "currentResult": "{10:3, 5:2, 15:1}"
+            }
+          ]
+        },
+        {
+          "id": "p18-a2-dry2",
+          "title": "arr = [10, 5, 10, 15, 10, 5]",
+          "headers": [
+            "x",
+            "Lookup",
+            "Action"
+          ],
+          "rows": [
+            [
+              "10",
+              "found, count = 3",
+              "print 10 -> 3, erase 10"
+            ],
+            [
+              "5",
+              "found, count = 2",
+              "print 5 -> 2, erase 5"
+            ],
+            [
+              "10",
+              "already erased",
+              "skip"
+            ],
+            [
+              "15",
+              "found, count = 1",
+              "print 15 -> 1, erase 15"
+            ],
+            [
+              "10",
+              "already erased",
+              "skip"
+            ],
+            [
+              "5",
+              "already erased",
+              "skip"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "x": "10",
+                "Lookup": "found, count = 3",
+                "Action": "print 10 -> 3, erase 10"
+              },
+              "dataStructureState": "x: 10 | Lookup: found, count = 3 | Action: print 10 -> 3, erase 10",
+              "action": "found, count = 3",
+              "explanation": "print 10 -> 3, erase 10",
+              "currentResult": "print 10 -> 3, erase 10"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "x": "5",
+                "Lookup": "found, count = 2",
+                "Action": "print 5 -> 2, erase 5"
+              },
+              "dataStructureState": "x: 5 | Lookup: found, count = 2 | Action: print 5 -> 2, erase 5",
+              "action": "found, count = 2",
+              "explanation": "print 5 -> 2, erase 5",
+              "currentResult": "print 5 -> 2, erase 5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "10",
+              "variables": {
+                "x": "10",
+                "Lookup": "already erased",
+                "Action": "skip"
+              },
+              "dataStructureState": "x: 10 | Lookup: already erased | Action: skip",
+              "action": "already erased",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "15",
+              "variables": {
+                "x": "15",
+                "Lookup": "found, count = 1",
+                "Action": "print 15 -> 1, erase 15"
+              },
+              "dataStructureState": "x: 15 | Lookup: found, count = 1 | Action: print 15 -> 1, erase 15",
+              "action": "found, count = 1",
+              "explanation": "print 15 -> 1, erase 15",
+              "currentResult": "print 15 -> 1, erase 15"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "10",
+              "variables": {
+                "x": "10",
+                "Lookup": "already erased",
+                "Action": "skip"
+              },
+              "dataStructureState": "x: 10 | Lookup: already erased | Action: skip",
+              "action": "already erased",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "x": "5",
+                "Lookup": "already erased",
+                "Action": "skip"
+              },
+              "dataStructureState": "x: 5 | Lookup: already erased | Action: skip",
+              "action": "already erased",
+              "explanation": "skip",
+              "currentResult": "skip"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-18-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "Array 1:\n10 -> 3\n5 -> 2\n15 -> 1\nArray 2:\n-1 -> 2\n1000000000 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Nested loops with a visited array",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "For every not-yet-visited element, scan the rest of the array, count matches and mark them visited",
+      "limitation": "Quadratic: too slow for N around 10^5"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "unordered_map frequency table",
+      "time": "O(N) average",
+      "space": "O(D) (D = distinct values, at most N)",
+      "advantage": "A hash table gives O(1) average increment and lookup, so we replace the inner scan of the brute force by a single table access",
+      "limitation": "Worst-case O(N^2) only with pathological collisions; output order of a plain `unordered_map` iteration is unspecified (we avoid that by iterating over the array)"
+    }
+  ],
+  "keyTakeaway": "One pass of `freq[x]++` replaces N nested scans: O(N) instead of O(N^2).",
+  "patternClues": "\"Count occurrences of each element\", \"frequency of every element\", \"find duplicates\".",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "negative / very large values",
+    "all equal",
+    "all distinct"
+  ],
+  "commonMistakes": [
+    "Printing duplicates because the array is iterated instead of the map.",
+    "Using an array indexed by value when values are huge or negative.",
+    "Expecting `unordered_map` iteration to be sorted."
+  ],
+  "interviewTips": [
+    "State complexity as O(N) average and mention `map` for sorted output and a counting array when the range is small."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`unordered_map::find`, `erase(iterator)`; `map<int,int>` would give sorted output in O(N log N)."
+  ],
+  "quickRevision": {
+    "pattern": "Frequency map (hashing)",
+    "oneLineStatement": "Given an array of integers, print how many times each distinct element occurs.",
+    "keyObservation": "One pass of `freq[x]++` replaces N nested scans: O(N) instead of O(N^2).",
+    "bestApproach": "unordered_map frequency table",
+    "shortAlgorithm": "Create `unordered_map<int,int> freq`. -> For every element `x`: `freq[x]++`. -> Walk the array again; for every value still in the map print its count and erase it so it is not printed twice.",
+    "importantCode": "unordered_map<int, int> freq;\nfor (int x : a) freq[x]++;\nfor (int x : a) {                     // first-occurrence order\n    auto it = freq.find(x);\n    if (it == freq.end()) continue;\n    cout << x << \" -> \" << it->second << \"\\n\";\n    freq.erase(it);\n}",
+    "timeComplexity": "O(N) average",
+    "spaceComplexity": "O(D) (D = distinct values, at most N)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "negative / very large values",
+      "all equal"
+    ],
+    "commonMistake": "Printing duplicates because the array is iterated instead of the map.",
+    "oneLineTakeaway": "Hash map `value -> count`, one pass."
+  },
+  "relatedProblems": [
+    17
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source iterates the `unordered_map` directly, which prints in an unspecified order (its example shows 10, 5, 15 which is not guaranteed). The code now prints in first-occurrence order.",
+    "Source uses a fixed `int arr[]` with a hard-coded `n`; rewritten with `vector<int>` and a function so it can be reused."
+  ]
+}

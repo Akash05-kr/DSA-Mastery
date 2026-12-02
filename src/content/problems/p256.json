@@ -1,0 +1,211 @@
+{
+  "id": 256,
+  "sourceNo": "3",
+  "slug": "find-minimum-number-of-coins",
+  "title": "Find Minimum Number of Coins",
+  "originalTitle": "3. Find Minimum Number of Coins",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Canonical Coin Change Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Largest-Denomination-First Greedy"
+  ],
+  "sourcePageStart": 1045,
+  "sourcePageEnd": 1047,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1045–1047",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given amount `V` and canonical Indian currency denominations `{1, 2, 5, 10, 20, 50, 100, 500, 1000}`, find the minimum number of coins/notes summing to `V`.",
+  "whatToCalculate": "Count and list of coins used.",
+  "inputFormat": "Non-negative integer `V`.",
+  "outputFormat": "Count and list of coins used.",
+  "constraints": [
+    "Greedy works ONLY for *canonical* coin systems (like INR/USD)! For arbitrary coin sets like `{1, 3, 4}` with `V = 6`, greedy picks `4+1+1 = 3` whereas DP finds `3+3 = 2`!"
+  ],
+  "observations": [
+    "Canonical coin systems allow largest-first greedy; arbitrary denominations MUST use Coin Change DP!"
+  ],
+  "examples": [
+    {
+      "input": "Non-negative integer `V`.",
+      "output": "`V = 121 -> 3: 100 20 1`; `V = 70 -> 2: 50 20`.",
+      "explanation": "`V = 121 -> 3: 100 20 1`; `V = 70 -> 2: 50 20`."
+    }
+  ],
+  "intuition": [
+    "Because Indian currency denominations satisfy canonical greedy dominance, repeatedly taking the largest note `<= V` uses the minimum number of coins."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Descending Canonical Denomination Greedy",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Scan denominations from largest (`1000`) down to `1`, subtracting while `V >= coin`.",
+      "correctnessExplanation": "Every canonical step reduces remaining `V` maximally; note using `V / coins[i]` computes counts in `O(9) = O(1)` even if `V = 10^9`.",
+      "algorithmSteps": [
+        "Iterate `i = 8` down to `0`.",
+        "While `V >= coins[i]`, append `coins[i]` and subtract `V -= coins[i]`."
+      ],
+      "cppCode": "vector<int> minIndianCoins(int V) {\n    static const int coins[] = {1, 2, 5, 10, 20, 50, 100, 500, 1000};\n    vector<int> ans;\n    for (int i = 8; i >= 0; i--) {\n        while (V >= coins[i]) {\n            V -= coins[i];\n            ans.push_back(coins[i]);\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> minIndianCoins(int V) {\n    static const int coins[] = {1, 2, 5, 10, 20, 50, 100, 500, 1000};\n    vector<int> ans;\n    for (int i = 8; i >= 0; i--) {\n        while (V >= coins[i]) {\n            V -= coins[i];\n            ans.push_back(coins[i]);\n        }\n    }\n    return ans;\n}\n\nint main() {\n    auto r1 = minIndianCoins(121);\n    cout << r1.size() << \": \";\n    for (size_t i = 0; i < r1.size(); i++) cout << (i ? \" \" : \"\") << r1[i];\n    cout << \"\\n\";\n    auto r2 = minIndianCoins(70);\n    cout << r2.size() << \": \";\n    for (size_t i = 0; i < r2.size(); i++) cout << (i ? \" \" : \"\") << r2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3: 100 20 1\n2: 50 20",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V / 1000 + 9) or O(1) if dividing `V / coins[i]`",
+      "spaceComplexity": "O(ans.size())",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V / 1000 + 9) or O(1) if dividing `V / coins[i]`"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(ans.size())"
+        }
+      ],
+      "complexityExplanation": "Only 9 fixed denominations; `V / coins[i]` counts arbitrary `V` in O(1).",
+      "advantages": [
+        "Every canonical step reduces remaining `V` maximally; note using `V / coins[i]` computes counts in `O(9) = O(1)` even if `V = 10^9`."
+      ],
+      "limitations": [
+        "Does NOT generalize to arbitrary coin arrays (use Coin Change DP #390!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p256-d1",
+          "title": "V = 121",
+          "headers": [
+            "coin",
+            "V >= coin?",
+            "Coins Used",
+            "V left"
+          ],
+          "rows": [
+            [
+              "100",
+              "121 >= 100",
+              "100",
+              "21"
+            ],
+            [
+              "20",
+              "21 >= 20",
+              "100, 20",
+              "1"
+            ],
+            [
+              "1",
+              "1 >= 1",
+              "100, 20, 1",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "100",
+              "variables": {
+                "coin": "100",
+                "V >= coin?": "121 >= 100",
+                "Coins Used": "100",
+                "V left": "21"
+              },
+              "dataStructureState": "coin: 100 | V >= coin?: 121 >= 100 | Coins Used: 100 | V left: 21",
+              "action": "100",
+              "explanation": "21",
+              "currentResult": "21"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "20",
+              "variables": {
+                "coin": "20",
+                "V >= coin?": "21 >= 20",
+                "Coins Used": "100, 20",
+                "V left": "1"
+              },
+              "dataStructureState": "coin: 20 | V >= coin?: 21 >= 20 | Coins Used: 100, 20 | V left: 1",
+              "action": "100, 20",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "coin": "1",
+                "V >= coin?": "1 >= 1",
+                "Coins Used": "100, 20, 1",
+                "V left": "0"
+              },
+              "dataStructureState": "coin: 1 | V >= coin?: 1 >= 1 | Coins Used: 100, 20, 1 | V left: 0",
+              "action": "100, 20, 1",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3: 100 20 1\n2: 50 20",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Descending Canonical Denomination Greedy",
+      "time": "O(V / 1000 + 9) or O(1) if dividing `V / coins[i]`",
+      "space": "O(ans.size())",
+      "advantage": "Every canonical step reduces remaining `V` maximally; note using `V / coins[i]` computes counts in `O(9) = O(1)` even if `V = 10^9`",
+      "limitation": "Does NOT generalize to arbitrary coin arrays (use Coin Change DP #390!)"
+    }
+  ],
+  "keyTakeaway": "Canonical coin systems allow largest-first greedy; arbitrary denominations MUST use Coin Change DP!",
+  "patternClues": "Minimum coins for canonical currency.",
+  "edgeCases": [
+    "V == 0 -> 0 coins",
+    "Large V (dividing `V / coin` beats looping for `V = 10^9`)"
+  ],
+  "commonMistakes": [
+    "Assuming greedy works on arbitrary coin denominations like `{1, 3, 4}, V = 6`."
+  ],
+  "interviewTips": [
+    "Always draw `{1, 3, 4}, V = 6` immediately to explain why Coin Change on LeetCode 322 requires DP instead of greedy!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Largest-Denomination-First Greedy",
+    "oneLineStatement": "Given amount `V` and canonical Indian currency denominations `{1, 2, 5, 10, 20, 50, 100, 500, 1000}`, find the minimum number of coins/notes summing to `V`.",
+    "keyObservation": "Canonical coin systems allow largest-first greedy; arbitrary denominations MUST use Coin Change DP!",
+    "bestApproach": "Descending Canonical Denomination Greedy",
+    "shortAlgorithm": "Iterate `i = 8` down to `0`. -> While `V >= coins[i]`, append `coins[i]` and subtract `V -= coins[i]`.",
+    "importantCode": "vector<int> minIndianCoins(int V) {\n    static const int coins[] = {1, 2, 5, 10, 20, 50, 100, 500, 1000};\n    vector<int> ans;\n    for (int i = 8; i >= 0; i--) {\n        while (V >= coins[i]) {\n            V -= coins[i];\n            ans.push_back(coins[i]);\n        }\n    }\n    return ans;\n}",
+    "timeComplexity": "O(V / 1000 + 9) or O(1) if dividing `V / coins[i]`",
+    "spaceComplexity": "O(ans.size())",
+    "edgeCases": [
+      "V == 0 -> 0 coins",
+      "Large V (dividing `V / coin` beats looping for `V = 10^9`)"
+    ],
+    "commonMistake": "Assuming greedy works on arbitrary coin denominations like `{1, 3, 4}, V = 6`.",
+    "oneLineTakeaway": "Iterate canonical coins descending, taking largest fitting notes first."
+  },
+  "relatedProblems": [
+    257,
+    390
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,387 @@
+{
+  "id": 288,
+  "sourceNo": "19",
+  "slug": "left-view-right-view-of-a-binary-tree",
+  "title": "Left View / Right View of a Binary Tree",
+  "originalTitle": "19. Left View / Right View of a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree Views & Boundaries",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Depth-First `res.size() == level` Capture",
+    "BFS First/Last Level Element"
+  ],
+  "sourcePageStart": 1198,
+  "sourcePageEnd": 1202,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1198–1202",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Return both the **Left View** (first node visible from left at each depth) and **Right View** (last/rightmost node visible from right at each depth) top-to-bottom.",
+  "whatToCalculate": "Vectors for Left View and Right View.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Vectors for Left View and Right View.",
+  "constraints": [
+    "At depth `d`, DFS (`res.size() == level`) beats BFS space `O(H)` vs `O(W)` when trees are balanced/wide"
+  ],
+  "observations": [
+    "DFS trick `if ((int)res.size() == level) res.push_back(val)` beats BFS (`O(H)` space): Left View goes `L->R`, Right View goes `R->L`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "`1 -> (2 -> right 4 -> left 5, 3)`: Left View `1 2 4 5`; Right View `1 3 4 5`.",
+      "explanation": "`1 -> (2 -> right 4 -> left 5, 3)`: Left View `1 2 4 5`; Right View `1 3 4 5`."
+    }
+  ],
+  "intuition": [
+    "In **DFS**, `res.size() == level` triggers strictly on the *very first* visit to depth `level`: recursing `left` then `right` captures the Left View, while recursing `right` then `left` (`Root-Right-Left`) captures the Right View in `O(H)` space!",
+    "Alternatively, **BFS** simply takes `i == 0` (Left) or `i == size - 1` (Right) at each level."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Directional DFS (`res.size() == level`, `O(H)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Pass `level`; push `root->data` iff `res.size() == level`, recursing `left->right` for Left View and `right->left` for Right View.",
+      "correctnessExplanation": "Visiting the desired side first guarantees the first arrival at each depth IS the visible node, using only `O(H)` stack.",
+      "algorithmSteps": [
+        "Left View: `if (res.size() == level) push`, then `dfs(left, level+1)`, `dfs(right, level+1)`.",
+        "Right View: identical except `dfs(right, level+1)` BEFORE `dfs(left, level+1)`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid dfsLeft(const Node* root, int level, vector<int>& res) {\n    if (!root) return;\n    if ((int)res.size() == level) res.push_back(root->data);\n    dfsLeft(root->left, level + 1, res);\n    dfsLeft(root->right, level + 1, res);\n}\n\nvoid dfsRight(const Node* root, int level, vector<int>& res) {\n    if (!root) return;\n    if ((int)res.size() == level) res.push_back(root->data);\n    dfsRight(root->right, level + 1, res);\n    dfsRight(root->left, level + 1, res);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid dfsLeft(const Node* root, int level, vector<int>& res) {\n    if (!root) return;\n    if ((int)res.size() == level) res.push_back(root->data);\n    dfsLeft(root->left, level + 1, res);\n    dfsLeft(root->right, level + 1, res);\n}\n\nvoid dfsRight(const Node* root, int level, vector<int>& res) {\n    if (!root) return;\n    if ((int)res.size() == level) res.push_back(root->data);\n    dfsRight(root->right, level + 1, res);\n    dfsRight(root->left, level + 1, res);\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.right = &n4; n4.left = &n5;\n    vector<int> lv, rv;\n    dfsLeft(&n1, 0, lv);\n    dfsRight(&n1, 0, rv);\n    for (size_t i = 0; i < lv.size(); i++) cout << (i ? \" \" : \"\") << lv[i];\n    cout << \"\\n\";\n    for (size_t i = 0; i < rv.size(); i++) cout << (i ? \" \" : \"\") << rv[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 4 5\n1 3 4 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "DFS needs only height stack (log N on balanced trees vs N/2 in BFS).",
+      "advantages": [
+        "Visiting the desired side first guarantees the first arrival at each depth IS the visible node, using only `O(H)` stack."
+      ],
+      "limitations": [
+        "Skewed trees reach `O(N)` stack depth."
+      ],
+      "dryRuns": [
+        {
+          "id": "p288-a1-d1",
+          "title": "Right View DFS",
+          "headers": [
+            "Call",
+            "level vs res.size()",
+            "res"
+          ],
+          "rows": [
+            [
+              "1",
+              "0 == 0",
+              "[1]"
+            ],
+            [
+              "3",
+              "1 == 1",
+              "[1, 3]"
+            ],
+            [
+              "2",
+              "1 != 2 skip",
+              "[1, 3]"
+            ],
+            [
+              "4",
+              "2 == 2",
+              "[1, 3, 4]"
+            ],
+            [
+              "5",
+              "3 == 3",
+              "[1, 3, 4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Call": "1",
+                "level vs res.size()": "0 == 0",
+                "res": "[1]"
+              },
+              "dataStructureState": "Call: 1 | level vs res.size(): 0 == 0 | res: [1]",
+              "action": "0 == 0",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Call": "3",
+                "level vs res.size()": "1 == 1",
+                "res": "[1, 3]"
+              },
+              "dataStructureState": "Call: 3 | level vs res.size(): 1 == 1 | res: [1, 3]",
+              "action": "1 == 1",
+              "explanation": "[1, 3]",
+              "currentResult": "[1, 3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Call": "2",
+                "level vs res.size()": "1 != 2 skip",
+                "res": "[1, 3]"
+              },
+              "dataStructureState": "Call: 2 | level vs res.size(): 1 != 2 skip | res: [1, 3]",
+              "action": "1 != 2 skip",
+              "explanation": "[1, 3]",
+              "currentResult": "[1, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Call": "4",
+                "level vs res.size()": "2 == 2",
+                "res": "[1, 3, 4]"
+              },
+              "dataStructureState": "Call: 4 | level vs res.size(): 2 == 2 | res: [1, 3, 4]",
+              "action": "2 == 2",
+              "explanation": "[1, 3, 4]",
+              "currentResult": "[1, 3, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Call": "5",
+                "level vs res.size()": "3 == 3",
+                "res": "[1, 3, 4, 5]"
+              },
+              "dataStructureState": "Call: 5 | level vs res.size(): 3 == 3 | res: [1, 3, 4, 5]",
+              "action": "3 == 3",
+              "explanation": "[1, 3, 4, 5]",
+              "currentResult": "[1, 3, 4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 4 5\n1 3 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Level Order BFS (`i == 0` / `i == size - 1`)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Batch each queue level by `size`: capture `i == 0` for Left View and `i == size - 1` for Right View.",
+      "correctnessExplanation": "Intuitive iterative level scan without recursion.",
+      "algorithmSteps": [
+        "Freeze `size = q.size()`; pick index `0` or `size - 1`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> leftViewBFS(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        int size = (int)q.size();\n        for (int i = 0; i < size; i++) {\n            Node* node = q.front();\n            q.pop();\n            if (i == 0) res.push_back(node->data);\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n    }\n    return res;\n}\n\nvector<int> rightViewBFS(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        int size = (int)q.size();\n        for (int i = 0; i < size; i++) {\n            Node* node = q.front();\n            q.pop();\n            if (i == size - 1) res.push_back(node->data);\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> leftViewBFS(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        int size = (int)q.size();\n        for (int i = 0; i < size; i++) {\n            Node* node = q.front();\n            q.pop();\n            if (i == 0) res.push_back(node->data);\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n    }\n    return res;\n}\n\nvector<int> rightViewBFS(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        int size = (int)q.size();\n        for (int i = 0; i < size; i++) {\n            Node* node = q.front();\n            q.pop();\n            if (i == size - 1) res.push_back(node->data);\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n    }\n    return res;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.right = &n4; n4.left = &n5;\n    auto lv = leftViewBFS(&n1), rv = rightViewBFS(&n1);\n    for (size_t i = 0; i < lv.size(); i++) cout << (i ? \" \" : \"\") << lv[i];\n    cout << \"\\n\";\n    for (size_t i = 0; i < rv.size(); i++) cout << (i ? \" \" : \"\") << rv[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 4 5\n1 3 4 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(W)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(W)"
+        }
+      ],
+      "complexityExplanation": "Iterative, avoids stack overflow.",
+      "advantages": [
+        "Intuitive iterative level scan without recursion."
+      ],
+      "limitations": [
+        "Uses `O(N/2)` queue space on wide balanced bottom levels."
+      ],
+      "dryRuns": [
+        {
+          "id": "p288-a2-d1",
+          "title": "BFS Views",
+          "headers": [
+            "Level",
+            "Nodes",
+            "Left (i=0) / Right (i=sz-1)"
+          ],
+          "rows": [
+            [
+              "0",
+              "[1]",
+              "1 / 1"
+            ],
+            [
+              "1",
+              "[2, 3]",
+              "2 / 3"
+            ],
+            [
+              "2",
+              "[4]",
+              "4 / 4"
+            ],
+            [
+              "3",
+              "[5]",
+              "5 / 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Level": "0",
+                "Nodes": "[1]",
+                "Left (i=0) / Right (i=sz-1)": "1 / 1"
+              },
+              "dataStructureState": "Level: 0 | Nodes: [1] | Left (i=0) / Right (i=sz-1): 1 / 1",
+              "action": "[1]",
+              "explanation": "1 / 1",
+              "currentResult": "1 / 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Level": "1",
+                "Nodes": "[2, 3]",
+                "Left (i=0) / Right (i=sz-1)": "2 / 3"
+              },
+              "dataStructureState": "Level: 1 | Nodes: [2, 3] | Left (i=0) / Right (i=sz-1): 2 / 3",
+              "action": "[2, 3]",
+              "explanation": "2 / 3",
+              "currentResult": "2 / 3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Level": "2",
+                "Nodes": "[4]",
+                "Left (i=0) / Right (i=sz-1)": "4 / 4"
+              },
+              "dataStructureState": "Level: 2 | Nodes: [4] | Left (i=0) / Right (i=sz-1): 4 / 4",
+              "action": "[4]",
+              "explanation": "4 / 4",
+              "currentResult": "4 / 4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Level": "3",
+                "Nodes": "[5]",
+                "Left (i=0) / Right (i=sz-1)": "5 / 5"
+              },
+              "dataStructureState": "Level: 3 | Nodes: [5] | Left (i=0) / Right (i=sz-1): 5 / 5",
+              "action": "[5]",
+              "explanation": "5 / 5",
+              "currentResult": "5 / 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 4 5\n1 3 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Directional DFS (`res.size() == level`, `O(H)` Space)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Visiting the desired side first guarantees the first arrival at each depth IS the visible node, using only `O(H)` stack",
+      "limitation": "Skewed trees reach `O(N)` stack depth"
+    },
+    {
+      "approach": "Better",
+      "technique": "Level Order BFS (`i == 0` / `i == size - 1`)",
+      "time": "O(N)",
+      "space": "O(W)",
+      "advantage": "Intuitive iterative level scan without recursion",
+      "limitation": "Uses `O(N/2)` queue space on wide balanced bottom levels"
+    }
+  ],
+  "keyTakeaway": "DFS trick `if ((int)res.size() == level) res.push_back(val)` beats BFS (`O(H)` space): Left View goes `L->R`, Right View goes `R->L`!",
+  "patternClues": "Left view or Right side view of a Binary Tree.",
+  "edgeCases": [
+    "Asymmetric depth where right subtree goes deeper than left subtree"
+  ],
+  "commonMistakes": [
+    "Thinking Left View stops on `root->left` chain — when `root->left` ends earlier than `root->right`, deeper levels peek out from `root->right` (e.g. `5` in `1->(2->4->5, 3)`!)."
+  ],
+  "interviewTips": [
+    "Always highlight why DFS (`O(H)`) beats BFS (`O(N)`) on complete trees in interviews!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Depth-First `res.size() == level` Capture, BFS First/Last Level Element",
+    "oneLineStatement": "Return both the **Left View** (first node visible from left at each depth) and **Right View** (last/rightmost node visible from right at each depth) top-to-bottom.",
+    "keyObservation": "DFS trick `if ((int)res.size() == level) res.push_back(val)` beats BFS (`O(H)` space): Left View goes `L->R`, Right View goes `R->L`!",
+    "bestApproach": "Directional DFS (`res.size() == level`, `O(H)` Space)",
+    "shortAlgorithm": "Left View: `if (res.size() == level) push`, then `dfs(left, level+1)`, `dfs(right, level+1)`. -> Right View: identical except `dfs(right, level+1)` BEFORE `dfs(left, level+1)`.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid dfsLeft(const Node* root, int level, vector<int>& res) {\n    if (!root) return;\n    if ((int)res.size() == level) res.push_back(root->data);\n    dfsLeft(root->left, level + 1, res);\n    dfsLeft(root->right, level + 1, res);\n}\n\nvoid dfsRight(const Node* root, int level, vector<int>& res) {\n    if (!root) return;\n    if ((int)res.size() == level) res.push_back(root->data);\n    dfsRight(root->right, level + 1, res);\n    dfsRight(root->left, level + 1, res);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Asymmetric depth where right subtree goes deeper than left subtree"
+    ],
+    "commonMistake": "Thinking Left View stops on `root->left` chain — when `root->left` ends earlier than `root->right`, deeper levels peek out from `root->right` (e.g. `5` in `1->(2->4->5, 3)`!).",
+    "oneLineTakeaway": "DFS `res.size() == level`: go `L->R` for Left View and `R->L` for Right View in `O(H)` space."
+  },
+  "relatedProblems": [
+    286,
+    287
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added self-contained `main()` drivers (missing in PDF) and separated Hinglish notes cleanly."
+  ]
+}

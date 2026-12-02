@@ -1,0 +1,358 @@
+{
+  "id": 323,
+  "sourceNo": "4",
+  "slug": "breadth-first-search-bfs-level-order-traversal",
+  "title": "Breadth First Search (BFS): Level Order Traversal",
+  "originalTitle": "4. Breadth First Search (BFS): Level Order Traversal",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "BFS & DFS Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Queue Level-Order Graph BFS",
+    "Disconnected Component BFS"
+  ],
+  "sourcePageStart": 1379,
+  "sourcePageEnd": 1382,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1379–1382",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Perform **Breadth First Search (BFS)** on a 0-indexed undirected graph represented by an adjacency list — both starting from node `0` (connected) and across all disconnected components.",
+  "whatToCalculate": "BFS traversal order vector.",
+  "inputFormat": "Vertex count `V` and adjacency list `adj`.",
+  "outputFormat": "BFS traversal order vector.",
+  "constraints": [
+    "ALWAYS set `vis[it] = 1` AT THE MOMENT you `q.push(it)` — marking on `pop()` enqueues shared neighbors multiple times (`O(E)` queue bloat / TLE)!"
+  ],
+  "observations": [
+    "ALWAYS mark `vis[nbr] = 1` BEFORE `q.push(nbr)` (never wait until `q.pop()`!) and loop `0..V-1` if graph may be disconnected."
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and adjacency list `adj`.",
+      "output": "`V=5`, edges `(0,1),(1,2),(1,3),(0,4)` -> `0 1 4 2 3`; disconnected `{0-1-2, 3, 4-5}` -> `0 1 2 3 4 5`.",
+      "explanation": "`V=5`, edges `(0,1),(1,2),(1,3),(0,4)` -> `0 1 4 2 3`; disconnected `{0-1-2, 3, 4-5}` -> `0 1 2 3 4 5`."
+    }
+  ],
+  "intuition": [
+    "BFS expands outward in concentric distance rings using a FIFO `queue<int>`: distance-0 (`0`), then distance-1 neighbors (`1, 4`), then distance-2 (`2, 3`).",
+    "To handle disconnected components, wrap BFS in `for (int i = 0; i < V; i++) if (!vis[i])` so isolated components aren't missed."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Single-Source BFS from `0` (`O(V + 2E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Mark `vis[0] = 1`, enqueue `0`; on pop emit `node` and mark+enqueue all unvisited neighbors.",
+      "correctnessExplanation": "FIFO queue ensures distance-k vertices precede distance-(k+1) vertices.",
+      "algorithmSteps": [
+        "Allocate `vis(V, 0)` and `queue<int> q`.",
+        "Set `vis[0] = 1; q.push(0);`.",
+        "While `!q.empty()`: pop `node`, record, push & mark unvisited `adj[node]`."
+      ],
+      "cppCode": "vector<int> bfsOfGraph(int V, const vector<vector<int>>& adj) {\n    vector<int> bfs;\n    vector<int> vis(V, 0);\n    queue<int> q;\n    vis[0] = 1;\n    q.push(0);\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        bfs.push_back(node);\n        for (int it : adj[node]) {\n            if (!vis[it]) {\n                vis[it] = 1; // Mark visited ON PUSH to prevent duplicates in queue!\n                q.push(it);\n            }\n        }\n    }\n    return bfs;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> bfsOfGraph(int V, const vector<vector<int>>& adj) {\n    vector<int> bfs;\n    vector<int> vis(V, 0);\n    queue<int> q;\n    vis[0] = 1;\n    q.push(0);\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        bfs.push_back(node);\n        for (int it : adj[node]) {\n            if (!vis[it]) {\n                vis[it] = 1; // Mark visited ON PUSH to prevent duplicates in queue!\n                q.push(it);\n            }\n        }\n    }\n    return bfs;\n}\n\nint main() {\n    int V = 5;\n    vector<vector<int>> adj(V);\n    auto addEdge = [&](int u, int v) { adj[u].push_back(v); adj[v].push_back(u); };\n    addEdge(0, 1); addEdge(1, 2); addEdge(1, 3); addEdge(0, 4);\n    auto ans = bfsOfGraph(V, adj);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 4 2 3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(V + 2E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + 2E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Each node queued once; each edge inspected twice (undirected).",
+      "advantages": [
+        "FIFO queue ensures distance-k vertices precede distance-(k+1) vertices."
+      ],
+      "limitations": [
+        "Only explores vertex 0's connected component."
+      ],
+      "dryRuns": [
+        {
+          "id": "p323-a1-d1",
+          "title": "0-1-2, 1-3, 0-4",
+          "headers": [
+            "Pop",
+            "Marked & Pushed",
+            "Queue"
+          ],
+          "rows": [
+            [
+              "0",
+              "1, 4",
+              "[1, 4]"
+            ],
+            [
+              "1",
+              "2, 3",
+              "[4, 2, 3]"
+            ],
+            [
+              "4",
+              "-",
+              "[2, 3]"
+            ],
+            [
+              "2 -> 3",
+              "-",
+              "done -> [0,1,4,2,3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Pop": "0",
+                "Marked & Pushed": "1, 4",
+                "Queue": "[1, 4]"
+              },
+              "dataStructureState": "Pop: 0 | Marked & Pushed: 1, 4 | Queue: [1, 4]",
+              "action": "1, 4",
+              "explanation": "[1, 4]",
+              "currentResult": "[1, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Pop": "1",
+                "Marked & Pushed": "2, 3",
+                "Queue": "[4, 2, 3]"
+              },
+              "dataStructureState": "Pop: 1 | Marked & Pushed: 2, 3 | Queue: [4, 2, 3]",
+              "action": "2, 3",
+              "explanation": "[4, 2, 3]",
+              "currentResult": "[4, 2, 3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "Pop": "4",
+                "Marked & Pushed": "-",
+                "Queue": "[2, 3]"
+              },
+              "dataStructureState": "Pop: 4 | Marked & Pushed: - | Queue: [2, 3]",
+              "action": "-",
+              "explanation": "[2, 3]",
+              "currentResult": "[2, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2 -> 3",
+              "variables": {
+                "Pop": "2 -> 3",
+                "Marked & Pushed": "-",
+                "Queue": "done -> [0,1,4,2,3]"
+              },
+              "dataStructureState": "Pop: 2 -> 3 | Marked & Pushed: - | Queue: done -> [0,1,4,2,3]",
+              "action": "-",
+              "explanation": "done -> [0,1,4,2,3]",
+              "currentResult": "done -> [0,1,4,2,3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 4 2 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Multi-Component Disconnected Graph BFS",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run BFS starting from every unvisited vertex `0..V-1` sharing one `vis` array.",
+      "correctnessExplanation": "Covers disconnected components and isolated nodes cleanly in the same `O(V + 2E)` bound.",
+      "algorithmSteps": [
+        "Loop `i = 0..V-1`: if `!vis[i]` mark, push, and drain BFS."
+      ],
+      "cppCode": "vector<int> bfsDisconnected(int V, const vector<vector<int>>& adj) {\n    vector<int> bfs;\n    vector<int> vis(V, 0);\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) {\n            vis[i] = 1;\n            q.push(i);\n            while (!q.empty()) {\n                int node = q.front();\n                q.pop();\n                bfs.push_back(node);\n                for (int it : adj[node]) {\n                    if (!vis[it]) {\n                        vis[it] = 1;\n                        q.push(it);\n                    }\n                }\n            }\n        }\n    }\n    return bfs;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> bfsDisconnected(int V, const vector<vector<int>>& adj) {\n    vector<int> bfs;\n    vector<int> vis(V, 0);\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) {\n            vis[i] = 1;\n            q.push(i);\n            while (!q.empty()) {\n                int node = q.front();\n                q.pop();\n                bfs.push_back(node);\n                for (int it : adj[node]) {\n                    if (!vis[it]) {\n                        vis[it] = 1;\n                        q.push(it);\n                    }\n                }\n            }\n        }\n    }\n    return bfs;\n}\n\nint main() {\n    int V = 6;\n    vector<vector<int>> adj(V);\n    auto addEdge = [&](int u, int v) { adj[u].push_back(v); adj[v].push_back(u); };\n    addEdge(0, 1); addEdge(1, 2); addEdge(4, 5);\n    auto ans = bfsDisconnected(V, adj);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 2 3 4 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(V + 2E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + 2E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Every vertex marked once globally.",
+      "advantages": [
+        "Covers disconnected components and isolated nodes cleanly in the same `O(V + 2E)` bound."
+      ],
+      "limitations": [
+        "Watch 0-based vs 1-based loop bounds."
+      ],
+      "dryRuns": [
+        {
+          "id": "p323-a2-d1",
+          "title": "Components {0,1,2}, {3}, {4,5}",
+          "headers": [
+            "i",
+            "BFS Visit",
+            "bfs"
+          ],
+          "rows": [
+            [
+              "0",
+              "0 -> 1 -> 2",
+              "[0,1,2]"
+            ],
+            [
+              "3",
+              "3",
+              "[0,1,2,3]"
+            ],
+            [
+              "4",
+              "4 -> 5",
+              "[0,1,2,3,4,5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "BFS Visit": "0 -> 1 -> 2",
+                "bfs": "[0,1,2]"
+              },
+              "dataStructureState": "i: 0 | BFS Visit: 0 -> 1 -> 2 | bfs: [0,1,2]",
+              "action": "0 -> 1 -> 2",
+              "explanation": "[0,1,2]",
+              "currentResult": "[0,1,2]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "BFS Visit": "3",
+                "bfs": "[0,1,2,3]"
+              },
+              "dataStructureState": "i: 3 | BFS Visit: 3 | bfs: [0,1,2,3]",
+              "action": "3",
+              "explanation": "[0,1,2,3]",
+              "currentResult": "[0,1,2,3]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "BFS Visit": "4 -> 5",
+                "bfs": "[0,1,2,3,4,5]"
+              },
+              "dataStructureState": "i: 4 | BFS Visit: 4 -> 5 | bfs: [0,1,2,3,4,5]",
+              "action": "4 -> 5",
+              "explanation": "[0,1,2,3,4,5]",
+              "currentResult": "[0,1,2,3,4,5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 2 3 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Single-Source BFS from `0` (`O(V + 2E)`)",
+      "time": "O(V + 2E)",
+      "space": "O(V)",
+      "advantage": "FIFO queue ensures distance-k vertices precede distance-(k+1) vertices",
+      "limitation": "Only explores vertex 0's connected component"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Multi-Component Disconnected Graph BFS",
+      "time": "O(V + 2E)",
+      "space": "O(V)",
+      "advantage": "Covers disconnected components and isolated nodes cleanly in the same `O(V + 2E)` bound",
+      "limitation": "Watch 0-based vs 1-based loop bounds"
+    }
+  ],
+  "keyTakeaway": "ALWAYS mark `vis[nbr] = 1` BEFORE `q.push(nbr)` (never wait until `q.pop()`!) and loop `0..V-1` if graph may be disconnected.",
+  "patternClues": "Level-order Breadth First Search on a graph.",
+  "edgeCases": [
+    "V == 0 empty graph guard",
+    "Disconnected vertices (handled by Approach 2)"
+  ],
+  "commonMistakes": [
+    "Setting `vis[node] = 1` AFTER popping `node` from the queue — causes exponential duplicate pushes in dense grids/diamonds!",
+    "Using VLA `int vis[V] = {0};` (non-standard C++; use `vector<int> vis(V, 0)`)."
+  ],
+  "interviewTips": [
+    "Explain WHY marking on push prevents duplicate queue entries on cycles/diamonds!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Queue Level-Order Graph BFS, Disconnected Component BFS",
+    "oneLineStatement": "Perform **Breadth First Search (BFS)** on a 0-indexed undirected graph represented by an adjacency list — both starting from node `0` (connected) and across all disconnected components.",
+    "keyObservation": "ALWAYS mark `vis[nbr] = 1` BEFORE `q.push(nbr)` (never wait until `q.pop()`!) and loop `0..V-1` if graph may be disconnected.",
+    "bestApproach": "Multi-Component Disconnected Graph BFS",
+    "shortAlgorithm": "Loop `i = 0..V-1`: if `!vis[i]` mark, push, and drain BFS.",
+    "importantCode": "vector<int> bfsDisconnected(int V, const vector<vector<int>>& adj) {\n    vector<int> bfs;\n    vector<int> vis(V, 0);\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) {\n            vis[i] = 1;\n            q.push(i);\n            while (!q.empty()) {\n                int node = q.front();\n                q.pop();\n                bfs.push_back(node);\n                for (int it : adj[node]) {\n                    if (!vis[it]) {\n                        vis[it] = 1;\n                        q.push(it);\n                    }\n                }\n            }\n        }\n    }\n    return bfs;\n}",
+    "timeComplexity": "O(V + 2E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "V == 0 empty graph guard",
+      "Disconnected vertices (handled by Approach 2)"
+    ],
+    "commonMistake": "Setting `vis[node] = 1` AFTER popping `node` from the queue — causes exponential duplicate pushes in dense grids/diamonds!",
+    "oneLineTakeaway": "Queue BFS marking `vis[nbr]=1` upon push (`O(V + 2E)`); wrap in `0..V-1` loop for disconnected graphs."
+  },
+  "relatedProblems": [
+    322,
+    324,
+    327
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `int vis[V] = {0}` with `std::vector<int>` and removed trailing print space cleanly."
+  ]
+}

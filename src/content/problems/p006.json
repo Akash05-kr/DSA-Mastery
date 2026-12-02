@@ -1,0 +1,671 @@
+{
+  "id": 6,
+  "sourceNo": "6",
+  "slug": "print-all-divisors",
+  "title": "Print All Divisors",
+  "originalTitle": "6. Print All Divisors",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part A: Digit & Number Mathematics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Pairing trick: loop only up to sqrt(n)"
+  ],
+  "sourcePageStart": 9,
+  "sourcePageEnd": 10,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 9–10; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an integer `n >= 1`, list all of its divisors in increasing order.",
+  "whatToCalculate": "all divisors of n, sorted ascending",
+  "inputFormat": "integer n >= 1",
+  "outputFormat": "all divisors of n, sorted ascending",
+  "constraints": [
+    "Divisors come in pairs `(i, n/i)`. If `i` divides n, so does `n / i`.",
+    "One of every pair is `<= sqrt(n)`, so scanning up to sqrt(n) finds everything.",
+    "For a perfect square (n = 36, i = 6) the pair collapses to a single divisor: add it **once**."
+  ],
+  "observations": [
+    "Divisors pair up as (i, n/i); loop i only while i*i <= n and add both."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`n = 12` -> **1 2 3 4 6 12** (pairs: 1x12, 2x6, 3x4).",
+      "explanation": "`n = 12` -> **1 2 3 4 6 12** (pairs: 1x12, 2x6, 3x4)."
+    }
+  ],
+  "intuition": [
+    "Brute force checks all numbers 1..n. But whenever `i` divides `n`, `n / i` is a free second divisor, so we never need to look beyond sqrt(n).",
+    "Pairing trick: `i * i <= n` is the loop bound (avoid `sqrt()` floating point). Collect the small divisors in order and the large ones in reverse order, then join them to get an ascending list.",
+    "The same pairing idea powers prime checking, prime factorisation, and counting divisors."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Check every number from 1 to n",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Test each `i` in `[1, n]` for `n % i == 0`.",
+      "correctnessExplanation": "Test each `i` in `[1, n]` for `n % i == 0`.",
+      "algorithmSteps": [
+        "For `i = 1` to `n`: if `n % i == 0`, add `i` to the answer."
+      ],
+      "cppCode": "vector<long long> divisorsBrute(long long n) {\n    vector<long long> result;\n    for (long long i = 1; i <= n; i++)\n        if (n % i == 0) result.push_back(i);  // already ascending\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<long long> divisorsBrute(long long n) {\n    vector<long long> result;\n    for (long long i = 1; i <= n; i++)\n        if (n % i == 0) result.push_back(i);  // already ascending\n    return result;\n}\n\nint main() {\n    for (long long n : {12LL, 36LL, 1LL, 13LL, 360LL}) {\n        cout << n << \":\";\n        for (long long d : divisorsBrute(n)) cout << \" \" << d;\n        cout << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "12: 1 2 3 4 6 12\n36: 1 2 3 4 6 9 12 18 36\n1: 1\n13: 1 13\n360: 1 2 3 4 5 6 8 9 10 12 15 18 20 24 30 36 40 45 60 72 90 120 180 360",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1) (excluding output)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time (all cases)",
+          "complexity": "O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) excluding the output list"
+        }
+      ],
+      "complexityExplanation": "Exactly n modulo operations regardless of the answer.",
+      "advantages": [],
+      "limitations": [
+        "For n = 10^9 this is a billion operations; far too slow."
+      ],
+      "dryRuns": [
+        {
+          "id": "p6-a1-dry1",
+          "title": "n = 12",
+          "headers": [
+            "i",
+            "n % i",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1",
+              "12 % 1 = 0",
+              "divisor, keep"
+            ],
+            [
+              "2",
+              "12 % 2 = 0",
+              "divisor, keep"
+            ],
+            [
+              "3",
+              "12 % 3 = 0",
+              "divisor, keep"
+            ],
+            [
+              "4",
+              "12 % 4 = 0",
+              "divisor, keep"
+            ],
+            [
+              "5",
+              "12 % 5 = 2",
+              "skip"
+            ],
+            [
+              "6",
+              "12 % 6 = 0",
+              "divisor, keep"
+            ],
+            [
+              "7",
+              "12 % 7 = 5",
+              "skip"
+            ],
+            [
+              "8",
+              "12 % 8 = 4",
+              "skip"
+            ],
+            [
+              "9",
+              "12 % 9 = 3",
+              "skip"
+            ],
+            [
+              "10",
+              "12 % 10 = 2",
+              "skip"
+            ],
+            [
+              "11",
+              "12 % 11 = 1",
+              "skip"
+            ],
+            [
+              "12",
+              "12 % 12 = 0",
+              "divisor, keep"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "n % i": "12 % 1 = 0",
+                "Action": "divisor, keep"
+              },
+              "dataStructureState": "i: 1 | n % i: 12 % 1 = 0 | Action: divisor, keep",
+              "action": "12 % 1 = 0",
+              "explanation": "divisor, keep",
+              "currentResult": "divisor, keep"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "n % i": "12 % 2 = 0",
+                "Action": "divisor, keep"
+              },
+              "dataStructureState": "i: 2 | n % i: 12 % 2 = 0 | Action: divisor, keep",
+              "action": "12 % 2 = 0",
+              "explanation": "divisor, keep",
+              "currentResult": "divisor, keep"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "n % i": "12 % 3 = 0",
+                "Action": "divisor, keep"
+              },
+              "dataStructureState": "i: 3 | n % i: 12 % 3 = 0 | Action: divisor, keep",
+              "action": "12 % 3 = 0",
+              "explanation": "divisor, keep",
+              "currentResult": "divisor, keep"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "n % i": "12 % 4 = 0",
+                "Action": "divisor, keep"
+              },
+              "dataStructureState": "i: 4 | n % i: 12 % 4 = 0 | Action: divisor, keep",
+              "action": "12 % 4 = 0",
+              "explanation": "divisor, keep",
+              "currentResult": "divisor, keep"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "n % i": "12 % 5 = 2",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 5 | n % i: 12 % 5 = 2 | Action: skip",
+              "action": "12 % 5 = 2",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "n % i": "12 % 6 = 0",
+                "Action": "divisor, keep"
+              },
+              "dataStructureState": "i: 6 | n % i: 12 % 6 = 0 | Action: divisor, keep",
+              "action": "12 % 6 = 0",
+              "explanation": "divisor, keep",
+              "currentResult": "divisor, keep"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "i": "7",
+                "n % i": "12 % 7 = 5",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 7 | n % i: 12 % 7 = 5 | Action: skip",
+              "action": "12 % 7 = 5",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "i": "8",
+                "n % i": "12 % 8 = 4",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 8 | n % i: 12 % 8 = 4 | Action: skip",
+              "action": "12 % 8 = 4",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "9",
+              "variables": {
+                "i": "9",
+                "n % i": "12 % 9 = 3",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 9 | n % i: 12 % 9 = 3 | Action: skip",
+              "action": "12 % 9 = 3",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "10",
+              "variables": {
+                "i": "10",
+                "n % i": "12 % 10 = 2",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 10 | n % i: 12 % 10 = 2 | Action: skip",
+              "action": "12 % 10 = 2",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "11",
+              "variables": {
+                "i": "11",
+                "n % i": "12 % 11 = 1",
+                "Action": "skip"
+              },
+              "dataStructureState": "i: 11 | n % i: 12 % 11 = 1 | Action: skip",
+              "action": "12 % 11 = 1",
+              "explanation": "skip",
+              "currentResult": "skip"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "12",
+              "variables": {
+                "i": "12",
+                "n % i": "12 % 12 = 0",
+                "Action": "divisor, keep"
+              },
+              "dataStructureState": "i: 12 | n % i: 12 % 12 = 0 | Action: divisor, keep",
+              "action": "12 % 12 = 0",
+              "explanation": "divisor, keep",
+              "currentResult": "divisor, keep"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-6-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "12: 1 2 3 4 6 12\n36: 1 2 3 4 6 9 12 18 36\n1: 1\n13: 1 13\n360: 1 2 3 4 5 6 8 9 10 12 15 18 20 24 30 36 40 45 60 72 90 120 180 360",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Pairs up to sqrt(n)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "For each `i` with `i*i <= n`, if `i` divides n then both `i` and `n / i` are divisors.",
+      "correctnessExplanation": "Every divisor d <= sqrt(n) has a partner n/d >= sqrt(n), so enumerating up to sqrt(n) discovers all divisors in pairs.",
+      "algorithmSteps": [
+        "Create two lists: `small` and `large`.",
+        "For `i = 1` while `i * i <= n`: if `n % i == 0`: add `i` to `small`; if `i != n / i` add `n / i` to `large`.",
+        "Reverse `large` and append it to `small`. The result is sorted."
+      ],
+      "cppCode": "vector<long long> divisors(long long n) {\n    vector<long long> small, large;\n    for (long long i = 1; i * i <= n; i++) {  // long long: i*i must not overflow\n        if (n % i == 0) {\n            small.push_back(i);  // divisor <= sqrt(n), found in ascending order\n            // its partner; skip if i == n/i (perfect square)\n            if (i != n / i) large.push_back(n / i);\n        }\n    }\n    reverse(large.begin(), large.end());  // partners were found in descending order\n    small.insert(small.end(), large.begin(), large.end());\n    return small;  // ascending\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<long long> divisors(long long n) {\n    vector<long long> small, large;\n    for (long long i = 1; i * i <= n; i++) {  // long long: i*i must not overflow\n        if (n % i == 0) {\n            small.push_back(i);  // divisor <= sqrt(n), found in ascending order\n            // its partner; skip if i == n/i (perfect square)\n            if (i != n / i) large.push_back(n / i);\n        }\n    }\n    reverse(large.begin(), large.end());  // partners were found in descending order\n    small.insert(small.end(), large.begin(), large.end());\n    return small;  // ascending\n}\n\nint main() {\n    for (long long n : {12LL, 36LL, 1LL, 13LL, 360LL, 2147483647LL}) {\n        cout << n << \":\";\n        for (long long d : divisors(n)) cout << \" \" << d;\n        cout << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "12: 1 2 3 4 6 12\n36: 1 2 3 4 6 9 12 18 36\n1: 1\n13: 1 13\n360: 1 2 3 4 5 6 8 9 10 12 15 18 20 24 30 36 40 45 60 72 90 120 180 360\n2147483647: 1 2147483647",
+      "codeExplanation": [
+        "`i * i <= n` avoids the floating-point `sqrt()` call and any rounding trouble.",
+        "When `i == n / i` (perfect square) adding both would duplicate the divisor, hence the `if`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(sqrt(n))",
+      "spaceComplexity": "O(d(n)) for the output (d(n) = number of divisors)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time (all cases)",
+          "complexity": "O(sqrt(n))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(d(n)) for the stored divisors"
+        }
+      ],
+      "complexityExplanation": "The loop runs while i*i <= n, which is about sqrt(n) iterations. The lists together hold d(n) numbers (at most a few thousand for 32-bit n). A prime n takes the full sqrt(n) iterations; there is no early exit.",
+      "advantages": [
+        "Every divisor d <= sqrt(n) has a partner n/d >= sqrt(n), so enumerating up to sqrt(n) discovers all divisors in pairs."
+      ],
+      "limitations": [
+        "Still O(sqrt(n)) per number; for many numbers use a sieve (see the Sieve / divisor problems in the Bit Manipulation chapter of the notes)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p6-a2-dry1",
+          "title": "n = 12",
+          "headers": [
+            "i",
+            "i*i <= n ?",
+            "n % i",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1",
+              "1 <= 12",
+              "12 % 1 = 0",
+              "small += 1, large += 12"
+            ],
+            [
+              "2",
+              "4 <= 12",
+              "12 % 2 = 0",
+              "small += 2, large += 6"
+            ],
+            [
+              "3",
+              "9 <= 12",
+              "12 % 3 = 0",
+              "small += 3, large += 4"
+            ],
+            [
+              "4",
+              "16 > 12",
+              "-",
+              "loop stops"
+            ],
+            [
+              "merge",
+              "",
+              "small = [1, 2, 3]",
+              "large reversed = [4, 6, 12]  =>  [1, 2, 3, 4, 6, 12]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "i*i <= n ?": "1 <= 12",
+                "n % i": "12 % 1 = 0",
+                "Action": "small += 1, large += 12"
+              },
+              "dataStructureState": "i: 1 | i*i <= n ?: 1 <= 12 | n % i: 12 % 1 = 0 | Action: small += 1, large += 12",
+              "action": "12 % 1 = 0",
+              "explanation": "small += 1, large += 12",
+              "currentResult": "small += 1, large += 12"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "i*i <= n ?": "4 <= 12",
+                "n % i": "12 % 2 = 0",
+                "Action": "small += 2, large += 6"
+              },
+              "dataStructureState": "i: 2 | i*i <= n ?: 4 <= 12 | n % i: 12 % 2 = 0 | Action: small += 2, large += 6",
+              "action": "12 % 2 = 0",
+              "explanation": "small += 2, large += 6",
+              "currentResult": "small += 2, large += 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "i*i <= n ?": "9 <= 12",
+                "n % i": "12 % 3 = 0",
+                "Action": "small += 3, large += 4"
+              },
+              "dataStructureState": "i: 3 | i*i <= n ?: 9 <= 12 | n % i: 12 % 3 = 0 | Action: small += 3, large += 4",
+              "action": "12 % 3 = 0",
+              "explanation": "small += 3, large += 4",
+              "currentResult": "small += 3, large += 4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "i*i <= n ?": "16 > 12",
+                "n % i": "-",
+                "Action": "loop stops"
+              },
+              "dataStructureState": "i: 4 | i*i <= n ?: 16 > 12 | n % i: - | Action: loop stops",
+              "action": "-",
+              "explanation": "loop stops",
+              "currentResult": "loop stops"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "merge",
+              "variables": {
+                "i": "merge",
+                "i*i <= n ?": "",
+                "n % i": "small = [1, 2, 3]",
+                "Action": "large reversed = [4, 6, 12]  =>  [1, 2, 3, 4, 6, 12]"
+              },
+              "dataStructureState": "i: merge | i*i <= n ?:  | n % i: small = [1, 2, 3] | Action: large reversed = [4, 6, 12]  =>  [1, 2, 3, 4, 6, 12]",
+              "action": "small = [1, 2, 3]",
+              "explanation": "large reversed = [4, 6, 12]  =>  [1, 2, 3, 4, 6, 12]",
+              "currentResult": "large reversed = [4, 6, 12]  =>  [1, 2, 3, 4, 6, 12]"
+            }
+          ]
+        },
+        {
+          "id": "p6-a2-dry2-1",
+          "title": "Perfect square case (n = 36)",
+          "headers": [
+            "i",
+            "Check",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1",
+              "36 % 1 = 0",
+              "small += 1, large += 36"
+            ],
+            [
+              "2",
+              "36 % 2 = 0",
+              "small += 2, large += 18"
+            ],
+            [
+              "3",
+              "36 % 3 = 0",
+              "small += 3, large += 12"
+            ],
+            [
+              "4",
+              "36 % 4 = 0",
+              "small += 4, large += 9"
+            ],
+            [
+              "6",
+              "36 % 6 = 0",
+              "small += 6 (i == n/i, so 6 is added only once)"
+            ],
+            [
+              "merge",
+              "small = [1, 2, 3, 4, 6]",
+              "large reversed = [9, 12, 18, 36]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Check": "36 % 1 = 0",
+                "Action": "small += 1, large += 36"
+              },
+              "dataStructureState": "i: 1 | Check: 36 % 1 = 0 | Action: small += 1, large += 36",
+              "action": "36 % 1 = 0",
+              "explanation": "small += 1, large += 36",
+              "currentResult": "small += 1, large += 36"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Check": "36 % 2 = 0",
+                "Action": "small += 2, large += 18"
+              },
+              "dataStructureState": "i: 2 | Check: 36 % 2 = 0 | Action: small += 2, large += 18",
+              "action": "36 % 2 = 0",
+              "explanation": "small += 2, large += 18",
+              "currentResult": "small += 2, large += 18"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Check": "36 % 3 = 0",
+                "Action": "small += 3, large += 12"
+              },
+              "dataStructureState": "i: 3 | Check: 36 % 3 = 0 | Action: small += 3, large += 12",
+              "action": "36 % 3 = 0",
+              "explanation": "small += 3, large += 12",
+              "currentResult": "small += 3, large += 12"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "Check": "36 % 4 = 0",
+                "Action": "small += 4, large += 9"
+              },
+              "dataStructureState": "i: 4 | Check: 36 % 4 = 0 | Action: small += 4, large += 9",
+              "action": "36 % 4 = 0",
+              "explanation": "small += 4, large += 9",
+              "currentResult": "small += 4, large += 9"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "Check": "36 % 6 = 0",
+                "Action": "small += 6 (i == n/i, so 6 is added only once)"
+              },
+              "dataStructureState": "i: 6 | Check: 36 % 6 = 0 | Action: small += 6 (i == n/i, so 6 is added only once)",
+              "action": "36 % 6 = 0",
+              "explanation": "small += 6 (i == n/i, so 6 is added only once)",
+              "currentResult": "small += 6 (i == n/i, so 6 is added only once)"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "merge",
+              "variables": {
+                "i": "merge",
+                "Check": "small = [1, 2, 3, 4, 6]",
+                "Action": "large reversed = [9, 12, 18, 36]"
+              },
+              "dataStructureState": "i: merge | Check: small = [1, 2, 3, 4, 6] | Action: large reversed = [9, 12, 18, 36]",
+              "action": "small = [1, 2, 3, 4, 6]",
+              "explanation": "large reversed = [9, 12, 18, 36]",
+              "currentResult": "large reversed = [9, 12, 18, 36]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-6-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "12: 1 2 3 4 6 12\n36: 1 2 3 4 6 9 12 18 36\n1: 1\n13: 1 13\n360: 1 2 3 4 5 6 8 9 10 12 15 18 20 24 30 36 40 45 60 72 90 120 180 360\n2147483647: 1 2147483647",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Check every number from 1 to n",
+      "time": "O(n)",
+      "space": "O(1) (excluding output)",
+      "advantage": "Test each `i` in `[1, n]` for `n % i == 0`",
+      "limitation": "For n = 10^9 this is a billion operations; far too slow"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Pairs up to sqrt(n)",
+      "time": "O(sqrt(n))",
+      "space": "O(d(n)) for the output (d(n) = number of divisors)",
+      "advantage": "Every divisor d <= sqrt(n) has a partner n/d >= sqrt(n), so enumerating up to sqrt(n) discovers all divisors in pairs",
+      "limitation": "Still O(sqrt(n)) per number; for many numbers use a sieve (see the Sieve / divisor problems in the Bit Manipulation chapter of the notes)"
+    }
+  ],
+  "keyTakeaway": "Divisors pair up as (i, n/i); loop i only while i*i <= n and add both.",
+  "patternClues": "\"All divisors / factors of n\", \"count divisors\", \"is n prime\", \"prime factorisation\".",
+  "edgeCases": [
+    "n = 1",
+    "prime n",
+    "perfect square",
+    "n near INT_MAX"
+  ],
+  "commonMistakes": [
+    "Printing both i and n/i immediately gives an **unsorted** order (source prints 1 12 2 6 3 4, not 1 2 3 4 6 12).",
+    "Adding the square root twice for perfect squares.",
+    "Using `int i` with `i*i` for n near INT_MAX (overflow)."
+  ],
+  "interviewTips": [
+    "First mention the O(n) loop, then explain the pairing argument. Offer to sort via small/large lists."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Pairing trick: loop only up to sqrt(n)",
+    "oneLineStatement": "Given an integer `n >= 1`, list all of its divisors in increasing order.",
+    "keyObservation": "Divisors pair up as (i, n/i); loop i only while i*i <= n and add both.",
+    "bestApproach": "Pairs up to sqrt(n)",
+    "shortAlgorithm": "Create two lists: `small` and `large`. -> For `i = 1` while `i * i <= n`: if `n % i == 0`: add `i` to `small`; if `i != n / i` add `n / i` to `large`. -> Reverse `large` and append it to `small`. The result is sorted.",
+    "importantCode": "vector<long long> divisors(long long n) {\n    vector<long long> small, large;\n    for (long long i = 1; i * i <= n; i++)\n        if (n % i == 0) {\n            small.push_back(i);\n            if (i != n / i) large.push_back(n / i);\n        }\n    reverse(large.begin(), large.end());\n    small.insert(small.end(), large.begin(), large.end());\n    return small;\n}",
+    "timeComplexity": "O(sqrt(n))",
+    "spaceComplexity": "O(d(n)) for the output (d(n) = number of divisors)",
+    "edgeCases": [
+      "n = 1",
+      "prime n",
+      "perfect square",
+      "n near INT_MAX"
+    ],
+    "commonMistake": "Printing both i and n/i immediately gives an **unsorted** order (source prints 1 12 2 6 3 4, not 1 2 3 4 6 12).",
+    "oneLineTakeaway": "Loop i to sqrt(n); each hit gives divisors i and n/i; skip the duplicate when i*i == n."
+  },
+  "relatedProblems": [
+    5
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source states the output is `1 2 3 4 6 12` but its code prints `1 12 2 6 3 4` (partner printed immediately). The corrected code collects small and large divisors separately so the output really is ascending.",
+    "Source loop variable is `int`; `i * i` overflows for n close to INT_MAX. Used `long long`."
+  ]
+}

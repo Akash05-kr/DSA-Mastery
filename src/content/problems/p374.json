@@ -1,0 +1,304 @@
+{
+  "id": 374,
+  "sourceNo": "4",
+  "slug": "dynamic-programming-frog-jump-with-k-distances-dp-4",
+  "title": "Dynamic Programming: Frog Jump with k Distances (DP 4)",
+  "originalTitle": "Dynamic Programming: Frog Jump with k Distances (DP 4)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "1D DP with Bounded Jump Window",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "1D DP",
+    "Generalized Recurrence",
+    "Memoization"
+  ],
+  "sourcePageStart": 1619,
+  "sourcePageEnd": 1622,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1619–1622",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "A frog starts at stair `0` and wants to reach stair `n - 1`. From stair `i`, it can jump to any stair `i + j` (`1 <= j <= k`) inside bounds, paying `|heights[i] - heights[i+j]|` energy. Return the **minimum total energy** required.",
+  "whatToCalculate": "Minimum total energy to reach `n - 1`.",
+  "inputFormat": "Height array `heights` of size `n` and integer `k`.",
+  "outputFormat": "Minimum total energy to reach `n - 1`.",
+  "constraints": [
+    "`1 <= n <= 10^5`; `1 <= k <= 100`."
+  ],
+  "observations": [
+    "Replace fixed 2-step check with `for j = 1..k` while `i - j >= 0`."
+  ],
+  "examples": [
+    {
+      "input": "Height array `heights` of size `n` and integer `k`.",
+      "output": "**Input**: `heights = [30, 10, 60, 10, 60, 50], k = 2`\n**Output**: `40`",
+      "explanation": "**Input**: `heights = [30, 10, 60, 10, 60, 50], k = 2`\n**Output**: `40`"
+    }
+  ],
+  "intuition": [
+    "Generalize DP-3 (`k = 2`) by replacing the two transitions (`i-1, i-2`) with an inner loop checking all predecessors `i - j` for `1 <= j <= k` where `i - j >= 0`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization (k-Loop)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Recurse on `solveUtil(ind)` minimizing across `j = 1..k` while `ind - j >= 0`.",
+      "correctnessExplanation": "Eliminates exponential branching across `k`-way jump choices.",
+      "algorithmSteps": [
+        "Base case: `if (ind == 0) return 0;`.",
+        "Cache check: `if (dp[ind] != -1) return dp[ind];`.",
+        "Try all `j = 1..k` with `ind - j >= 0` and save minimum cost."
+      ],
+      "cppCode": "int solveUtil(int ind, const vector<int>& height, vector<int>& dp, int k) {\n    if (ind == 0) return 0;\n    if (dp[ind] != -1) return dp[ind];\n    int mmSteps = INT_MAX;\n    for (int j = 1; j <= k; j++) {\n        if (ind - j >= 0) {\n            int jump = solveUtil(ind - j, height, dp, k) + abs(height[ind] - height[ind - j]);\n            mmSteps = min(mmSteps, jump);\n        }\n    }\n    return dp[ind] = mmSteps;\n}\n\nint solve(int n, const vector<int>& height, int k) {\n    if (n <= 1) return 0;\n    vector<int> dp(n, -1);\n    return solveUtil(n - 1, height, dp, k);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solveUtil(int ind, const vector<int>& height, vector<int>& dp, int k) {\n    if (ind == 0) return 0;\n    if (dp[ind] != -1) return dp[ind];\n    int mmSteps = INT_MAX;\n    for (int j = 1; j <= k; j++) {\n        if (ind - j >= 0) {\n            int jump = solveUtil(ind - j, height, dp, k) + abs(height[ind] - height[ind - j]);\n            mmSteps = min(mmSteps, jump);\n        }\n    }\n    return dp[ind] = mmSteps;\n}\n\nint solve(int n, const vector<int>& height, int k) {\n    if (n <= 1) return 0;\n    vector<int> dp(n, -1);\n    return solveUtil(n - 1, height, dp, k);\n}\n\nint main() {\n    vector<int> height{30, 10, 60, 10, 60, 50};\n    cout << solve(height.size(), height, 2) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "40",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n * k)",
+      "spaceComplexity": "O(n) + recursion stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * k)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n) + recursion stack"
+        }
+      ],
+      "complexityExplanation": "Up to `k` transitions for each of the `n` indices.",
+      "advantages": [
+        "Eliminates exponential branching across `k`-way jump choices."
+      ],
+      "limitations": [
+        "Recursion stack depth can reach `n` for large `n`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "k = 2 Recursion States",
+          "headers": [
+            "ind",
+            "Valid Predecessors",
+            "dp[ind]"
+          ],
+          "rows": [
+            [
+              "0",
+              "-",
+              "0"
+            ],
+            [
+              "2",
+              "0(30), 1(70)",
+              "30"
+            ],
+            [
+              "5",
+              "3(60), 4(40)",
+              "40"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "ind": "0",
+                "Valid Predecessors": "-",
+                "dp[ind]": "0"
+              },
+              "dataStructureState": "ind: 0 | Valid Predecessors: - | dp[ind]: 0",
+              "action": "-",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "ind": "2",
+                "Valid Predecessors": "0(30), 1(70)",
+                "dp[ind]": "30"
+              },
+              "dataStructureState": "ind: 2 | Valid Predecessors: 0(30), 1(70) | dp[ind]: 30",
+              "action": "0(30), 1(70)",
+              "explanation": "30",
+              "currentResult": "30"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "ind": "5",
+                "Valid Predecessors": "3(60), 4(40)",
+                "dp[ind]": "40"
+              },
+              "dataStructureState": "ind: 5 | Valid Predecessors: 3(60), 4(40) | dp[ind]: 40",
+              "action": "3(60), 4(40)",
+              "explanation": "40",
+              "currentResult": "40"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "40",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Fill `dp[0..n-1]` iteratively trying up to `k` preceding indices per stair.",
+      "correctnessExplanation": "Avoids recursion stack while keeping optimal `O(n * k)` complexity cleanly.",
+      "algorithmSteps": [
+        "Initialize `dp[0] = 0`.",
+        "For `i = 1..n-1`: loop `j = 1..k` whenever `i - j >= 0` and minimize `dp[i - j] + abs(height[i] - height[i - j])`.",
+        "Return `dp[n - 1]`."
+      ],
+      "cppCode": "int solve(int n, const vector<int>& height, int k) {\n    if (n <= 1) return 0;\n    vector<int> dp(n, INT_MAX);\n    dp[0] = 0;\n    for (int i = 1; i < n; i++) {\n        for (int j = 1; j <= k; j++) {\n            if (i - j >= 0) {\n                dp[i] = min(dp[i], dp[i - j] + abs(height[i] - height[i - j]));\n            }\n        }\n    }\n    return dp[n - 1];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solve(int n, const vector<int>& height, int k) {\n    if (n <= 1) return 0;\n    vector<int> dp(n, INT_MAX);\n    dp[0] = 0;\n    for (int i = 1; i < n; i++) {\n        for (int j = 1; j <= k; j++) {\n            if (i - j >= 0) {\n                dp[i] = min(dp[i], dp[i - j] + abs(height[i] - height[i - j]));\n            }\n        }\n    }\n    return dp[n - 1];\n}\n\nint main() {\n    vector<int> height{30, 10, 60, 10, 60, 50};\n    cout << solve(height.size(), height, 2) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "40",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n * k)",
+      "spaceComplexity": "O(n) (or `O(k)` circular buffer)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * k)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n) (or `O(k)` circular buffer)"
+        }
+      ],
+      "complexityExplanation": "Processes each step against at most `k` prior states.",
+      "advantages": [
+        "Avoids recursion stack while keeping optimal `O(n * k)` complexity cleanly."
+      ],
+      "limitations": [
+        "A circular `O(k)` buffer optimizes space when `k << n`, though `dp[n]` is clearer and tiny here."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Bottom-Up k = 2 Table",
+          "headers": [
+            "i",
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "rows": [
+            [
+              "dp[i]",
+              "0",
+              "20",
+              "30",
+              "20",
+              "30",
+              "40"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "dp[i]",
+              "variables": {
+                "i": "dp[i]",
+                "0": "0",
+                "1": "20",
+                "2": "30",
+                "3": "20",
+                "4": "30",
+                "5": "40"
+              },
+              "dataStructureState": "i: dp[i] | 0: 0 | 1: 20 | 2: 30 | 3: 20 | 4: 30 | 5: 40",
+              "action": "30",
+              "explanation": "40",
+              "currentResult": "40"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "40",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Top-Down Memoization (k-Loop)",
+      "time": "O(n * k)",
+      "space": "O(n) + recursion stack",
+      "advantage": "Eliminates exponential branching across `k`-way jump choices",
+      "limitation": "Recursion stack depth can reach `n` for large `n`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(n * k)",
+      "space": "O(n) (or `O(k)` circular buffer)",
+      "advantage": "Avoids recursion stack while keeping optimal `O(n * k)` complexity cleanly",
+      "limitation": "A circular `O(k)` buffer optimizes space when `k << n`, though `dp[n]` is clearer and tiny here"
+    }
+  ],
+  "keyTakeaway": "Replace fixed 2-step check with `for j = 1..k` while `i - j >= 0`.",
+  "patternClues": "Minimum energy over `1..k` jumps; Generalizes Frog Jump DP-3",
+  "edgeCases": [
+    "`k >= n` behaves like all-pairs min-cost path up to `i`"
+  ],
+  "commonMistakes": [
+    "Accessing negative index `i - j < 0`",
+    "Initializing `dp[i]` without `INT_MAX`"
+  ],
+  "interviewTips": [
+    "Notice `O(k)` ring-buffer space optimization is possible in theory, while `O(n)` tabulation is standard for `n <= 10^5`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "1D DP, Generalized Recurrence, Memoization",
+    "oneLineStatement": "A frog starts at stair `0` and wants to reach stair `n - 1`. From stair `i`, it can jump to any stair `i + j` (`1 <= j <= k`) inside bounds, paying `|heights[i] - heights[i+j]|` energy. Return the **minimum total energy** required.",
+    "keyObservation": "Replace fixed 2-step check with `for j = 1..k` while `i - j >= 0`.",
+    "bestApproach": "Bottom-Up Tabulation",
+    "shortAlgorithm": "Initialize `dp[0] = 0`. -> For `i = 1..n-1`: loop `j = 1..k` whenever `i - j >= 0` and minimize `dp[i - j] + abs(height[i] - height[i - j])`. -> Return `dp[n - 1]`.",
+    "importantCode": "int solve(int n, const vector<int>& height, int k) {\n    if (n <= 1) return 0;\n    vector<int> dp(n, INT_MAX);\n    dp[0] = 0;\n    for (int i = 1; i < n; i++) {\n        for (int j = 1; j <= k; j++) {\n            if (i - j >= 0) {\n                dp[i] = min(dp[i], dp[i - j] + abs(height[i] - height[i - j]));\n            }\n        }\n    }\n    return dp[n - 1];\n}",
+    "timeComplexity": "O(n * k)",
+    "spaceComplexity": "O(n) (or `O(k)` circular buffer)",
+    "edgeCases": [
+      "`k >= n` behaves like all-pairs min-cost path up to `i`"
+    ],
+    "commonMistake": "Accessing negative index `i - j < 0`",
+    "oneLineTakeaway": "Tabulate `dp[i] = min_{1<=j<=k}(dp[i-j] + |h[i]-h[i-j]|)` bottom-up in `O(n*k)`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

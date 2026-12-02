@@ -1,0 +1,351 @@
+{
+  "id": 249,
+  "sourceNo": "12",
+  "slug": "connect-n-ropes-with-minimum-cost",
+  "title": "Connect N Ropes with Minimum Cost",
+  "originalTitle": "12. Connect N Ropes with Minimum Cost",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Greedy Heap Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Huffman / Min-Heap Optimal Merge"
+  ],
+  "sourcePageStart": 997,
+  "sourcePageEnd": 1001,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 997–1001",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `N` rope lengths, connect all ropes into one where joining ropes of length `a` and `b` costs `a + b`. Return the minimum total connection cost.",
+  "whatToCalculate": "Minimum total cost (`long long`).",
+  "inputFormat": "Integer rope lengths `arr`.",
+  "outputFormat": "Minimum total cost (`long long`).",
+  "constraints": [
+    "Early merges get added repeatedly into later merges -> ALWAYS join the TWO SHORTEST ropes currently available (Huffman coding optimal merge tree)!",
+    "Use `long long` for accumulated cost"
+  ],
+  "observations": [
+    "Pop the two shortest ropes (`a, b`) from a `long long` Min-Heap, add `a + b` to cost, push `a + b` back (`Huffman tree`)."
+  ],
+  "examples": [
+    {
+      "input": "Integer rope lengths `arr`.",
+      "output": "`{4, 3, 2, 6} -> 29` (`(2+3)=5`, `(4+5)=9`, `(6+9)=15` -> `5+9+15 = 29`); `{5} -> 0`.",
+      "explanation": "`{4, 3, 2, 6} -> 29` (`(2+3)=5`, `(4+5)=9`, `(6+9)=15` -> `5+9+15 = 29`); `{5} -> 0`."
+    }
+  ],
+  "intuition": [
+    "Put all rope lengths into a Min-Heap in `O(N)` heapify (`pq(arr.begin(), arr.end())`). Repeatedly pop the two smallest ropes, add `a + b` to total cost, and push `a + b` back until 1 rope remains."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Repeated Sort Greedy",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Re-sort array every step and merge smallest two ropes.",
+      "correctnessExplanation": "Correct greedy order with unnecessary `O(N log N)` work per merge.",
+      "algorithmSteps": [
+        "Sort, sum `arr[0]+arr[1]`, replace."
+      ],
+      "cppCode": "int minCostBrute(vector<int> arr) {\n    int total = 0;\n    while (arr.size() > 1) {\n        sort(arr.begin(), arr.end());\n        int cost = arr[0] + arr[1];\n        total += cost;\n        arr.erase(arr.begin(), arr.begin() + 2);\n        arr.push_back(cost);\n    }\n    return total;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minCostBrute(vector<int> arr) {\n    int total = 0;\n    while (arr.size() > 1) {\n        sort(arr.begin(), arr.end());\n        int cost = arr[0] + arr[1];\n        total += cost;\n        arr.erase(arr.begin(), arr.begin() + 2);\n        arr.push_back(cost);\n    }\n    return total;\n}\n\nint main() {\n    cout << minCostBrute({4, 3, 2, 6}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "29",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N^2 log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2 log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Sorts on each of N-1 merges.",
+      "advantages": [
+        "Correct greedy order with unnecessary `O(N log N)` work per merge."
+      ],
+      "limitations": [
+        "Quadratic for large N."
+      ],
+      "dryRuns": [
+        {
+          "id": "p249-a1-d1",
+          "title": "[4,3,2,6]",
+          "headers": [
+            "Sorted",
+            "Merge",
+            "Total"
+          ],
+          "rows": [
+            [
+              "[2,3,4,6]",
+              "2+3=5",
+              "5"
+            ],
+            [
+              "[4,5,6]",
+              "4+5=9",
+              "14"
+            ],
+            [
+              "[6,9]",
+              "6+9=15",
+              "29"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[2,3,4,6]",
+              "variables": {
+                "Sorted": "[2,3,4,6]",
+                "Merge": "2+3=5",
+                "Total": "5"
+              },
+              "dataStructureState": "Sorted: [2,3,4,6] | Merge: 2+3=5 | Total: 5",
+              "action": "2+3=5",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[4,5,6]",
+              "variables": {
+                "Sorted": "[4,5,6]",
+                "Merge": "4+5=9",
+                "Total": "14"
+              },
+              "dataStructureState": "Sorted: [4,5,6] | Merge: 4+5=9 | Total: 14",
+              "action": "4+5=9",
+              "explanation": "14",
+              "currentResult": "14"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "[6,9]",
+              "variables": {
+                "Sorted": "[6,9]",
+                "Merge": "6+9=15",
+                "Total": "29"
+              },
+              "dataStructureState": "Sorted: [6,9] | Merge: 6+9=15 | Total: 29",
+              "action": "6+9=15",
+              "explanation": "29",
+              "currentResult": "29"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "29",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Min-Heap Optimal Merge (`O(N log N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Build Min-Heap via range constructor (`O(N)`), then pop 2 smallest and push `a + b` while `pq.size() > 1`.",
+      "correctnessExplanation": "Constructing `pq(arr.begin(), arr.end())` runs Floyd heapify in `O(N)`, followed by `N - 1` `O(log N)` extract/push steps.",
+      "algorithmSteps": [
+        "Guard `n <= 1 -> 0`.",
+        "Construct `priority_queue<long long, ..., greater<>> pq(arr.begin(), arr.end())`.",
+        "Loop `pq.size() > 1`: pop `a, b`, add `a+b` to `res`, push `a+b`."
+      ],
+      "cppCode": "long long minCostRopes(const vector<int>& arr) {\n    if (arr.size() <= 1) return 0;\n    priority_queue<long long, vector<long long>, greater<long long>> pq(arr.begin(), arr.end());\n    long long res = 0;\n    while (pq.size() > 1) {\n        long long a = pq.top(); pq.pop();\n        long long b = pq.top(); pq.pop();\n        long long cost = a + b;\n        res += cost;\n        pq.push(cost);\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long minCostRopes(const vector<int>& arr) {\n    if (arr.size() <= 1) return 0;\n    priority_queue<long long, vector<long long>, greater<long long>> pq(arr.begin(), arr.end());\n    long long res = 0;\n    while (pq.size() > 1) {\n        long long a = pq.top(); pq.pop();\n        long long b = pq.top(); pq.pop();\n        long long cost = a + b;\n        res += cost;\n        pq.push(cost);\n    }\n    return res;\n}\n\nint main() {\n    cout << minCostRopes({4, 3, 2, 6}) << \"\\n\";\n    cout << minCostRopes({5}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "29\n0",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "N - 1 merges with O(log N) heap maintenance.",
+      "advantages": [
+        "Constructing `pq(arr.begin(), arr.end())` runs Floyd heapify in `O(N)`, followed by `N - 1` `O(log N)` extract/push steps."
+      ],
+      "limitations": [
+        "Use `long long` because total sum scales as `O(N * maxLen)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p249-a2-d1",
+          "title": "[4, 3, 2, 6]",
+          "headers": [
+            "Step",
+            "Popped",
+            "Sum",
+            "Heap After",
+            "Total Cost"
+          ],
+          "rows": [
+            [
+              "1",
+              "2, 3",
+              "5",
+              "[4, 5, 6]",
+              "5"
+            ],
+            [
+              "2",
+              "4, 5",
+              "9",
+              "[6, 9]",
+              "14"
+            ],
+            [
+              "3",
+              "6, 9",
+              "15",
+              "[15]",
+              "29"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Popped": "2, 3",
+                "Sum": "5",
+                "Heap After": "[4, 5, 6]",
+                "Total Cost": "5"
+              },
+              "dataStructureState": "Step: 1 | Popped: 2, 3 | Sum: 5 | Heap After: [4, 5, 6] | Total Cost: 5",
+              "action": "[4, 5, 6]",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Popped": "4, 5",
+                "Sum": "9",
+                "Heap After": "[6, 9]",
+                "Total Cost": "14"
+              },
+              "dataStructureState": "Step: 2 | Popped: 4, 5 | Sum: 9 | Heap After: [6, 9] | Total Cost: 14",
+              "action": "[6, 9]",
+              "explanation": "14",
+              "currentResult": "14"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Popped": "6, 9",
+                "Sum": "15",
+                "Heap After": "[15]",
+                "Total Cost": "29"
+              },
+              "dataStructureState": "Step: 3 | Popped: 6, 9 | Sum: 15 | Heap After: [15] | Total Cost: 29",
+              "action": "[15]",
+              "explanation": "29",
+              "currentResult": "29"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "29\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Repeated Sort Greedy",
+      "time": "O(N^2 log N)",
+      "space": "O(N)",
+      "advantage": "Correct greedy order with unnecessary `O(N log N)` work per merge",
+      "limitation": "Quadratic for large N"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Min-Heap Optimal Merge (`O(N log N)`)",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Constructing `pq(arr",
+      "limitation": "Use `long long` because total sum scales as `O(N * maxLen)`"
+    }
+  ],
+  "keyTakeaway": "Pop the two shortest ropes (`a, b`) from a `long long` Min-Heap, add `a + b` to cost, push `a + b` back (`Huffman tree`).",
+  "patternClues": "Minimum cost to merge N ropes / files.",
+  "edgeCases": [
+    "0 or 1 rope -> 0",
+    "32-bit overflow on large inputs -> `long long`"
+  ],
+  "commonMistakes": [
+    "Using `int` when summing large rope costs (overflows 32-bit easily) or forgetting `n == 1 -> 0`."
+  ],
+  "interviewTips": [
+    "Mention the exact mathematical equivalence to Huffman Coding (shallowest depth for heaviest/shortest early merges)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue",
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Huffman / Min-Heap Optimal Merge",
+    "oneLineStatement": "Given `N` rope lengths, connect all ropes into one where joining ropes of length `a` and `b` costs `a + b`. Return the minimum total connection cost.",
+    "keyObservation": "Pop the two shortest ropes (`a, b`) from a `long long` Min-Heap, add `a + b` to cost, push `a + b` back (`Huffman tree`).",
+    "bestApproach": "Min-Heap Optimal Merge (`O(N log N)`)",
+    "shortAlgorithm": "Guard `n <= 1 -> 0`. -> Construct `priority_queue<long long, ..., greater<>> pq(arr.begin(), arr.end())`. -> Loop `pq.size() > 1`: pop `a, b`, add `a+b` to `res`, push `a+b`.",
+    "importantCode": "long long minCostRopes(const vector<int>& arr) {\n    if (arr.size() <= 1) return 0;\n    priority_queue<long long, vector<long long>, greater<long long>> pq(arr.begin(), arr.end());\n    long long res = 0;\n    while (pq.size() > 1) {\n        long long a = pq.top(); pq.pop();\n        long long b = pq.top(); pq.pop();\n        long long cost = a + b;\n        res += cost;\n        pq.push(cost);\n    }\n    return res;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "0 or 1 rope -> 0",
+      "32-bit overflow on large inputs -> `long long`"
+    ],
+    "commonMistake": "Using `int` when summing large rope costs (overflows 32-bit easily) or forgetting `n == 1 -> 0`.",
+    "oneLineTakeaway": "Min-Heap range construct + `while (pq.size() > 1)` pop 2 shortest, push sum."
+  },
+  "relatedProblems": [
+    251
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded `res` and heap elements to `long long` cleanly and guarded `arr.size() <= 1`."
+  ]
+}

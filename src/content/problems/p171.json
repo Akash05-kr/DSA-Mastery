@@ -1,0 +1,323 @@
+{
+  "id": 171,
+  "sourceNo": "20",
+  "slug": "n-queen-problem-return-all-distinct-solutions-to-the-n-queens-puzzle",
+  "title": "N-Queen Problem | Return all Distinct Solutions to the N-Queens Puzzle",
+  "originalTitle": "20. N-Queen Problem | Return all Distinct Solutions to the N-Queens Puzzle",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Constraint Satisfaction Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Column-by-Column + Diagonal Hashing"
+  ],
+  "sourcePageStart": 616,
+  "sourcePageEnd": 626,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 616–626",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Place `n` chess queens on an `n x n` board so that no two queens share a row, column, or diagonal. Return all distinct valid boards.",
+  "whatToCalculate": "All valid `n x n` configurations.",
+  "inputFormat": "Integer `n >= 1`.",
+  "outputFormat": "All valid `n x n` configurations.",
+  "constraints": [
+    "Placing column-by-column automatically guarantees 1 queen per column — we only check left row + upper-left diagonal + lower-left diagonal!",
+    "Diagonal hash indices: `lowerDiag = row + col` (`0..2n-2`), `upperDiag = (n - 1) + col - row` (`0..2n-2`)"
+  ],
+  "observations": [
+    "Hash rows (`row`), `/` diagonals (`row + col`), and `\\` diagonals (`n - 1 + col - row`) for O(1) safety checks."
+  ],
+  "examples": [
+    {
+      "input": "Integer `n >= 1`.",
+      "output": "`n = 4` -> 2 distinct boards (`[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"]` and mirror).",
+      "explanation": "`n = 4` -> 2 distinct boards (`[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"]` and mirror)."
+    }
+  ],
+  "intuition": [
+    "Column-by-column placement ensures one queen per column. Replacing the `O(N)` board ray-scan in `isSafe` with three boolean arrays drops safety validation from `O(N)` to `O(1)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Column Backtracking with O(N) Ray Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Scan left row and two left diagonals before placing each queen.",
+      "correctnessExplanation": "Only checks columns `< col` because columns `>= col` are empty.",
+      "algorithmSteps": [
+        "If `col == n` store board.",
+        "For `row = 0..n-1`: scan left/up-left/down-left; place `'Q'`, recurse `col+1`, restore `'.'`."
+      ],
+      "cppCode": "bool isSafeQueen(int row, int col, const vector<string>& board, int n) {\n    for (int j = 0; j < col; j++) if (board[row][j] == 'Q') return false;\n    for (int i = row, j = col; i >= 0 && j >= 0; i--, j--) if (board[i][j] == 'Q') return false;\n    for (int i = row, j = col; i < n && j >= 0; i++, j--) if (board[i][j] == 'Q') return false;\n    return true;\n}\n\nvoid solveNQueensScan(int col, vector<string>& board, vector<vector<string>>& ans, int n) {\n    if (col == n) { ans.push_back(board); return; }\n    for (int row = 0; row < n; row++) {\n        if (isSafeQueen(row, col, board, n)) {\n            board[row][col] = 'Q';\n            solveNQueensScan(col + 1, board, ans, n);\n            board[row][col] = '.';\n        }\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isSafeQueen(int row, int col, const vector<string>& board, int n) {\n    for (int j = 0; j < col; j++) if (board[row][j] == 'Q') return false;\n    for (int i = row, j = col; i >= 0 && j >= 0; i--, j--) if (board[i][j] == 'Q') return false;\n    for (int i = row, j = col; i < n && j >= 0; i++, j--) if (board[i][j] == 'Q') return false;\n    return true;\n}\n\nvoid solveNQueensScan(int col, vector<string>& board, vector<vector<string>>& ans, int n) {\n    if (col == n) { ans.push_back(board); return; }\n    for (int row = 0; row < n; row++) {\n        if (isSafeQueen(row, col, board, n)) {\n            board[row][col] = 'Q';\n            solveNQueensScan(col + 1, board, ans, n);\n            board[row][col] = '.';\n        }\n    }\n}\n\nint main() {\n    int n = 4;\n    vector<string> board(n, string(n, '.'));\n    vector<vector<string>> ans;\n    solveNQueensScan(0, board, ans, n);\n    cout << \"Solutions for N=4: \" << ans.size() << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "Solutions for N=4: 2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N! * N)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N! * N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Safety scan costs O(N) per placement attempt.",
+      "advantages": [
+        "Only checks columns `< col` because columns `>= col` are empty."
+      ],
+      "limitations": [
+        "Slower inner safety loop for larger N."
+      ],
+      "dryRuns": [
+        {
+          "id": "p171-a1-d1",
+          "title": "N = 4",
+          "headers": [
+            "col",
+            "Scan check",
+            "Outcome"
+          ],
+          "rows": [
+            [
+              "0",
+              "row 1",
+              "valid -> recurse col 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "col": "0",
+                "Scan check": "row 1",
+                "Outcome": "valid -> recurse col 1"
+              },
+              "dataStructureState": "col: 0 | Scan check: row 1 | Outcome: valid -> recurse col 1",
+              "action": "row 1",
+              "explanation": "valid -> recurse col 1",
+              "currentResult": "valid -> recurse col 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "Solutions for N=4: 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "O(1) Row & Diagonal Hash Arrays",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Use `leftRow[n]`, `lowerDiag[2n-1]` (`row+col`), and `upperDiag[2n-1]` (`n-1+col-row`) for instant O(1) conflict checks.",
+      "correctnessExplanation": "Every cell on a `/` diagonal has constant `row + col`, and every cell on a `\\` diagonal has constant `col - row` shifted by `n - 1`.",
+      "algorithmSteps": [
+        "Allocate `leftRow(n)`, `lowerDiag(2n-1)`, `upperDiag(2n-1)`.",
+        "Check all 3 flags == 0 in O(1), mark `1`, recurse `col+1`, unmark `0`."
+      ],
+      "cppCode": "void solveNQHash(int col, vector<string>& board, int n,\n                 vector<int>& leftRow, vector<int>& upperDiag, vector<int>& lowerDiag,\n                 vector<vector<string>>& ans) {\n    if (col == n) {\n        ans.push_back(board);\n        return;\n    }\n    for (int row = 0; row < n; row++) {\n        if (leftRow[row] == 0 && lowerDiag[row + col] == 0 && upperDiag[n - 1 + col - row] == 0) {\n            board[row][col] = 'Q';\n            leftRow[row] = lowerDiag[row + col] = upperDiag[n - 1 + col - row] = 1;\n            solveNQHash(col + 1, board, n, leftRow, upperDiag, lowerDiag, ans);\n            board[row][col] = '.';\n            leftRow[row] = lowerDiag[row + col] = upperDiag[n - 1 + col - row] = 0;\n        }\n    }\n}\n\nvector<vector<string>> solveNQueens(int n) {\n    vector<vector<string>> ans;\n    if (n <= 0) return ans;\n    vector<string> board(n, string(n, '.'));\n    vector<int> leftRow(n, 0), lowerDiag(2 * n - 1, 0), upperDiag(2 * n - 1, 0);\n    solveNQHash(0, board, n, leftRow, upperDiag, lowerDiag, ans);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid solveNQHash(int col, vector<string>& board, int n,\n                 vector<int>& leftRow, vector<int>& upperDiag, vector<int>& lowerDiag,\n                 vector<vector<string>>& ans) {\n    if (col == n) {\n        ans.push_back(board);\n        return;\n    }\n    for (int row = 0; row < n; row++) {\n        if (leftRow[row] == 0 && lowerDiag[row + col] == 0 && upperDiag[n - 1 + col - row] == 0) {\n            board[row][col] = 'Q';\n            leftRow[row] = lowerDiag[row + col] = upperDiag[n - 1 + col - row] = 1;\n            solveNQHash(col + 1, board, n, leftRow, upperDiag, lowerDiag, ans);\n            board[row][col] = '.';\n            leftRow[row] = lowerDiag[row + col] = upperDiag[n - 1 + col - row] = 0;\n        }\n    }\n}\n\nvector<vector<string>> solveNQueens(int n) {\n    vector<vector<string>> ans;\n    if (n <= 0) return ans;\n    vector<string> board(n, string(n, '.'));\n    vector<int> leftRow(n, 0), lowerDiag(2 * n - 1, 0), upperDiag(2 * n - 1, 0);\n    solveNQHash(0, board, n, leftRow, upperDiag, lowerDiag, ans);\n    return ans;\n}\n\nint main() {\n    auto res = solveNQueens(4);\n    for (const auto& b : res) {\n        for (const auto& r : b) cout << r << \"\\n\";\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "..Q.\nQ...\n...Q\n.Q..\n\n.Q..\n...Q\nQ...\n..Q.",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N!)",
+      "spaceComplexity": "O(N) aux flags (+ N^2 board)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N!)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) aux flags (+ N^2 board)"
+        }
+      ],
+      "complexityExplanation": "O(1) conflict check at each valid permutation step.",
+      "advantages": [
+        "Every cell on a `/` diagonal has constant `row + col`, and every cell on a `\\` diagonal has constant `col - row` shifted by `n - 1`."
+      ],
+      "limitations": [
+        "Exponential solution space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p171-a2-d1",
+          "title": "N = 4, Sol 1",
+          "headers": [
+            "col",
+            "row",
+            "row+col",
+            "n-1+col-row"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "3",
+              "4",
+              "1"
+            ],
+            [
+              "2",
+              "0",
+              "2",
+              "5"
+            ],
+            [
+              "3",
+              "2",
+              "5",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "col": "0",
+                "row": "1",
+                "row+col": "1",
+                "n-1+col-row": "2"
+              },
+              "dataStructureState": "col: 0 | row: 1 | row+col: 1 | n-1+col-row: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "col": "1",
+                "row": "3",
+                "row+col": "4",
+                "n-1+col-row": "1"
+              },
+              "dataStructureState": "col: 1 | row: 3 | row+col: 4 | n-1+col-row: 1",
+              "action": "4",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "col": "2",
+                "row": "0",
+                "row+col": "2",
+                "n-1+col-row": "5"
+              },
+              "dataStructureState": "col: 2 | row: 0 | row+col: 2 | n-1+col-row: 5",
+              "action": "2",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "col": "3",
+                "row": "2",
+                "row+col": "5",
+                "n-1+col-row": "4"
+              },
+              "dataStructureState": "col: 3 | row: 2 | row+col: 5 | n-1+col-row: 4",
+              "action": "5",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "..Q.\nQ...\n...Q\n.Q..\n\n.Q..\n...Q\nQ...\n..Q.",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Column Backtracking with O(N) Ray Scan",
+      "time": "O(N! * N)",
+      "space": "O(N^2)",
+      "advantage": "Only checks columns `< col` because columns `>= col` are empty",
+      "limitation": "Slower inner safety loop for larger N"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(1) Row & Diagonal Hash Arrays",
+      "time": "O(N!)",
+      "space": "O(N) aux flags (+ N^2 board)",
+      "advantage": "Every cell on a `/` diagonal has constant `row + col`, and every cell on a `\\` diagonal has constant `col - row` shifted by `n - 1`",
+      "limitation": "Exponential solution space"
+    }
+  ],
+  "keyTakeaway": "Hash rows (`row`), `/` diagonals (`row + col`), and `\\` diagonals (`n - 1 + col - row`) for O(1) safety checks.",
+  "patternClues": "N-Queens constraint satisfaction.",
+  "edgeCases": [
+    "n == 1 -> [[\"Q\"]]",
+    "n == 2, 3 -> [] (0 solutions)"
+  ],
+  "commonMistakes": [
+    "Checking all 8 directions or columns to the right (columns `>= col` haven't been filled yet).",
+    "Negative index in `col - row` when forgetting the `+ (n - 1)` offset."
+  ],
+  "interviewTips": [
+    "Explain both formulas `row + col` and `(n - 1) + col - row` cleanly by plugging `(0, n-1)` and `(n-1, 0)`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Column-by-Column + Diagonal Hashing",
+    "oneLineStatement": "Place `n` chess queens on an `n x n` board so that no two queens share a row, column, or diagonal. Return all distinct valid boards.",
+    "keyObservation": "Hash rows (`row`), `/` diagonals (`row + col`), and `\\` diagonals (`n - 1 + col - row`) for O(1) safety checks.",
+    "bestApproach": "O(1) Row & Diagonal Hash Arrays",
+    "shortAlgorithm": "Allocate `leftRow(n)`, `lowerDiag(2n-1)`, `upperDiag(2n-1)`. -> Check all 3 flags == 0 in O(1), mark `1`, recurse `col+1`, unmark `0`.",
+    "importantCode": "void solveNQHash(int col, vector<string>& board, int n,\n                 vector<int>& leftRow, vector<int>& upperDiag, vector<int>& lowerDiag,\n                 vector<vector<string>>& ans) {\n    if (col == n) {\n        ans.push_back(board);\n        return;\n    }\n    for (int row = 0; row < n; row++) {\n        if (leftRow[row] == 0 && lowerDiag[row + col] == 0 && upperDiag[n - 1 + col - row] == 0) {\n            board[row][col] = 'Q';\n            leftRow[row] = lowerDiag[row + col] = upperDiag[n - 1 + col - row] = 1;\n            solveNQHash(col + 1, board, n, leftRow, upperDiag, lowerDiag, ans);\n            board[row][col] = '.';\n            leftRow[row] = lowerDiag[row + col] = upperDiag[n - 1 + col - row] = 0;\n        }\n    }\n}\n\nvector<vector<string>> solveNQueens(int n) {\n    vector<vector<string>> ans;\n    if (n <= 0) return ans;\n    vector<string> board(n, string(n, '.'));\n    vector<int> leftRow(n, 0), lowerDiag(2 * n - 1, 0), upperDiag(2 * n - 1, 0);\n    solveNQHash(0, board, n, leftRow, upperDiag, lowerDiag, ans);\n    return ans;\n}",
+    "timeComplexity": "O(N!)",
+    "spaceComplexity": "O(N) aux flags (+ N^2 board)",
+    "edgeCases": [
+      "n == 1 -> [[\"Q\"]]",
+      "n == 2, 3 -> [] (0 solutions)"
+    ],
+    "commonMistake": "Checking all 8 directions or columns to the right (columns `>= col` haven't been filled yet).",
+    "oneLineTakeaway": "Column-by-column DFS + 3 O(1) flags (`row`, `row+col`, `n-1+col-row`)."
+  },
+  "relatedProblems": [
+    174,
+    175
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `main()` driver to Approach 1 and `n <= 0` guard in Approach 2."
+  ]
+}

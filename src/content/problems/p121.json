@@ -1,0 +1,327 @@
+{
+  "id": 121,
+  "sourceNo": "23",
+  "slug": "longest-happy-prefix",
+  "title": "Longest Happy Prefix",
+  "originalTitle": "23. Longest Happy Prefix",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Pattern Searching",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "KMP / LPS Array"
+  ],
+  "sourcePageStart": 413,
+  "sourcePageEnd": 416,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 413–416",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the longest proper prefix of string `s` that is also a proper suffix (longest happy prefix), or `\"\"` if none exists.",
+  "whatToCalculate": "Longest happy prefix string.",
+  "inputFormat": "String `s`.",
+  "outputFormat": "Longest happy prefix string.",
+  "constraints": [
+    "Must be a **proper** prefix/suffix (length strictly `< n`)",
+    "Guard empty/single-char strings -> `\"\"`"
+  ],
+  "observations": [
+    "Longest happy prefix = `s.substr(0, lps[n - 1])` from KMP's LPS builder."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "`\"ababab\"` -> `\"abab\"`; `\"levellevel\"` -> `\"level\"`.",
+      "explanation": "`\"ababab\"` -> `\"abab\"`; `\"levellevel\"` -> `\"level\"`."
+    }
+  ],
+  "intuition": [
+    "By definition, `lps[n - 1]` in the KMP prefix function equals the length of the longest proper prefix of `s` that is also a suffix."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Check Lengths `n-1` Down to `1`",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Compare `s[0..len-1]` with `s[n-len..n-1]` from largest `len` down.",
+      "correctnessExplanation": "Returning at the first match guarantees longest length.",
+      "algorithmSteps": [
+        "Loop `len = n-1` down to 1.",
+        "Compare prefix and suffix; return first match."
+      ],
+      "cppCode": "string longestPrefixBrute(const string& s) {\n    int n = (int)s.size();\n    for (int len = n - 1; len > 0; len--) {\n        if (s.compare(0, len, s, n - len, len) == 0) return s.substr(0, len);\n    }\n    return \"\";\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring longestPrefixBrute(const string& s) {\n    int n = (int)s.size();\n    for (int len = n - 1; len > 0; len--) {\n        if (s.compare(0, len, s, n - len, len) == 0) return s.substr(0, len);\n    }\n    return \"\";\n}\n\nint main() {\n    cout << longestPrefixBrute(\"ababab\") << \"\\n\";\n    cout << longestPrefixBrute(\"levellevel\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "abab\nlevel",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1) auxiliary",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) auxiliary"
+        }
+      ],
+      "complexityExplanation": "Up to N comparisons of length O(N).",
+      "advantages": [
+        "Returning at the first match guarantees longest length."
+      ],
+      "limitations": [
+        "Quadratic worst-case (e.g. `\"aaaa...b\"`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p121-a1-d1",
+          "title": "s=\"ababab\"",
+          "headers": [
+            "len",
+            "Prefix",
+            "Suffix",
+            "Match?"
+          ],
+          "rows": [
+            [
+              "5",
+              "ababa",
+              "babab",
+              "no"
+            ],
+            [
+              "4",
+              "abab",
+              "abab",
+              "yes -> \"abab\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "len": "5",
+                "Prefix": "ababa",
+                "Suffix": "babab",
+                "Match?": "no"
+              },
+              "dataStructureState": "len: 5 | Prefix: ababa | Suffix: babab | Match?: no",
+              "action": "babab",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "len": "4",
+                "Prefix": "abab",
+                "Suffix": "abab",
+                "Match?": "yes -> \"abab\""
+              },
+              "dataStructureState": "len: 4 | Prefix: abab | Suffix: abab | Match?: yes -> \"abab\"",
+              "action": "abab",
+              "explanation": "yes -> \"abab\"",
+              "currentResult": "yes -> \"abab\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "abab\nlevel",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "KMP LPS Array (`lps.back()`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute the KMP LPS array and return `s.substr(0, lps.back())`.",
+      "correctnessExplanation": "`lps[n - 1]` directly stores the longest proper prefix == suffix length.",
+      "algorithmSteps": [
+        "Guard `n <= 1 -> \"\"`.",
+        "Compute `lps` in O(N).",
+        "Return `s.substr(0, lps.back())`."
+      ],
+      "cppCode": "string longestPrefix(const string& s) {\n    int n = (int)s.size();\n    if (n <= 1) return \"\";\n    vector<int> lps(n, 0);\n    int len = 0, i = 1;\n    while (i < n) {\n        if (s[i] == s[len]) {\n            lps[i++] = ++len;\n        } else if (len != 0) {\n            len = lps[len - 1];\n        } else {\n            lps[i++] = 0;\n        }\n    }\n    return s.substr(0, lps.back());\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring longestPrefix(const string& s) {\n    int n = (int)s.size();\n    if (n <= 1) return \"\";\n    vector<int> lps(n, 0);\n    int len = 0, i = 1;\n    while (i < n) {\n        if (s[i] == s[len]) {\n            lps[i++] = ++len;\n        } else if (len != 0) {\n            len = lps[len - 1];\n        } else {\n            lps[i++] = 0;\n        }\n    }\n    return s.substr(0, lps.back());\n}\n\nint main() {\n    cout << longestPrefix(\"ababab\") << \"\\n\";\n    cout << longestPrefix(\"levellevel\") << \"\\n\";\n    cout << \"[\" << longestPrefix(\"a\") << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "abab\nlevel\n[]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Standard KMP prefix computation.",
+      "advantages": [
+        "`lps[n - 1]` directly stores the longest proper prefix == suffix length."
+      ],
+      "limitations": [
+        "Uses O(N) LPS array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p121-a2-d1",
+          "title": "s=\"aaaa\"",
+          "headers": [
+            "i",
+            "s[i]",
+            "len",
+            "lps"
+          ],
+          "rows": [
+            [
+              "1",
+              "a",
+              "1",
+              "[0,1,0,0]"
+            ],
+            [
+              "2",
+              "a",
+              "2",
+              "[0,1,2,0]"
+            ],
+            [
+              "3",
+              "a",
+              "3",
+              "[0,1,2,3] -> \"aaa\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "s[i]": "a",
+                "len": "1",
+                "lps": "[0,1,0,0]"
+              },
+              "dataStructureState": "i: 1 | s[i]: a | len: 1 | lps: [0,1,0,0]",
+              "action": "1",
+              "explanation": "[0,1,0,0]",
+              "currentResult": "[0,1,0,0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "s[i]": "a",
+                "len": "2",
+                "lps": "[0,1,2,0]"
+              },
+              "dataStructureState": "i: 2 | s[i]: a | len: 2 | lps: [0,1,2,0]",
+              "action": "2",
+              "explanation": "[0,1,2,0]",
+              "currentResult": "[0,1,2,0]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "s[i]": "a",
+                "len": "3",
+                "lps": "[0,1,2,3] -> \"aaa\""
+              },
+              "dataStructureState": "i: 3 | s[i]: a | len: 3 | lps: [0,1,2,3] -> \"aaa\"",
+              "action": "3",
+              "explanation": "[0,1,2,3] -> \"aaa\"",
+              "currentResult": "[0,1,2,3] -> \"aaa\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "abab\nlevel\n[]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Check Lengths `n-1` Down to `1`",
+      "time": "O(N^2)",
+      "space": "O(1) auxiliary",
+      "advantage": "Returning at the first match guarantees longest length",
+      "limitation": "Quadratic worst-case (e"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "KMP LPS Array (`lps.back()`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "`lps[n - 1]` directly stores the longest proper prefix == suffix length",
+      "limitation": "Uses O(N) LPS array"
+    }
+  ],
+  "keyTakeaway": "Longest happy prefix = `s.substr(0, lps[n - 1])` from KMP's LPS builder.",
+  "patternClues": "Longest proper prefix that is also a suffix.",
+  "edgeCases": [
+    "Empty string",
+    "Single character -> \"\"",
+    "All identical chars \"aaaa\" -> \"aaa\""
+  ],
+  "commonMistakes": [
+    "Using `s.substr(...)` inside brute loop (allocates O(N^2) garbage) or omitting empty guard before `lps[s.length()-1]`."
+  ],
+  "interviewTips": [
+    "Connect directly to KMP preprocessing (#119) — it's literally `lps.back()`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "KMP / LPS Array",
+    "oneLineStatement": "Find the longest proper prefix of string `s` that is also a proper suffix (longest happy prefix), or `\"\"` if none exists.",
+    "keyObservation": "Longest happy prefix = `s.substr(0, lps[n - 1])` from KMP's LPS builder.",
+    "bestApproach": "KMP LPS Array (`lps.back()`)",
+    "shortAlgorithm": "Guard `n <= 1 -> \"\"`. -> Compute `lps` in O(N). -> Return `s.substr(0, lps.back())`.",
+    "importantCode": "string longestPrefix(const string& s) {\n    int n = (int)s.size();\n    if (n <= 1) return \"\";\n    vector<int> lps(n, 0);\n    int len = 0, i = 1;\n    while (i < n) {\n        if (s[i] == s[len]) {\n            lps[i++] = ++len;\n        } else if (len != 0) {\n            len = lps[len - 1];\n        } else {\n            lps[i++] = 0;\n        }\n    }\n    return s.substr(0, lps.back());\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty string",
+      "Single character -> \"\"",
+      "All identical chars \"aaaa\" -> \"aaa\""
+    ],
+    "commonMistake": "Using `s.substr(...)` inside brute loop (allocates O(N^2) garbage) or omitting empty guard before `lps[s.length()-1]`.",
+    "oneLineTakeaway": "Compute KMP LPS array; answer is `s.substr(0, lps.back())`."
+  },
+  "relatedProblems": [
+    119
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `n <= 1` guard, replaced `i--` loop hack with standard `while (i < n)` LPS builder, and used `s.compare` in brute force."
+  ]
+}

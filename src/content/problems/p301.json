@@ -1,0 +1,255 @@
+{
+  "id": 301,
+  "sourceNo": "32",
+  "slug": "morris-preorder-traversal-of-a-binary-tree",
+  "title": "Morris Preorder Traversal of a Binary Tree",
+  "originalTitle": "31. Morris Preorder Traversal of a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Morris O(1) Threaded Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Morris Preorder Threaded Links"
+  ],
+  "sourcePageStart": 1258,
+  "sourcePageEnd": 1261,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1258–1261",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Perform **Preorder Traversal** (`Root -> Left -> Right`) in **`O(1)` auxiliary space** (no recursion, no explicit stack) by temporarily threading each inorder predecessor back to `cur` and restoring the tree afterward.",
+  "whatToCalculate": "Preorder vector with tree structure intact afterward.",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "Preorder vector with tree structure intact afterward.",
+  "constraints": [
+    "MUST restore every temporary thread (`prev->right = nullptr`) before leaving a subtree",
+    "Emit `cur->val` on thread CREATION (`prev->right == nullptr`), BEFORE descending `cur->left`!"
+  ],
+  "observations": [
+    "Preorder Morris = emit `cur->val` in the `if (prev->right == nullptr)` branch (thread CREATION), then restore in `else`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "Tree `1 -> (2 -> (4, 5 -> right 6), 3)` -> Preorder `1 2 4 5 6 3`.",
+      "explanation": "Tree `1 -> (2 -> (4, 5 -> right 6), 3)` -> Preorder `1 2 4 5 6 3`."
+    }
+  ],
+  "intuition": [
+    "Without a stack, how do we return to `cur` after finishing `cur->left`? Link the **rightmost node** of `cur->left` (`prev`) back to `cur` (`prev->right = cur`)!",
+    "When we finish `cur->left` and follow that thread back to `cur`, we detect `prev->right == cur`, sever the thread (`prev->right = nullptr`), and move to `cur->right`. In **Preorder**, emit `cur->val` on the FIRST visit when creating the thread!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Morris Preorder Threaded Traversal (`O(N)` Time, `O(1)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Find `cur->left`'s rightmost node `prev`: if unlinked, emit `cur->val`, set `prev->right = cur`, go left; if already `cur`, unlink `prev->right = nullptr`, go right.",
+      "correctnessExplanation": "Amortized `<= 3N` steps since each edge on right spines is traversed at most twice (creating & removing threads).",
+      "algorithmSteps": [
+        "If `cur->left == nullptr`: emit `cur->val`, set `cur = cur->right`.",
+        "Else find rightmost `prev` in `cur->left` while `prev->right && prev->right != cur`.",
+        "If `prev->right == nullptr`: emit `cur->val`, set `prev->right = cur`, `cur = cur->left`.",
+        "Else set `prev->right = nullptr`, `cur = cur->right`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvector<int> getPreorder(TreeNode* root) {\n    vector<int> preorder;\n    TreeNode* cur = root;\n    while (cur != nullptr) {\n        if (cur->left == nullptr) {\n            preorder.push_back(cur->val);\n            cur = cur->right;\n        } else {\n            TreeNode* prev = cur->left;\n            while (prev->right && prev->right != cur) {\n                prev = prev->right;\n            }\n            if (prev->right == nullptr) {\n                preorder.push_back(cur->val); // Preorder: visit BEFORE descending left\n                prev->right = cur;\n                cur = cur->left;\n            } else {\n                prev->right = nullptr;\n                cur = cur->right;\n            }\n        }\n    }\n    return preorder;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvector<int> getPreorder(TreeNode* root) {\n    vector<int> preorder;\n    TreeNode* cur = root;\n    while (cur != nullptr) {\n        if (cur->left == nullptr) {\n            preorder.push_back(cur->val);\n            cur = cur->right;\n        } else {\n            TreeNode* prev = cur->left;\n            while (prev->right && prev->right != cur) {\n                prev = prev->right;\n            }\n            if (prev->right == nullptr) {\n                preorder.push_back(cur->val); // Preorder: visit BEFORE descending left\n                prev->right = cur;\n                cur = cur->left;\n            } else {\n                prev->right = nullptr;\n                cur = cur->right;\n            }\n        }\n    }\n    return preorder;\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5; n5.right = &n6;\n    auto res = getPreorder(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 4 5 6 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each subtree right-spine is traversed once to thread and once to unthread; zero recursion/stack.",
+      "advantages": [
+        "Amortized `<= 3N` steps since each edge on right spines is traversed at most twice (creating & removing threads)."
+      ],
+      "limitations": [
+        "Temporarily mutates pointers during traversal — not thread-safe for concurrent readers."
+      ],
+      "dryRuns": [
+        {
+          "id": "p301-d1",
+          "title": "1->(2->(4,5->6), 3)",
+          "headers": [
+            "cur",
+            "prev (rightmost in left)",
+            "Thread Action",
+            "Preorder"
+          ],
+          "rows": [
+            [
+              "1",
+              "6",
+              "prev->right = 1, emit 1, go 2",
+              "[1]"
+            ],
+            [
+              "2",
+              "4",
+              "prev->right = 2, emit 2, go 4",
+              "[1, 2]"
+            ],
+            [
+              "4",
+              "left==null",
+              "emit 4, follow thread -> 2",
+              "[1, 2, 4]"
+            ],
+            [
+              "2",
+              "4",
+              "prev->right == 2 -> unlink, go 5",
+              "[1, 2, 4]"
+            ],
+            [
+              "5 -> 6 -> 1 -> 3",
+              "emit 5, 6; unlink 6->1; emit 3",
+              "DONE",
+              "[1, 2, 4, 5, 6, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "cur": "1",
+                "prev (rightmost in left)": "6",
+                "Thread Action": "prev->right = 1, emit 1, go 2",
+                "Preorder": "[1]"
+              },
+              "dataStructureState": "cur: 1 | prev (rightmost in left): 6 | Thread Action: prev->right = 1, emit 1, go 2 | Preorder: [1]",
+              "action": "prev->right = 1, emit 1, go 2",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "cur": "2",
+                "prev (rightmost in left)": "4",
+                "Thread Action": "prev->right = 2, emit 2, go 4",
+                "Preorder": "[1, 2]"
+              },
+              "dataStructureState": "cur: 2 | prev (rightmost in left): 4 | Thread Action: prev->right = 2, emit 2, go 4 | Preorder: [1, 2]",
+              "action": "prev->right = 2, emit 2, go 4",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "cur": "4",
+                "prev (rightmost in left)": "left==null",
+                "Thread Action": "emit 4, follow thread -> 2",
+                "Preorder": "[1, 2, 4]"
+              },
+              "dataStructureState": "cur: 4 | prev (rightmost in left): left==null | Thread Action: emit 4, follow thread -> 2 | Preorder: [1, 2, 4]",
+              "action": "emit 4, follow thread -> 2",
+              "explanation": "[1, 2, 4]",
+              "currentResult": "[1, 2, 4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "cur": "2",
+                "prev (rightmost in left)": "4",
+                "Thread Action": "prev->right == 2 -> unlink, go 5",
+                "Preorder": "[1, 2, 4]"
+              },
+              "dataStructureState": "cur: 2 | prev (rightmost in left): 4 | Thread Action: prev->right == 2 -> unlink, go 5 | Preorder: [1, 2, 4]",
+              "action": "prev->right == 2 -> unlink, go 5",
+              "explanation": "[1, 2, 4]",
+              "currentResult": "[1, 2, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5 -> 6 -> 1 -> 3",
+              "variables": {
+                "cur": "5 -> 6 -> 1 -> 3",
+                "prev (rightmost in left)": "emit 5, 6; unlink 6->1; emit 3",
+                "Thread Action": "DONE",
+                "Preorder": "[1, 2, 4, 5, 6, 3]"
+              },
+              "dataStructureState": "cur: 5 -> 6 -> 1 -> 3 | prev (rightmost in left): emit 5, 6; unlink 6->1; emit 3 | Thread Action: DONE | Preorder: [1, 2, 4, 5, 6, 3]",
+              "action": "DONE",
+              "explanation": "[1, 2, 4, 5, 6, 3]",
+              "currentResult": "[1, 2, 4, 5, 6, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 4 5 6 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Morris Preorder Threaded Traversal (`O(N)` Time, `O(1)` Space)",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Amortized `<= 3N` steps since each edge on right spines is traversed at most twice (creating & removing threads)",
+      "limitation": "Temporarily mutates pointers during traversal — not thread-safe for concurrent readers"
+    }
+  ],
+  "keyTakeaway": "Preorder Morris = emit `cur->val` in the `if (prev->right == nullptr)` branch (thread CREATION), then restore in `else`!",
+  "patternClues": "Preorder traversal in O(1) space without stack or recursion.",
+  "edgeCases": [
+    "Single node or right-skewed chain -> never builds threads, runs in single `cur = cur->right` loop"
+  ],
+  "commonMistakes": [
+    "Putting `preorder.push_back(cur->val)` in the `else` branch (Inorder position!) — NOTE: the PDF pseudocode prose on p. 1260 had this exact typo while its C++ code on p. 1261 was correct!"
+  ],
+  "interviewTips": [
+    "Always check whether a problem strictly forbids temporary pointer mutation before suggesting Morris."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Morris Preorder Threaded Links",
+    "oneLineStatement": "Perform **Preorder Traversal** (`Root -> Left -> Right`) in **`O(1)` auxiliary space** (no recursion, no explicit stack) by temporarily threading each inorder predecessor back to `cur` and restoring the tree afterward.",
+    "keyObservation": "Preorder Morris = emit `cur->val` in the `if (prev->right == nullptr)` branch (thread CREATION), then restore in `else`!",
+    "bestApproach": "Morris Preorder Threaded Traversal (`O(N)` Time, `O(1)` Space)",
+    "shortAlgorithm": "If `cur->left == nullptr`: emit `cur->val`, set `cur = cur->right`. -> Else find rightmost `prev` in `cur->left` while `prev->right && prev->right != cur`. -> If `prev->right == nullptr`: emit `cur->val`, set `prev->right = cur`, `cur = cur->left`. -> Else set `prev->right = nullptr`, `cur = cur->right`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvector<int> getPreorder(TreeNode* root) {\n    vector<int> preorder;\n    TreeNode* cur = root;\n    while (cur != nullptr) {\n        if (cur->left == nullptr) {\n            preorder.push_back(cur->val);\n            cur = cur->right;\n        } else {\n            TreeNode* prev = cur->left;\n            while (prev->right && prev->right != cur) {\n                prev = prev->right;\n            }\n            if (prev->right == nullptr) {\n                preorder.push_back(cur->val); // Preorder: visit BEFORE descending left\n                prev->right = cur;\n                cur = cur->left;\n            } else {\n                prev->right = nullptr;\n                cur = cur->right;\n            }\n        }\n    }\n    return preorder;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Single node or right-skewed chain -> never builds threads, runs in single `cur = cur->right` loop"
+    ],
+    "commonMistake": "Putting `preorder.push_back(cur->val)` in the `else` branch (Inorder position!) — NOTE: the PDF pseudocode prose on p. 1260 had this exact typo while its C++ code on p. 1261 was correct!",
+    "oneLineTakeaway": "Morris Preorder (`O(1)` space): emit on thread creation (`prev->right == nullptr`), clear thread on second arrival."
+  },
+  "relatedProblems": [
+    302,
+    303
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Documented source PDF prose typo on p. 1260 (wrote push to preorder in the `else` unthread step instead of `if (prev->right == NULL)` thread-creation step; PDF's C++ code was correct)."
+  ]
+}

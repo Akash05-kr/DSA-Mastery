@@ -1,0 +1,239 @@
+{
+  "id": 111,
+  "sourceNo": "13",
+  "slug": "longest-palindromic-substring",
+  "title": "Longest Palindromic Substring",
+  "originalTitle": "13. Longest Palindromic Substring",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Palindromes",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Expand Around Center"
+  ],
+  "sourcePageStart": 379,
+  "sourcePageEnd": 382,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 379–382",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the longest palindromic substring in `s`.",
+  "whatToCalculate": "Longest palindromic substring.",
+  "inputFormat": "String `s`.",
+  "outputFormat": "Longest palindromic substring.",
+  "constraints": [
+    "Empty string returns `\"\"`",
+    "Check both odd centers `(i, i)` and even centers `(i, i + 1)`"
+  ],
+  "observations": [
+    "Expand outward from both `(i, i)` (odd) and `(i, i+1)` (even) centers."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "`\"cbbd\"` -> `\"bb\"`.",
+      "explanation": "`\"cbbd\"` -> `\"bb\"`."
+    }
+  ],
+  "intuition": [
+    "Every palindrome mirrors around a center (either a single character or a pair of adjacent characters). Expanding outward from all `2N - 1` centers takes O(N^2) time and O(1) extra space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Expand Around Center (Odd + Even)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Try every index as an odd and even palindrome center and expand while characters match.",
+      "correctnessExplanation": "Total centers = 2N - 1; each expansion takes O(N) worst-case.",
+      "algorithmSteps": [
+        "For `i = 0..n-1`: expand `(i, i)` and `(i, i+1)`.",
+        "Update `start = i - (len - 1) / 2` whenever `len > bestLen`.",
+        "Return `s.substr(start, bestLen)`."
+      ],
+      "cppCode": "int expandCenter(const string& s, int l, int r) {\n    int n = (int)s.size();\n    while (l >= 0 && r < n && s[l] == s[r]) { l--; r++; }\n    return r - l - 1;\n}\n\nstring longestPalindrome(const string& s) {\n    if (s.empty()) return \"\";\n    int start = 0, bestLen = 1;\n    for (int i = 0; i < (int)s.size(); i++) {\n        int len = max(expandCenter(s, i, i), expandCenter(s, i, i + 1));\n        if (len > bestLen) {\n            bestLen = len;\n            start = i - (len - 1) / 2;\n        }\n    }\n    return s.substr(start, bestLen);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint expandCenter(const string& s, int l, int r) {\n    int n = (int)s.size();\n    while (l >= 0 && r < n && s[l] == s[r]) { l--; r++; }\n    return r - l - 1;\n}\n\nstring longestPalindrome(const string& s) {\n    if (s.empty()) return \"\";\n    int start = 0, bestLen = 1;\n    for (int i = 0; i < (int)s.size(); i++) {\n        int len = max(expandCenter(s, i, i), expandCenter(s, i, i + 1));\n        if (len > bestLen) {\n            bestLen = len;\n            start = i - (len - 1) / 2;\n        }\n    }\n    return s.substr(start, bestLen);\n}\n\nint main() {\n    cout << longestPalindrome(\"babad\") << \"\\n\";\n    cout << longestPalindrome(\"cbbd\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "bab\nbb",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "2N - 1 centers, up to N expansion steps each.",
+      "advantages": [
+        "Total centers = 2N - 1; each expansion takes O(N) worst-case."
+      ],
+      "limitations": [
+        "Manacher's algorithm achieves O(N) if strict linear time is needed."
+      ],
+      "dryRuns": [
+        {
+          "id": "p111-d1",
+          "title": "s = \"cbbd\"",
+          "headers": [
+            "Center i",
+            "Odd len",
+            "Even len",
+            "Best Substring"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "0",
+              "\"c\""
+            ],
+            [
+              "1",
+              "1",
+              "2",
+              "\"bb\""
+            ],
+            [
+              "2",
+              "1",
+              "0",
+              "\"bb\""
+            ],
+            [
+              "3",
+              "1",
+              "0",
+              "\"bb\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Center i": "0",
+                "Odd len": "1",
+                "Even len": "0",
+                "Best Substring": "\"c\""
+              },
+              "dataStructureState": "Center i: 0 | Odd len: 1 | Even len: 0 | Best Substring: \"c\"",
+              "action": "0",
+              "explanation": "\"c\"",
+              "currentResult": "\"c\""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Center i": "1",
+                "Odd len": "1",
+                "Even len": "2",
+                "Best Substring": "\"bb\""
+              },
+              "dataStructureState": "Center i: 1 | Odd len: 1 | Even len: 2 | Best Substring: \"bb\"",
+              "action": "2",
+              "explanation": "\"bb\"",
+              "currentResult": "\"bb\""
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Center i": "2",
+                "Odd len": "1",
+                "Even len": "0",
+                "Best Substring": "\"bb\""
+              },
+              "dataStructureState": "Center i: 2 | Odd len: 1 | Even len: 0 | Best Substring: \"bb\"",
+              "action": "0",
+              "explanation": "\"bb\"",
+              "currentResult": "\"bb\""
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Center i": "3",
+                "Odd len": "1",
+                "Even len": "0",
+                "Best Substring": "\"bb\""
+              },
+              "dataStructureState": "Center i: 3 | Odd len: 1 | Even len: 0 | Best Substring: \"bb\"",
+              "action": "0",
+              "explanation": "\"bb\"",
+              "currentResult": "\"bb\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "bab\nbb",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Expand Around Center (Odd + Even)",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Total centers = 2N - 1; each expansion takes O(N) worst-case",
+      "limitation": "Manacher's algorithm achieves O(N) if strict linear time is needed"
+    }
+  ],
+  "keyTakeaway": "Expand outward from both `(i, i)` (odd) and `(i, i+1)` (even) centers.",
+  "patternClues": "Longest palindromic substring.",
+  "edgeCases": [
+    "Empty string",
+    "Single character",
+    "All characters equal",
+    "Even vs odd palindrome"
+  ],
+  "commonMistakes": [
+    "Forgetting even-length centers `(i, i + 1)`.",
+    "Empty string crash when `bestLen = 1`."
+  ],
+  "interviewTips": [
+    "Note Manacher's O(N) algorithm exists, though Expand-Around-Center is standard in interviews."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Expand Around Center",
+    "oneLineStatement": "Find the longest palindromic substring in `s`.",
+    "keyObservation": "Expand outward from both `(i, i)` (odd) and `(i, i+1)` (even) centers.",
+    "bestApproach": "Expand Around Center (Odd + Even)",
+    "shortAlgorithm": "For `i = 0..n-1`: expand `(i, i)` and `(i, i+1)`. -> Update `start = i - (len - 1) / 2` whenever `len > bestLen`. -> Return `s.substr(start, bestLen)`.",
+    "importantCode": "int expandCenter(const string& s, int l, int r) {\n    int n = (int)s.size();\n    while (l >= 0 && r < n && s[l] == s[r]) { l--; r++; }\n    return r - l - 1;\n}\n\nstring longestPalindrome(const string& s) {\n    if (s.empty()) return \"\";\n    int start = 0, bestLen = 1;\n    for (int i = 0; i < (int)s.size(); i++) {\n        int len = max(expandCenter(s, i, i), expandCenter(s, i, i + 1));\n        if (len > bestLen) {\n            bestLen = len;\n            start = i - (len - 1) / 2;\n        }\n    }\n    return s.substr(start, bestLen);\n}",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty string",
+      "Single character",
+      "All characters equal",
+      "Even vs odd palindrome"
+    ],
+    "commonMistake": "Forgetting even-length centers `(i, i + 1)`.",
+    "oneLineTakeaway": "Expand around 2N-1 centers (odd + even) in O(N^2) time, O(1) space."
+  },
+  "relatedProblems": [
+    120
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty-string guard and simplified `bestLen` tracking cleanly."
+  ]
+}

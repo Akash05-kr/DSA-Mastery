@@ -1,0 +1,202 @@
+{
+  "id": 356,
+  "sourceNo": "37",
+  "slug": "floyd-warshall-algorithm-g-42",
+  "title": "Floyd Warshall Algorithm: G-42",
+  "originalTitle": "37. Floyd Warshall Algorithm: G-42",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "All-Pairs Shortest Paths (Floyd-Warshall)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "`k-i-j` Via-Intermediate DP Relaxation"
+  ],
+  "sourcePageStart": 1530,
+  "sourcePageEnd": 1532,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1530–1532",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Compute **all-pairs shortest paths** on an `n x n` weighted directed adjacency matrix (where `-1` denotes no edge), modifying `matrix[i][j]` in-place to shortest distance (keeping `-1` if unreachable).",
+  "whatToCalculate": "All-pairs shortest distance matrix.",
+  "inputFormat": "`n x n` weight matrix (`-1` = absent edge).",
+  "outputFormat": "All-pairs shortest distance matrix.",
+  "constraints": [
+    "**`k` (intermediate vertex) MUST BE THE OUTERMOST LOOP (`k -> i -> j`)**!",
+    "Check `matrix[i][i] < 0` afterward to detect negative cycles cleanly!"
+  ],
+  "observations": [
+    "ALWAYS put intermediate node `k` as the OUTERMOST loop (`for k -> for i -> for j`) in Floyd-Warshall (`O(V^3)`)!"
+  ],
+  "examples": [
+    {
+      "input": "`n x n` weight matrix (`-1` = absent edge).",
+      "output": "`0->2` improves from `-1` to `5`; `1->3` becomes `4`; final row `0` = `0 2 5 6`.",
+      "explanation": "`0->2` improves from `-1` to `5`; `1->3` becomes `4`; final row `0` = `0 2 5 6`."
+    }
+  ],
+  "intuition": [
+    "Floyd-Warshall is dynamic programming over intermediate node sets `{0..k}`: for fixed `k`, every pair `(i, j)` compares its current best path against splitting via vertex `k` (`i -> k -> j`). Putting `k` on the outside ensures paths using `{0..k-1}` are already finalized before computing via `k`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Triple-Loop `k -> i -> j` All-Pairs DP (`O(V^3)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Map `-1` to `INF`, loop intermediate `k = 0..n-1` outermost over all `(i, j)` setting `min(d[i][j], d[i][k] + d[k][j])`, then restore `INF` back to `-1`.",
+      "correctnessExplanation": "After phase `k`, `matrix[i][j]` holds the exact shortest path using intermediates strictly in `{0..k}`.",
+      "algorithmSteps": [
+        "Replace `-1` with `INF` (keeping `matrix[i][i] = 0`).",
+        "Loop `k = 0..n-1`: for `i`, `j`, relax `matrix[i][k] + matrix[k][j]` if both `< INF`.",
+        "Restore untouched `INF` back to `-1`."
+      ],
+      "cppCode": "void floydWarshall(vector<vector<int>>& matrix) {\n    int n = (int)matrix.size();\n    const int INF = 1e9;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (matrix[i][j] == -1) matrix[i][j] = INF;\n            if (i == j) matrix[i][j] = 0;\n        }\n    }\n    for (int k = 0; k < n; k++) {\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (matrix[i][k] != INF && matrix[k][j] != INF) {\n                    matrix[i][j] = min(matrix[i][j], matrix[i][k] + matrix[k][j]);\n                }\n            }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (matrix[i][j] == INF) matrix[i][j] = -1;\n        }\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid floydWarshall(vector<vector<int>>& matrix) {\n    int n = (int)matrix.size();\n    const int INF = 1e9;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (matrix[i][j] == -1) matrix[i][j] = INF;\n            if (i == j) matrix[i][j] = 0;\n        }\n    }\n    for (int k = 0; k < n; k++) {\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (matrix[i][k] != INF && matrix[k][j] != INF) {\n                    matrix[i][j] = min(matrix[i][j], matrix[i][k] + matrix[k][j]);\n                }\n            }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (matrix[i][j] == INF) matrix[i][j] = -1;\n        }\n    }\n}\n\nint main() {\n    vector<vector<int>> mat = {\n        {0, 2, -1, -1},\n        {1, 0, 3, -1},\n        {-1, -1, 0, 1},\n        {3, 5, 4, 0}\n    };\n    floydWarshall(mat);\n    for (const auto& row : mat) {\n        for (size_t j = 0; j < row.size(); j++) cout << (j ? \" \" : \"\") << row[j];\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "0 2 5 6\n1 0 3 4\n4 6 0 1\n3 5 4 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V^3)",
+      "spaceComplexity": "O(V^2) in-place",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V^2) in-place"
+        }
+      ],
+      "complexityExplanation": "Three nested loops `O(V^3)`; viable up to `V ~ 400-500`.",
+      "advantages": [
+        "After phase `k`, `matrix[i][j]` holds the exact shortest path using intermediates strictly in `{0..k}`."
+      ],
+      "limitations": [
+        "Checking `matrix[i][i] < 0` detects negative cycles cleanly; sparse graphs do better with `V` Dijkstra runs `O(V E log V)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p356-d1",
+          "title": "4x4 Adjacency Matrix",
+          "headers": [
+            "Via k",
+            "Key Shortest Path Updates"
+          ],
+          "rows": [
+            [
+              "k = 0",
+              "(1, 1->0->1 ok), (3, 3->0->1 = 4! < 5)"
+            ],
+            [
+              "k = 1",
+              "(0, 0->1->2 = 2+3 = 5!), (3, 3->0->1->2 = 4+3=7 vs -1)"
+            ],
+            [
+              "k = 2 -> 3",
+              "0->1->2->3 = 6; 1->2->3 = 4; 2->3->0 = 4, etc."
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "k = 0",
+              "variables": {
+                "Via k": "k = 0",
+                "Key Shortest Path Updates": "(1, 1->0->1 ok), (3, 3->0->1 = 4! < 5)"
+              },
+              "dataStructureState": "Via k: k = 0 | Key Shortest Path Updates: (1, 1->0->1 ok), (3, 3->0->1 = 4! < 5)",
+              "action": "k = 0",
+              "explanation": "(1, 1->0->1 ok), (3, 3->0->1 = 4! < 5)",
+              "currentResult": "(1, 1->0->1 ok), (3, 3->0->1 = 4! < 5)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "k = 1",
+              "variables": {
+                "Via k": "k = 1",
+                "Key Shortest Path Updates": "(0, 0->1->2 = 2+3 = 5!), (3, 3->0->1->2 = 4+3=7 vs -1)"
+              },
+              "dataStructureState": "Via k: k = 1 | Key Shortest Path Updates: (0, 0->1->2 = 2+3 = 5!), (3, 3->0->1->2 = 4+3=7 vs -1)",
+              "action": "k = 1",
+              "explanation": "(0, 0->1->2 = 2+3 = 5!), (3, 3->0->1->2 = 4+3=7 vs -1)",
+              "currentResult": "(0, 0->1->2 = 2+3 = 5!), (3, 3->0->1->2 = 4+3=7 vs -1)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "k = 2 -> 3",
+              "variables": {
+                "Via k": "k = 2 -> 3",
+                "Key Shortest Path Updates": "0->1->2->3 = 6; 1->2->3 = 4; 2->3->0 = 4, etc."
+              },
+              "dataStructureState": "Via k: k = 2 -> 3 | Key Shortest Path Updates: 0->1->2->3 = 6; 1->2->3 = 4; 2->3->0 = 4, etc.",
+              "action": "k = 2 -> 3",
+              "explanation": "0->1->2->3 = 6; 1->2->3 = 4; 2->3->0 = 4, etc.",
+              "currentResult": "0->1->2->3 = 6; 1->2->3 = 4; 2->3->0 = 4, etc."
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 2 5 6\n1 0 3 4\n4 6 0 1\n3 5 4 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Triple-Loop `k -> i -> j` All-Pairs DP (`O(V^3)`)",
+      "time": "O(V^3)",
+      "space": "O(V^2) in-place",
+      "advantage": "After phase `k`, `matrix[i][j]` holds the exact shortest path using intermediates strictly in `{0",
+      "limitation": "Checking `matrix[i][i] < 0` detects negative cycles cleanly; sparse graphs do better with `V` Dijkstra runs `O(V E log V)`"
+    }
+  ],
+  "keyTakeaway": "ALWAYS put intermediate node `k` as the OUTERMOST loop (`for k -> for i -> for j`) in Floyd-Warshall (`O(V^3)`)!",
+  "patternClues": "All-pairs shortest paths or small `N <= 400` graph distances.",
+  "edgeCases": [
+    "Negative cycle detection: any `matrix[i][i] < 0` after completion!",
+    "Unreachable pair restored cleanly to `-1`"
+  ],
+  "commonMistakes": [
+    "Putting `i` or `j` outside `k` (`i-j-k`) — uses stale multi-hop intermediates before smaller `k` paths finish!",
+    "Adding `INF + INF` without checking `!= INF` (signed overflow!)."
+  ],
+  "interviewTips": [
+    "Always mention BOTH: (1) `matrix[i][i] < 0` negative cycle check, and (2) running `V` Dijkstras wins when graph is sparse & non-negative!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "`k-i-j` Via-Intermediate DP Relaxation",
+    "oneLineStatement": "Compute **all-pairs shortest paths** on an `n x n` weighted directed adjacency matrix (where `-1` denotes no edge), modifying `matrix[i][j]` in-place to shortest distance (keeping `-1` if unreachable).",
+    "keyObservation": "ALWAYS put intermediate node `k` as the OUTERMOST loop (`for k -> for i -> for j`) in Floyd-Warshall (`O(V^3)`)!",
+    "bestApproach": "Triple-Loop `k -> i -> j` All-Pairs DP (`O(V^3)`)",
+    "shortAlgorithm": "Replace `-1` with `INF` (keeping `matrix[i][i] = 0`). -> Loop `k = 0..n-1`: for `i`, `j`, relax `matrix[i][k] + matrix[k][j]` if both `< INF`. -> Restore untouched `INF` back to `-1`.",
+    "importantCode": "void floydWarshall(vector<vector<int>>& matrix) {\n    int n = (int)matrix.size();\n    const int INF = 1e9;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (matrix[i][j] == -1) matrix[i][j] = INF;\n            if (i == j) matrix[i][j] = 0;\n        }\n    }\n    for (int k = 0; k < n; k++) {\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (matrix[i][k] != INF && matrix[k][j] != INF) {\n                    matrix[i][j] = min(matrix[i][j], matrix[i][k] + matrix[k][j]);\n                }\n            }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (matrix[i][j] == INF) matrix[i][j] = -1;\n        }\n    }\n}",
+    "timeComplexity": "O(V^3)",
+    "spaceComplexity": "O(V^2) in-place",
+    "edgeCases": [
+      "Negative cycle detection: any `matrix[i][i] < 0` after completion!",
+      "Unreachable pair restored cleanly to `-1`"
+    ],
+    "commonMistake": "Putting `i` or `j` outside `k` (`i-j-k`) — uses stale multi-hop intermediates before smaller `k` paths finish!",
+    "oneLineTakeaway": "`k-i-j` DP relaxation `min(d[i][j], d[i][k]+d[k][j])` in `O(V^3)` (`d[i][i]<0` detects negative cycles)."
+  },
+  "relatedProblems": [
+    357,
+    355
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Converted `-1` sentinels to `1e9` (`INF`) uniformly and restored cleanly, fixing PDF's signed-overflow risk & trailing spaces."
+  ]
+}

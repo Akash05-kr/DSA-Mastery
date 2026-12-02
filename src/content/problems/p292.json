@@ -1,0 +1,219 @@
+{
+  "id": 292,
+  "sourceNo": "23",
+  "slug": "maximum-width-of-a-binary-tree",
+  "title": "Maximum Width of a Binary Tree",
+  "originalTitle": "23. Maximum Width of a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Height & Structural Properties",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "0-Based Heap Indexing with Per-Level Normalization"
+  ],
+  "sourcePageStart": 1215,
+  "sourcePageEnd": 1218,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1215–1218",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the **maximum width** of a Binary Tree — the maximum distance (`lastIndex - firstIndex + 1`) between the leftmost and rightmost non-null nodes on any level, counting intervening `null` slots as in a Complete Binary Tree.",
+  "whatToCalculate": "Maximum integer width across all levels.",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "Maximum integer width across all levels.",
+  "constraints": [
+    "Normalize every node's index at a level by subtracting `minIndex = q.front().second` to prevent `2^depth` exponential overflow!",
+    "Use `long long` (or `unsigned long long`) for `2 * currIndex + 1`!"
+  ],
+  "observations": [
+    "Normalize each BFS level with `curr = raw - minIndex` AND use `long long` for `2 * curr + 1`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "Tree `1 -> (3 -> (5, 3), 2 -> right 9)`: bottom level `[5, 3, null, 9]` has indices `0`..`3` -> width = `4`.",
+      "explanation": "Tree `1 -> (3 -> (5, 3), 2 -> right 9)`: bottom level `[5, 3, null, 9]` has indices `0`..`3` -> width = `4`."
+    }
+  ],
+  "intuition": [
+    "Heap-indexing (`left = 2*idx + 1`, `right = 2*idx + 2`) assigns exact complete-binary-tree coordinates, including invisible `null` gaps between endpoints.",
+    "At each level, subtracting `minIndex` shifts the leftmost active node back to `0` so child indices stay small even in a depth-1000 skewed tree!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Normalized Heap-Index BFS (`long long`, `O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Subtract each level's `minIndex` before computing `2*curr + 1` and `2*curr + 2`, updating `last - first + 1`.",
+      "correctnessExplanation": "Per-level origin-shifting prevents exponential index explosion while measuring exact complete-tree span.",
+      "algorithmSteps": [
+        "Push `{root, 0}`.",
+        "Per level: record `minIndex = q.front().second`.",
+        "For each node: `curr = idx - minIndex`; track `first`, `last`; push children `2*curr+1`, `2*curr+2`.",
+        "Update `maxWidth = max(maxWidth, last - first + 1)`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint widthOfBinaryTree(TreeNode* root) {\n    if (!root) return 0;\n    long long maxWidth = 0;\n    queue<pair<TreeNode*, long long>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        int size = (int)q.size();\n        long long minIndex = q.front().second;\n        long long first = 0, last = 0;\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front().first;\n            long long currIndex = q.front().second - minIndex;\n            q.pop();\n            if (i == 0) first = currIndex;\n            if (i == size - 1) last = currIndex;\n            if (node->left) q.push({node->left, 2 * currIndex + 1});\n            if (node->right) q.push({node->right, 2 * currIndex + 2});\n        }\n        maxWidth = max(maxWidth, last - first + 1);\n    }\n    return (int)maxWidth;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint widthOfBinaryTree(TreeNode* root) {\n    if (!root) return 0;\n    long long maxWidth = 0;\n    queue<pair<TreeNode*, long long>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        int size = (int)q.size();\n        long long minIndex = q.front().second;\n        long long first = 0, last = 0;\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front().first;\n            long long currIndex = q.front().second - minIndex;\n            q.pop();\n            if (i == 0) first = currIndex;\n            if (i == size - 1) last = currIndex;\n            if (node->left) q.push({node->left, 2 * currIndex + 1});\n            if (node->right) q.push({node->right, 2 * currIndex + 2});\n        }\n        maxWidth = max(maxWidth, last - first + 1);\n    }\n    return (int)maxWidth;\n}\n\nint main() {\n    TreeNode n1(1), n2(3), n3(2), n4(5), n5(3), n6(9);\n    n1.left = &n2; n1.right = &n3;\n    n2.left = &n4; n2.right = &n5;\n    n3.right = &n6;\n    cout << widthOfBinaryTree(&n1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Queue stores at most one full level (`<= N/2` nodes).",
+      "advantages": [
+        "Per-level origin-shifting prevents exponential index explosion while measuring exact complete-tree span."
+      ],
+      "limitations": [
+        "Even with normalization, a single wide level spanning width ~2^31 overflows `2 * currIndex + 2` in 32-bit `int` -> MUST use `long long`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p292-d1",
+          "title": "1->(3->(5,3), 2->(,9))",
+          "headers": [
+            "Level",
+            "Raw Queue",
+            "Normalized curr",
+            "Width"
+          ],
+          "rows": [
+            [
+              "0",
+              "(1,0)",
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "(3,1), (2,2)",
+              "0, 1",
+              "1-0+1 = 2"
+            ],
+            [
+              "2",
+              "(5,1), (3,2), (9,4)",
+              "0, 1, 3",
+              "3-0+1 = 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Level": "0",
+                "Raw Queue": "(1,0)",
+                "Normalized curr": "0",
+                "Width": "1"
+              },
+              "dataStructureState": "Level: 0 | Raw Queue: (1,0) | Normalized curr: 0 | Width: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Level": "1",
+                "Raw Queue": "(3,1), (2,2)",
+                "Normalized curr": "0, 1",
+                "Width": "1-0+1 = 2"
+              },
+              "dataStructureState": "Level: 1 | Raw Queue: (3,1), (2,2) | Normalized curr: 0, 1 | Width: 1-0+1 = 2",
+              "action": "0, 1",
+              "explanation": "1-0+1 = 2",
+              "currentResult": "1-0+1 = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Level": "2",
+                "Raw Queue": "(5,1), (3,2), (9,4)",
+                "Normalized curr": "0, 1, 3",
+                "Width": "3-0+1 = 4"
+              },
+              "dataStructureState": "Level: 2 | Raw Queue: (5,1), (3,2), (9,4) | Normalized curr: 0, 1, 3 | Width: 3-0+1 = 4",
+              "action": "0, 1, 3",
+              "explanation": "3-0+1 = 4",
+              "currentResult": "3-0+1 = 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Normalized Heap-Index BFS (`long long`, `O(N)`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Per-level origin-shifting prevents exponential index explosion while measuring exact complete-tree span",
+      "limitation": "Even with normalization, a single wide level spanning width ~2^31 overflows `2 * currIndex + 2` in 32-bit `int` -> MUST use `long long`!"
+    }
+  ],
+  "keyTakeaway": "Normalize each BFS level with `curr = raw - minIndex` AND use `long long` for `2 * curr + 1`!",
+  "patternClues": "Maximum width of a Binary Tree counting null gaps.",
+  "edgeCases": [
+    "Skewed single-node-per-level tree of depth 3000 -> width `1`, never overflows because `minIndex` resets every level to `0`!"
+  ],
+  "commonMistakes": [
+    "Using 32-bit `int` for `currIndex` and `2 * currIndex + 1` (as written in the PDF!) -> signed overflow UB when level span nears 2^30! Always use `long long`."
+  ],
+  "interviewTips": [
+    "Explain WHY normalization BEFORE doubling prevents 2^1000 overflow, and why `long long` still covers 32-bit near-max spreads."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "0-Based Heap Indexing with Per-Level Normalization",
+    "oneLineStatement": "Find the **maximum width** of a Binary Tree — the maximum distance (`lastIndex - firstIndex + 1`) between the leftmost and rightmost non-null nodes on any level, counting intervening `null` slots as in a Complete Binary Tree.",
+    "keyObservation": "Normalize each BFS level with `curr = raw - minIndex` AND use `long long` for `2 * curr + 1`!",
+    "bestApproach": "Normalized Heap-Index BFS (`long long`, `O(N)`)",
+    "shortAlgorithm": "Push `{root, 0}`. -> Per level: record `minIndex = q.front().second`. -> For each node: `curr = idx - minIndex`; track `first`, `last`; push children `2*curr+1`, `2*curr+2`. -> Update `maxWidth = max(maxWidth, last - first + 1)`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint widthOfBinaryTree(TreeNode* root) {\n    if (!root) return 0;\n    long long maxWidth = 0;\n    queue<pair<TreeNode*, long long>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        int size = (int)q.size();\n        long long minIndex = q.front().second;\n        long long first = 0, last = 0;\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front().first;\n            long long currIndex = q.front().second - minIndex;\n            q.pop();\n            if (i == 0) first = currIndex;\n            if (i == size - 1) last = currIndex;\n            if (node->left) q.push({node->left, 2 * currIndex + 1});\n            if (node->right) q.push({node->right, 2 * currIndex + 2});\n        }\n        maxWidth = max(maxWidth, last - first + 1);\n    }\n    return (int)maxWidth;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Skewed single-node-per-level tree of depth 3000 -> width `1`, never overflows because `minIndex` resets every level to `0`!"
+    ],
+    "commonMistake": "Using 32-bit `int` for `currIndex` and `2 * currIndex + 1` (as written in the PDF!) -> signed overflow UB when level span nears 2^30! Always use `long long`.",
+    "oneLineTakeaway": "Normalized BFS `(idx - minIdx)` in `long long`: update `last - first + 1` and push `2*curr+1, 2*curr+2`."
+  },
+  "relatedProblems": [
+    270,
+    274
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Promoted `currIndex` and `minIndex` from 32-bit `int` (PDF signed overflow bug on `2 * currIndex + 1` near 2^30) to `long long` cleanly."
+  ]
+}

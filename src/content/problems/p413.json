@@ -1,0 +1,234 @@
+{
+  "id": 413,
+  "sourceNo": "43",
+  "slug": "longest-divisible-subset-dp-44",
+  "title": "Longest Divisible Subset | (DP - 44)",
+  "originalTitle": "Longest Divisible Subset | (DP - 44)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Sort + LIS Divisibility Chain",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sorting + 1D LIS",
+    "Predecessor Backtracking"
+  ],
+  "sourcePageStart": 1852,
+  "sourcePageEnd": 1854,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1852–1854",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array `nums` of distinct positive integers, return the **largest subset** such that for every pair `(a, b)` in the subset, `a % b == 0` or `b % a == 0`.",
+  "whatToCalculate": "Elements of largest divisible subset.",
+  "inputFormat": "Positive integer array `nums`.",
+  "outputFormat": "Elements of largest divisible subset.",
+  "constraints": [
+    "`1 <= nums.length <= 1000`; `1 <= nums[i] <= 2 * 10^9`."
+  ],
+  "observations": [
+    "Sort ascending first so divisibility becomes transitive; replace `nums[j] < nums[i]` in Print LIS with `nums[i] % nums[j] == 0`."
+  ],
+  "examples": [
+    {
+      "input": "Positive integer array `nums`.",
+      "output": "**Input**: `nums = [3, 5, 10, 20]`\n**Output**: `20 10 5` (or `[5, 10, 20]` sorted).",
+      "explanation": "**Input**: `nums = [3, 5, 10, 20]`\n**Output**: `20 10 5` (or `[5, 10, 20]` sorted)."
+    }
+  ],
+  "intuition": [
+    "Order doesn't matter in a subset—so **sort `nums` ascending**! By transitivity of divisibility, if `a < b < c`, `b % a == 0` and `c % b == 0` guarantees **`c % a == 0`** automatically! This turns the problem directly into Print LIS (`DP-42`) replacing `nums[j] < nums[i]` with **`nums[i] % nums[j] == 0`**!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort Ascending + 1D Divisible-LIS DP",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort `nums`, run `dp[i]` with `parent[i]` checking `nums[i] % nums[prevInd] == 0`, and backtrack from `lastIndex`.",
+      "correctnessExplanation": "Reduces subset divisibility cleanly into `O(n^2)` LIS chain reconstruction.",
+      "algorithmSteps": [
+        "Sort `nums` ascending.",
+        "Initialize `dp(n, 1)` and `parent[i] = i`.",
+        "For `prevInd < i`: if `nums[i] % nums[prevInd] == 0 && dp[prevInd] + 1 > dp[i]`, update `dp[i]` and `parent[i] = prevInd`.",
+        "Track `lastIndex` with max `dp[i]`, backtrack via `parent` until `parent[i] == i`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    vector<int> largestDivisibleSubset(vector<int> nums) {\n        int n = nums.size();\n        if (n == 0) return {};\n        sort(nums.begin(), nums.end());\n        vector<int> dp(n, 1), parent(n);\n        int maxLen = 0, lastIndex = 0;\n        for (int i = 0; i < n; i++) {\n            parent[i] = i;\n            for (int prevInd = 0; prevInd < i; prevInd++) {\n                if (nums[i] % nums[prevInd] == 0 && dp[prevInd] + 1 > dp[i]) {\n                    dp[i] = dp[prevInd] + 1;\n                    parent[i] = prevInd;\n                }\n            }\n            if (dp[i] > maxLen) {\n                maxLen = dp[i];\n                lastIndex = i;\n            }\n        }\n        vector<int> ans;\n        int i = lastIndex;\n        while (parent[i] != i) {\n            ans.push_back(nums[i]);\n            i = parent[i];\n        }\n        ans.push_back(nums[i]);\n        reverse(ans.begin(), ans.end());\n        return ans;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> largestDivisibleSubset(vector<int> nums) {\n        int n = nums.size();\n        if (n == 0) return {};\n        sort(nums.begin(), nums.end());\n        vector<int> dp(n, 1), parent(n);\n        int maxLen = 0, lastIndex = 0;\n        for (int i = 0; i < n; i++) {\n            parent[i] = i;\n            for (int prevInd = 0; prevInd < i; prevInd++) {\n                if (nums[i] % nums[prevInd] == 0 && dp[prevInd] + 1 > dp[i]) {\n                    dp[i] = dp[prevInd] + 1;\n                    parent[i] = prevInd;\n                }\n            }\n            if (dp[i] > maxLen) {\n                maxLen = dp[i];\n                lastIndex = i;\n            }\n        }\n        vector<int> ans;\n        int i = lastIndex;\n        while (parent[i] != i) {\n            ans.push_back(nums[i]);\n            i = parent[i];\n        }\n        ans.push_back(nums[i]);\n        reverse(ans.begin(), ans.end());\n        return ans;\n    }\n};\n\nint main() {\n    Solution sol;\n    vector<int> ans = sol.largestDivisibleSubset({3, 5, 10, 20});\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5 10 20",
+      "codeExplanation": [
+        "Without sorting first, `[10, 5, 20]` wouldn't catch `10` extending `5` left-to-right!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(n)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n)"
+        }
+      ],
+      "complexityExplanation": "Sorting takes `O(n log n)` and LIS DP takes `O(n^2)`.",
+      "advantages": [
+        "Reduces subset divisibility cleanly into `O(n^2)` LIS chain reconstruction."
+      ],
+      "limitations": [
+        "Assumes positive integers (`% 0` is undefined)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Sorted Divisible DP on [3, 5, 10, 20]",
+          "headers": [
+            "i (nums[i])",
+            "Divisible Prev",
+            "dp[i]",
+            "parent[i]"
+          ],
+          "rows": [
+            [
+              "0 (3)",
+              "-",
+              "1",
+              "0"
+            ],
+            [
+              "1 (5)",
+              "-",
+              "1",
+              "1"
+            ],
+            [
+              "2 (10)",
+              "5",
+              "2",
+              "1"
+            ],
+            [
+              "3 (20)",
+              "10",
+              "3",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (3)",
+              "variables": {
+                "i (nums[i])": "0 (3)",
+                "Divisible Prev": "-",
+                "dp[i]": "1",
+                "parent[i]": "0"
+              },
+              "dataStructureState": "i (nums[i]): 0 (3) | Divisible Prev: - | dp[i]: 1 | parent[i]: 0",
+              "action": "1",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (5)",
+              "variables": {
+                "i (nums[i])": "1 (5)",
+                "Divisible Prev": "-",
+                "dp[i]": "1",
+                "parent[i]": "1"
+              },
+              "dataStructureState": "i (nums[i]): 1 (5) | Divisible Prev: - | dp[i]: 1 | parent[i]: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (10)",
+              "variables": {
+                "i (nums[i])": "2 (10)",
+                "Divisible Prev": "5",
+                "dp[i]": "2",
+                "parent[i]": "1"
+              },
+              "dataStructureState": "i (nums[i]): 2 (10) | Divisible Prev: 5 | dp[i]: 2 | parent[i]: 1",
+              "action": "2",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3 (20)",
+              "variables": {
+                "i (nums[i])": "3 (20)",
+                "Divisible Prev": "10",
+                "dp[i]": "3",
+                "parent[i]": "2"
+              },
+              "dataStructureState": "i (nums[i]): 3 (20) | Divisible Prev: 10 | dp[i]: 3 | parent[i]: 2",
+              "action": "3",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 10 20",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Sort Ascending + 1D Divisible-LIS DP",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "advantage": "Reduces subset divisibility cleanly into `O(n^2)` LIS chain reconstruction",
+      "limitation": "Assumes positive integers (`% 0` is undefined)"
+    }
+  ],
+  "keyTakeaway": "Sort ascending first so divisibility becomes transitive; replace `nums[j] < nums[i]` in Print LIS with `nums[i] % nums[j] == 0`.",
+  "patternClues": "Largest pairwise divisible subset; Order doesn't matter (subset, not subsequence)",
+  "edgeCases": [
+    "Single integer -> itself",
+    "Prime numbers `{2, 3, 5, 7}` -> size `1` subset"
+  ],
+  "commonMistakes": [
+    "Forgetting `sort()` before LIS loop",
+    "Dividing by `0` if unsorted or zero allowed"
+  ],
+  "interviewTips": [
+    "Whenever a **subset** problem asks for transitive pairwise relations, sort first so subsequence DP applies cleanly!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sorting + 1D LIS, Predecessor Backtracking",
+    "oneLineStatement": "Given an array `nums` of distinct positive integers, return the **largest subset** such that for every pair `(a, b)` in the subset, `a % b == 0` or `b % a == 0`.",
+    "keyObservation": "Sort ascending first so divisibility becomes transitive; replace `nums[j] < nums[i]` in Print LIS with `nums[i] % nums[j] == 0`.",
+    "bestApproach": "Sort Ascending + 1D Divisible-LIS DP",
+    "shortAlgorithm": "Sort `nums` ascending. -> Initialize `dp(n, 1)` and `parent[i] = i`. -> For `prevInd < i`: if `nums[i] % nums[prevInd] == 0 && dp[prevInd] + 1 > dp[i]`, update `dp[i]` and `parent[i] = prevInd`. -> Track `lastIndex` with max `dp[i]`, backtrack via `parent` until `parent[i] == i`.",
+    "importantCode": "class Solution {\npublic:\n    vector<int> largestDivisibleSubset(vector<int> nums) {\n        int n = nums.size();\n        if (n == 0) return {};\n        sort(nums.begin(), nums.end());\n        vector<int> dp(n, 1), parent(n);\n        int maxLen = 0, lastIndex = 0;\n        for (int i = 0; i < n; i++) {\n            parent[i] = i;\n            for (int prevInd = 0; prevInd < i; prevInd++) {\n                if (nums[i] % nums[prevInd] == 0 && dp[prevInd] + 1 > dp[i]) {\n                    dp[i] = dp[prevInd] + 1;\n                    parent[i] = prevInd;\n                }\n            }\n            if (dp[i] > maxLen) {\n                maxLen = dp[i];\n                lastIndex = i;\n            }\n        }\n        vector<int> ans;\n        int i = lastIndex;\n        while (parent[i] != i) {\n            ans.push_back(nums[i]);\n            i = parent[i];\n        }\n        ans.push_back(nums[i]);\n        reverse(ans.begin(), ans.end());\n        return ans;\n    }\n};",
+    "timeComplexity": "O(n^2)",
+    "spaceComplexity": "O(n)",
+    "edgeCases": [
+      "Single integer -> itself",
+      "Prime numbers `{2, 3, 5, 7}` -> size `1` subset"
+    ],
+    "commonMistake": "Forgetting `sort()` before LIS loop",
+    "oneLineTakeaway": "Sort `nums`, run Print LIS with `nums[i] % nums[prev] == 0`, and backtrack."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

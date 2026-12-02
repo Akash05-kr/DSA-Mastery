@@ -1,0 +1,296 @@
+{
+  "id": 312,
+  "sourceNo": "9",
+  "slug": "check-if-a-tree-is-a-binary-search-tree-bst-or-just-a-binary-tree-bt",
+  "title": "Check if a Tree is a Binary Search Tree (BST) or just a Binary Tree (BT)",
+  "originalTitle": "9. Check if a Tree is a Binary Search Tree (BST) or just a Binary Tree (BT)",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "Inorder-Driven BST Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Strict Inorder Sort Check",
+    "64-Bit `(min, max)` Range Bounds"
+  ],
+  "sourcePageStart": 1310,
+  "sourcePageEnd": 1314,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1310–1314",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given the root of a Binary Tree, determine whether it is a valid **Binary Search Tree (BST)** (`left subtree < node < right subtree` strictly at every node).",
+  "whatToCalculate": "`true` if valid BST, `false` otherwise.",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "`true` if valid BST, `false` otherwise.",
+  "constraints": [
+    "MUST use `long long` (`LLONG_MIN`, `LLONG_MAX`), NEVER 32-bit `int` or Windows 32-bit `long` (`LONG_MIN`/`LONG_MAX`), so single nodes holding `INT_MIN` or `INT_MAX` pass cleanly!",
+    "Strict inequality (`<=` / `>=` invalid): duplicates violate standard strict BST"
+  ],
+  "observations": [
+    "Propagate strict `long long` open bounds `(minVal, maxVal)`: go left with `(minVal, root->val)` and right with `(root->val, maxVal)`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "`[4, 2, 6, 1, 3] -> true`; `[5, 2, 4] -> false`; `[INT_MAX] -> true`.",
+      "explanation": "`[4, 2, 6, 1, 3] -> true`; `[5, 2, 4] -> false`; `[INT_MAX] -> true`."
+    }
+  ],
+  "intuition": [
+    "Checking only `left < root < right` fails on `[5, 1, 6, null, null, 3, 7]` because `3` lies in `5`'s right subtree yet `3 < 5`!",
+    "Passing down strict allowed bounds `(minVal, maxVal)` guarantees every node respects ALL ancestors simultaneously in `O(N)` time and `O(H)` space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Inorder Strict-Ascending Check (`O(N)` Space)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect full Inorder vector and verify `arr[i] > arr[i - 1]` everywhere.",
+      "correctnessExplanation": "Valid BST iff its Inorder traversal is strictly increasing.",
+      "algorithmSteps": [
+        "Traverse inorder, verify `arr[i] > arr[i-1]`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorderArr(const TreeNode* root, vector<int>& arr) {\n    if (!root) return;\n    inorderArr(root->left, arr);\n    arr.push_back(root->val);\n    inorderArr(root->right, arr);\n}\n\nbool isBSTInorder(const TreeNode* root) {\n    vector<int> arr;\n    inorderArr(root, arr);\n    for (int i = 1; i < (int)arr.size(); i++) {\n        if (arr[i] <= arr[i - 1]) return false;\n    }\n    return true;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorderArr(const TreeNode* root, vector<int>& arr) {\n    if (!root) return;\n    inorderArr(root->left, arr);\n    arr.push_back(root->val);\n    inorderArr(root->right, arr);\n}\n\nbool isBSTInorder(const TreeNode* root) {\n    vector<int> arr;\n    inorderArr(root, arr);\n    for (int i = 1; i < (int)arr.size(); i++) {\n        if (arr[i] <= arr[i - 1]) return false;\n    }\n    return true;\n}\n\nint main() {\n    TreeNode n4(4), n2(2), n6(6), n1(1), n3(3);\n    n4.left = &n2; n4.right = &n6; n2.left = &n1; n2.right = &n3;\n    cout << boolalpha << isBSTInorder(&n4) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Stores all node values in `arr`.",
+      "advantages": [
+        "Valid BST iff its Inorder traversal is strictly increasing."
+      ],
+      "limitations": [
+        "Needs `O(N)` extra vector space (`prev` pointer in `O(H)` works too)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p312-a1-d1",
+          "title": "[4,2,6,1,3]",
+          "headers": [
+            "Inorder",
+            "Strictly Increasing?"
+          ],
+          "rows": [
+            [
+              "[1, 2, 3, 4, 6]",
+              "Yes -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1, 2, 3, 4, 6]",
+              "variables": {
+                "Inorder": "[1, 2, 3, 4, 6]",
+                "Strictly Increasing?": "Yes -> true"
+              },
+              "dataStructureState": "Inorder: [1, 2, 3, 4, 6] | Strictly Increasing?: Yes -> true",
+              "action": "[1, 2, 3, 4, 6]",
+              "explanation": "Yes -> true",
+              "currentResult": "Yes -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "64-Bit Ancestor `(minVal, maxVal)` Range Bounds (`O(H)` Stack)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Recurse passing strict open interval `(minVal, maxVal)` using `long long`; narrow upper bound left (`root->val`) and lower bound right (`root->val`).",
+      "correctnessExplanation": "Propagates every ancestor constraint in two `long long` scalars with early failure exit.",
+      "algorithmSteps": [
+        "Start with `(LLONG_MIN, LLONG_MAX)`.",
+        "If `root->val <= minVal || root->val >= maxVal` return `false`.",
+        "Recurse `(minVal, root->val)` left and `(root->val, maxVal)` right."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool checkRange(const TreeNode* root, long long minVal, long long maxVal) {\n    if (!root) return true;\n    if (root->val <= minVal || root->val >= maxVal) return false;\n    return checkRange(root->left, minVal, root->val) &&\n           checkRange(root->right, root->val, maxVal);\n}\n\nbool isValidBST(const TreeNode* root) {\n    return checkRange(root, LLONG_MIN, LLONG_MAX);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool checkRange(const TreeNode* root, long long minVal, long long maxVal) {\n    if (!root) return true;\n    if (root->val <= minVal || root->val >= maxVal) return false;\n    return checkRange(root->left, minVal, root->val) &&\n           checkRange(root->right, root->val, maxVal);\n}\n\nbool isValidBST(const TreeNode* root) {\n    return checkRange(root, LLONG_MIN, LLONG_MAX);\n}\n\nint main() {\n    TreeNode b4(4), b2(2), b6(6), b1(1), b3(3);\n    b4.left = &b2; b4.right = &b6; b2.left = &b1; b2.right = &b3;\n    cout << boolalpha << isValidBST(&b4) << \"\\n\";\n    TreeNode w5(5), w2(2), w4(4);\n    w5.left = &w2; w5.right = &w4;\n    cout << boolalpha << isValidBST(&w5) << \"\\n\";\n    TreeNode edge(INT_MAX);\n    cout << boolalpha << isValidBST(&edge) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true\nfalse\ntrue",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Single DFS checking range in `O(1)` per node; short-circuits immediately on violation.",
+      "advantages": [
+        "Propagates every ancestor constraint in two `long long` scalars with early failure exit."
+      ],
+      "limitations": [
+        "Remember on 64-bit Windows MinGW/MSVC `long` is only 32-bit, so `LONG_MAX == INT_MAX` fails `TreeNode(INT_MAX)` -> ALWAYS use `long long`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p312-a2-d1",
+          "title": "Verify Range Descent",
+          "headers": [
+            "Node",
+            "Allowed (min, max)",
+            "Check & Propagate"
+          ],
+          "rows": [
+            [
+              "4",
+              "(-inf, +inf)",
+              "valid -> L:(-inf,4), R:(4,+inf)"
+            ],
+            [
+              "2",
+              "(-inf, 4)",
+              "valid -> L:(-inf,2), R:(2,4)"
+            ],
+            [
+              "INT_MAX",
+              "(LLONG_MIN, LLONG_MAX)",
+              "strictly inside 64-bit bounds -> true!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "Node": "4",
+                "Allowed (min, max)": "(-inf, +inf)",
+                "Check & Propagate": "valid -> L:(-inf,4), R:(4,+inf)"
+              },
+              "dataStructureState": "Node: 4 | Allowed (min, max): (-inf, +inf) | Check & Propagate: valid -> L:(-inf,4), R:(4,+inf)",
+              "action": "(-inf, +inf)",
+              "explanation": "valid -> L:(-inf,4), R:(4,+inf)",
+              "currentResult": "valid -> L:(-inf,4), R:(4,+inf)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Node": "2",
+                "Allowed (min, max)": "(-inf, 4)",
+                "Check & Propagate": "valid -> L:(-inf,2), R:(2,4)"
+              },
+              "dataStructureState": "Node: 2 | Allowed (min, max): (-inf, 4) | Check & Propagate: valid -> L:(-inf,2), R:(2,4)",
+              "action": "(-inf, 4)",
+              "explanation": "valid -> L:(-inf,2), R:(2,4)",
+              "currentResult": "valid -> L:(-inf,2), R:(2,4)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "INT_MAX",
+              "variables": {
+                "Node": "INT_MAX",
+                "Allowed (min, max)": "(LLONG_MIN, LLONG_MAX)",
+                "Check & Propagate": "strictly inside 64-bit bounds -> true!"
+              },
+              "dataStructureState": "Node: INT_MAX | Allowed (min, max): (LLONG_MIN, LLONG_MAX) | Check & Propagate: strictly inside 64-bit bounds -> true!",
+              "action": "(LLONG_MIN, LLONG_MAX)",
+              "explanation": "strictly inside 64-bit bounds -> true!",
+              "currentResult": "strictly inside 64-bit bounds -> true!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\nfalse\ntrue",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Inorder Strict-Ascending Check (`O(N)` Space)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Valid BST iff its Inorder traversal is strictly increasing",
+      "limitation": "Needs `O(N)` extra vector space (`prev` pointer in `O(H)` works too)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "64-Bit Ancestor `(minVal, maxVal)` Range Bounds (`O(H)` Stack)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Propagates every ancestor constraint in two `long long` scalars with early failure exit",
+      "limitation": "Remember on 64-bit Windows MinGW/MSVC `long` is only 32-bit, so `LONG_MAX == INT_MAX` fails `TreeNode(INT_MAX)` -> ALWAYS use `long long`!"
+    }
+  ],
+  "keyTakeaway": "Propagate strict `long long` open bounds `(minVal, maxVal)`: go left with `(minVal, root->val)` and right with `(root->val, maxVal)`!",
+  "patternClues": "Validate whether a binary tree is a valid BST.",
+  "edgeCases": [
+    "Single node `[INT_MIN]` or `[INT_MAX]` -> `true` (tested cleanly with `LLONG_MIN`/`LLONG_MAX`)",
+    "Equal node values `[2, 2, 2]` -> `false` (strict BST)"
+  ],
+  "commonMistakes": [
+    "Checking only immediate children (`node->left->val < node->val < node->right->val`)!",
+    "Using `long` / `LONG_MIN` / `LONG_MAX` (as written in PDF p. 1314) — on Windows 64-bit LLP64, `long` is 32-bit so `[INT_MAX]` wrongly fails `root->val >= LONG_MAX`!"
+  ],
+  "interviewTips": [
+    "Mention `[INT_MAX]` edge case explicitly when proposing `(minVal, maxVal)` in `long long`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Strict Inorder Sort Check, 64-Bit `(min, max)` Range Bounds",
+    "oneLineStatement": "Given the root of a Binary Tree, determine whether it is a valid **Binary Search Tree (BST)** (`left subtree < node < right subtree` strictly at every node).",
+    "keyObservation": "Propagate strict `long long` open bounds `(minVal, maxVal)`: go left with `(minVal, root->val)` and right with `(root->val, maxVal)`!",
+    "bestApproach": "64-Bit Ancestor `(minVal, maxVal)` Range Bounds (`O(H)` Stack)",
+    "shortAlgorithm": "Start with `(LLONG_MIN, LLONG_MAX)`. -> If `root->val <= minVal || root->val >= maxVal` return `false`. -> Recurse `(minVal, root->val)` left and `(root->val, maxVal)` right.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool checkRange(const TreeNode* root, long long minVal, long long maxVal) {\n    if (!root) return true;\n    if (root->val <= minVal || root->val >= maxVal) return false;\n    return checkRange(root->left, minVal, root->val) &&\n           checkRange(root->right, root->val, maxVal);\n}\n\nbool isValidBST(const TreeNode* root) {\n    return checkRange(root, LLONG_MIN, LLONG_MAX);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Single node `[INT_MIN]` or `[INT_MAX]` -> `true` (tested cleanly with `LLONG_MIN`/`LLONG_MAX`)",
+      "Equal node values `[2, 2, 2]` -> `false` (strict BST)"
+    ],
+    "commonMistake": "Checking only immediate children (`node->left->val < node->val < node->right->val`)!",
+    "oneLineTakeaway": "`long long` range recursion `(min, val)` left & `(val, max)` right in `O(N), O(H)`."
+  },
+  "relatedProblems": [
+    304,
+    314,
+    319
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded PDF's `long` / `LONG_MIN` / `LONG_MAX` to 64-bit `long long` (`LLONG_MIN` / `LLONG_MAX`) because Windows `long` is 32-bit (`INT_MAX == LONG_MAX`), and added `[INT_MAX]` verification."
+  ]
+}

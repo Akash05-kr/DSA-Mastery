@@ -1,0 +1,410 @@
+{
+  "id": 142,
+  "sourceNo": "20",
+  "slug": "find-intersection-of-two-linked-lists",
+  "title": "Find intersection of Two Linked Lists",
+  "originalTitle": "Find intersection of Two Linked Lists",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Two-List Alignment",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two-Pointer Head Swap",
+    "Length Difference"
+  ],
+  "sourcePageStart": 499,
+  "sourcePageEnd": 505,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 499–505",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given the heads of two singly linked lists that may merge into a common Y-shaped tail, return the first shared intersection node (by address), or `nullptr` if they never intersect.",
+  "whatToCalculate": "First common `Node*` (or `nullptr`).",
+  "inputFormat": "Two list heads `head1`, `head2`.",
+  "outputFormat": "First common `Node*` (or `nullptr`).",
+  "constraints": [
+    "Intersection is by *node pointer identity*, not by equal node values",
+    "When switching `d1 -> head2` and `d2 -> head1`, both pointers travel exact equal total distance `len1 + len2`"
+  ],
+  "observations": [
+    "Traverse `A + B` and `B + A` simultaneously — both arrive at the intersection or `nullptr` together in O(N+M), O(1)."
+  ],
+  "examples": [
+    {
+      "input": "Two list heads `head1`, `head2`.",
+      "output": "`h1: 1->3->1->[2->4]`, `h2: 3->[2->4]` -> node `2`; disjoint lists -> `-1` (`nullptr`).",
+      "explanation": "`h1: 1->3->1->[2->4]`, `h2: 3->[2->4]` -> node `2`; disjoint lists -> `-1` (`nullptr`)."
+    }
+  ],
+  "intuition": [
+    "Instead of explicitly measuring `len1 - len2` to align heads, let `d1` traverse `A + B` and `d2` traverse `B + A`.",
+    "After at most `len1 + len2` steps, either both meet at the Y-junction or both hit `nullptr` simultaneously!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Hash Set of Node Pointers",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Insert every `Node*` of list 1 into `unordered_set`, then find the first node of list 2 present in the set.",
+      "correctnessExplanation": "Pointer address equality uniquely identifies the shared junction.",
+      "algorithmSteps": [
+        "Populate set with list 1 addresses.",
+        "Scan list 2 returning first address found in set."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* intersectionHash(Node* head1, Node* head2) {\n    unordered_set<Node*> seen;\n    for (Node* t = head1; t; t = t->next) seen.insert(t);\n    for (Node* t = head2; t; t = t->next) if (seen.count(t)) return t;\n    return nullptr;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* intersectionHash(Node* head1, Node* head2) {\n    unordered_set<Node*> seen;\n    for (Node* t = head1; t; t = t->next) seen.insert(t);\n    for (Node* t = head2; t; t = t->next) if (seen.count(t)) return t;\n    return nullptr;\n}\n\nint main() {\n    Node* common = buildLL({2, 4});\n    Node* h1 = new Node(1, new Node(3, new Node(1, common)));\n    Node* h2 = new Node(3, common);\n    Node* ans = intersectionHash(h1, h2);\n    cout << (ans ? ans->data : -1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_set"
+      ],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Linear scan with hash set.",
+      "advantages": [
+        "Pointer address equality uniquely identifies the shared junction."
+      ],
+      "limitations": [
+        "Uses O(N) auxiliary memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p142-a1-d1",
+          "title": "h1=[1,3,1,*2,*4], h2=[3,*2,*4]",
+          "headers": [
+            "Step",
+            "Action",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Scan h2",
+              "3 not in set, *2 in set!",
+              "node 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Scan h2",
+              "variables": {
+                "Step": "Scan h2",
+                "Action": "3 not in set, *2 in set!",
+                "Result": "node 2"
+              },
+              "dataStructureState": "Step: Scan h2 | Action: 3 not in set, *2 in set! | Result: node 2",
+              "action": "3 not in set, *2 in set!",
+              "explanation": "node 2",
+              "currentResult": "node 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Length-Difference Head Alignment",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute lengths `L1, L2`, advance the longer head by `|L1 - L2|`, then walk in lockstep.",
+      "correctnessExplanation": "Both pointers start equidistant from the end, so they enter any shared suffix simultaneously.",
+      "algorithmSteps": [
+        "Compute `l1`, `l2`.",
+        "Advance longer list by `|l1 - l2|`.",
+        "Advance both together until `h1 == h2`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint getLen(Node* h) {\n    int c = 0;\n    for (Node* t = h; t; t = t->next) c++;\n    return c;\n}\n\nNode* intersectionLenDiff(Node* head1, Node* head2) {\n    int l1 = getLen(head1), l2 = getLen(head2);\n    while (l1 > l2) { head1 = head1->next; l1--; }\n    while (l2 > l1) { head2 = head2->next; l2--; }\n    while (head1 != head2) { head1 = head1->next; head2 = head2->next; }\n    return head1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint getLen(Node* h) {\n    int c = 0;\n    for (Node* t = h; t; t = t->next) c++;\n    return c;\n}\n\nNode* intersectionLenDiff(Node* head1, Node* head2) {\n    int l1 = getLen(head1), l2 = getLen(head2);\n    while (l1 > l2) { head1 = head1->next; l1--; }\n    while (l2 > l1) { head2 = head2->next; l2--; }\n    while (head1 != head2) { head1 = head1->next; head2 = head2->next; }\n    return head1;\n}\n\nint main() {\n    Node* common = buildLL({2, 4});\n    Node* h1 = new Node(1, new Node(3, new Node(1, common)));\n    Node* h2 = new Node(3, common);\n    Node* ans = intersectionLenDiff(h1, h2);\n    cout << (ans ? ans->data : -1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two scans + lockstep walk.",
+      "advantages": [
+        "Both pointers start equidistant from the end, so they enter any shared suffix simultaneously."
+      ],
+      "limitations": [
+        "Slightly more code than pointer switching."
+      ],
+      "dryRuns": [
+        {
+          "id": "p142-a2-d1",
+          "title": "l1=5, l2=3",
+          "headers": [
+            "Step",
+            "h1",
+            "h2"
+          ],
+          "rows": [
+            [
+              "Align +2",
+              "1 (3rd)",
+              "3"
+            ],
+            [
+              "Walk +1",
+              "*2",
+              "*2 -> meet!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Align +2",
+              "variables": {
+                "Step": "Align +2",
+                "h1": "1 (3rd)",
+                "h2": "3"
+              },
+              "dataStructureState": "Step: Align +2 | h1: 1 (3rd) | h2: 3",
+              "action": "1 (3rd)",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Walk +1",
+              "variables": {
+                "Step": "Walk +1",
+                "h1": "*2",
+                "h2": "*2 -> meet!"
+              },
+              "dataStructureState": "Step: Walk +1 | h1: *2 | h2: *2 -> meet!",
+              "action": "*2",
+              "explanation": "*2 -> meet!",
+              "currentResult": "*2 -> meet!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Two-Pointer Head Switching (`A+B == B+A`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "When `d1` hits `nullptr`, redirect to `head2`; when `d2` hits `nullptr`, redirect to `head1`.",
+      "correctnessExplanation": "Both pointers walk `(non-shared A) + (non-shared B)` before entering the shared tail at the exact same step; if disjoint, both hit `nullptr` after `L1 + L2` steps cleanly.",
+      "algorithmSteps": [
+        "Init `d1 = head1, d2 = head2`.",
+        "While `d1 != d2`: `d1 = d1 ? d1->next : head2; d2 = d2 ? d2->next : head1;`.",
+        "Return `d1`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* getIntersectionNode(Node* head1, Node* head2) {\n    Node *d1 = head1, *d2 = head2;\n    while (d1 != d2) {\n        d1 = (d1 == nullptr) ? head2 : d1->next;\n        d2 = (d2 == nullptr) ? head1 : d2->next;\n    }\n    return d1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* getIntersectionNode(Node* head1, Node* head2) {\n    Node *d1 = head1, *d2 = head2;\n    while (d1 != d2) {\n        d1 = (d1 == nullptr) ? head2 : d1->next;\n        d2 = (d2 == nullptr) ? head1 : d2->next;\n    }\n    return d1;\n}\n\nint main() {\n    Node* common = buildLL({2, 4});\n    Node* h1 = new Node(1, new Node(3, new Node(1, common)));\n    Node* h2 = new Node(3, common);\n    Node* ans = getIntersectionNode(h1, h2);\n    cout << (ans ? ans->data : -1) << \"\\n\";\n    cout << (getIntersectionNode(buildLL({1, 2}), buildLL({3, 4})) ? 1 : -1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2\n-1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each pointer takes at most `L1 + L2` steps.",
+      "advantages": [
+        "Both pointers walk `(non-shared A) + (non-shared B)` before entering the shared tail at the exact same step; if disjoint, both hit `nullptr` after `L1 + L2` steps cleanly."
+      ],
+      "limitations": [
+        "Elegant 5-line solution; explain why disjoint lists don't infinite-loop!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p142-a3-d1",
+          "title": "h1: 1->3->1->2->4, h2: 3->2->4",
+          "headers": [
+            "Step",
+            "d1",
+            "d2"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "3"
+            ],
+            [
+              "3",
+              "2->4->null->head2(3)",
+              "2->4->null->head1(1)"
+            ],
+            [
+              "5",
+              "*2",
+              "*2 -> d1 == d2!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Step": "0",
+                "d1": "1",
+                "d2": "3"
+              },
+              "dataStructureState": "Step: 0 | d1: 1 | d2: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "d1": "2->4->null->head2(3)",
+                "d2": "2->4->null->head1(1)"
+              },
+              "dataStructureState": "Step: 3 | d1: 2->4->null->head2(3) | d2: 2->4->null->head1(1)",
+              "action": "2->4->null->head2(3)",
+              "explanation": "2->4->null->head1(1)",
+              "currentResult": "2->4->null->head1(1)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "Step": "5",
+                "d1": "*2",
+                "d2": "*2 -> d1 == d2!"
+              },
+              "dataStructureState": "Step: 5 | d1: *2 | d2: *2 -> d1 == d2!",
+              "action": "*2",
+              "explanation": "*2 -> d1 == d2!",
+              "currentResult": "*2 -> d1 == d2!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Hash Set of Node Pointers",
+      "time": "O(N + M)",
+      "space": "O(N)",
+      "advantage": "Pointer address equality uniquely identifies the shared junction",
+      "limitation": "Uses O(N) auxiliary memory"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Length-Difference Head Alignment",
+      "time": "O(N + M)",
+      "space": "O(1)",
+      "advantage": "Both pointers start equidistant from the end, so they enter any shared suffix simultaneously",
+      "limitation": "Slightly more code than pointer switching"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two-Pointer Head Switching (`A+B == B+A`)",
+      "time": "O(N + M)",
+      "space": "O(1)",
+      "advantage": "Both pointers walk `(non-shared A) + (non-shared B)` before entering the shared tail at the exact same step; if disjoint, both hit `nullptr` after `L1 + L2` steps cleanly",
+      "limitation": "Elegant 5-line solution; explain why disjoint lists don't infinite-loop!"
+    }
+  ],
+  "keyTakeaway": "Traverse `A + B` and `B + A` simultaneously — both arrive at the intersection or `nullptr` together in O(N+M), O(1).",
+  "patternClues": "First common node of two merging linked lists.",
+  "edgeCases": [
+    "Intersecting at head",
+    "Disjoint lists -> nullptr",
+    "One or both empty -> nullptr"
+  ],
+  "commonMistakes": [
+    "Checking `d1->next == nullptr ? head2` instead of `d1 == nullptr ? head2` (causes infinite loop when lists do NOT intersect because they never share `nullptr`!)."
+  ],
+  "interviewTips": [
+    "Always check why `d1 == nullptr` (not `d1->next == nullptr`) guarantees termination on disjoint lists."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Two-Pointer Head Swap, Length Difference",
+    "oneLineStatement": "Given the heads of two singly linked lists that may merge into a common Y-shaped tail, return the first shared intersection node (by address), or `nullptr` if they never intersect.",
+    "keyObservation": "Traverse `A + B` and `B + A` simultaneously — both arrive at the intersection or `nullptr` together in O(N+M), O(1).",
+    "bestApproach": "Two-Pointer Head Switching (`A+B == B+A`)",
+    "shortAlgorithm": "Init `d1 = head1, d2 = head2`. -> While `d1 != d2`: `d1 = d1 ? d1->next : head2; d2 = d2 ? d2->next : head1;`. -> Return `d1`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* getIntersectionNode(Node* head1, Node* head2) {\n    Node *d1 = head1, *d2 = head2;\n    while (d1 != d2) {\n        d1 = (d1 == nullptr) ? head2 : d1->next;\n        d2 = (d2 == nullptr) ? head1 : d2->next;\n    }\n    return d1;\n}",
+    "timeComplexity": "O(N + M)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Intersecting at head",
+      "Disjoint lists -> nullptr",
+      "One or both empty -> nullptr"
+    ],
+    "commonMistake": "Checking `d1->next == nullptr ? head2` instead of `d1 == nullptr ? head2` (causes infinite loop when lists do NOT intersect because they never share `nullptr`!).",
+    "oneLineTakeaway": "Redirect null cursor to the opposite head so both paths equalize at `L1 + L2`."
+  },
+  "relatedProblems": [
+    134
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used concise `while (d1 != d2)` form that returns `nullptr` cleanly on disjoint lists without needing a loop limit."
+  ]
+}

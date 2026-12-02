@@ -1,0 +1,195 @@
+{
+  "id": 354,
+  "sourceNo": "35",
+  "slug": "g-39-minimum-multiplications-to-reach-end",
+  "title": "G-39: Minimum Multiplications to Reach End",
+  "originalTitle": "35. G-39: Minimum Multiplications to Reach End",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Shortest Path Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Modular State-Space Queue BFS (`0..99999`)"
+  ],
+  "sourcePageStart": 1523,
+  "sourcePageEnd": 1526,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1523–1526",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `start`, `end`, and multipliers `arr`, in each step replace `x` with `(x * arr[i]) % 100000`. Return the minimum multiplications to reach `end` from `start` (`-1` if unreachable).",
+  "whatToCalculate": "Minimum multiplication count, or `-1`.",
+  "inputFormat": "`arr`, `start`, and `end` (`0..99999`).",
+  "outputFormat": "Minimum multiplication count, or `-1`.",
+  "constraints": [
+    "Because `% 100000` wraps all numbers inside `[0..99999]`, treat integers `0..99999` as graph nodes with unit-weight edges -> plain **FIFO BFS** runs in `O(100000 * |arr|)`!",
+    "Guard `if (start == end) return 0;` before entering BFS (missing in PDF!), and use `1LL * node * x` to avoid signed multiplication overflow!"
+  ],
+  "observations": [
+    "Nodes = residues `0..99999`; unit edge weights = plain FIFO BFS (`if (start == end) return 0;` + `1LL * node * x % 100000`)!"
+  ],
+  "examples": [
+    {
+      "input": "`arr`, `start`, and `end` (`0..99999`).",
+      "output": "`arr={2,5,7}, start=3, end=30 -> 2` (`3->6->30`); `{3,4,65}, 7 -> 66175 -> 4`.",
+      "explanation": "`arr={2,5,7}, start=3, end=30 -> 2` (`3->6->30`); `{3,4,65}, 7 -> 66175 -> 4`."
+    }
+  ],
+  "intuition": [
+    "Multiplication modulo `100000` caps the entire reachable state space to at most `100000` nodes (`0..99999`). Every multiplication costs 1 step, so plain FIFO BFS discovers `end` in strictly minimum multiplications!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "State-Space Modulo BFS (`O(100000 * N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Guard `start == end -> 0`; BFS over `[0..99999]` pushing `(node * x) % 100000` whenever unvisited (`steps + 1 < dist[num]`).",
+      "correctnessExplanation": "Modulo keeps graph size bounded by `10^5`; unit step cost makes queue BFS optimal.",
+      "algorithmSteps": [
+        "If `start == end` return `0`.",
+        "Initialize `dist(100000, 1e9)` with `dist[start] = 0`.",
+        "Pop `(node, steps)` and check `num = (1LL * node * x) % 100000`; return `steps + 1` upon first reaching `end`."
+      ],
+      "cppCode": "int minimumMultiplications(const vector<int>& arr, int start, int end) {\n    if (start == end) return 0;\n    const int MOD = 100000;\n    vector<int> dist(MOD, 1e9);\n    queue<pair<int, int>> q;\n    dist[start] = 0;\n    q.push({start, 0});\n    while (!q.empty()) {\n        auto [node, steps] = q.front();\n        q.pop();\n        for (int x : arr) {\n            int num = (int)((1LL * node * x) % MOD);\n            if (steps + 1 < dist[num]) {\n                dist[num] = steps + 1;\n                if (num == end) return steps + 1;\n                q.push({num, steps + 1});\n            }\n        }\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minimumMultiplications(const vector<int>& arr, int start, int end) {\n    if (start == end) return 0;\n    const int MOD = 100000;\n    vector<int> dist(MOD, 1e9);\n    queue<pair<int, int>> q;\n    dist[start] = 0;\n    q.push({start, 0});\n    while (!q.empty()) {\n        auto [node, steps] = q.front();\n        q.pop();\n        for (int x : arr) {\n            int num = (int)((1LL * node * x) % MOD);\n            if (steps + 1 < dist[num]) {\n                dist[num] = steps + 1;\n                if (num == end) return steps + 1;\n                q.push({num, steps + 1});\n            }\n        }\n    }\n    return -1;\n}\n\nint main() {\n    cout << minimumMultiplications({2, 5, 7}, 3, 30) << \"\\n\";\n    cout << minimumMultiplications({3, 4, 65}, 7, 66175) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2\n4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(100000 * N)",
+      "spaceComplexity": "O(100000)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(100000 * N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(100000)"
+        }
+      ],
+      "complexityExplanation": "At most `10^5` distinct residues enter queue, each trying `N` multipliers.",
+      "advantages": [
+        "Modulo keeps graph size bounded by `10^5`; unit step cost makes queue BFS optimal."
+      ],
+      "limitations": [
+        "Requires `1LL` cast inside multiplication if `node * x > 2e9`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p354-d1",
+          "title": "arr={2,5,7}, 3 -> 30",
+          "headers": [
+            "Popped (num, steps)",
+            "Multiplied mod 10^5",
+            "Action"
+          ],
+          "rows": [
+            [
+              "(3, 0)",
+              "6, 15, 21",
+              "push (6,1), (15,1), (21,1)"
+            ],
+            [
+              "(6, 1)",
+              "12, 30! -> HIT",
+              "return steps+1 = 2!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(3, 0)",
+              "variables": {
+                "Popped (num, steps)": "(3, 0)",
+                "Multiplied mod 10^5": "6, 15, 21",
+                "Action": "push (6,1), (15,1), (21,1)"
+              },
+              "dataStructureState": "Popped (num, steps): (3, 0) | Multiplied mod 10^5: 6, 15, 21 | Action: push (6,1), (15,1), (21,1)",
+              "action": "6, 15, 21",
+              "explanation": "push (6,1), (15,1), (21,1)",
+              "currentResult": "push (6,1), (15,1), (21,1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(6, 1)",
+              "variables": {
+                "Popped (num, steps)": "(6, 1)",
+                "Multiplied mod 10^5": "12, 30! -> HIT",
+                "Action": "return steps+1 = 2!"
+              },
+              "dataStructureState": "Popped (num, steps): (6, 1) | Multiplied mod 10^5: 12, 30! -> HIT | Action: return steps+1 = 2!",
+              "action": "12, 30! -> HIT",
+              "explanation": "return steps+1 = 2!",
+              "currentResult": "return steps+1 = 2!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "State-Space Modulo BFS (`O(100000 * N)`)",
+      "time": "O(100000 * N)",
+      "space": "O(100000)",
+      "advantage": "Modulo keeps graph size bounded by `10^5`; unit step cost makes queue BFS optimal",
+      "limitation": "Requires `1LL` cast inside multiplication if `node * x > 2e9`"
+    }
+  ],
+  "keyTakeaway": "Nodes = residues `0..99999`; unit edge weights = plain FIFO BFS (`if (start == end) return 0;` + `1LL * node * x % 100000`)!",
+  "patternClues": "Min steps to reach target integer under modular transitions.",
+  "edgeCases": [
+    "`start == end` -> `0`",
+    "Target unreachable (e.g. odd numbers trying to reach even target) -> `-1`"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (start == end) return 0;` (missing in PDF p. 1525! Without it, `start == end` wouldn't return `0` immediately and would either return `> 0` or `-1`!).",
+    "Using signed `int` product `node * it` before `% 100000` (overflows if `it > 21474`)."
+  ],
+  "interviewTips": [
+    "Always check `if (start == end) return 0;` BEFORE the BFS loop whenever return is inside the neighbor loop!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Modular State-Space Queue BFS (`0..99999`)",
+    "oneLineStatement": "Given `start`, `end`, and multipliers `arr`, in each step replace `x` with `(x * arr[i]) % 100000`. Return the minimum multiplications to reach `end` from `start` (`-1` if unreachable).",
+    "keyObservation": "Nodes = residues `0..99999`; unit edge weights = plain FIFO BFS (`if (start == end) return 0;` + `1LL * node * x % 100000`)!",
+    "bestApproach": "State-Space Modulo BFS (`O(100000 * N)`)",
+    "shortAlgorithm": "If `start == end` return `0`. -> Initialize `dist(100000, 1e9)` with `dist[start] = 0`. -> Pop `(node, steps)` and check `num = (1LL * node * x) % 100000`; return `steps + 1` upon first reaching `end`.",
+    "importantCode": "int minimumMultiplications(const vector<int>& arr, int start, int end) {\n    if (start == end) return 0;\n    const int MOD = 100000;\n    vector<int> dist(MOD, 1e9);\n    queue<pair<int, int>> q;\n    dist[start] = 0;\n    q.push({start, 0});\n    while (!q.empty()) {\n        auto [node, steps] = q.front();\n        q.pop();\n        for (int x : arr) {\n            int num = (int)((1LL * node * x) % MOD);\n            if (steps + 1 < dist[num]) {\n                dist[num] = steps + 1;\n                if (num == end) return steps + 1;\n                q.push({num, steps + 1});\n            }\n        }\n    }\n    return -1;\n}",
+    "timeComplexity": "O(100000 * N)",
+    "spaceComplexity": "O(100000)",
+    "edgeCases": [
+      "`start == end` -> `0`",
+      "Target unreachable (e.g. odd numbers trying to reach even target) -> `-1`"
+    ],
+    "commonMistake": "Forgetting `if (start == end) return 0;` (missing in PDF p. 1525! Without it, `start == end` wouldn't return `0` immediately and would either return `> 0` or `-1`!).",
+    "oneLineTakeaway": "BFS over finite `0..99999` residues with `start==end` guard and `1LL` modulo math."
+  },
+  "relatedProblems": [
+    345,
+    349
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "CRITICAL FIX: Added `if (start == end) return 0;` guard (omitted in PDF!) and `1LL` multiplication overflow protection cleanly."
+  ]
+}

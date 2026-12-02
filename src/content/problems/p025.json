@@ -1,0 +1,459 @@
+{
+  "id": 25,
+  "sourceNo": "25",
+  "slug": "recursive-insertion-sort",
+  "title": "Recursive Insertion Sort",
+  "originalTitle": "25. Recursive Insertion Sort",
+  "topic": "Sorting",
+  "topicSlug": "sorting",
+  "subtopic": "Sorting Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Recursion with work on the way back (insert last element)"
+  ],
+  "sourcePageStart": 32,
+  "sourcePageEnd": 33,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 32–33; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement insertion sort recursively: sort the first `n - 1` elements recursively, then insert the last element into its correct position.",
+  "whatToCalculate": "the same array sorted ascending",
+  "inputFormat": "array of N integers",
+  "outputFormat": "the same array sorted ascending",
+  "constraints": [
+    "The recursive call comes **first**: by the time a frame resumes, `arr[0..n-2]` is already sorted, so it only has to insert `arr[n-1]`.",
+    "Insertion therefore happens during unwinding (like Print 1 to N).",
+    "Depth is N, so O(N) stack; best case O(N) time on sorted input, worst O(N^2)."
+  ],
+  "observations": [
+    "Recursive insertion sort: recurse on n-1 first, then insert the last element during the unwinding."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[5, 3, 4, 1]`: sort `[5,3,4]` -> `[3,4,5]`; insert 1 -> `[1,3,4,5]`.",
+      "explanation": "`[5, 3, 4, 1]`: sort `[5,3,4]` -> `[3,4,5]`; insert 1 -> `[1,3,4,5]`."
+    }
+  ],
+  "intuition": [
+    "This is the textbook example of recursion that works **after** the call returns, exactly the pattern of #10 (print 1 to N).",
+    "The alternative (supplementary) puts the work **before** the call: insert `arr[i]` now, then recurse on `i + 1`. That is the loop in disguise."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort n-1 first, then insert the last element",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Recursively sort the first `n - 1` elements, then insert `arr[n-1]` into that sorted prefix.",
+      "correctnessExplanation": "By induction the recursive call sorts the prefix; inserting the last element into a sorted prefix yields a sorted array.",
+      "algorithmSteps": [
+        "If `n <= 1`, return.",
+        "Call `insertionSortRecursive(arr, n - 1)`.",
+        "Set `last = arr[n-1]`, `j = n - 2`.",
+        "While `j >= 0` and `arr[j] > last`: shift `arr[j]` right, `j--`.",
+        "Place `last` at `arr[j+1]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid insertionSortRecursive(vector<int>& arr, int n) {\n    if (n <= 1) return;  // base: 0 or 1 element is sorted\n    insertionSortRecursive(arr, n - 1);  // arr[0..n-2] becomes sorted first\n    int last = arr[n - 1];  // element to insert (work AFTER the call)\n    int j = n - 2;\n    while (j >= 0 && arr[j] > last) {  // shift larger elements right\n        arr[j + 1] = arr[j];\n        j--;\n    }\n    arr[j + 1] = last;  // drop it into the gap\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid insertionSortRecursive(vector<int>& arr, int n) {\n    if (n <= 1) return;  // base: 0 or 1 element is sorted\n    insertionSortRecursive(arr, n - 1);  // arr[0..n-2] becomes sorted first\n    int last = arr[n - 1];  // element to insert (work AFTER the call)\n    int j = n - 2;\n    while (j >= 0 && arr[j] > last) {  // shift larger elements right\n        arr[j + 1] = arr[j];\n        j--;\n    }\n    arr[j + 1] = last;  // drop it into the gap\n}\n\nint main() {\n    vector<vector<int>> tests = {{5, 3, 4, 1}, {1, 2, 3}, {}, {7}, {3, 1, 3, 2}};\n    for (auto a : tests) {\n        string before = show(a);\n        insertionSortRecursive(a, (int)a.size());\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[5, 3, 4, 1] -> [1, 3, 4, 5]\n[1, 2, 3] -> [1, 2, 3]\n[] -> []\n[7] -> [7]\n[3, 1, 3, 2] -> [1, 2, 3, 3]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2) worst, O(N) best",
+      "spaceComplexity": "O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Average / Worst time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "The recursion descends N levels (depth N), then each frame inserts one element, shifting at most n-1 elements. Sorted input: 0 shifts, O(N) total. Reverse-sorted input: 1 + 2 + ... + (N-1) shifts, O(N^2).",
+      "advantages": [
+        "By induction the recursive call sorts the prefix; inserting the last element into a sorted prefix yields a sorted array."
+      ],
+      "limitations": [
+        "O(N) stack space; quadratic worst case."
+      ],
+      "dryRuns": [
+        {
+          "id": "p25-a1-dry1",
+          "title": "arr = [5, 3, 4, 1]",
+          "headers": [
+            "Call / Return",
+            "Action",
+            "Shifts",
+            "Array"
+          ],
+          "rows": [
+            [
+              "call n = 4",
+              "recurse on n = 3 first",
+              "-",
+              "[5, 3, 4, 1]"
+            ],
+            [
+              "call n = 3",
+              "recurse on n = 2 first",
+              "-",
+              "[5, 3, 4, 1]"
+            ],
+            [
+              "call n = 2",
+              "recurse on n = 1 first",
+              "-",
+              "[5, 3, 4, 1]"
+            ],
+            [
+              "call n = 1",
+              "n <= 1: base case, return",
+              "-",
+              "[5, 3, 4, 1]"
+            ],
+            [
+              "return to n = 2",
+              "insert last = 3",
+              "5 shifts right",
+              "[3, 5, 4, 1]"
+            ],
+            [
+              "return to n = 3",
+              "insert last = 4",
+              "5 shifts right",
+              "[3, 4, 5, 1]"
+            ],
+            [
+              "return to n = 4",
+              "insert last = 1",
+              "5 shifts right; 4 shifts right; 3 shifts right",
+              "[1, 3, 4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "call n = 4",
+              "variables": {
+                "Call / Return": "call n = 4",
+                "Action": "recurse on n = 3 first",
+                "Shifts": "-",
+                "Array": "[5, 3, 4, 1]"
+              },
+              "dataStructureState": "Call / Return: call n = 4 | Action: recurse on n = 3 first | Shifts: - | Array: [5, 3, 4, 1]",
+              "action": "-",
+              "explanation": "[5, 3, 4, 1]",
+              "currentResult": "[5, 3, 4, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "call n = 3",
+              "variables": {
+                "Call / Return": "call n = 3",
+                "Action": "recurse on n = 2 first",
+                "Shifts": "-",
+                "Array": "[5, 3, 4, 1]"
+              },
+              "dataStructureState": "Call / Return: call n = 3 | Action: recurse on n = 2 first | Shifts: - | Array: [5, 3, 4, 1]",
+              "action": "-",
+              "explanation": "[5, 3, 4, 1]",
+              "currentResult": "[5, 3, 4, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "call n = 2",
+              "variables": {
+                "Call / Return": "call n = 2",
+                "Action": "recurse on n = 1 first",
+                "Shifts": "-",
+                "Array": "[5, 3, 4, 1]"
+              },
+              "dataStructureState": "Call / Return: call n = 2 | Action: recurse on n = 1 first | Shifts: - | Array: [5, 3, 4, 1]",
+              "action": "-",
+              "explanation": "[5, 3, 4, 1]",
+              "currentResult": "[5, 3, 4, 1]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "call n = 1",
+              "variables": {
+                "Call / Return": "call n = 1",
+                "Action": "n <= 1: base case, return",
+                "Shifts": "-",
+                "Array": "[5, 3, 4, 1]"
+              },
+              "dataStructureState": "Call / Return: call n = 1 | Action: n <= 1: base case, return | Shifts: - | Array: [5, 3, 4, 1]",
+              "action": "-",
+              "explanation": "[5, 3, 4, 1]",
+              "currentResult": "[5, 3, 4, 1]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "return to n = 2",
+              "variables": {
+                "Call / Return": "return to n = 2",
+                "Action": "insert last = 3",
+                "Shifts": "5 shifts right",
+                "Array": "[3, 5, 4, 1]"
+              },
+              "dataStructureState": "Call / Return: return to n = 2 | Action: insert last = 3 | Shifts: 5 shifts right | Array: [3, 5, 4, 1]",
+              "action": "5 shifts right",
+              "explanation": "[3, 5, 4, 1]",
+              "currentResult": "[3, 5, 4, 1]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "return to n = 3",
+              "variables": {
+                "Call / Return": "return to n = 3",
+                "Action": "insert last = 4",
+                "Shifts": "5 shifts right",
+                "Array": "[3, 4, 5, 1]"
+              },
+              "dataStructureState": "Call / Return: return to n = 3 | Action: insert last = 4 | Shifts: 5 shifts right | Array: [3, 4, 5, 1]",
+              "action": "5 shifts right",
+              "explanation": "[3, 4, 5, 1]",
+              "currentResult": "[3, 4, 5, 1]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "return to n = 4",
+              "variables": {
+                "Call / Return": "return to n = 4",
+                "Action": "insert last = 1",
+                "Shifts": "5 shifts right; 4 shifts right; 3 shifts right",
+                "Array": "[1, 3, 4, 5]"
+              },
+              "dataStructureState": "Call / Return: return to n = 4 | Action: insert last = 1 | Shifts: 5 shifts right; 4 shifts right; 3 shifts right | Array: [1, 3, 4, 5]",
+              "action": "5 shifts right; 4 shifts right; 3 shifts right",
+              "explanation": "[1, 3, 4, 5]",
+              "currentResult": "[1, 3, 4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-25-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[5, 3, 4, 1] -> [1, 3, 4, 5]\n[1, 2, 3] -> [1, 2, 3]\n[] -> []\n[7] -> [7]\n[3, 1, 3, 2] -> [1, 2, 3, 3]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Forward index: insert, then recurse",
+      "classification": "neutral",
+      "sourceType": "supplementary",
+      "intuition": "Insert `arr[i]` into the sorted prefix first, then recurse on `i + 1`. All work is done before the call.",
+      "correctnessExplanation": "Insert `arr[i]` into the sorted prefix first, then recurse on `i + 1`. All work is done before the call.",
+      "algorithmSteps": [
+        "If `i == n`, return.",
+        "Insert `arr[i]` into `arr[0..i-1]` with shifts.",
+        "Call `insertionSortForward(arr, i + 1, n)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid insertionSortForward(vector<int>& arr, int i, int n) {\n    if (i >= n) return;  // all elements inserted\n    int key = arr[i];  // arr[0..i-1] is already sorted\n    int j = i - 1;\n    while (j >= 0 && arr[j] > key) { arr[j + 1] = arr[j]; j--; }\n    arr[j + 1] = key;\n    insertionSortForward(arr, i + 1, n);  // continue with the next element\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid insertionSortForward(vector<int>& arr, int i, int n) {\n    if (i >= n) return;  // all elements inserted\n    int key = arr[i];  // arr[0..i-1] is already sorted\n    int j = i - 1;\n    while (j >= 0 && arr[j] > key) { arr[j + 1] = arr[j]; j--; }\n    arr[j + 1] = key;\n    insertionSortForward(arr, i + 1, n);  // continue with the next element\n}\n\nint main() {\n    vector<vector<int>> tests = {{5, 3, 4, 1}, {1, 2, 3}, {}, {7}, {3, 1, 3, 2}};\n    for (auto a : tests) {\n        string before = show(a);\n        insertionSortForward(a, 1, (int)a.size());\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[5, 3, 4, 1] -> [1, 3, 4, 5]\n[1, 2, 3] -> [1, 2, 3]\n[] -> []\n[7] -> [7]\n[3, 1, 3, 2] -> [1, 2, 3, 3]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2) worst, O(N) best",
+      "spaceComplexity": "O(N) stack (O(1) if tail-call optimised)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Average / Worst time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "Same shifting work as the loop version; recursion depth is N - 1.",
+      "advantages": [],
+      "limitations": [
+        "Same stack cost; it is just the iterative algorithm written recursively."
+      ],
+      "dryRuns": [
+        {
+          "id": "p25-a2-dry1",
+          "title": "arr = [5, 3, 4, 1]",
+          "headers": [
+            "Call",
+            "Action",
+            "Shifts",
+            "Array"
+          ],
+          "rows": [
+            [
+              "call i = 1",
+              "insert key = 3",
+              "5 shifts right",
+              "[3, 5, 4, 1]"
+            ],
+            [
+              "call i = 2",
+              "insert key = 4",
+              "5 shifts right",
+              "[3, 4, 5, 1]"
+            ],
+            [
+              "call i = 3",
+              "insert key = 1",
+              "5 shifts right; 4 shifts right; 3 shifts right",
+              "[1, 3, 4, 5]"
+            ],
+            [
+              "call i = 4",
+              "i == n: base case, return",
+              "-",
+              "[1, 3, 4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "call i = 1",
+              "variables": {
+                "Call": "call i = 1",
+                "Action": "insert key = 3",
+                "Shifts": "5 shifts right",
+                "Array": "[3, 5, 4, 1]"
+              },
+              "dataStructureState": "Call: call i = 1 | Action: insert key = 3 | Shifts: 5 shifts right | Array: [3, 5, 4, 1]",
+              "action": "5 shifts right",
+              "explanation": "[3, 5, 4, 1]",
+              "currentResult": "[3, 5, 4, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "call i = 2",
+              "variables": {
+                "Call": "call i = 2",
+                "Action": "insert key = 4",
+                "Shifts": "5 shifts right",
+                "Array": "[3, 4, 5, 1]"
+              },
+              "dataStructureState": "Call: call i = 2 | Action: insert key = 4 | Shifts: 5 shifts right | Array: [3, 4, 5, 1]",
+              "action": "5 shifts right",
+              "explanation": "[3, 4, 5, 1]",
+              "currentResult": "[3, 4, 5, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "call i = 3",
+              "variables": {
+                "Call": "call i = 3",
+                "Action": "insert key = 1",
+                "Shifts": "5 shifts right; 4 shifts right; 3 shifts right",
+                "Array": "[1, 3, 4, 5]"
+              },
+              "dataStructureState": "Call: call i = 3 | Action: insert key = 1 | Shifts: 5 shifts right; 4 shifts right; 3 shifts right | Array: [1, 3, 4, 5]",
+              "action": "5 shifts right; 4 shifts right; 3 shifts right",
+              "explanation": "[1, 3, 4, 5]",
+              "currentResult": "[1, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "call i = 4",
+              "variables": {
+                "Call": "call i = 4",
+                "Action": "i == n: base case, return",
+                "Shifts": "-",
+                "Array": "[1, 3, 4, 5]"
+              },
+              "dataStructureState": "Call: call i = 4 | Action: i == n: base case, return | Shifts: - | Array: [1, 3, 4, 5]",
+              "action": "-",
+              "explanation": "[1, 3, 4, 5]",
+              "currentResult": "[1, 3, 4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-25-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[5, 3, 4, 1] -> [1, 3, 4, 5]\n[1, 2, 3] -> [1, 2, 3]\n[] -> []\n[7] -> [7]\n[3, 1, 3, 2] -> [1, 2, 3, 3]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Sort n-1 first, then insert the last element",
+      "time": "O(N^2) worst, O(N) best",
+      "space": "O(N) stack",
+      "advantage": "By induction the recursive call sorts the prefix; inserting the last element into a sorted prefix yields a sorted array",
+      "limitation": "O(N) stack space; quadratic worst case"
+    },
+    {
+      "approach": "Standard (Supp.)",
+      "technique": "Forward index: insert, then recurse",
+      "time": "O(N^2) worst, O(N) best",
+      "space": "O(N) stack (O(1) if tail-call optimised)",
+      "advantage": "Insert `arr[i]` into the sorted prefix first, then recurse on `i + 1`",
+      "limitation": "Same stack cost; it is just the iterative algorithm written recursively"
+    }
+  ],
+  "keyTakeaway": "Recursive insertion sort: recurse on n-1 first, then insert the last element during the unwinding.",
+  "patternClues": "\"Implement insertion sort recursively\"; any recursion where the combine step happens after the call.",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "sorted input",
+    "duplicates"
+  ],
+  "commonMistakes": [
+    "Inserting before sorting the prefix (the prefix must be sorted first).",
+    "Base case `n == 0` only (n == 1 would make an unnecessary call)."
+  ],
+  "interviewTips": [
+    "Say: \"the recursive call guarantees a sorted prefix, so the frame only has to insert one element\"."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Recursion with work on the way back (insert last element)",
+    "oneLineStatement": "Implement insertion sort recursively: sort the first `n - 1` elements recursively, then insert the last element into its correct position.",
+    "keyObservation": "Recursive insertion sort: recurse on n-1 first, then insert the last element during the unwinding.",
+    "bestApproach": "Forward index: insert, then recurse",
+    "shortAlgorithm": "If `i == n`, return. -> Insert `arr[i]` into `arr[0..i-1]` with shifts. -> Call `insertionSortForward(arr, i + 1, n)`.",
+    "importantCode": "void insertionSortRecursive(vector<int>& arr, int n) {\n    if (n <= 1) return;\n    insertionSortRecursive(arr, n - 1);\n    int last = arr[n - 1], j = n - 2;\n    while (j >= 0 && arr[j] > last) { arr[j + 1] = arr[j]; j--; }\n    arr[j + 1] = last;\n}",
+    "timeComplexity": "O(N^2) worst, O(N) best",
+    "spaceComplexity": "O(N) stack (O(1) if tail-call optimised)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "sorted input",
+      "duplicates"
+    ],
+    "commonMistake": "Inserting before sorting the prefix (the prefix must be sorted first).",
+    "oneLineTakeaway": "Sort the first n-1 recursively, then insert arr[n-1] with shifts."
+  },
+  "relatedProblems": [
+    24
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

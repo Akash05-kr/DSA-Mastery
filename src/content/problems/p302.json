@@ -1,0 +1,222 @@
+{
+  "id": 302,
+  "sourceNo": "33",
+  "slug": "morris-inorder-traversal-of-a-binary-tree",
+  "title": "Morris Inorder Traversal of a Binary Tree",
+  "originalTitle": "32. Morris Inorder Traversal of a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Morris O(1) Threaded Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Morris Inorder Threaded Links"
+  ],
+  "sourcePageStart": 1262,
+  "sourcePageEnd": 1266,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1262–1266",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Perform **Inorder Traversal** (`Left -> Root -> Right`) in **`O(1)` auxiliary space** using temporary inorder predecessor threads.",
+  "whatToCalculate": "Inorder vector with tree structure fully restored.",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "Inorder vector with tree structure fully restored.",
+  "constraints": [
+    "Move ONE line from #301: emit `cur->val` in the `else` branch (thread REMOVAL) instead of thread creation!"
+  ],
+  "observations": [
+    "Morris Inorder = emit `cur->val` AFTER unlinking (`else` branch) — exact 1-line shift from Morris Preorder (#301)!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "Tree `1 -> (2 -> (4, 5 -> right 6), 3)` -> Inorder `4 2 5 6 1 3`.",
+      "explanation": "Tree `1 -> (2 -> (4, 5 -> right 6), 3)` -> Inorder `4 2 5 6 1 3`."
+    }
+  ],
+  "intuition": [
+    "Just one line separates Morris Inorder from Morris Preorder (#301): when `prev->right == nullptr`, create the thread silently and go left; when returning via `prev->right == cur`, sever the thread AND emit `cur->val` because the entire left subtree has now finished!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Morris Inorder Threaded Traversal (`O(N)` Time, `O(1)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Link rightmost `prev` of `cur->left` to `cur`; emit `cur->val` either when `left == nullptr` or when unthreading `prev->right == cur`.",
+      "correctnessExplanation": "Amortized linear time, strictly constant extra space, restoring all original pointers.",
+      "algorithmSteps": [
+        "If `!cur->left`: emit `cur->val`, go `cur->right`.",
+        "Else find rightmost `prev` in `cur->left`.",
+        "If `!prev->right`: thread `prev->right = cur`, go `cur->left`.",
+        "Else unlink `prev->right = nullptr`, emit `cur->val`, go `cur->right`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvector<int> getInorder(TreeNode* root) {\n    vector<int> inorder;\n    TreeNode* cur = root;\n    while (cur != nullptr) {\n        if (cur->left == nullptr) {\n            inorder.push_back(cur->val);\n            cur = cur->right;\n        } else {\n            TreeNode* prev = cur->left;\n            while (prev->right && prev->right != cur) {\n                prev = prev->right;\n            }\n            if (prev->right == nullptr) {\n                prev->right = cur;\n                cur = cur->left;\n            } else {\n                prev->right = nullptr;\n                inorder.push_back(cur->val); // Inorder: emit AFTER left subtree finishes\n                cur = cur->right;\n            }\n        }\n    }\n    return inorder;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvector<int> getInorder(TreeNode* root) {\n    vector<int> inorder;\n    TreeNode* cur = root;\n    while (cur != nullptr) {\n        if (cur->left == nullptr) {\n            inorder.push_back(cur->val);\n            cur = cur->right;\n        } else {\n            TreeNode* prev = cur->left;\n            while (prev->right && prev->right != cur) {\n                prev = prev->right;\n            }\n            if (prev->right == nullptr) {\n                prev->right = cur;\n                cur = cur->left;\n            } else {\n                prev->right = nullptr;\n                inorder.push_back(cur->val); // Inorder: emit AFTER left subtree finishes\n                cur = cur->right;\n            }\n        }\n    }\n    return inorder;\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5; n5.right = &n6;\n    auto res = getInorder(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 2 5 6 1 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each node visited <= 3 times across link/unlink; zero stack allocation.",
+      "advantages": [
+        "Amortized linear time, strictly constant extra space, restoring all original pointers."
+      ],
+      "limitations": [
+        "Powers `O(1)`-space BST problems like Recover BST and Kth Smallest."
+      ],
+      "dryRuns": [
+        {
+          "id": "p302-d1",
+          "title": "1->(2->(4,5->6), 3)",
+          "headers": [
+            "cur",
+            "Thread State",
+            "Inorder So Far"
+          ],
+          "rows": [
+            [
+              "1 -> 2 -> 4",
+              "thread 6->1, 4->2; left==null at 4",
+              "[4]"
+            ],
+            [
+              "2",
+              "4->2 unlinked -> emit 2, go 5",
+              "[4, 2]"
+            ],
+            [
+              "5 -> 6",
+              "emit 5, emit 6, follow 6->1",
+              "[4, 2, 5, 6]"
+            ],
+            [
+              "1 -> 3",
+              "6->1 unlinked -> emit 1, emit 3",
+              "[4, 2, 5, 6, 1, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1 -> 2 -> 4",
+              "variables": {
+                "cur": "1 -> 2 -> 4",
+                "Thread State": "thread 6->1, 4->2; left==null at 4",
+                "Inorder So Far": "[4]"
+              },
+              "dataStructureState": "cur: 1 -> 2 -> 4 | Thread State: thread 6->1, 4->2; left==null at 4 | Inorder So Far: [4]",
+              "action": "thread 6->1, 4->2; left==null at 4",
+              "explanation": "[4]",
+              "currentResult": "[4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "cur": "2",
+                "Thread State": "4->2 unlinked -> emit 2, go 5",
+                "Inorder So Far": "[4, 2]"
+              },
+              "dataStructureState": "cur: 2 | Thread State: 4->2 unlinked -> emit 2, go 5 | Inorder So Far: [4, 2]",
+              "action": "4->2 unlinked -> emit 2, go 5",
+              "explanation": "[4, 2]",
+              "currentResult": "[4, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5 -> 6",
+              "variables": {
+                "cur": "5 -> 6",
+                "Thread State": "emit 5, emit 6, follow 6->1",
+                "Inorder So Far": "[4, 2, 5, 6]"
+              },
+              "dataStructureState": "cur: 5 -> 6 | Thread State: emit 5, emit 6, follow 6->1 | Inorder So Far: [4, 2, 5, 6]",
+              "action": "emit 5, emit 6, follow 6->1",
+              "explanation": "[4, 2, 5, 6]",
+              "currentResult": "[4, 2, 5, 6]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1 -> 3",
+              "variables": {
+                "cur": "1 -> 3",
+                "Thread State": "6->1 unlinked -> emit 1, emit 3",
+                "Inorder So Far": "[4, 2, 5, 6, 1, 3]"
+              },
+              "dataStructureState": "cur: 1 -> 3 | Thread State: 6->1 unlinked -> emit 1, emit 3 | Inorder So Far: [4, 2, 5, 6, 1, 3]",
+              "action": "6->1 unlinked -> emit 1, emit 3",
+              "explanation": "[4, 2, 5, 6, 1, 3]",
+              "currentResult": "[4, 2, 5, 6, 1, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 2 5 6 1 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Morris Inorder Threaded Traversal (`O(N)` Time, `O(1)` Space)",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Amortized linear time, strictly constant extra space, restoring all original pointers",
+      "limitation": "Powers `O(1)`-space BST problems like Recover BST and Kth Smallest"
+    }
+  ],
+  "keyTakeaway": "Morris Inorder = emit `cur->val` AFTER unlinking (`else` branch) — exact 1-line shift from Morris Preorder (#301)!",
+  "patternClues": "Inorder traversal in O(1) space without stack or recursion.",
+  "edgeCases": [
+    "Read-only concurrency hazard while threads exist"
+  ],
+  "commonMistakes": [
+    "Returning `return` early before finishing unthreading breaks the original tree pointers! Always let Morris run to completion (or finish cleanup)."
+  ],
+  "interviewTips": [
+    "Show Preorder (#301) vs Inorder (#302) as a 1-line diff in interviews — instant mastery signal."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Morris Inorder Threaded Links",
+    "oneLineStatement": "Perform **Inorder Traversal** (`Left -> Root -> Right`) in **`O(1)` auxiliary space** using temporary inorder predecessor threads.",
+    "keyObservation": "Morris Inorder = emit `cur->val` AFTER unlinking (`else` branch) — exact 1-line shift from Morris Preorder (#301)!",
+    "bestApproach": "Morris Inorder Threaded Traversal (`O(N)` Time, `O(1)` Space)",
+    "shortAlgorithm": "If `!cur->left`: emit `cur->val`, go `cur->right`. -> Else find rightmost `prev` in `cur->left`. -> If `!prev->right`: thread `prev->right = cur`, go `cur->left`. -> Else unlink `prev->right = nullptr`, emit `cur->val`, go `cur->right`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvector<int> getInorder(TreeNode* root) {\n    vector<int> inorder;\n    TreeNode* cur = root;\n    while (cur != nullptr) {\n        if (cur->left == nullptr) {\n            inorder.push_back(cur->val);\n            cur = cur->right;\n        } else {\n            TreeNode* prev = cur->left;\n            while (prev->right && prev->right != cur) {\n                prev = prev->right;\n            }\n            if (prev->right == nullptr) {\n                prev->right = cur;\n                cur = cur->left;\n            } else {\n                prev->right = nullptr;\n                inorder.push_back(cur->val); // Inorder: emit AFTER left subtree finishes\n                cur = cur->right;\n            }\n        }\n    }\n    return inorder;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Read-only concurrency hazard while threads exist"
+    ],
+    "commonMistake": "Returning `return` early before finishing unthreading breaks the original tree pointers! Always let Morris run to completion (or finish cleanup).",
+    "oneLineTakeaway": "Morris Inorder (`O(1)` space): emit `cur->val` when unthreading `prev->right == cur` after left subtree completes."
+  },
+  "relatedProblems": [
+    301,
+    303
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

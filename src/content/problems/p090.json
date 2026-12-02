@@ -1,0 +1,323 @@
+{
+  "id": 90,
+  "sourceNo": "24",
+  "slug": "painters-partition-problem",
+  "title": "Painter’s Partition Problem",
+  "originalTitle": "24. Painter’s Partition Problem",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on Answer Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search on Answer",
+    "Contiguous Partitioning"
+  ],
+  "sourcePageStart": 278,
+  "sourcePageEnd": 281,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 278–281",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `N` boards of lengths `boards[i]` and `K` painters (each painting 1 unit per unit time, contiguous boards only), find the **minimum time** to paint all boards.",
+  "whatToCalculate": "Minimum time required to finish painting all boards.",
+  "inputFormat": "Vector `boards` and integer `K`.",
+  "outputFormat": "Minimized maximum board-length sum assigned to any painter.",
+  "constraints": [
+    "Boards assigned to a painter must be contiguous",
+    "If K >= N, answer is max(boards) (each painter paints at most 1 board)"
+  ],
+  "observations": [
+    "Notice unlike Book Allocation where every student must get >= 1 book, extra painters can stay idle when `k > n` -> answer is `max(boards)`."
+  ],
+  "examples": [
+    {
+      "input": "boards = [10, 20, 30, 40], k = 2",
+      "output": "60",
+      "explanation": "[10, 20, 30] (60) and [40] (40) -> max = 60."
+    }
+  ],
+  "intuition": [
+    "Time taken equals the maximum sum of contiguous boards painted by a single painter.",
+    "Binary search the allowed time cap `T` in `[max(boards), sum(boards)]` using greedy painter counting."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Binary Search on Time Limit",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Binary search time limit T in [max(boards), sum(boards)].",
+      "correctnessExplanation": "Monotonic feasibility: increasing allowed time never increases painters needed.",
+      "algorithmSteps": [
+        "Handle k >= n -> max(boards).",
+        "Binary search [max, sum] using countPainters(mid) <= k.",
+        "Return low."
+      ],
+      "cppCode": "int countPainters(const vector<int>& boards, long long limit) {\n    int painters = 1;\n    long long work = 0;\n    for (int b : boards) {\n        if (work + b <= limit) work += b;\n        else { painters++; work = b; }\n    }\n    return painters;\n}\n\nlong long painterPartition(const vector<int>& boards, int k) {\n    if (boards.empty() || k <= 0) return -1;\n    long long low = *max_element(boards.begin(), boards.end());\n    long long high = accumulate(boards.begin(), boards.end(), 0LL);\n    if (k >= (int)boards.size()) return low;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countPainters(boards, mid) > k) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countPainters(const vector<int>& boards, long long limit) {\n    int painters = 1;\n    long long work = 0;\n    for (int b : boards) {\n        if (work + b <= limit) work += b;\n        else { painters++; work = b; }\n    }\n    return painters;\n}\n\nlong long painterPartition(const vector<int>& boards, int k) {\n    if (boards.empty() || k <= 0) return -1;\n    long long low = *max_element(boards.begin(), boards.end());\n    long long high = accumulate(boards.begin(), boards.end(), 0LL);\n    if (k >= (int)boards.size()) return low;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countPainters(boards, mid) > k) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}\n\nint main() {\n    cout << painterPartition({5, 5, 5, 5}, 2) << \"\\n\";\n    cout << painterPartition({10, 20, 30, 40}, 2) << \"\\n\";\n    cout << painterPartition({10, 20, 30}, 5) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "10\n60\n30",
+      "codeExplanation": [
+        "Uses `long long` bounds and handles `k >= boards.size()` explicitly."
+      ],
+      "stlUsed": [
+        "max_element",
+        "accumulate"
+      ],
+      "timeComplexity": "O(N log(sum - max))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log(sum - max))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Binary search over [max, sum] with O(N) greedy check per step.",
+      "advantages": [
+        "Optimal O(N log S) time and O(1) space."
+      ],
+      "limitations": [
+        "Requires contiguous non-negative board lengths."
+      ],
+      "dryRuns": [
+        {
+          "id": "p90-a1-d1",
+          "title": "boards=[10,20,30,40], k=2",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "Painters",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "40",
+              "100",
+              "70",
+              "2 <= 2 students",
+              "feasible, hi=69"
+            ],
+            [
+              "40",
+              "69",
+              "54",
+              "3 > 2 students",
+              "too small, lo=55"
+            ],
+            [
+              "55",
+              "69",
+              "62",
+              "2 <= 2 students",
+              "feasible, hi=61"
+            ],
+            [
+              "55",
+              "61",
+              "58",
+              "3 > 2 students",
+              "too small, lo=59"
+            ],
+            [
+              "59",
+              "61",
+              "60",
+              "2 <= 2 students",
+              "feasible, hi=59"
+            ],
+            [
+              "59",
+              "59",
+              "59",
+              "3 > 2 students",
+              "too small, lo=60"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "loop ends at lo=60",
+              "return 60"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "40",
+              "variables": {
+                "low": "40",
+                "high": "100",
+                "mid": "70",
+                "Painters": "2 <= 2 students",
+                "Decision": "feasible, hi=69"
+              },
+              "dataStructureState": "low: 40 | high: 100 | mid: 70 | Painters: 2 <= 2 students | Decision: feasible, hi=69",
+              "action": "2 <= 2 students",
+              "explanation": "feasible, hi=69",
+              "currentResult": "feasible, hi=69"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "40",
+              "variables": {
+                "low": "40",
+                "high": "69",
+                "mid": "54",
+                "Painters": "3 > 2 students",
+                "Decision": "too small, lo=55"
+              },
+              "dataStructureState": "low: 40 | high: 69 | mid: 54 | Painters: 3 > 2 students | Decision: too small, lo=55",
+              "action": "3 > 2 students",
+              "explanation": "too small, lo=55",
+              "currentResult": "too small, lo=55"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "55",
+              "variables": {
+                "low": "55",
+                "high": "69",
+                "mid": "62",
+                "Painters": "2 <= 2 students",
+                "Decision": "feasible, hi=61"
+              },
+              "dataStructureState": "low: 55 | high: 69 | mid: 62 | Painters: 2 <= 2 students | Decision: feasible, hi=61",
+              "action": "2 <= 2 students",
+              "explanation": "feasible, hi=61",
+              "currentResult": "feasible, hi=61"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "55",
+              "variables": {
+                "low": "55",
+                "high": "61",
+                "mid": "58",
+                "Painters": "3 > 2 students",
+                "Decision": "too small, lo=59"
+              },
+              "dataStructureState": "low: 55 | high: 61 | mid: 58 | Painters: 3 > 2 students | Decision: too small, lo=59",
+              "action": "3 > 2 students",
+              "explanation": "too small, lo=59",
+              "currentResult": "too small, lo=59"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "59",
+              "variables": {
+                "low": "59",
+                "high": "61",
+                "mid": "60",
+                "Painters": "2 <= 2 students",
+                "Decision": "feasible, hi=59"
+              },
+              "dataStructureState": "low: 59 | high: 61 | mid: 60 | Painters: 2 <= 2 students | Decision: feasible, hi=59",
+              "action": "2 <= 2 students",
+              "explanation": "feasible, hi=59",
+              "currentResult": "feasible, hi=59"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "59",
+              "variables": {
+                "low": "59",
+                "high": "59",
+                "mid": "59",
+                "Painters": "3 > 2 students",
+                "Decision": "too small, lo=60"
+              },
+              "dataStructureState": "low: 59 | high: 59 | mid: 59 | Painters: 3 > 2 students | Decision: too small, lo=60",
+              "action": "3 > 2 students",
+              "explanation": "too small, lo=60",
+              "currentResult": "too small, lo=60"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "end",
+              "variables": {
+                "low": "end",
+                "high": "-",
+                "mid": "-",
+                "Painters": "loop ends at lo=60",
+                "Decision": "return 60"
+              },
+              "dataStructureState": "low: end | high: - | mid: - | Painters: loop ends at lo=60 | Decision: return 60",
+              "action": "loop ends at lo=60",
+              "explanation": "return 60",
+              "currentResult": "return 60"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-90-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "10\n60\n30",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Binary Search on Time",
+      "time": "O(N log(sum - max))",
+      "space": "O(1)",
+      "advantage": "O(1) space",
+      "limitation": "None for standard constraints"
+    }
+  ],
+  "keyTakeaway": "Painter's Partition is Split Array Largest Sum where extra painters (k > N) simply stay idle.",
+  "patternClues": "K workers/painters doing contiguous jobs in parallel; minimize total completion time.",
+  "edgeCases": [
+    "k >= N (return max(boards))",
+    "k == 1 (return sum(boards))",
+    "Large sum overflow"
+  ],
+  "commonMistakes": [
+    "Returning -1 when k > N (extra painters can stay idle, unlike Book Allocation)",
+    "32-bit accumulate overflow"
+  ],
+  "interviewTips": [
+    "Clarify whether a painter is allowed to paint 0 boards when k > N."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "max_element",
+    "accumulate"
+  ],
+  "quickRevision": {
+    "pattern": "Binary Search on Answer (Parallel Contiguous Jobs)",
+    "oneLineStatement": "Assign contiguous boards to K painters minimizing max time.",
+    "keyObservation": "If k >= N, answer is max(boards). Otherwise BS [max, sum].",
+    "bestApproach": "Binary Search on [max(boards), sum(boards)]",
+    "shortAlgorithm": "lo=max, hi=sum -> countPainters(mid) > k ? lo=mid+1 : hi=mid-1",
+    "importantCode": "int countPainters(const vector<int>& boards, long long limit) {\n    int painters = 1;\n    long long work = 0;\n    for (int b : boards) {\n        if (work + b <= limit) work += b;\n        else { painters++; work = b; }\n    }\n    return painters;\n}\n\nlong long painterPartition(const vector<int>& boards, int k) {\n    if (boards.empty() || k <= 0) return -1;\n    long long low = *max_element(boards.begin(), boards.end());\n    long long high = accumulate(boards.begin(), boards.end(), 0LL);\n    if (k >= (int)boards.size()) return low;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countPainters(boards, mid) > k) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}",
+    "timeComplexity": "O(N log(sum - max))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "k >= N",
+      "k == 1",
+      "Overflow in sum"
+    ],
+    "commonMistake": "Returning -1 when k > N or using 32-bit int sum.",
+    "oneLineTakeaway": "BS in [max, sum] for minimum time; return max(boards) if k >= N."
+  },
+  "relatedProblems": [
+    88,
+    89
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source uses `int high = accumulate(..., 0);` (32-bit overflow) and does not guard empty arrays. Fixed with `long long` and `k >= n` handling."
+  ]
+}

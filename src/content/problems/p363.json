@@ -1,0 +1,178 @@
+{
+  "id": 363,
+  "sourceNo": "44",
+  "slug": "most-stones-removed-with-same-row-or-column-dsu-g-53",
+  "title": "Most Stones Removed with Same Row or Column – DSU: G-53",
+  "originalTitle": "44. Most Stones Removed with Same Row or Column – DSU: G-53",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Disjoint Set Union (DSU)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bipartite Row-Column DSU Collapse"
+  ],
+  "sourcePageStart": 1564,
+  "sourcePageEnd": 1567,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1564–1567",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `n` stones at 2D grid coordinates `stones[i] = [row, col]`, you can remove a stone if another stone shares the same **row OR column**. Return the **maximum number of stones** removable.",
+  "whatToCalculate": "Maximum stones removed (`n - connectedComponents`).",
+  "inputFormat": "List of `n` `[row, col]` coordinates.",
+  "outputFormat": "Maximum stones removed (`n - connectedComponents`).",
+  "constraints": [
+    "Each connected component of stones leaves **exactly 1 stone** behind, so max removed = `n - components`!",
+    "Unite `row` with `col + OFFSET` (`OFFSET = 10001` or `(maxRow + 1)`) instead of pairwise `O(N^2)` stone-to-stone unions!"
+  ],
+  "observations": [
+    "Don't build `O(N^2)` stone edges — union `row` with `col + OFFSET` in DSU (`maxRemoved = N - components`)!"
+  ],
+  "examples": [
+    {
+      "input": "List of `n` `[row, col]` coordinates.",
+      "output": "`[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]`: all 6 link into 1 component -> remove `6 - 1 = 5` stones.",
+      "explanation": "`[[0,0],[0,1],[1,0],[1,2],[2,1],[2,2]]`: all 6 link into 1 component -> remove `6 - 1 = 5` stones."
+    }
+  ],
+  "intuition": [
+    "Stones sharing a row or column form connected clusters; removing leaves greedily shrinks any component down to 1 surviving stone (`size - 1` removals).",
+    "Instead of comparing every pair of `N` stones (`O(N^2)`), treat **rows and columns as bipartite DSU nodes** (`row` united directly with `col + 10001`). Each stone triggers 1 union in `O(N * alpha(N))`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Row + Shifted-Column DSU (`O(N * alpha(N))`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Union `row` and `col + 10001` per stone; count unique component roots over active rows and return `n - components`.",
+      "correctnessExplanation": "Row and column IDs act as hub vertices connecting all stones sharing the same line in `O(1)` unions per stone.",
+      "algorithmSteps": [
+        "Create DSU uniting `stone[0]` with `stone[1] + 10001`.",
+        "Collect distinct `dsu.find(stone[0])` across stones.",
+        "Return `(int)stones.size() - (int)components.size()`."
+      ],
+      "cppCode": "class MapDSU {\n    unordered_map<int, int> parent;\npublic:\n    int find(int x) {\n        auto it = parent.find(x);\n        if (it == parent.end()) return parent[x] = x;\n        if (it->second == x) return x;\n        return it->second = find(it->second);\n    }\n    void unite(int x, int y) {\n        int px = find(x), py = find(y);\n        if (px != py) parent[px] = py;\n    }\n};\n\nint removeStones(const vector<vector<int>>& stones) {\n    MapDSU dsu;\n    const int OFFSET = 10001; // Distinct namespace for column indices (0 <= x,y <= 10^4)\n    for (const auto& s : stones) dsu.unite(s[0], s[1] + OFFSET);\n    unordered_set<int> components;\n    for (const auto& s : stones) components.insert(dsu.find(s[0]));\n    return (int)stones.size() - (int)components.size();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass MapDSU {\n    unordered_map<int, int> parent;\npublic:\n    int find(int x) {\n        auto it = parent.find(x);\n        if (it == parent.end()) return parent[x] = x;\n        if (it->second == x) return x;\n        return it->second = find(it->second);\n    }\n    void unite(int x, int y) {\n        int px = find(x), py = find(y);\n        if (px != py) parent[px] = py;\n    }\n};\n\nint removeStones(const vector<vector<int>>& stones) {\n    MapDSU dsu;\n    const int OFFSET = 10001; // Distinct namespace for column indices (0 <= x,y <= 10^4)\n    for (const auto& s : stones) dsu.unite(s[0], s[1] + OFFSET);\n    unordered_set<int> components;\n    for (const auto& s : stones) components.insert(dsu.find(s[0]));\n    return (int)stones.size() - (int)components.size();\n}\n\nint main() {\n    cout << removeStones({{0,0},{0,1},{1,0},{1,2},{2,1},{2,2}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map",
+        "unordered_set"
+      ],
+      "timeComplexity": "O(N * alpha(N))",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * alpha(N))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Stores at most `2N` active row/col keys (fixed `MapDSU` vs dense grid `O(maxR + maxC)`).",
+      "advantages": [
+        "Row and column IDs act as hub vertices connecting all stones sharing the same line in `O(1)` unions per stone."
+      ],
+      "limitations": [
+        "Wait: using `~col` (bitwise complement, negative ints) avoids picking a magic `OFFSET = 10001` even if `col > 10^4`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p363-d1",
+          "title": "6 stones on 3x3 grid",
+          "headers": [
+            "Stone",
+            "Unite (row, col+off)",
+            "Final Roots"
+          ],
+          "rows": [
+            [
+              "[0,0],[0,1],[1,0]...",
+              "unite(0,10001), (0,10002), (1,10001), (1,10003)...",
+              "All share 1 root -> 6 - 1 = 5!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[0,0],[0,1],[1,0]...",
+              "variables": {
+                "Stone": "[0,0],[0,1],[1,0]...",
+                "Unite (row, col+off)": "unite(0,10001), (0,10002), (1,10001), (1,10003)...",
+                "Final Roots": "All share 1 root -> 6 - 1 = 5!"
+              },
+              "dataStructureState": "Stone: [0,0],[0,1],[1,0]... | Unite (row, col+off): unite(0,10001), (0,10002), (1,10001), (1,10003)... | Final Roots: All share 1 root -> 6 - 1 = 5!",
+              "action": "unite(0,10001), (0,10002), (1,10001), (1,10003)...",
+              "explanation": "All share 1 root -> 6 - 1 = 5!",
+              "currentResult": "All share 1 root -> 6 - 1 = 5!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Row + Shifted-Column DSU (`O(N * alpha(N))`)",
+      "time": "O(N * alpha(N))",
+      "space": "O(N)",
+      "advantage": "Row and column IDs act as hub vertices connecting all stones sharing the same line in `O(1)` unions per stone",
+      "limitation": "Wait: using `~col` (bitwise complement, negative ints) avoids picking a magic `OFFSET = 10001` even if `col > 10^4`!"
+    }
+  ],
+  "keyTakeaway": "Don't build `O(N^2)` stone edges — union `row` with `col + OFFSET` in DSU (`maxRemoved = N - components`)!",
+  "patternClues": "Remove stones sharing same row or column.",
+  "edgeCases": [
+    "Single stone -> `1 - 1 = 0` removed",
+    "Stones on completely distinct rows & cols -> `N - N = 0` removed"
+  ],
+  "commonMistakes": [
+    "Collision between row `r` and column `c` when uniting `(r, c)` directly without shifting columns by `OFFSET` (or `~col`)!",
+    "Iterating empty unused rows/cols in component count — count ONLY `dsu.find(stone[0])` where at least one stone sits!"
+  ],
+  "interviewTips": [
+    "Mention using `~stone[1]` (negative 2's complement) or `maxRow + 1` so `col` NEVER collides with non-negative `row` even for coordinates `> 10^4`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map",
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Bipartite Row-Column DSU Collapse",
+    "oneLineStatement": "Given `n` stones at 2D grid coordinates `stones[i] = [row, col]`, you can remove a stone if another stone shares the same **row OR column**. Return the **maximum number of stones** removable.",
+    "keyObservation": "Don't build `O(N^2)` stone edges — union `row` with `col + OFFSET` in DSU (`maxRemoved = N - components`)!",
+    "bestApproach": "Row + Shifted-Column DSU (`O(N * alpha(N))`)",
+    "shortAlgorithm": "Create DSU uniting `stone[0]` with `stone[1] + 10001`. -> Collect distinct `dsu.find(stone[0])` across stones. -> Return `(int)stones.size() - (int)components.size()`.",
+    "importantCode": "class MapDSU {\n    unordered_map<int, int> parent;\npublic:\n    int find(int x) {\n        auto it = parent.find(x);\n        if (it == parent.end()) return parent[x] = x;\n        if (it->second == x) return x;\n        return it->second = find(it->second);\n    }\n    void unite(int x, int y) {\n        int px = find(x), py = find(y);\n        if (px != py) parent[px] = py;\n    }\n};\n\nint removeStones(const vector<vector<int>>& stones) {\n    MapDSU dsu;\n    const int OFFSET = 10001; // Distinct namespace for column indices (0 <= x,y <= 10^4)\n    for (const auto& s : stones) dsu.unite(s[0], s[1] + OFFSET);\n    unordered_set<int> components;\n    for (const auto& s : stones) components.insert(dsu.find(s[0]));\n    return (int)stones.size() - (int)components.size();\n}",
+    "timeComplexity": "O(N * alpha(N))",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Single stone -> `1 - 1 = 0` removed",
+      "Stones on completely distinct rows & cols -> `N - N = 0` removed"
+    ],
+    "commonMistake": "Collision between row `r` and column `c` when uniting `(r, c)` directly without shifting columns by `OFFSET` (or `~col`)!",
+    "oneLineTakeaway": "Bipartite DSU uniting `row` and `col + OFFSET` per stone -> `stones.size() - components` in `O(N alpha(N))`."
+  },
+  "relatedProblems": [
+    360,
+    364
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

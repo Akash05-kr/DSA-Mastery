@@ -1,0 +1,288 @@
+{
+  "id": 398,
+  "sourceNo": "28",
+  "slug": "longest-palindromic-subsequence-dp-28",
+  "title": "Longest Palindromic Subsequence (DP - 28)",
+  "originalTitle": "Longest Palindromic Subsequence (DP - 28)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "LCS Reduction on Reversed String",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "LPS = LCS(s, rev(s))",
+    "2D String DP",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1772,
+  "sourcePageEnd": 1775,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1772–1775",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a string `s`, return the length of its **Longest Palindromic Subsequence (LPS)**.",
+  "whatToCalculate": "Length of longest palindromic subsequence.",
+  "inputFormat": "String `s`.",
+  "outputFormat": "Length of longest palindromic subsequence.",
+  "constraints": [
+    "`1 <= s.length <= 1000`."
+  ],
+  "observations": [
+    "`LPS(s) = LCS(s, reverse(s))`."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "**Input**: `s = \"bbabcbcab\"`\n**Output**: `7` (`\"babcbab\"`).",
+      "explanation": "**Input**: `s = \"bbabcbcab\"`\n**Output**: `7` (`\"babcbab\"`)."
+    }
+  ],
+  "intuition": [
+    "A string is a palindrome iff it reads the same forward and backward. Therefore, any palindromic subsequence in `s` appears in the exact same order inside `reverse(s)`—so **`LPS(s) == LCS(s, reverse(s))`**!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "2D Tabulation via LCS(s, reverse(s))",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Reverse `s` into `t` and run standard 2D LCS tabulation.",
+      "correctnessExplanation": "Zero new transition logic needed—reduces directly to DP-25.",
+      "algorithmSteps": [
+        "Copy `s` into `t` and `reverse(t.begin(), t.end())`.",
+        "Build `(n+1) x (n+1)` LCS table between `s` and `t`.",
+        "Return `dp[n][n]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int longestPalinSubseq(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        int n = s.size();\n        vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= n; j++) {\n                if (s[i - 1] == t[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        return dp[n][n];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int longestPalinSubseq(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        int n = s.size();\n        vector<vector<int>> dp(n + 1, vector<int>(n + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= n; j++) {\n                if (s[i - 1] == t[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        return dp[n][n];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.longestPalinSubseq(\"bbabcbcab\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "7",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Computes quadratic LCS matrix once.",
+      "advantages": [
+        "Zero new transition logic needed—reduces directly to DP-25."
+      ],
+      "limitations": [
+        "Allocates `N^2` table even when only length is needed."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "LCS('bbabcbcab', 'bacbcbabb')",
+          "headers": [
+            "s",
+            "reverse(s)",
+            "Common Subsequence",
+            "Length"
+          ],
+          "rows": [
+            [
+              "bbabcbcab",
+              "bacbcbabb",
+              "babcbab",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "bbabcbcab",
+              "variables": {
+                "s": "bbabcbcab",
+                "reverse(s)": "bacbcbabb",
+                "Common Subsequence": "babcbab",
+                "Length": "7"
+              },
+              "dataStructureState": "s: bbabcbcab | reverse(s): bacbcbabb | Common Subsequence: babcbab | Length: 7",
+              "action": "babcbab",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "O(N) Space-Optimized LCS",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compress `LCS(s, reverse(s))` to two 1D vectors `prev` and `cur` of size `N + 1`.",
+      "correctnessExplanation": "Cuts auxiliary memory from `O(N^2)` to `O(N)`.",
+      "algorithmSteps": [
+        "Create `t = reverse(s)`.",
+        "Run 1D rolling-row LCS (`prev`, `cur`) returning `prev[n]`."
+      ],
+      "cppCode": "class Solution {\n    int lcs(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\npublic:\n    int longestPalinSubseq(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        return lcs(s, t);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int lcs(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\npublic:\n    int longestPalinSubseq(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        return lcs(s, t);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.longestPalinSubseq(\"bbabcbcab\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "7",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Only two `N+1`-length arrays allocated.",
+      "advantages": [
+        "Cuts auxiliary memory from `O(N^2)` to `O(N)`."
+      ],
+      "limitations": [
+        "Assumes contiguous/non-contiguous subsequence (longest palindromic *substring* differs)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "1D Rolling LCS Reduction",
+          "headers": [
+            "String",
+            "Final prev[N]"
+          ],
+          "rows": [
+            [
+              "eeeme",
+              "4 (eeee)"
+            ],
+            [
+              "annb",
+              "2 (nn)"
+            ],
+            [
+              "bbabcbcab",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "eeeme",
+              "variables": {
+                "String": "eeeme",
+                "Final prev[N]": "4 (eeee)"
+              },
+              "dataStructureState": "String: eeeme | Final prev[N]: 4 (eeee)",
+              "action": "eeeme",
+              "explanation": "4 (eeee)",
+              "currentResult": "4 (eeee)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "annb",
+              "variables": {
+                "String": "annb",
+                "Final prev[N]": "2 (nn)"
+              },
+              "dataStructureState": "String: annb | Final prev[N]: 2 (nn)",
+              "action": "annb",
+              "explanation": "2 (nn)",
+              "currentResult": "2 (nn)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "bbabcbcab",
+              "variables": {
+                "String": "bbabcbcab",
+                "Final prev[N]": "7"
+              },
+              "dataStructureState": "String: bbabcbcab | Final prev[N]: 7",
+              "action": "bbabcbcab",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "2D Tabulation via LCS(s, reverse(s))",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Zero new transition logic needed—reduces directly to DP-25",
+      "limitation": "Allocates `N^2` table even when only length is needed"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(N) Space-Optimized LCS",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Cuts auxiliary memory from `O(N^2)` to `O(N)`",
+      "limitation": "Assumes contiguous/non-contiguous subsequence (longest palindromic *substring* differs)"
+    }
+  ],
+  "keyTakeaway": "`LPS(s) = LCS(s, reverse(s))`.",
+  "patternClues": "Longest palindromic subsequence; Subsequence (deletions allowed)",
+  "edgeCases": [
+    "Single char -> `1`",
+    "Already palindrome -> `n`"
+  ],
+  "commonMistakes": [
+    "Confusing palindromic *subsequence* (`LCS`) with palindromic *substring*"
+  ],
+  "interviewTips": [
+    "This single reduction immediately unlocks DP-29 (`min insertions to make palindrome = n - LPS`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "LPS = LCS(s, rev(s)), 2D String DP, Space Optimization",
+    "oneLineStatement": "Given a string `s`, return the length of its **Longest Palindromic Subsequence (LPS)**.",
+    "keyObservation": "`LPS(s) = LCS(s, reverse(s))`.",
+    "bestApproach": "O(N) Space-Optimized LCS",
+    "shortAlgorithm": "Create `t = reverse(s)`. -> Run 1D rolling-row LCS (`prev`, `cur`) returning `prev[n]`.",
+    "importantCode": "class Solution {\n    int lcs(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<int> prev(m + 1, 0), cur(m + 1, 0);\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) cur[j] = 1 + prev[j - 1];\n                else cur[j] = max(prev[j], cur[j - 1]);\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\npublic:\n    int longestPalinSubseq(const string& s) {\n        string t = s;\n        reverse(t.begin(), t.end());\n        return lcs(s, t);\n    }\n};",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Single char -> `1`",
+      "Already palindrome -> `n`"
+    ],
+    "commonMistake": "Confusing palindromic *subsequence* (`LCS`) with palindromic *substring*",
+    "oneLineTakeaway": "Compute `LCS(s, reverse(s))` in `O(N^2)` time and `O(N)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

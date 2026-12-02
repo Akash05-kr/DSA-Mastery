@@ -1,0 +1,219 @@
+{
+  "id": 300,
+  "sourceNo": "31",
+  "slug": "serialize-and-deserialize-a-binary-tree",
+  "title": "Serialize And Deserialize a Binary Tree",
+  "originalTitle": "30. Serialize And Deserialize a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree Construction & Serialization",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "BFS Level-Order `#`-Null Codec"
+  ],
+  "sourcePageStart": 1252,
+  "sourcePageEnd": 1257,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1252–1257",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement `serialize(root)` converting a Binary Tree into a `string` and `deserialize(data)` reconstructing the exact same Binary Tree structure (works even with duplicate or negative values).",
+  "whatToCalculate": "Encoded string and identical reconstructed Binary Tree.",
+  "inputFormat": "Root pointer `TreeNode* root` and serialized comma-separated string.",
+  "outputFormat": "Encoded string and identical reconstructed Binary Tree.",
+  "constraints": [
+    "Must preserve exact structure even with duplicate or negative numbers (use explicit `#` null markers + `,` delimiter!)"
+  ],
+  "observations": [
+    "BFS enqueue `left` and `right` unconditionally (`#,` for null) -> `deserialize` reads exact pairs per popped node in `O(N)`."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and serialized comma-separated string.",
+      "output": "Tree `1 -> (2, 3 -> (4, 5))` serializes to `1,2,3,#,#,4,5,#,#,#,#,` and deserializes back with Inorder `2 1 4 3 5 `.",
+      "explanation": "Tree `1 -> (2, 3 -> (4, 5))` serializes to `1,2,3,#,#,4,5,#,#,#,#,` and deserializes back with Inorder `2 1 4 3 5 `."
+    }
+  ],
+  "intuition": [
+    "Because `#` marks every `nullptr` left/right child explicitly, Level Order BFS visits every slot in exact alignment during BOTH encoding and decoding — no Inorder array or unique values needed!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Level-Order BFS Codec with `#` Null Sentinels (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Enqueue `nullptr` children during BFS serialize (`#,`), then reconstruct level-by-level reading comma tokens in `deserialize`.",
+      "correctnessExplanation": "Explicit null markers uniquely fix topology regardless of duplicate node values.",
+      "algorithmSteps": [
+        "`serialize`: BFS pushing `node->left` and `node->right` even if null; emit `#` for null else `val,`.",
+        "`deserialize`: read root token, push root; for each popped non-null node, read next 2 tokens for `left` and `right` and enqueue created children."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nstring serialize(TreeNode* root) {\n    if (!root) return \"\";\n    string s;\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (!node) {\n            s += \"#,\";\n        } else {\n            s += to_string(node->val) + \",\";\n            q.push(node->left);\n            q.push(node->right);\n        }\n    }\n    return s;\n}\n\nTreeNode* deserialize(const string& data) {\n    if (data.empty()) return nullptr;\n    stringstream ss(data);\n    string str;\n    getline(ss, str, ',');\n    TreeNode* root = new TreeNode(stoi(str));\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (getline(ss, str, ',') && str != \"#\") {\n            node->left = new TreeNode(stoi(str));\n            q.push(node->left);\n        }\n        if (getline(ss, str, ',') && str != \"#\") {\n            node->right = new TreeNode(stoi(str));\n            q.push(node->right);\n        }\n    }\n    return root;\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nstring serialize(TreeNode* root) {\n    if (!root) return \"\";\n    string s;\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (!node) {\n            s += \"#,\";\n        } else {\n            s += to_string(node->val) + \",\";\n            q.push(node->left);\n            q.push(node->right);\n        }\n    }\n    return s;\n}\n\nTreeNode* deserialize(const string& data) {\n    if (data.empty()) return nullptr;\n    stringstream ss(data);\n    string str;\n    getline(ss, str, ',');\n    TreeNode* root = new TreeNode(stoi(str));\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (getline(ss, str, ',') && str != \"#\") {\n            node->left = new TreeNode(stoi(str));\n            q.push(node->left);\n        }\n        if (getline(ss, str, ',') && str != \"#\") {\n            node->right = new TreeNode(stoi(str));\n            q.push(node->right);\n        }\n    }\n    return root;\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n3.left = &n4; n3.right = &n5;\n    string s = serialize(&n1);\n    cout << s << \"\\n\";\n    TreeNode* rebuilt = deserialize(s);\n    inorder(rebuilt);\n    cout << \"\\n\";\n    deleteTree(rebuilt);\n    return 0;\n}",
+      "expectedOutput": "1,2,3,#,#,4,5,#,#,#,#,\n2 1 4 3 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue",
+        "string"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each node & null slot (`<= 2N+1` total tokens) processed once.",
+      "advantages": [
+        "Explicit null markers uniquely fix topology regardless of duplicate node values."
+      ],
+      "limitations": [
+        "Ensure `getline(ss, str, ',')` succeeds safely before `stoi` in case of truncated input."
+      ],
+      "dryRuns": [
+        {
+          "id": "p300-d1",
+          "title": "1->(2, 3->(4,5))",
+          "headers": [
+            "Queue Pop",
+            "Left Token",
+            "Right Token",
+            "Output Stream"
+          ],
+          "rows": [
+            [
+              "1",
+              "2 (push 2)",
+              "3 (push 3)",
+              "1,2,3,"
+            ],
+            [
+              "2 / 3",
+              "# / 4",
+              "# / 5",
+              "1,2,3,#,#,4,5,"
+            ],
+            [
+              "4 / 5",
+              "# / #",
+              "# / #",
+              "1,2,3,#,#,4,5,#,#,#,#,"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Queue Pop": "1",
+                "Left Token": "2 (push 2)",
+                "Right Token": "3 (push 3)",
+                "Output Stream": "1,2,3,"
+              },
+              "dataStructureState": "Queue Pop: 1 | Left Token: 2 (push 2) | Right Token: 3 (push 3) | Output Stream: 1,2,3,",
+              "action": "3 (push 3)",
+              "explanation": "1,2,3,",
+              "currentResult": "1,2,3,"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2 / 3",
+              "variables": {
+                "Queue Pop": "2 / 3",
+                "Left Token": "# / 4",
+                "Right Token": "# / 5",
+                "Output Stream": "1,2,3,#,#,4,5,"
+              },
+              "dataStructureState": "Queue Pop: 2 / 3 | Left Token: # / 4 | Right Token: # / 5 | Output Stream: 1,2,3,#,#,4,5,",
+              "action": "# / 5",
+              "explanation": "1,2,3,#,#,4,5,",
+              "currentResult": "1,2,3,#,#,4,5,"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4 / 5",
+              "variables": {
+                "Queue Pop": "4 / 5",
+                "Left Token": "# / #",
+                "Right Token": "# / #",
+                "Output Stream": "1,2,3,#,#,4,5,#,#,#,#,"
+              },
+              "dataStructureState": "Queue Pop: 4 / 5 | Left Token: # / # | Right Token: # / # | Output Stream: 1,2,3,#,#,4,5,#,#,#,#,",
+              "action": "# / #",
+              "explanation": "1,2,3,#,#,4,5,#,#,#,#,",
+              "currentResult": "1,2,3,#,#,4,5,#,#,#,#,"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1,2,3,#,#,4,5,#,#,#,#,\n2 1 4 3 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Level-Order BFS Codec with `#` Null Sentinels (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Explicit null markers uniquely fix topology regardless of duplicate node values",
+      "limitation": "Ensure `getline(ss, str, ',')` succeeds safely before `stoi` in case of truncated input"
+    }
+  ],
+  "keyTakeaway": "BFS enqueue `left` and `right` unconditionally (`#,` for null) -> `deserialize` reads exact pairs per popped node in `O(N)`.",
+  "patternClues": "Serialize and deserialize an arbitrary Binary Tree.",
+  "edgeCases": [
+    "Empty tree `nullptr` <-> empty string `\"\"`",
+    "Negative numbers `-10` handled automatically by `to_string` + `stoi` + comma delimiter"
+  ],
+  "commonMistakes": [
+    "Skipping `nullptr` children during BFS (loses structure!) or forgetting `,` separator around multi-digit/negative numbers (`-12`)."
+  ],
+  "interviewTips": [
+    "Mention why Preorder `#` codec works equally well recursively and avoids queue overhead."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "string"
+  ],
+  "quickRevision": {
+    "pattern": "BFS Level-Order `#`-Null Codec",
+    "oneLineStatement": "Implement `serialize(root)` converting a Binary Tree into a `string` and `deserialize(data)` reconstructing the exact same Binary Tree structure (works even with duplicate or negative values).",
+    "keyObservation": "BFS enqueue `left` and `right` unconditionally (`#,` for null) -> `deserialize` reads exact pairs per popped node in `O(N)`.",
+    "bestApproach": "Level-Order BFS Codec with `#` Null Sentinels (`O(N)`)",
+    "shortAlgorithm": "`serialize`: BFS pushing `node->left` and `node->right` even if null; emit `#` for null else `val,`. -> `deserialize`: read root token, push root; for each popped non-null node, read next 2 tokens for `left` and `right` and enqueue created children.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nstring serialize(TreeNode* root) {\n    if (!root) return \"\";\n    string s;\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (!node) {\n            s += \"#,\";\n        } else {\n            s += to_string(node->val) + \",\";\n            q.push(node->left);\n            q.push(node->right);\n        }\n    }\n    return s;\n}\n\nTreeNode* deserialize(const string& data) {\n    if (data.empty()) return nullptr;\n    stringstream ss(data);\n    string str;\n    getline(ss, str, ',');\n    TreeNode* root = new TreeNode(stoi(str));\n    queue<TreeNode*> q;\n    q.push(root);\n    while (!q.empty()) {\n        TreeNode* node = q.front();\n        q.pop();\n        if (getline(ss, str, ',') && str != \"#\") {\n            node->left = new TreeNode(stoi(str));\n            q.push(node->left);\n        }\n        if (getline(ss, str, ',') && str != \"#\") {\n            node->right = new TreeNode(stoi(str));\n            q.push(node->right);\n        }\n    }\n    return root;\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty tree `nullptr` <-> empty string `\"\"`",
+      "Negative numbers `-10` handled automatically by `to_string` + `stoi` + comma delimiter"
+    ],
+    "commonMistake": "Skipping `nullptr` children during BFS (loses structure!) or forgetting `,` separator around multi-digit/negative numbers (`-12`).",
+    "oneLineTakeaway": "BFS level codec emitting `val,` and `#,` preserves arbitrary/duplicate tree shapes in `O(N)`."
+  },
+  "relatedProblems": [
+    298,
+    299
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `getline(...)` return guards before comparing `str != \"#\"` + `deleteTree` cleanup."
+  ]
+}

@@ -1,0 +1,386 @@
+{
+  "id": 385,
+  "sourceNo": "15",
+  "slug": "partition-equal-subset-sum-dp-15",
+  "title": "Partition Equal Subset Sum (DP-15)",
+  "originalTitle": "Partition Equal Subset Sum (DP-15)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Subset Sum Reduction",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "0/1 Subset DP",
+    "Sum Parity Pruning"
+  ],
+  "sourcePageStart": 1689,
+  "sourcePageEnd": 1696,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1689–1696",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an integer array `arr` of length `n`, return `true` (`1`) if `arr` can be partitioned into **two subsets having equal sum**, and `false` otherwise.",
+  "whatToCalculate": "Boolean answer indicating equal-sum bipartition exists.",
+  "inputFormat": "Integer array `arr` of length `n`.",
+  "outputFormat": "Boolean answer indicating equal-sum bipartition exists.",
+  "constraints": [
+    "`1 <= n <= 200`; `1 <= arr[i] <= 100`."
+  ],
+  "observations": [
+    "Odd total sum immediately returns `false`; otherwise check Subset Sum `totalSum / 2`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr` of length `n`.",
+      "output": "**Input**: `arr = [2, 3, 3, 3, 4, 5]` (`totalSum = 20`)\n**Output**: `The Array can be partitioned into two equal subsets` (`10 + 10`, e.g. `{5,3,2}` & `{4,3,3}`).",
+      "explanation": "**Input**: `arr = [2, 3, 3, 3, 4, 5]` (`totalSum = 20`)\n**Output**: `The Array can be partitioned into two equal subsets` (`10 + 10`, e.g. `{5,3,2}` & `{4,3,3}`)."
+    }
+  ],
+  "intuition": [
+    "If `totalSum` is **odd**, no integer equal split can exist. Otherwise, finding one subset summing to `target = totalSum / 2` automatically forces the complement to sum to `totalSum / 2`—reducing directly to Subset Sum DP-14."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Memoized Subset Sum Reduction",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Reject odd `totalSum`, otherwise call Subset Sum memoization for `target = totalSum / 2`.",
+      "correctnessExplanation": "Direct reduction to DP-14.",
+      "algorithmSteps": [
+        "Sum elements into `totalSum`; if `totalSum % 2 != 0` return `false`.",
+        "Run `subsetSumUtil(n - 1, totalSum / 2, arr, dp)`."
+      ],
+      "cppCode": "bool subsetSumUtil(int ind, int target, const vector<int>& arr, vector<vector<int>>& dp) {\n    if (target == 0) return true;\n    if (ind == 0) return arr[0] == target;\n    if (dp[ind][target] != -1) return dp[ind][target];\n    bool notTaken = subsetSumUtil(ind - 1, target, arr, dp);\n    bool taken = (arr[ind] <= target) ? subsetSumUtil(ind - 1, target - arr[ind], arr, dp) : false;\n    dp[ind][target] = (notTaken || taken);\n    return dp[ind][target];\n}\n\nbool canPartition(int n, const vector<int>& arr) {\n    int totalSum = accumulate(arr.begin(), arr.end(), 0);\n    if (totalSum % 2 != 0) return false;\n    int target = totalSum / 2;\n    vector<vector<int>> dp(n, vector<int>(target + 1, -1));\n    return subsetSumUtil(n - 1, target, arr, dp);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool subsetSumUtil(int ind, int target, const vector<int>& arr, vector<vector<int>>& dp) {\n    if (target == 0) return true;\n    if (ind == 0) return arr[0] == target;\n    if (dp[ind][target] != -1) return dp[ind][target];\n    bool notTaken = subsetSumUtil(ind - 1, target, arr, dp);\n    bool taken = (arr[ind] <= target) ? subsetSumUtil(ind - 1, target - arr[ind], arr, dp) : false;\n    dp[ind][target] = (notTaken || taken);\n    return dp[ind][target];\n}\n\nbool canPartition(int n, const vector<int>& arr) {\n    int totalSum = accumulate(arr.begin(), arr.end(), 0);\n    if (totalSum % 2 != 0) return false;\n    int target = totalSum / 2;\n    vector<vector<int>> dp(n, vector<int>(target + 1, -1));\n    return subsetSumUtil(n - 1, target, arr, dp);\n}\n\nint main() {\n    vector<int> arr = {2, 3, 3, 3, 4, 5};\n    if (canPartition(arr.size(), arr))\n        cout << \"The Array can be partitioned into two equal subsets\\n\";\n    else\n        cout << \"The Array cannot be partitioned into two equal subsets\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "The Array can be partitioned into two equal subsets",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K) where K = sum / 2",
+      "spaceComplexity": "O(N * K) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K) where K = sum / 2"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * K) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Runs DP-14 up to `totalSum / 2`.",
+      "advantages": [
+        "Direct reduction to DP-14."
+      ],
+      "limitations": [
+        "Stores full `N * K` DP matrix."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Equal Split Reduction on [2,3,3,3,4,5]",
+          "headers": [
+            "totalSum",
+            "Parity",
+            "target",
+            "Achievable?"
+          ],
+          "rows": [
+            [
+              "20",
+              "even",
+              "10",
+              "true ({2,3,5})"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "20",
+              "variables": {
+                "totalSum": "20",
+                "Parity": "even",
+                "target": "10",
+                "Achievable?": "true ({2,3,5})"
+              },
+              "dataStructureState": "totalSum: 20 | Parity: even | target: 10 | Achievable?: true ({2,3,5})",
+              "action": "10",
+              "explanation": "true ({2,3,5})",
+              "currentResult": "true ({2,3,5})"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "The Array can be partitioned into two equal subsets",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Build `dp[n][target + 1]` bottom-up after odd-sum pruning.",
+      "correctnessExplanation": "Eliminates recursion.",
+      "algorithmSteps": [
+        "Prune odd `totalSum`.",
+        "Run Subset Sum tabulation up to `target = totalSum / 2`."
+      ],
+      "cppCode": "bool canPartition(int n, const vector<int>& arr) {\n    int totalSum = accumulate(arr.begin(), arr.end(), 0);\n    if (totalSum % 2 != 0) return false;\n    int target = totalSum / 2;\n    vector<vector<bool>> dp(n, vector<bool>(target + 1, false));\n    for (int i = 0; i < n; i++) dp[i][0] = true;\n    if (arr[0] <= target) dp[0][arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        for (int t = 1; t <= target; t++) {\n            bool notTaken = dp[i - 1][t];\n            bool taken = (arr[i] <= t) ? dp[i - 1][t - arr[i]] : false;\n            dp[i][t] = notTaken || taken;\n        }\n    }\n    return dp[n - 1][target];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool canPartition(int n, const vector<int>& arr) {\n    int totalSum = accumulate(arr.begin(), arr.end(), 0);\n    if (totalSum % 2 != 0) return false;\n    int target = totalSum / 2;\n    vector<vector<bool>> dp(n, vector<bool>(target + 1, false));\n    for (int i = 0; i < n; i++) dp[i][0] = true;\n    if (arr[0] <= target) dp[0][arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        for (int t = 1; t <= target; t++) {\n            bool notTaken = dp[i - 1][t];\n            bool taken = (arr[i] <= t) ? dp[i - 1][t - arr[i]] : false;\n            dp[i][t] = notTaken || taken;\n        }\n    }\n    return dp[n - 1][target];\n}\n\nint main() {\n    vector<int> arr = {2, 3, 3, 3, 4, 5};\n    cout << canPartition(arr.size(), arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(N * K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * K)"
+        }
+      ],
+      "complexityExplanation": "Iterative DP.",
+      "advantages": [
+        "Eliminates recursion."
+      ],
+      "limitations": [
+        "2D allocation."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Checks up to 10",
+          "headers": [
+            "i",
+            "t = 10 reachable?"
+          ],
+          "rows": [
+            [
+              "0 (2)",
+              "false"
+            ],
+            [
+              "3 (2,3,3,3)",
+              "false"
+            ],
+            [
+              "5 (..4,5)",
+              "true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (2)",
+              "variables": {
+                "i": "0 (2)",
+                "t = 10 reachable?": "false"
+              },
+              "dataStructureState": "i: 0 (2) | t = 10 reachable?: false",
+              "action": "0 (2)",
+              "explanation": "false",
+              "currentResult": "false"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 (2,3,3,3)",
+              "variables": {
+                "i": "3 (2,3,3,3)",
+                "t = 10 reachable?": "false"
+              },
+              "dataStructureState": "i: 3 (2,3,3,3) | t = 10 reachable?: false",
+              "action": "3 (2,3,3,3)",
+              "explanation": "false",
+              "currentResult": "false"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5 (..4,5)",
+              "variables": {
+                "i": "5 (..4,5)",
+                "t = 10 reachable?": "true"
+              },
+              "dataStructureState": "i: 5 (..4,5) | t = 10 reachable?: true",
+              "action": "5 (..4,5)",
+              "explanation": "true",
+              "currentResult": "true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(K) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compress Subset Sum DP to one rolling 1D boolean array `prev[target + 1]`.",
+      "correctnessExplanation": "Optimal `O(sum / 2)` memory.",
+      "algorithmSteps": [
+        "Return `false` if `totalSum % 2 != 0`.",
+        "Use `prev` / `cur` 1D arrays of size `target + 1`."
+      ],
+      "cppCode": "bool canPartition(int n, const vector<int>& arr) {\n    int totalSum = accumulate(arr.begin(), arr.end(), 0);\n    if (totalSum % 2 != 0) return false;\n    int target = totalSum / 2;\n    vector<bool> prev(target + 1, false);\n    prev[0] = true;\n    if (arr[0] <= target) prev[arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        vector<bool> cur(target + 1, false);\n        cur[0] = true;\n        for (int t = 1; t <= target; t++) {\n            bool notTaken = prev[t];\n            bool taken = (arr[i] <= t) ? prev[t - arr[i]] : false;\n            cur[t] = notTaken || taken;\n        }\n        prev = cur;\n    }\n    return prev[target];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool canPartition(int n, const vector<int>& arr) {\n    int totalSum = accumulate(arr.begin(), arr.end(), 0);\n    if (totalSum % 2 != 0) return false;\n    int target = totalSum / 2;\n    vector<bool> prev(target + 1, false);\n    prev[0] = true;\n    if (arr[0] <= target) prev[arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        vector<bool> cur(target + 1, false);\n        cur[0] = true;\n        for (int t = 1; t <= target; t++) {\n            bool notTaken = prev[t];\n            bool taken = (arr[i] <= t) ? prev[t - arr[i]] : false;\n            cur[t] = notTaken || taken;\n        }\n        prev = cur;\n    }\n    return prev[target];\n}\n\nint main() {\n    vector<int> arr = {2, 3, 3, 3, 4, 5};\n    if (canPartition(arr.size(), arr))\n        cout << \"The Array can be partitioned into two equal subsets\\n\";\n    else\n        cout << \"The Array cannot be partitioned into two equal subsets\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "The Array can be partitioned into two equal subsets",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K)"
+        }
+      ],
+      "complexityExplanation": "One vector of length `totalSum / 2 + 1`.",
+      "advantages": [
+        "Optimal `O(sum / 2)` memory."
+      ],
+      "limitations": [
+        "Assumes non-negative numbers."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling Array Equal Partition",
+          "headers": [
+            "Step",
+            "prev[10]"
+          ],
+          "rows": [
+            [
+              "init",
+              "false"
+            ],
+            [
+              "after 5",
+              "true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init",
+              "variables": {
+                "Step": "init",
+                "prev[10]": "false"
+              },
+              "dataStructureState": "Step: init | prev[10]: false",
+              "action": "init",
+              "explanation": "false",
+              "currentResult": "false"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "after 5",
+              "variables": {
+                "Step": "after 5",
+                "prev[10]": "true"
+              },
+              "dataStructureState": "Step: after 5 | prev[10]: true",
+              "action": "after 5",
+              "explanation": "true",
+              "currentResult": "true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "The Array can be partitioned into two equal subsets",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Memoized Subset Sum Reduction",
+      "time": "O(N * K) where K = sum / 2",
+      "space": "O(N * K) + O(N) stack",
+      "advantage": "Direct reduction to DP-14",
+      "limitation": "Stores full `N * K` DP matrix"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N * K)",
+      "space": "O(N * K)",
+      "advantage": "Eliminates recursion",
+      "limitation": "2D allocation"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(K) Space Optimization",
+      "time": "O(N * K)",
+      "space": "O(K)",
+      "advantage": "Optimal `O(sum / 2)` memory",
+      "limitation": "Assumes non-negative numbers"
+    }
+  ],
+  "keyTakeaway": "Odd total sum immediately returns `false`; otherwise check Subset Sum `totalSum / 2`.",
+  "patternClues": "Two subsets with equal sum; Bipartition",
+  "edgeCases": [
+    "Single element -> `false` (unless `arr = [0]` where empty subset `0` & `{0}` -> `true`)"
+  ],
+  "commonMistakes": [
+    "Skipping parity check `totalSum % 2 != 0`",
+    "Writing `prev[arr[0]]` when `arr[0] > target`"
+  ],
+  "interviewTips": [
+    "Odd total sum is an instant `O(N)` rejection before any DP allocation."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "0/1 Subset DP, Sum Parity Pruning",
+    "oneLineStatement": "Given an integer array `arr` of length `n`, return `true` (`1`) if `arr` can be partitioned into **two subsets having equal sum**, and `false` otherwise.",
+    "keyObservation": "Odd total sum immediately returns `false`; otherwise check Subset Sum `totalSum / 2`.",
+    "bestApproach": "O(K) Space Optimization",
+    "shortAlgorithm": "Return `false` if `totalSum % 2 != 0`. -> Use `prev` / `cur` 1D arrays of size `target + 1`.",
+    "importantCode": "bool canPartition(int n, const vector<int>& arr) {\n    int totalSum = accumulate(arr.begin(), arr.end(), 0);\n    if (totalSum % 2 != 0) return false;\n    int target = totalSum / 2;\n    vector<bool> prev(target + 1, false);\n    prev[0] = true;\n    if (arr[0] <= target) prev[arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        vector<bool> cur(target + 1, false);\n        cur[0] = true;\n        for (int t = 1; t <= target; t++) {\n            bool notTaken = prev[t];\n            bool taken = (arr[i] <= t) ? prev[t - arr[i]] : false;\n            cur[t] = notTaken || taken;\n        }\n        prev = cur;\n    }\n    return prev[target];\n}",
+    "timeComplexity": "O(N * K)",
+    "spaceComplexity": "O(K)",
+    "edgeCases": [
+      "Single element -> `false` (unless `arr = [0]` where empty subset `0` & `{0}` -> `true`)"
+    ],
+    "commonMistake": "Skipping parity check `totalSum % 2 != 0`",
+    "oneLineTakeaway": "If `totalSum` is even, check Subset Sum Equal to `totalSum / 2` in `O(K)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

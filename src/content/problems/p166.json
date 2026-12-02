@@ -1,0 +1,301 @@
+{
+  "id": 166,
+  "sourceNo": "15",
+  "slug": "subset-ii-print-all-unique-subsets",
+  "title": "Subset II – Print All Unique Subsets",
+  "originalTitle": "15. Subset II – Print All Unique Subsets",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Combination & Subset Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort + Same-Level Duplicate Skip"
+  ],
+  "sourcePageStart": 593,
+  "sourcePageEnd": 598,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 593–598",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an integer array `nums` that may contain duplicates, return all unique subsets (the duplicate-free power set).",
+  "whatToCalculate": "List of all unique subsets.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "List of all unique subsets.",
+  "constraints": [
+    "Sort `nums` first so equal elements sit adjacent",
+    "At every recursion entry, record `cur` immediately (`res.push_back(cur)`), then skip horizontal duplicates `i > start && nums[i] == nums[i - 1]`"
+  ],
+  "observations": [
+    "Sort first -> push `cur` at every node -> skip `i > start && nums[i] == nums[i - 1]` -> recurse `i + 1`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "`[1, 2, 2]` -> `[] [1] [1,2] [1,2,2] [2] [2,2]`.",
+      "explanation": "`[1, 2, 2]` -> `[] [1] [1,2] [1,2,2] [2] [2,2]`."
+    }
+  ],
+  "intuition": [
+    "By sorting first and skipping `nums[i] == nums[i - 1]` whenever `i > start` inside the size-extension loop, we never generate a duplicate subset in the first place — saving `O(log(2^N))` set overhead."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort + Generate All + `std::set` Dedup",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Sort `nums`, generate all `2^N` subsets, and insert into a `std::set<vector<int>>`.",
+      "correctnessExplanation": "Relies on balanced BST set equality to eliminate duplicates.",
+      "algorithmSteps": [
+        "Sort `nums`.",
+        "Generate all Pick/Not-Pick subsets and insert into `set`."
+      ],
+      "cppCode": "void findSubSet(int idx, const vector<int>& nums, vector<int>& ds, set<vector<int>>& st) {\n    if (idx == (int)nums.size()) {\n        st.insert(ds);\n        return;\n    }\n    ds.push_back(nums[idx]);\n    findSubSet(idx + 1, nums, ds, st);\n    ds.pop_back();\n    findSubSet(idx + 1, nums, ds, st);\n}\n\nvector<vector<int>> subsetsWithDupBrute(vector<int> nums) {\n    sort(nums.begin(), nums.end());\n    set<vector<int>> st;\n    vector<int> ds;\n    findSubSet(0, nums, ds, st);\n    return vector<vector<int>>(st.begin(), st.end());\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid findSubSet(int idx, const vector<int>& nums, vector<int>& ds, set<vector<int>>& st) {\n    if (idx == (int)nums.size()) {\n        st.insert(ds);\n        return;\n    }\n    ds.push_back(nums[idx]);\n    findSubSet(idx + 1, nums, ds, st);\n    ds.pop_back();\n    findSubSet(idx + 1, nums, ds, st);\n}\n\nvector<vector<int>> subsetsWithDupBrute(vector<int> nums) {\n    sort(nums.begin(), nums.end());\n    set<vector<int>> st;\n    vector<int> ds;\n    findSubSet(0, nums, ds, st);\n    return vector<vector<int>>(st.begin(), st.end());\n}\n\nint main() {\n    for (const auto& s : subsetsWithDupBrute({1, 2, 2})) {\n        cout << \"[\"; for (size_t i = 0; i < s.size(); i++) cout << (i ? \",\" : \"\") << s[i]; cout << \"] \";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "[] [1] [1,2] [1,2,2] [2] [2,2]",
+      "codeExplanation": [],
+      "stlUsed": [
+        "set",
+        "sort"
+      ],
+      "timeComplexity": "O(N * 2^N * log(2^N)) = O(N^2 * 2^N)",
+      "spaceComplexity": "O(N * 2^N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 2^N * log(2^N)) = O(N^2 * 2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * 2^N)"
+        }
+      ],
+      "complexityExplanation": "Set insertion compares vectors of size O(N) across `2^N` items.",
+      "advantages": [
+        "Relies on balanced BST set equality to eliminate duplicates."
+      ],
+      "limitations": [
+        "Wastes time generating duplicates before discarding them."
+      ],
+      "dryRuns": [
+        {
+          "id": "p166-a1-d1",
+          "title": "[1,2,2]",
+          "headers": [
+            "Subset",
+            "Set Size"
+          ],
+          "rows": [
+            [
+              "[], [1], [2], [1,2], [2,2], [1,2,2]",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[], [1], [2], [1,2], [2,2], [1,2,2]",
+              "variables": {
+                "Subset": "[], [1], [2], [1,2], [2,2], [1,2,2]",
+                "Set Size": "6"
+              },
+              "dataStructureState": "Subset: [], [1], [2], [1,2], [2,2], [1,2,2] | Set Size: 6",
+              "action": "[], [1], [2], [1,2], [2,2], [1,2,2]",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[] [1] [1,2] [1,2,2] [2] [2,2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Loop Backtracking + Skip Horizontal Duplicates",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push `cur` on entry, loop `i = start..n-1`, skip `i > start && nums[i] == nums[i - 1]`, and recurse `i + 1`.",
+      "correctnessExplanation": "Every node in the recursion tree represents a distinct subset because repeated picks at the same index depth are skipped.",
+      "algorithmSteps": [
+        "Sort `nums`.",
+        "Inside `backtrack(start)`: `res.push_back(cur)`.",
+        "For `i = start..n-1`: skip duplicate if `i > start && nums[i] == nums[i - 1]`, push, recurse `i + 1`, pop."
+      ],
+      "cppCode": "void backtrackSub2(int start, const vector<int>& nums, vector<int>& cur, vector<vector<int>>& res) {\n    res.push_back(cur);\n    for (int i = start; i < (int)nums.size(); i++) {\n        if (i > start && nums[i] == nums[i - 1]) continue;\n        cur.push_back(nums[i]);\n        backtrackSub2(i + 1, nums, cur, res);\n        cur.pop_back();\n    }\n}\n\nvector<vector<int>> subsetsWithDup(vector<int> nums) {\n    sort(nums.begin(), nums.end());\n    vector<vector<int>> res;\n    vector<int> cur;\n    backtrackSub2(0, nums, cur, res);\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid backtrackSub2(int start, const vector<int>& nums, vector<int>& cur, vector<vector<int>>& res) {\n    res.push_back(cur);\n    for (int i = start; i < (int)nums.size(); i++) {\n        if (i > start && nums[i] == nums[i - 1]) continue;\n        cur.push_back(nums[i]);\n        backtrackSub2(i + 1, nums, cur, res);\n        cur.pop_back();\n    }\n}\n\nvector<vector<int>> subsetsWithDup(vector<int> nums) {\n    sort(nums.begin(), nums.end());\n    vector<vector<int>> res;\n    vector<int> cur;\n    backtrackSub2(0, nums, cur, res);\n    return res;\n}\n\nint main() {\n    for (const auto& s : subsetsWithDup({1, 2, 2})) {\n        cout << \"[\"; for (size_t i = 0; i < s.size(); i++) cout << (i ? \",\" : \"\") << s[i]; cout << \"] \";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "[] [1] [1,2] [1,2,2] [2] [2,2]",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N * 2^N)",
+      "spaceComplexity": "O(N) stack + O(N * 2^N) output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack + O(N * 2^N) output"
+        }
+      ],
+      "complexityExplanation": "Generates strictly unique subsets without `std::set`.",
+      "advantages": [
+        "Every node in the recursion tree represents a distinct subset because repeated picks at the same index depth are skipped."
+      ],
+      "limitations": [
+        "Requires sorting input array first."
+      ],
+      "dryRuns": [
+        {
+          "id": "p166-a2-d1",
+          "title": "sorted [1, 2, 2]",
+          "headers": [
+            "start",
+            "cur on entry",
+            "Skipped?"
+          ],
+          "rows": [
+            [
+              "0",
+              "[]",
+              "emit []; try i=0(1), i=1(2); skip i=2(2)"
+            ],
+            [
+              "1",
+              "[1]",
+              "emit [1]; try i=1(2); skip i=2(2)"
+            ],
+            [
+              "2",
+              "[1,2]",
+              "emit [1,2]; try i=2(2) -> emit [1,2,2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "start": "0",
+                "cur on entry": "[]",
+                "Skipped?": "emit []; try i=0(1), i=1(2); skip i=2(2)"
+              },
+              "dataStructureState": "start: 0 | cur on entry: [] | Skipped?: emit []; try i=0(1), i=1(2); skip i=2(2)",
+              "action": "[]",
+              "explanation": "emit []; try i=0(1), i=1(2); skip i=2(2)",
+              "currentResult": "emit []; try i=0(1), i=1(2); skip i=2(2)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "start": "1",
+                "cur on entry": "[1]",
+                "Skipped?": "emit [1]; try i=1(2); skip i=2(2)"
+              },
+              "dataStructureState": "start: 1 | cur on entry: [1] | Skipped?: emit [1]; try i=1(2); skip i=2(2)",
+              "action": "[1]",
+              "explanation": "emit [1]; try i=1(2); skip i=2(2)",
+              "currentResult": "emit [1]; try i=1(2); skip i=2(2)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "start": "2",
+                "cur on entry": "[1,2]",
+                "Skipped?": "emit [1,2]; try i=2(2) -> emit [1,2,2]"
+              },
+              "dataStructureState": "start: 2 | cur on entry: [1,2] | Skipped?: emit [1,2]; try i=2(2) -> emit [1,2,2]",
+              "action": "[1,2]",
+              "explanation": "emit [1,2]; try i=2(2) -> emit [1,2,2]",
+              "currentResult": "emit [1,2]; try i=2(2) -> emit [1,2,2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[] [1] [1,2] [1,2,2] [2] [2,2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Sort + Generate All + `std::set` Dedup",
+      "time": "O(N * 2^N * log(2^N)) = O(N^2 * 2^N)",
+      "space": "O(N * 2^N)",
+      "advantage": "Relies on balanced BST set equality to eliminate duplicates",
+      "limitation": "Wastes time generating duplicates before discarding them"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Loop Backtracking + Skip Horizontal Duplicates",
+      "time": "O(N * 2^N)",
+      "space": "O(N) stack + O(N * 2^N) output",
+      "advantage": "Every node in the recursion tree represents a distinct subset because repeated picks at the same index depth are skipped",
+      "limitation": "Requires sorting input array first"
+    }
+  ],
+  "keyTakeaway": "Sort first -> push `cur` at every node -> skip `i > start && nums[i] == nums[i - 1]` -> recurse `i + 1`.",
+  "patternClues": "Unique subsets when input has duplicates.",
+  "edgeCases": [
+    "Empty array -> [[]]",
+    "All elements same `[2,2,2]` -> 4 subsets",
+    "All distinct"
+  ],
+  "commonMistakes": [
+    "Skipping at `i > 0` instead of `i > start` (misses `[1, 2, 2]` and `[2, 2]`)."
+  ],
+  "interviewTips": [
+    "Notice this uses the exact same `i > start && nums[i] == nums[i-1]` pattern as Combination Sum II (#164)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "set",
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Sort + Same-Level Duplicate Skip",
+    "oneLineStatement": "Given an integer array `nums` that may contain duplicates, return all unique subsets (the duplicate-free power set).",
+    "keyObservation": "Sort first -> push `cur` at every node -> skip `i > start && nums[i] == nums[i - 1]` -> recurse `i + 1`.",
+    "bestApproach": "Loop Backtracking + Skip Horizontal Duplicates",
+    "shortAlgorithm": "Sort `nums`. -> Inside `backtrack(start)`: `res.push_back(cur)`. -> For `i = start..n-1`: skip duplicate if `i > start && nums[i] == nums[i - 1]`, push, recurse `i + 1`, pop.",
+    "importantCode": "void backtrackSub2(int start, const vector<int>& nums, vector<int>& cur, vector<vector<int>>& res) {\n    res.push_back(cur);\n    for (int i = start; i < (int)nums.size(); i++) {\n        if (i > start && nums[i] == nums[i - 1]) continue;\n        cur.push_back(nums[i]);\n        backtrackSub2(i + 1, nums, cur, res);\n        cur.pop_back();\n    }\n}\n\nvector<vector<int>> subsetsWithDup(vector<int> nums) {\n    sort(nums.begin(), nums.end());\n    vector<vector<int>> res;\n    vector<int> cur;\n    backtrackSub2(0, nums, cur, res);\n    return res;\n}",
+    "timeComplexity": "O(N * 2^N)",
+    "spaceComplexity": "O(N) stack + O(N * 2^N) output",
+    "edgeCases": [
+      "Empty array -> [[]]",
+      "All elements same `[2,2,2]` -> 4 subsets",
+      "All distinct"
+    ],
+    "commonMistake": "Skipping at `i > 0` instead of `i > start` (misses `[1, 2, 2]` and `[2, 2]`).",
+    "oneLineTakeaway": "Sort, push `cur` at entry, skip horizontal repeats (`i > start`), recurse `i + 1`."
+  },
+  "relatedProblems": [
+    164,
+    165
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

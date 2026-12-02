@@ -1,0 +1,273 @@
+{
+  "id": 311,
+  "sourceNo": "8",
+  "slug": "kth-largest-smallest-element-in-binary-search-tree",
+  "title": "Kth Largest / Smallest Element in Binary Search Tree",
+  "originalTitle": "8. Kth Largest / Smallest Element in Binary Search Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "Inorder-Driven BST Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Early-Exit Inorder / Reverse-Inorder Counter"
+  ],
+  "sourcePageStart": 1304,
+  "sourcePageEnd": 1309,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1304–1309",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given the root of a BST and 1-based integer `k`, find both the **`k`-th smallest** and **`k`-th largest** elements.",
+  "whatToCalculate": "Pair `[kthSmallest, kthLargest]`.",
+  "inputFormat": "Root pointer `TreeNode* root` and integer `k`.",
+  "outputFormat": "Pair `[kthSmallest, kthLargest]`.",
+  "constraints": [
+    "Inorder (`Left -> Root -> Right`) yields ascending sorted order; Reverse Inorder (`Right -> Root -> Left`) yields descending sorted order!"
+  ],
+  "observations": [
+    "Inorder (`L->Root->R`) counts up `k`-th smallest; Reverse Inorder (`R->Root->L`) counts down `k`-th largest; stop with `bool found` (not `ans != -1`)!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and integer `k`.",
+      "output": "BST `[3, 1, 4, null, 2]`: `k=1 -> [1, 4]`, `k=2 -> [2, 3]`.",
+      "explanation": "BST `[3, 1, 4, null, 2]`: `k=1 -> [1, 4]`, `k=2 -> [2, 3]`."
+    }
+  ],
+  "intuition": [
+    "Collecting the full inorder array makes `vals[k-1]` and `vals[n-k]` trivial in `O(N)` space.",
+    "Dropping the array to `O(H)` recursion stack (or `O(1)` with Morris) only requires counting nodes visited during Inorder (`Left-Root-Right`) and Reverse Inorder (`Right-Root-Left`) and halting immediately via `found` once `--rem == 0`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Full Inorder Array Collection (`O(N)` Space)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect sorted Inorder vector, return `vals[k - 1]` and `vals[n - k]`.",
+      "correctnessExplanation": "Simple indexed lookup using BST sorted inorder invariant.",
+      "algorithmSteps": [
+        "Traverse inorder into `vals`, index `k-1` and `n-k`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorder(const TreeNode* root, vector<int>& vals) {\n    if (!root) return;\n    inorder(root->left, vals);\n    vals.push_back(root->val);\n    inorder(root->right, vals);\n}\n\npair<int, int> kLargesSmallBrute(const TreeNode* root, int k) {\n    vector<int> vals;\n    inorder(root, vals);\n    int n = (int)vals.size();\n    if (k < 1 || k > n) return {-1, -1};\n    return {vals[k - 1], vals[n - k]};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorder(const TreeNode* root, vector<int>& vals) {\n    if (!root) return;\n    inorder(root->left, vals);\n    vals.push_back(root->val);\n    inorder(root->right, vals);\n}\n\npair<int, int> kLargesSmallBrute(const TreeNode* root, int k) {\n    vector<int> vals;\n    inorder(root, vals);\n    int n = (int)vals.size();\n    if (k < 1 || k > n) return {-1, -1};\n    return {vals[k - 1], vals[n - k]};\n}\n\nint main() {\n    TreeNode n3(3), n1(1), n4(4), n2(2);\n    n3.left = &n1; n3.right = &n4; n1.right = &n2;\n    auto [sm, lg] = kLargesSmallBrute(&n3, 1);\n    cout << \"[\" << sm << \", \" << lg << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "[1, 4]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Visits all N nodes and allocates vector of size N.",
+      "advantages": [
+        "Simple indexed lookup using BST sorted inorder invariant."
+      ],
+      "limitations": [
+        "Stores unnecessary elements past `k`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p311-a1-d1",
+          "title": "[3,1,4,null,2], k=1",
+          "headers": [
+            "Inorder vals",
+            "vals[0] / vals[3]"
+          ],
+          "rows": [
+            [
+              "[1, 2, 3, 4]",
+              "[1, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1, 2, 3, 4]",
+              "variables": {
+                "Inorder vals": "[1, 2, 3, 4]",
+                "vals[0] / vals[3]": "[1, 4]"
+              },
+              "dataStructureState": "Inorder vals: [1, 2, 3, 4] | vals[0] / vals[3]: [1, 4]",
+              "action": "[1, 2, 3, 4]",
+              "explanation": "[1, 4]",
+              "currentResult": "[1, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 4]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Counter-Driven Inorder & Reverse-Inorder (`O(H)` Stack)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Decrement `rem` on each visit in `Left-Root-Right` (smallest) and `Right-Root-Left` (largest), aborting early once `rem == 0`.",
+      "correctnessExplanation": "Visiting sorted order lazily reaches the k-th target without allocating an O(N) array.",
+      "algorithmSteps": [
+        "Run `inorderK`: go left, decrement `rem`; when `0`, set `ans` and `found=true`.",
+        "Reset `rem = k`, `found = false`, run `revInorderK` (`right` before `left`)."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorderK(const TreeNode* root, int& rem, int& ans, bool& found) {\n    if (!root || found) return;\n    inorderK(root->left, rem, ans, found);\n    if (found) return;\n    if (--rem == 0) { ans = root->val; found = true; return; }\n    inorderK(root->right, rem, ans, found);\n}\n\nvoid revInorderK(const TreeNode* root, int& rem, int& ans, bool& found) {\n    if (!root || found) return;\n    revInorderK(root->right, rem, ans, found);\n    if (found) return;\n    if (--rem == 0) { ans = root->val; found = true; return; }\n    revInorderK(root->left, rem, ans, found);\n}\n\npair<int, int> kLargesSmall(const TreeNode* root, int k) {\n    int rem = k, kthSmall = -1, kthLarge = -1;\n    bool found = false;\n    inorderK(root, rem, kthSmall, found);\n    rem = k; found = false;\n    revInorderK(root, rem, kthLarge, found);\n    return {kthSmall, kthLarge};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorderK(const TreeNode* root, int& rem, int& ans, bool& found) {\n    if (!root || found) return;\n    inorderK(root->left, rem, ans, found);\n    if (found) return;\n    if (--rem == 0) { ans = root->val; found = true; return; }\n    inorderK(root->right, rem, ans, found);\n}\n\nvoid revInorderK(const TreeNode* root, int& rem, int& ans, bool& found) {\n    if (!root || found) return;\n    revInorderK(root->right, rem, ans, found);\n    if (found) return;\n    if (--rem == 0) { ans = root->val; found = true; return; }\n    revInorderK(root->left, rem, ans, found);\n}\n\npair<int, int> kLargesSmall(const TreeNode* root, int k) {\n    int rem = k, kthSmall = -1, kthLarge = -1;\n    bool found = false;\n    inorderK(root, rem, kthSmall, found);\n    rem = k; found = false;\n    revInorderK(root, rem, kthLarge, found);\n    return {kthSmall, kthLarge};\n}\n\nint main() {\n    TreeNode n3(3), n1(1), n4(4), n2(2);\n    n3.left = &n1; n3.right = &n4; n1.right = &n2;\n    auto [sm, lg] = kLargesSmall(&n3, 1);\n    cout << \"[\" << sm << \", \" << lg << \"]\\n\";\n    auto [sm2, lg2] = kLargesSmall(&n3, 2);\n    cout << \"[\" << sm2 << \", \" << lg2 << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "[1, 4]\n[2, 3]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H + k) <= O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H + k) <= O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Stops immediately after hitting the k-th node; Morris traversal cuts stack to O(1).",
+      "advantages": [
+        "Visiting sorted order lazily reaches the k-th target without allocating an O(N) array."
+      ],
+      "limitations": [
+        "With frequent updates/queries (LeetCode follow-up), augment each node with `leftSubtreeSize` for `O(H)` Order-Statistic search!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p311-a2-d1",
+          "title": "[3,1,4,null,2], k=2",
+          "headers": [
+            "Pass",
+            "Visit Order & rem",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Inorder (L-R)",
+              "1 (rem=1) -> 2 (rem=0 STOP!)",
+              "kthSmallest = 2"
+            ],
+            [
+              "Rev-Inorder (R-L)",
+              "4 (rem=1) -> 3 (rem=0 STOP!)",
+              "kthLargest = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Inorder (L-R)",
+              "variables": {
+                "Pass": "Inorder (L-R)",
+                "Visit Order & rem": "1 (rem=1) -> 2 (rem=0 STOP!)",
+                "Result": "kthSmallest = 2"
+              },
+              "dataStructureState": "Pass: Inorder (L-R) | Visit Order & rem: 1 (rem=1) -> 2 (rem=0 STOP!) | Result: kthSmallest = 2",
+              "action": "1 (rem=1) -> 2 (rem=0 STOP!)",
+              "explanation": "kthSmallest = 2",
+              "currentResult": "kthSmallest = 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Rev-Inorder (R-L)",
+              "variables": {
+                "Pass": "Rev-Inorder (R-L)",
+                "Visit Order & rem": "4 (rem=1) -> 3 (rem=0 STOP!)",
+                "Result": "kthLargest = 3"
+              },
+              "dataStructureState": "Pass: Rev-Inorder (R-L) | Visit Order & rem: 4 (rem=1) -> 3 (rem=0 STOP!) | Result: kthLargest = 3",
+              "action": "4 (rem=1) -> 3 (rem=0 STOP!)",
+              "explanation": "kthLargest = 3",
+              "currentResult": "kthLargest = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 4]\n[2, 3]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Full Inorder Array Collection (`O(N)` Space)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Simple indexed lookup using BST sorted inorder invariant",
+      "limitation": "Stores unnecessary elements past `k`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Counter-Driven Inorder & Reverse-Inorder (`O(H)` Stack)",
+      "time": "O(H + k) <= O(N)",
+      "space": "O(H)",
+      "advantage": "Visiting sorted order lazily reaches the k-th target without allocating an O(N) array",
+      "limitation": "With frequent updates/queries (LeetCode follow-up), augment each node with `leftSubtreeSize` for `O(H)` Order-Statistic search!"
+    }
+  ],
+  "keyTakeaway": "Inorder (`L->Root->R`) counts up `k`-th smallest; Reverse Inorder (`R->Root->L`) counts down `k`-th largest; stop with `bool found` (not `ans != -1`)!",
+  "patternClues": "Kth smallest or Kth largest element in a BST.",
+  "edgeCases": [
+    "Negative node value `-1` inside BST handled properly via `bool found`",
+    "`k > N` out-of-range check"
+  ],
+  "commonMistakes": [
+    "PDF Approach 2 checked `ans != -1` to stop recursion — fails whenever the tree actually contains `-1` as a node value! Always use a dedicated `bool found` flag!"
+  ],
+  "interviewTips": [
+    "Mention two classic follow-ups: (1) Morris `O(1)` space (must finish unthreading before return!), and (2) `leftCount` augmentation for `O(H)` dynamic queries."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Early-Exit Inorder / Reverse-Inorder Counter",
+    "oneLineStatement": "Given the root of a BST and 1-based integer `k`, find both the **`k`-th smallest** and **`k`-th largest** elements.",
+    "keyObservation": "Inorder (`L->Root->R`) counts up `k`-th smallest; Reverse Inorder (`R->Root->L`) counts down `k`-th largest; stop with `bool found` (not `ans != -1`)!",
+    "bestApproach": "Counter-Driven Inorder & Reverse-Inorder (`O(H)` Stack)",
+    "shortAlgorithm": "Run `inorderK`: go left, decrement `rem`; when `0`, set `ans` and `found=true`. -> Reset `rem = k`, `found = false`, run `revInorderK` (`right` before `left`).",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorderK(const TreeNode* root, int& rem, int& ans, bool& found) {\n    if (!root || found) return;\n    inorderK(root->left, rem, ans, found);\n    if (found) return;\n    if (--rem == 0) { ans = root->val; found = true; return; }\n    inorderK(root->right, rem, ans, found);\n}\n\nvoid revInorderK(const TreeNode* root, int& rem, int& ans, bool& found) {\n    if (!root || found) return;\n    revInorderK(root->right, rem, ans, found);\n    if (found) return;\n    if (--rem == 0) { ans = root->val; found = true; return; }\n    revInorderK(root->left, rem, ans, found);\n}\n\npair<int, int> kLargesSmall(const TreeNode* root, int k) {\n    int rem = k, kthSmall = -1, kthLarge = -1;\n    bool found = false;\n    inorderK(root, rem, kthSmall, found);\n    rem = k; found = false;\n    revInorderK(root, rem, kthLarge, found);\n    return {kthSmall, kthLarge};\n}",
+    "timeComplexity": "O(H + k) <= O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Negative node value `-1` inside BST handled properly via `bool found`",
+      "`k > N` out-of-range check"
+    ],
+    "commonMistake": "PDF Approach 2 checked `ans != -1` to stop recursion — fails whenever the tree actually contains `-1` as a node value! Always use a dedicated `bool found` flag!",
+    "oneLineTakeaway": "Early-exit Inorder (`L-Root-R`) and Reverse-Inorder (`R-Root-L`) counters in `O(H)` stack space."
+  },
+  "relatedProblems": [
+    312,
+    317
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's `ans != -1` early-stop check (which breaks if a BST node holds `-1`) with explicit `bool found` and local parameters."
+  ]
+}

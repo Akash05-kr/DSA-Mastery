@@ -1,0 +1,282 @@
+{
+  "id": 231,
+  "sourceNo": "6",
+  "slug": "count-number-of-nice-subarrays",
+  "title": "Count Number of Nice Subarrays",
+  "originalTitle": "6. Count Number of Nice Subarrays",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "Exact-K via `atMost(K) - atMost(K - 1)`",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Parity Reduction + atMost(K)"
+  ],
+  "sourcePageStart": 882,
+  "sourcePageEnd": 889,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 882–889",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the number of contiguous subarrays in `nums` that contain **exactly** `k` odd integers.",
+  "whatToCalculate": "Count of nice subarrays.",
+  "inputFormat": "Integer array `nums` and integer `k`.",
+  "outputFormat": "Count of nice subarrays.",
+  "constraints": [
+    "Replace every integer conceptually with `num & 1` (`1` if odd, `0` if even) — identical to Binary Subarray With Sum (#230)!"
+  ],
+  "observations": [
+    "Reduce numbers to `num & 1` -> identical to Binary Subarray With Sum: `atMostOdd(k) - atMostOdd(k - 1)`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums` and integer `k`.",
+      "output": "`[1, 1, 2, 1, 1], k = 3 -> 2`; `[4, 8, 2], k = 1 -> 0`.",
+      "explanation": "`[1, 1, 2, 1, 1], k = 3 -> 2`; `[4, 8, 2], k = 1 -> 0`."
+    }
+  ],
+  "intuition": [
+    "Notice `odd -> 1, even -> 0` reduces this problem verbatim to Binary Subarray With Sum (#230). Apply `atMostOdd(k) - atMostOdd(k - 1)` in `O(1)` space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Odd-Count Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try every start `i` stopping once odd count exceeds `k`.",
+      "correctnessExplanation": "Direct count.",
+      "algorithmSteps": [
+        "Count odds per subarray."
+      ],
+      "cppCode": "int niceBrute(const vector<int>& nums, int k) {\n    int n = (int)nums.size(), cnt = 0;\n    for (int i = 0; i < n; i++) {\n        int odd = 0;\n        for (int j = i; j < n; j++) {\n            if (nums[j] % 2 != 0) odd++;\n            if (odd > k) break;\n            if (odd == k) cnt++;\n        }\n    }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint niceBrute(const vector<int>& nums, int k) {\n    int n = (int)nums.size(), cnt = 0;\n    for (int i = 0; i < n; i++) {\n        int odd = 0;\n        for (int j = i; j < n; j++) {\n            if (nums[j] % 2 != 0) odd++;\n            if (odd > k) break;\n            if (odd == k) cnt++;\n        }\n    }\n    return cnt;\n}\n\nint main() {\n    cout << niceBrute({1, 1, 2, 1, 1}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic loops.",
+      "advantages": [
+        "Direct count."
+      ],
+      "limitations": [
+        "TLE on large arrays."
+      ],
+      "dryRuns": [
+        {
+          "id": "p231-a1-d1",
+          "title": "[1,1,2,1,1], k=3",
+          "headers": [
+            "Valid Subarrays"
+          ],
+          "rows": [
+            [
+              "[1,1,2,1], [1,2,1,1] -> 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1,1,2,1], [1,2,1,1] -> 2",
+              "variables": {
+                "Valid Subarrays": "[1,1,2,1], [1,2,1,1] -> 2"
+              },
+              "dataStructureState": "Valid Subarrays: [1,1,2,1], [1,2,1,1] -> 2",
+              "action": "[1,1,2,1], [1,2,1,1] -> 2",
+              "explanation": "[1,1,2,1], [1,2,1,1] -> 2",
+              "currentResult": "[1,1,2,1], [1,2,1,1] -> 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "`atMostOdd(k) - atMostOdd(k - 1)` (`O(N), O(1)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Transform parity via `(num & 1)` and subtract `atMostOdd(k - 1)` from `atMostOdd(k)`.",
+      "correctnessExplanation": "Identical parity mapping to Binary Subarray With Sum (#230).",
+      "algorithmSteps": [
+        "In `atMostOdd(k)`: track `odds`, shrink while `odds > k`, add `right - left + 1`.",
+        "Return `atMostOdd(k) - atMostOdd(k - 1)`."
+      ],
+      "cppCode": "int atMostOdd(const vector<int>& nums, int k) {\n    if (k < 0) return 0;\n    int left = 0, odds = 0, res = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (nums[right] & 1) odds++;\n        while (odds > k) {\n            if (nums[left++] & 1) odds--;\n        }\n        res += (right - left + 1);\n    }\n    return res;\n}\n\nint numberOfSubarrays(const vector<int>& nums, int k) {\n    return atMostOdd(nums, k) - atMostOdd(nums, k - 1);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint atMostOdd(const vector<int>& nums, int k) {\n    if (k < 0) return 0;\n    int left = 0, odds = 0, res = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (nums[right] & 1) odds++;\n        while (odds > k) {\n            if (nums[left++] & 1) odds--;\n        }\n        res += (right - left + 1);\n    }\n    return res;\n}\n\nint numberOfSubarrays(const vector<int>& nums, int k) {\n    return atMostOdd(nums, k) - atMostOdd(nums, k - 1);\n}\n\nint main() {\n    cout << numberOfSubarrays({1, 1, 2, 1, 1}, 3) << \"\\n\";\n    cout << numberOfSubarrays({4, 8, 2}, 1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2\n0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two linear sweeps with O(1) space.",
+      "advantages": [
+        "Identical parity mapping to Binary Subarray With Sum (#230)."
+      ],
+      "limitations": [
+        "Beats `O(N)` prefix-odd map cleanly."
+      ],
+      "dryRuns": [
+        {
+          "id": "p231-a2-d1",
+          "title": "[1,1,2,1,1], k=3",
+          "headers": [
+            "Call",
+            "Count"
+          ],
+          "rows": [
+            [
+              "atMost(3)",
+              "14"
+            ],
+            [
+              "atMost(2)",
+              "12"
+            ],
+            [
+              "exact(3)",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "atMost(3)",
+              "variables": {
+                "Call": "atMost(3)",
+                "Count": "14"
+              },
+              "dataStructureState": "Call: atMost(3) | Count: 14",
+              "action": "atMost(3)",
+              "explanation": "14",
+              "currentResult": "14"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "atMost(2)",
+              "variables": {
+                "Call": "atMost(2)",
+                "Count": "12"
+              },
+              "dataStructureState": "Call: atMost(2) | Count: 12",
+              "action": "atMost(2)",
+              "explanation": "12",
+              "currentResult": "12"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "exact(3)",
+              "variables": {
+                "Call": "exact(3)",
+                "Count": "2"
+              },
+              "dataStructureState": "Call: exact(3) | Count: 2",
+              "action": "exact(3)",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested Odd-Count Scan",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Direct count",
+      "limitation": "TLE on large arrays"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "`atMostOdd(k) - atMostOdd(k - 1)` (`O(N), O(1)`)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Identical parity mapping to Binary Subarray With Sum (#230)",
+      "limitation": "Beats `O(N)` prefix-odd map cleanly"
+    }
+  ],
+  "keyTakeaway": "Reduce numbers to `num & 1` -> identical to Binary Subarray With Sum: `atMostOdd(k) - atMostOdd(k - 1)`.",
+  "patternClues": "Count subarrays with exactly K odd numbers.",
+  "edgeCases": [
+    "k == 0 (all-even subarrays)",
+    "No odd elements -> 0",
+    "Negative integers (`& 1` safe!)"
+  ],
+  "commonMistakes": [
+    "Case typo (`K--` vs `k--` in source PDF) or using `num % 2 == 1` (broken on negative odds — use `num & 1`!)."
+  ],
+  "interviewTips": [
+    "Always recognize `odd/even` binary reduction to #230 right away in interviews!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Parity Reduction + atMost(K)",
+    "oneLineStatement": "Count the number of contiguous subarrays in `nums` that contain **exactly** `k` odd integers.",
+    "keyObservation": "Reduce numbers to `num & 1` -> identical to Binary Subarray With Sum: `atMostOdd(k) - atMostOdd(k - 1)`.",
+    "bestApproach": "`atMostOdd(k) - atMostOdd(k - 1)` (`O(N), O(1)`)",
+    "shortAlgorithm": "In `atMostOdd(k)`: track `odds`, shrink while `odds > k`, add `right - left + 1`. -> Return `atMostOdd(k) - atMostOdd(k - 1)`.",
+    "importantCode": "int atMostOdd(const vector<int>& nums, int k) {\n    if (k < 0) return 0;\n    int left = 0, odds = 0, res = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (nums[right] & 1) odds++;\n        while (odds > k) {\n            if (nums[left++] & 1) odds--;\n        }\n        res += (right - left + 1);\n    }\n    return res;\n}\n\nint numberOfSubarrays(const vector<int>& nums, int k) {\n    return atMostOdd(nums, k) - atMostOdd(nums, k - 1);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "k == 0 (all-even subarrays)",
+      "No odd elements -> 0",
+      "Negative integers (`& 1` safe!)"
+    ],
+    "commonMistake": "Case typo (`K--` vs `k--` in source PDF) or using `num % 2 == 1` (broken on negative odds — use `num & 1`!).",
+    "oneLineTakeaway": "Map each number to `x & 1`, then run `atMost(k) - atMost(k - 1)` in O(1) space."
+  },
+  "relatedProblems": [
+    230,
+    235
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed source `K--` uppercase typo on line 1191, used `(x & 1)` cleanly, and added `k < 0` guard."
+  ]
+}

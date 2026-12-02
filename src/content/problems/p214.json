@@ -1,0 +1,340 @@
+{
+  "id": 214,
+  "sourceNo": "20",
+  "slug": "trapping-rainwater",
+  "title": "Trapping Rainwater",
+  "originalTitle": "20. Trapping Rainwater",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Two-Pointer / Stack Geometry",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two-Pointer Running Boundary Max"
+  ],
+  "sourcePageStart": 784,
+  "sourcePageEnd": 788,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 784–788",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given elevation bar heights `height[]` of width 1, compute total rainwater trapped after raining.",
+  "whatToCalculate": "Total units of trapped rainwater.",
+  "inputFormat": "Non-negative elevation array `height`.",
+  "outputFormat": "Total units of trapped rainwater.",
+  "constraints": [
+    "Water above bar `i` equals `min(maxLeft[i], maxRight[i]) - height[i]`",
+    "Whenever `height[left] <= height[right]`, `maxLeft` is guaranteed `<= true maxRight` for `left`, letting us compute `left`'s water immediately in `O(1)` space!"
+  ],
+  "observations": [
+    "Process whichever side is shorter (`height[left] <= height[right]`) because its own running max becomes the true bottleneck."
+  ],
+  "examples": [
+    {
+      "input": "Non-negative elevation array `height`.",
+      "output": "`[0,1,0,2,1,0,1,3,2,1,2,1]` -> `6`; `[4,2,0,3,2,5]` -> `9`.",
+      "explanation": "`[0,1,0,2,1,0,1,3,2,1,2,1]` -> `6`; `[4,2,0,3,2,5]` -> `9`."
+    }
+  ],
+  "intuition": [
+    "Prefix/suffix max arrays take `O(N)` space. Notice two inward pointers always step the shorter side: if `height[left] <= height[right]`, a wall at least `height[right] >= height[left]` exists on the right, so `maxLeft` alone caps the water at `left`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Scan Prefix & Suffix Max Per Bar",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each `i`, find `max[0..i]` and `max[i..n-1]` and add `min(L, R) - h[i]`.",
+      "correctnessExplanation": "Directly evaluates water formula per index.",
+      "algorithmSteps": [
+        "Double loop per index."
+      ],
+      "cppCode": "int trapBrute(const vector<int>& height) {\n    int n = (int)height.size(), water = 0;\n    for (int i = 0; i < n; i++) {\n        int maxL = 0, maxR = 0;\n        for (int j = 0; j <= i; j++) maxL = max(maxL, height[j]);\n        for (int j = i; j < n; j++) maxR = max(maxR, height[j]);\n        water += min(maxL, maxR) - height[i];\n    }\n    return water;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint trapBrute(const vector<int>& height) {\n    int n = (int)height.size(), water = 0;\n    for (int i = 0; i < n; i++) {\n        int maxL = 0, maxR = 0;\n        for (int j = 0; j <= i; j++) maxL = max(maxL, height[j]);\n        for (int j = i; j < n; j++) maxR = max(maxR, height[j]);\n        water += min(maxL, maxR) - height[i];\n    }\n    return water;\n}\n\nint main() {\n    cout << trapBrute({0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic scans.",
+      "advantages": [
+        "Directly evaluates water formula per index."
+      ],
+      "limitations": [
+        "TLE for `N = 10^5`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p214-a1-d1",
+          "title": "bar 5 (h=0)",
+          "headers": [
+            "maxL",
+            "maxR",
+            "water[5]"
+          ],
+          "rows": [
+            [
+              "2",
+              "3",
+              "min(2,3)-0 = 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "maxL": "2",
+                "maxR": "3",
+                "water[5]": "min(2,3)-0 = 2"
+              },
+              "dataStructureState": "maxL: 2 | maxR: 3 | water[5]: min(2,3)-0 = 2",
+              "action": "3",
+              "explanation": "min(2,3)-0 = 2",
+              "currentResult": "min(2,3)-0 = 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Optimal Two-Pointer Boundary (`O(N), O(1)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Move the shorter end (`left` or `right`), updating `maxLeft`/`maxRight` or accumulating `max - h`.",
+      "correctnessExplanation": "Because `height[left] <= height[right]` only shifts when the right side can already support `maxLeft` (all past left moves had height <= current right or current `height[right]`), `min(maxLeft, trueMaxRight) == maxLeft`!",
+      "algorithmSteps": [
+        "`left = 0, right = n - 1, maxL = 0, maxR = 0`.",
+        "While `left <= right`: process smaller of `height[left]`, `height[right]`."
+      ],
+      "cppCode": "int trapWater(const vector<int>& height) {\n    int n = (int)height.size();\n    int left = 0, right = n - 1;\n    int maxLeft = 0, maxRight = 0, water = 0;\n    while (left <= right) {\n        if (height[left] <= height[right]) {\n            if (height[left] >= maxLeft) maxLeft = height[left];\n            else water += maxLeft - height[left];\n            left++;\n        } else {\n            if (height[right] >= maxRight) maxRight = height[right];\n            else water += maxRight - height[right];\n            right--;\n        }\n    }\n    return water;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint trapWater(const vector<int>& height) {\n    int n = (int)height.size();\n    int left = 0, right = n - 1;\n    int maxLeft = 0, maxRight = 0, water = 0;\n    while (left <= right) {\n        if (height[left] <= height[right]) {\n            if (height[left] >= maxLeft) maxLeft = height[left];\n            else water += maxLeft - height[left];\n            left++;\n        } else {\n            if (height[right] >= maxRight) maxRight = height[right];\n            else water += maxRight - height[right];\n            right--;\n        }\n    }\n    return water;\n}\n\nint main() {\n    cout << trapWater({0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1}) << \"\\n\";\n    cout << trapWater({4, 2, 0, 3, 2, 5}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6\n9",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single inward pass with constant variables.",
+      "advantages": [
+        "Because `height[left] <= height[right]` only shifts when the right side can already support `maxLeft` (all past left moves had height <= current right or current `height[right]`), `min(maxLeft, trueMaxRight) == maxLeft`!"
+      ],
+      "limitations": [
+        "Check `long long` if heights can reach 10^9 * 10^5."
+      ],
+      "dryRuns": [
+        {
+          "id": "p214-a2-d1",
+          "title": "[4, 2, 0, 3, 2, 5]",
+          "headers": [
+            "left",
+            "right",
+            "maxL / maxR",
+            "Added"
+          ],
+          "rows": [
+            [
+              "0",
+              "5",
+              "4 / 0",
+              "h[0]=4<=5 -> maxL=4"
+            ],
+            [
+              "1",
+              "5",
+              "4 / 5",
+              "h[1]=2<=5 -> +2"
+            ],
+            [
+              "2",
+              "5",
+              "4 / 5",
+              "h[2]=0<=5 -> +4"
+            ],
+            [
+              "3",
+              "5",
+              "4 / 5",
+              "h[3]=3<=5 -> +1"
+            ],
+            [
+              "4",
+              "5",
+              "4 / 5",
+              "h[4]=2<=5 -> +2 -> total 9"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "left": "0",
+                "right": "5",
+                "maxL / maxR": "4 / 0",
+                "Added": "h[0]=4<=5 -> maxL=4"
+              },
+              "dataStructureState": "left: 0 | right: 5 | maxL / maxR: 4 / 0 | Added: h[0]=4<=5 -> maxL=4",
+              "action": "4 / 0",
+              "explanation": "h[0]=4<=5 -> maxL=4",
+              "currentResult": "h[0]=4<=5 -> maxL=4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "left": "1",
+                "right": "5",
+                "maxL / maxR": "4 / 5",
+                "Added": "h[1]=2<=5 -> +2"
+              },
+              "dataStructureState": "left: 1 | right: 5 | maxL / maxR: 4 / 5 | Added: h[1]=2<=5 -> +2",
+              "action": "4 / 5",
+              "explanation": "h[1]=2<=5 -> +2",
+              "currentResult": "h[1]=2<=5 -> +2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "left": "2",
+                "right": "5",
+                "maxL / maxR": "4 / 5",
+                "Added": "h[2]=0<=5 -> +4"
+              },
+              "dataStructureState": "left: 2 | right: 5 | maxL / maxR: 4 / 5 | Added: h[2]=0<=5 -> +4",
+              "action": "4 / 5",
+              "explanation": "h[2]=0<=5 -> +4",
+              "currentResult": "h[2]=0<=5 -> +4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "left": "3",
+                "right": "5",
+                "maxL / maxR": "4 / 5",
+                "Added": "h[3]=3<=5 -> +1"
+              },
+              "dataStructureState": "left: 3 | right: 5 | maxL / maxR: 4 / 5 | Added: h[3]=3<=5 -> +1",
+              "action": "4 / 5",
+              "explanation": "h[3]=3<=5 -> +1",
+              "currentResult": "h[3]=3<=5 -> +1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "left": "4",
+                "right": "5",
+                "maxL / maxR": "4 / 5",
+                "Added": "h[4]=2<=5 -> +2 -> total 9"
+              },
+              "dataStructureState": "left: 4 | right: 5 | maxL / maxR: 4 / 5 | Added: h[4]=2<=5 -> +2 -> total 9",
+              "action": "4 / 5",
+              "explanation": "h[4]=2<=5 -> +2 -> total 9",
+              "currentResult": "h[4]=2<=5 -> +2 -> total 9"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6\n9",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Scan Prefix & Suffix Max Per Bar",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Directly evaluates water formula per index",
+      "limitation": "TLE for `N = 10^5`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Optimal Two-Pointer Boundary (`O(N), O(1)`)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Because `height[left] <= height[right]` only shifts when the right side can already support `maxLeft` (all past left moves had height <= current right or current `height[right]`), `min(maxLeft, trueMaxRight) == maxLeft`!",
+      "limitation": "Check `long long` if heights can reach 10^9 * 10^5"
+    }
+  ],
+  "keyTakeaway": "Process whichever side is shorter (`height[left] <= height[right]`) because its own running max becomes the true bottleneck.",
+  "patternClues": "Trapping rainwater between elevation bars in O(1) space.",
+  "edgeCases": [
+    "N <= 2 -> 0",
+    "Monotonically increasing/decreasing -> 0",
+    "Flat terrain -> 0"
+  ],
+  "commonMistakes": [
+    "Confusing Trapping Rainwater (sums `min(maxL, maxR) - h[i]` per bar) with Container With Most Water (`max(min * width)` #53-style greedy)."
+  ],
+  "interviewTips": [
+    "Be ready to explain WHY `height[left] <= height[right]` guarantees `maxLeft <= true_maxRight(left)`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Two-Pointer Running Boundary Max",
+    "oneLineStatement": "Given elevation bar heights `height[]` of width 1, compute total rainwater trapped after raining.",
+    "keyObservation": "Process whichever side is shorter (`height[left] <= height[right]`) because its own running max becomes the true bottleneck.",
+    "bestApproach": "Optimal Two-Pointer Boundary (`O(N), O(1)`)",
+    "shortAlgorithm": "`left = 0, right = n - 1, maxL = 0, maxR = 0`. -> While `left <= right`: process smaller of `height[left]`, `height[right]`.",
+    "importantCode": "int trapWater(const vector<int>& height) {\n    int n = (int)height.size();\n    int left = 0, right = n - 1;\n    int maxLeft = 0, maxRight = 0, water = 0;\n    while (left <= right) {\n        if (height[left] <= height[right]) {\n            if (height[left] >= maxLeft) maxLeft = height[left];\n            else water += maxLeft - height[left];\n            left++;\n        } else {\n            if (height[right] >= maxRight) maxRight = height[right];\n            else water += maxRight - height[right];\n            right--;\n        }\n    }\n    return water;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "N <= 2 -> 0",
+      "Monotonically increasing/decreasing -> 0",
+      "Flat terrain -> 0"
+    ],
+    "commonMistake": "Confusing Trapping Rainwater (sums `min(maxL, maxR) - h[i]` per bar) with Container With Most Water (`max(min * width)` #53-style greedy).",
+    "oneLineTakeaway": "Two pointers inward from ends: step shorter side, accumulate `maxSide - h[side]`."
+  },
+  "relatedProblems": [
+    219
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

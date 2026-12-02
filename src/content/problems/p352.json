@@ -1,0 +1,193 @@
+{
+  "id": 352,
+  "sourceNo": "33",
+  "slug": "network-delay-time",
+  "title": "Network Delay Time",
+  "originalTitle": "33. Network Delay Time",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Shortest Path Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Directed Dijkstra + Max Arrival Sweep"
+  ],
+  "sourcePageStart": 1517,
+  "sourcePageEnd": 1519,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1517–1519",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "In a directed weighted network of `n` nodes (`1..n`), a signal leaves node `k` at time `0` along edges `[u, v, w]`. Return the minimum time until **all `n` nodes** receive the signal, or `-1` if any node is unreachable.",
+  "whatToCalculate": "Max shortest time across `1..n`, or `-1`.",
+  "inputFormat": "Edge list `times`, node count `n`, start `k`.",
+  "outputFormat": "Max shortest time across `1..n`, or `-1`.",
+  "constraints": [
+    "Total time until ALL receive = `max_{v = 1..n} shortestDist(k, v)`",
+    "Notice nodes are **1-indexed** (`dist` size `n + 1`, check `dist.begin() + 1` to `dist.end()`, NOT index `0`!)"
+  ],
+  "observations": [
+    "1-indexed Dijkstra from `k`, then take `*max_element(dist.begin() + 1, dist.end())` (`-1` if `INT_MAX`)!"
+  ],
+  "examples": [
+    {
+      "input": "Edge list `times`, node count `n`, start `k`.",
+      "output": "`times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2` -> `dist = [-, 1, 0, 1, 2]` -> max = `2`.",
+      "explanation": "`times=[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2` -> `dist = [-, 1, 0, 1, 2]` -> max = `2`."
+    }
+  ],
+  "intuition": [
+    "Because signal broadcasts concurrently along all outgoing paths, every vertex receives the signal at the exact length of its shortest directed path from `k`. Running Dijkstra from `k` computes all arrival times, and the bottleneck slowest vertex `*max_element(dist.begin()+1, dist.end())` determines when the whole network finishes!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "1-Indexed Directed Dijkstra + Bottleneck Max (`O((V + E) log V)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run Min-Heap Dijkstra from `k`, then return the max over `dist[1..n]` (or `-1` if any `INT_MAX`).",
+      "correctnessExplanation": "Signal propagation equals single-source shortest path delay; global completion is the maximum shortest delay.",
+      "algorithmSteps": [
+        "Build `adj(n + 1)` for `1..n` nodes.",
+        "Run Min-Heap Dijkstra with lazy-skip `if (time > dist[node]) continue;`.",
+        "Return max of `dist[1..n]`, or `-1` if unreachable (`INT_MAX`)."
+      ],
+      "cppCode": "int networkDelayTime(const vector<vector<int>>& times, int n, int k) {\n    vector<vector<pair<int, int>>> adj(n + 1);\n    for (const auto& t : times) adj[t[0]].push_back({t[1], t[2]});\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    vector<int> dist(n + 1, INT_MAX);\n    dist[k] = 0;\n    pq.push({0, k});\n    while (!pq.empty()) {\n        auto [time, node] = pq.top();\n        pq.pop();\n        if (time > dist[node]) continue;\n        for (auto [v, wt] : adj[node]) {\n            if (time + wt < dist[v]) {\n                dist[v] = time + wt;\n                pq.push({dist[v], v});\n            }\n        }\n    }\n    int ans = *max_element(dist.begin() + 1, dist.end());\n    return ans == INT_MAX ? -1 : ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint networkDelayTime(const vector<vector<int>>& times, int n, int k) {\n    vector<vector<pair<int, int>>> adj(n + 1);\n    for (const auto& t : times) adj[t[0]].push_back({t[1], t[2]});\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    vector<int> dist(n + 1, INT_MAX);\n    dist[k] = 0;\n    pq.push({0, k});\n    while (!pq.empty()) {\n        auto [time, node] = pq.top();\n        pq.pop();\n        if (time > dist[node]) continue;\n        for (auto [v, wt] : adj[node]) {\n            if (time + wt < dist[v]) {\n                dist[v] = time + wt;\n                pq.push({dist[v], v});\n            }\n        }\n    }\n    int ans = *max_element(dist.begin() + 1, dist.end());\n    return ans == INT_MAX ? -1 : ans;\n}\n\nint main() {\n    cout << networkDelayTime({{2,1,1},{2,3,1},{3,4,1}}, 4, 2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O((V + E) log V)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Standard Dijkstra heap complexity across `n` vertices and `E` directed edges.",
+      "advantages": [
+        "Signal propagation equals single-source shortest path delay; global completion is the maximum shortest delay."
+      ],
+      "limitations": [
+        "All weights are non-negative in Network Delay Time."
+      ],
+      "dryRuns": [
+        {
+          "id": "p352-d1",
+          "title": "n=4, k=2",
+          "headers": [
+            "Popped (t, node)",
+            "Updated Arrivals",
+            "dist[1..4]"
+          ],
+          "rows": [
+            [
+              "(0, 2)",
+              "1->1, 3->1",
+              "[1, 0, 1, INF]"
+            ],
+            [
+              "(1, 3)",
+              "4->1+1=2",
+              "[1, 0, 1, 2] -> max = 2!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0, 2)",
+              "variables": {
+                "Popped (t, node)": "(0, 2)",
+                "Updated Arrivals": "1->1, 3->1",
+                "dist[1..4]": "[1, 0, 1, INF]"
+              },
+              "dataStructureState": "Popped (t, node): (0, 2) | Updated Arrivals: 1->1, 3->1 | dist[1..4]: [1, 0, 1, INF]",
+              "action": "1->1, 3->1",
+              "explanation": "[1, 0, 1, INF]",
+              "currentResult": "[1, 0, 1, INF]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(1, 3)",
+              "variables": {
+                "Popped (t, node)": "(1, 3)",
+                "Updated Arrivals": "4->1+1=2",
+                "dist[1..4]": "[1, 0, 1, 2] -> max = 2!"
+              },
+              "dataStructureState": "Popped (t, node): (1, 3) | Updated Arrivals: 4->1+1=2 | dist[1..4]: [1, 0, 1, 2] -> max = 2!",
+              "action": "4->1+1=2",
+              "explanation": "[1, 0, 1, 2] -> max = 2!",
+              "currentResult": "[1, 0, 1, 2] -> max = 2!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "1-Indexed Directed Dijkstra + Bottleneck Max (`O((V + E) log V)`)",
+      "time": "O((V + E) log V)",
+      "space": "O(V + E)",
+      "advantage": "Signal propagation equals single-source shortest path delay; global completion is the maximum shortest delay",
+      "limitation": "All weights are non-negative in Network Delay Time"
+    }
+  ],
+  "keyTakeaway": "1-indexed Dijkstra from `k`, then take `*max_element(dist.begin() + 1, dist.end())` (`-1` if `INT_MAX`)!",
+  "patternClues": "Minimum time for broadcast/signal to reach ALL nodes in directed weighted network.",
+  "edgeCases": [
+    "Single node `n=1, k=1` -> `0`",
+    "Disconnected vertex -> `ans == INT_MAX -> -1`"
+  ],
+  "commonMistakes": [
+    "Including `dist[0]` in `max_element(dist.begin(), dist.end())` — `dist[0]` stays `INT_MAX` and makes answer ALWAYS `-1`!"
+  ],
+  "interviewTips": [
+    "Check 1-indexing immediately (`dist.begin() + 1`) — classic LeetCode 743 pitfall!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Directed Dijkstra + Max Arrival Sweep",
+    "oneLineStatement": "In a directed weighted network of `n` nodes (`1..n`), a signal leaves node `k` at time `0` along edges `[u, v, w]`. Return the minimum time until **all `n` nodes** receive the signal, or `-1` if any node is unreachable.",
+    "keyObservation": "1-indexed Dijkstra from `k`, then take `*max_element(dist.begin() + 1, dist.end())` (`-1` if `INT_MAX`)!",
+    "bestApproach": "1-Indexed Directed Dijkstra + Bottleneck Max (`O((V + E) log V)`)",
+    "shortAlgorithm": "Build `adj(n + 1)` for `1..n` nodes. -> Run Min-Heap Dijkstra with lazy-skip `if (time > dist[node]) continue;`. -> Return max of `dist[1..n]`, or `-1` if unreachable (`INT_MAX`).",
+    "importantCode": "int networkDelayTime(const vector<vector<int>>& times, int n, int k) {\n    vector<vector<pair<int, int>>> adj(n + 1);\n    for (const auto& t : times) adj[t[0]].push_back({t[1], t[2]});\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    vector<int> dist(n + 1, INT_MAX);\n    dist[k] = 0;\n    pq.push({0, k});\n    while (!pq.empty()) {\n        auto [time, node] = pq.top();\n        pq.pop();\n        if (time > dist[node]) continue;\n        for (auto [v, wt] : adj[node]) {\n            if (time + wt < dist[v]) {\n                dist[v] = time + wt;\n                pq.push({dist[v], v});\n            }\n        }\n    }\n    int ans = *max_element(dist.begin() + 1, dist.end());\n    return ans == INT_MAX ? -1 : ans;\n}",
+    "timeComplexity": "O((V + E) log V)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Single node `n=1, k=1` -> `0`",
+      "Disconnected vertex -> `ans == INT_MAX -> -1`"
+    ],
+    "commonMistake": "Including `dist[0]` in `max_element(dist.begin(), dist.end())` — `dist[0]` stays `INT_MAX` and makes answer ALWAYS `-1`!",
+    "oneLineTakeaway": "Directed 1-based Dijkstra from `k`; max of `dist[1..n]` (`-1` if `INT_MAX`) in `O((V+E) log V)`."
+  },
+  "relatedProblems": [
+    348
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `if (time > dist[node]) continue;` lazy skip to avoid redundant relaxations cleanly."
+  ]
+}

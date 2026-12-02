@@ -1,0 +1,175 @@
+{
+  "id": 341,
+  "sourceNo": "22",
+  "slug": "detect-a-cycle-in-a-directed-graph",
+  "title": "Detect a Cycle in a Directed Graph",
+  "originalTitle": "22. Detect a Cycle in a Directed Graph",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Cycle Detection & Coloring",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Kahn's Incomplete-Peel Cycle Detection"
+  ],
+  "sourcePageStart": 1459,
+  "sourcePageEnd": 1462,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1459–1462",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Detect whether a **directed graph** contains a cycle using **BFS (Kahn's Algorithm)**.",
+  "whatToCalculate": "`true` if cycle exists, `false` otherwise.",
+  "inputFormat": "Vertex count `V` and directed `adj`.",
+  "outputFormat": "`true` if cycle exists, `false` otherwise.",
+  "constraints": [
+    "A directed graph is acyclic (DAG) IF AND ONLY IF Kahn's BFS processes all `V` vertices (`count == V`)",
+    "So `count != V` proves a cycle!"
+  ],
+  "observations": [
+    "Run Kahn's BFS counting processed nodes `count`: `return count != V;` (`true` = cycle exists!)"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and directed `adj`.",
+      "output": "`adj = [[1],[2,5],[3],[4],[1],[]]` (cycle `1->2->3->4->1`) -> `true`; `[[1,2],[2],[],[0,2]]` -> `false`.",
+      "explanation": "`adj = [[1],[2,5],[3],[4],[1],[]]` (cycle `1->2->3->4->1`) -> `true`; `[[1,2],[2],[],[0,2]]` -> `false`."
+    }
+  ],
+  "intuition": [
+    "No vertex sitting inside or downstream of a directed cycle can EVER drop to `indegree == 0` during Kahn's peeling! So simply counting popped nodes avoids recursion completely: `return count != V;`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Kahn's BFS `count != V` Check (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run Kahn's topological peel counting emitted nodes `count`; return `count != V`.",
+      "correctnessExplanation": "Every cycle keeps at least one in-edge locked forever, starving those nodes from reaching `indegree == 0`.",
+      "algorithmSteps": [
+        "Compute `indegree[0..V-1]`.",
+        "Push all `indegree == 0` into queue and count popped nodes (`count++`).",
+        "Return `count != V`."
+      ],
+      "cppCode": "bool isCyclicBFS(int V, const vector<vector<int>>& adj) {\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) indegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    int count = 0;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        count++;\n        for (int it : adj[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    return count != V;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isCyclicBFS(int V, const vector<vector<int>>& adj) {\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) indegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    int count = 0;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        count++;\n        for (int it : adj[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    return count != V;\n}\n\nint main() {\n    vector<vector<int>> cyc = {{1}, {2, 5}, {3}, {4}, {1}, {}};\n    vector<vector<int>> dag = {{1, 2}, {2}, {}, {0, 2}};\n    cout << boolalpha << isCyclicBFS(6, cyc) << \" \" << isCyclicBFS(4, dag) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true false",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Queue & indegree array take `O(V)` auxiliary space without recursion stack.",
+      "advantages": [
+        "Every cycle keeps at least one in-edge locked forever, starving those nodes from reaching `indegree == 0`."
+      ],
+      "limitations": [
+        "Best iterative alternative to DFS `vis + pathVis` (#338) when graph depth could overflow stack."
+      ],
+      "dryRuns": [
+        {
+          "id": "p341-d1",
+          "title": "V=6, 0->1->2->3->4->1",
+          "headers": [
+            "Processed",
+            "Stuck in Cycle",
+            "count vs V"
+          ],
+          "rows": [
+            [
+              "0, then 5? Wait: 0->1 blocked by 4->1!",
+              "1,2,3,4,5 (count=1 after 0)",
+              "1 != 6 -> CYCLE (true)!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0, then 5? Wait: 0->1 blocked by 4->1!",
+              "variables": {
+                "Processed": "0, then 5? Wait: 0->1 blocked by 4->1!",
+                "Stuck in Cycle": "1,2,3,4,5 (count=1 after 0)",
+                "count vs V": "1 != 6 -> CYCLE (true)!"
+              },
+              "dataStructureState": "Processed: 0, then 5? Wait: 0->1 blocked by 4->1! | Stuck in Cycle: 1,2,3,4,5 (count=1 after 0) | count vs V: 1 != 6 -> CYCLE (true)!",
+              "action": "1,2,3,4,5 (count=1 after 0)",
+              "explanation": "1 != 6 -> CYCLE (true)!",
+              "currentResult": "1 != 6 -> CYCLE (true)!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true false",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Kahn's BFS `count != V` Check (`O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V)",
+      "advantage": "Every cycle keeps at least one in-edge locked forever, starving those nodes from reaching `indegree == 0`",
+      "limitation": "Best iterative alternative to DFS `vis + pathVis` (#338) when graph depth could overflow stack"
+    }
+  ],
+  "keyTakeaway": "Run Kahn's BFS counting processed nodes `count`: `return count != V;` (`true` = cycle exists!)",
+  "patternClues": "Detect cycle in a directed graph using BFS / Kahn's.",
+  "edgeCases": [
+    "Isolated cycle `0->1->0` (`indegree=[1,1]` -> queue never receives any vertex, `count=0 != 2 -> true`)"
+  ],
+  "commonMistakes": [
+    "Checking `queue.empty()` for cycle without comparing `count != V` — every BFS ends with an empty queue whether cyclic or acyclic!"
+  ],
+  "interviewTips": [
+    "Keep both directed cycle tools ready: **DFS (`pathVis`)** when you need the actual cycle nodes, and **Kahn BFS (`count != V`)** when iterative / course-ordering!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Kahn's Incomplete-Peel Cycle Detection",
+    "oneLineStatement": "Detect whether a **directed graph** contains a cycle using **BFS (Kahn's Algorithm)**.",
+    "keyObservation": "Run Kahn's BFS counting processed nodes `count`: `return count != V;` (`true` = cycle exists!)",
+    "bestApproach": "Kahn's BFS `count != V` Check (`O(V + E)`)",
+    "shortAlgorithm": "Compute `indegree[0..V-1]`. -> Push all `indegree == 0` into queue and count popped nodes (`count++`). -> Return `count != V`.",
+    "importantCode": "bool isCyclicBFS(int V, const vector<vector<int>>& adj) {\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) indegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    int count = 0;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        count++;\n        for (int it : adj[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    return count != V;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "Isolated cycle `0->1->0` (`indegree=[1,1]` -> queue never receives any vertex, `count=0 != 2 -> true`)"
+    ],
+    "commonMistake": "Checking `queue.empty()` for cycle without comparing `count != V` — every BFS ends with an empty queue whether cyclic or acyclic!",
+    "oneLineTakeaway": "Kahn's BFS counting popped vertices: `count != V` immediately proves a directed cycle in `O(V + E)`."
+  },
+  "relatedProblems": [
+    338,
+    340,
+    342
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added both cyclic & acyclic verification cases cleanly."
+  ]
+}

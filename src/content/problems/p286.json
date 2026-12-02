@@ -1,0 +1,215 @@
+{
+  "id": 286,
+  "sourceNo": "17",
+  "slug": "top-view-of-a-binary-tree",
+  "title": "Top View of a Binary Tree",
+  "originalTitle": "17. Top View of a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree Views & Boundaries",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "BFS First-Seen Horizontal Distance"
+  ],
+  "sourcePageStart": 1190,
+  "sourcePageEnd": 1193,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1190–1193",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Return the **Top View** of a Binary Tree — nodes visible when looking from directly above, ordered leftmost vertical line to rightmost.",
+  "whatToCalculate": "Top-visible values from left to right.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Top-visible values from left to right.",
+  "constraints": [
+    "MUST use BFS (Level Order) or track `(depth, val)` in DFS — naive preorder DFS could visit a deeper left node before a shallower node at the same column!"
+  ],
+  "observations": [
+    "BFS with `(node, hd)`: record `mpp[hd]` ONLY when `mpp.find(hd) == mpp.end()`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "Complete 3-level tree `1, 2, 3, 4, 10, 9, 11` -> `4 2 1 3 11` (`10` & `9` hidden below `1`).",
+      "explanation": "Complete 3-level tree `1, 2, 3, 4, 10, 9, 11` -> `4 2 1 3 11` (`10` & `9` hidden below `1`)."
+    }
+  ],
+  "intuition": [
+    "Level Order BFS guarantees nodes closer to the top are visited strictly BEFORE deeper nodes at the same horizontal column `hd`.",
+    "Simply record `mpp[hd] = node->data` ONLY on the **first** encounter (`mpp.find(hd) == mpp.end()`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Level Order BFS + First-Encounter Map (`O(N log N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run BFS with horizontal index `hd`; store `mpp[hd]` only if `hd` hasn't been seen yet.",
+      "correctnessExplanation": "BFS visits levels top-to-bottom, so the first node reaching column `hd` is guaranteed topmost.",
+      "algorithmSteps": [
+        "If `!root` return `{}`.",
+        "Push `{root, 0}` into queue.",
+        "On pop: if `mpp.find(hd) == mpp.end()`, assign `mpp[hd] = node->data`.",
+        "Push `left` at `hd - 1`, `right` at `hd + 1`; iterate `map` keys ascending."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> topView(Node* root) {\n    vector<int> ans;\n    if (!root) return ans;\n    map<int, int> mpp; // vertical -> first value seen in BFS\n    queue<pair<Node*, int>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        auto [node, vertical] = q.front();\n        q.pop();\n        if (mpp.find(vertical) == mpp.end()) {\n            mpp[vertical] = node->data;\n        }\n        if (node->left) q.push({node->left, vertical - 1});\n        if (node->right) q.push({node->right, vertical + 1});\n    }\n    for (const auto& [v, val] : mpp) ans.push_back(val);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> topView(Node* root) {\n    vector<int> ans;\n    if (!root) return ans;\n    map<int, int> mpp; // vertical -> first value seen in BFS\n    queue<pair<Node*, int>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        auto [node, vertical] = q.front();\n        q.pop();\n        if (mpp.find(vertical) == mpp.end()) {\n            mpp[vertical] = node->data;\n        }\n        if (node->left) q.push({node->left, vertical - 1});\n        if (node->right) q.push({node->right, vertical + 1});\n    }\n    for (const auto& [v, val] : mpp) ans.push_back(val);\n    return ans;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n10(10), n9(9), n11(11);\n    n1.left = &n2; n1.right = &n3;\n    n2.left = &n4; n2.right = &n10;\n    n3.left = &n9; n3.right = &n11;\n    auto res = topView(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 2 1 3 11",
+      "codeExplanation": [],
+      "stlUsed": [
+        "map",
+        "queue"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "`map<int, int>` operations cost `O(log W)` per node (`O(N)` with offset vector/minHd..maxHd!).",
+      "advantages": [
+        "BFS visits levels top-to-bottom, so the first node reaching column `hd` is guaranteed topmost."
+      ],
+      "limitations": [
+        "PDF listed Time as `O(N)`, though `std::map` lookups take `O(N log W)`; replacing `map` with `minHd/maxHd + unordered_map` is true `O(N)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p286-d1",
+          "title": "1->(2->(4,10), 3->(9,11))",
+          "headers": [
+            "Pop (val, hd)",
+            "First at hd?",
+            "mpp"
+          ],
+          "rows": [
+            [
+              "(1, 0)",
+              "Yes",
+              "{0: 1}"
+            ],
+            [
+              "(2, -1), (3, +1)",
+              "Yes, Yes",
+              "{-1:2, 0:1, 1:3}"
+            ],
+            [
+              "(4, -2), (10, 0), (9, 0), (11, +2)",
+              "Yes(-2), Skip(0), Skip(0), Yes(+2)",
+              "{-2:4, -1:2, 0:1, 1:3, 2:11}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 0)",
+              "variables": {
+                "Pop (val, hd)": "(1, 0)",
+                "First at hd?": "Yes",
+                "mpp": "{0: 1}"
+              },
+              "dataStructureState": "Pop (val, hd): (1, 0) | First at hd?: Yes | mpp: {0: 1}",
+              "action": "Yes",
+              "explanation": "{0: 1}",
+              "currentResult": "{0: 1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(2, -1), (3, +1)",
+              "variables": {
+                "Pop (val, hd)": "(2, -1), (3, +1)",
+                "First at hd?": "Yes, Yes",
+                "mpp": "{-1:2, 0:1, 1:3}"
+              },
+              "dataStructureState": "Pop (val, hd): (2, -1), (3, +1) | First at hd?: Yes, Yes | mpp: {-1:2, 0:1, 1:3}",
+              "action": "Yes, Yes",
+              "explanation": "{-1:2, 0:1, 1:3}",
+              "currentResult": "{-1:2, 0:1, 1:3}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(4, -2), (10, 0), (9, 0), (11, +2)",
+              "variables": {
+                "Pop (val, hd)": "(4, -2), (10, 0), (9, 0), (11, +2)",
+                "First at hd?": "Yes(-2), Skip(0), Skip(0), Yes(+2)",
+                "mpp": "{-2:4, -1:2, 0:1, 1:3, 2:11}"
+              },
+              "dataStructureState": "Pop (val, hd): (4, -2), (10, 0), (9, 0), (11, +2) | First at hd?: Yes(-2), Skip(0), Skip(0), Yes(+2) | mpp: {-2:4, -1:2, 0:1, 1:3, 2:11}",
+              "action": "Yes(-2), Skip(0), Skip(0), Yes(+2)",
+              "explanation": "{-2:4, -1:2, 0:1, 1:3, 2:11}",
+              "currentResult": "{-2:4, -1:2, 0:1, 1:3, 2:11}"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 2 1 3 11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Level Order BFS + First-Encounter Map (`O(N log N)`)",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "BFS visits levels top-to-bottom, so the first node reaching column `hd` is guaranteed topmost",
+      "limitation": "PDF listed Time as `O(N)`, though `std::map` lookups take `O(N log W)`; replacing `map` with `minHd/maxHd + unordered_map` is true `O(N)`"
+    }
+  ],
+  "keyTakeaway": "BFS with `(node, hd)`: record `mpp[hd]` ONLY when `mpp.find(hd) == mpp.end()`!",
+  "patternClues": "Top view of a Binary Tree from leftmost to rightmost column.",
+  "edgeCases": [
+    "Empty tree -> `{}`",
+    "Deep left-subtree node crossing right into `hd > 0`"
+  ],
+  "commonMistakes": [
+    "Using DFS without depth tracking — a deep right-leaning path in the left subtree visits column `+1` BEFORE `root->right`!"
+  ],
+  "interviewTips": [
+    "Mention why BFS makes depth-comparison redundant cleanly (and `unordered_map + minHd..maxHd` achieves strict `O(N)` time)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "map",
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "BFS First-Seen Horizontal Distance",
+    "oneLineStatement": "Return the **Top View** of a Binary Tree — nodes visible when looking from directly above, ordered leftmost vertical line to rightmost.",
+    "keyObservation": "BFS with `(node, hd)`: record `mpp[hd]` ONLY when `mpp.find(hd) == mpp.end()`!",
+    "bestApproach": "Level Order BFS + First-Encounter Map (`O(N log N)`)",
+    "shortAlgorithm": "If `!root` return `{}`. -> Push `{root, 0}` into queue. -> On pop: if `mpp.find(hd) == mpp.end()`, assign `mpp[hd] = node->data`. -> Push `left` at `hd - 1`, `right` at `hd + 1`; iterate `map` keys ascending.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> topView(Node* root) {\n    vector<int> ans;\n    if (!root) return ans;\n    map<int, int> mpp; // vertical -> first value seen in BFS\n    queue<pair<Node*, int>> q;\n    q.push({root, 0});\n    while (!q.empty()) {\n        auto [node, vertical] = q.front();\n        q.pop();\n        if (mpp.find(vertical) == mpp.end()) {\n            mpp[vertical] = node->data;\n        }\n        if (node->left) q.push({node->left, vertical - 1});\n        if (node->right) q.push({node->right, vertical + 1});\n    }\n    for (const auto& [v, val] : mpp) ans.push_back(val);\n    return ans;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty tree -> `{}`",
+      "Deep left-subtree node crossing right into `hd > 0`"
+    ],
+    "commonMistake": "Using DFS without depth tracking — a deep right-leaning path in the left subtree visits column `+1` BEFORE `root->right`!",
+    "oneLineTakeaway": "BFS `{node, hd}` inserting first node per `hd` into ordered `map` -> `4 2 1 3 11`."
+  },
+  "relatedProblems": [
+    285,
+    287
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Clarified `std::map` complexity as `O(N log W)` (PDF wrote `O(N)`)."
+  ]
+}

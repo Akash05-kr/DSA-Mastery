@@ -1,0 +1,194 @@
+{
+  "id": 291,
+  "sourceNo": "22",
+  "slug": "lowest-common-ancestor-lca-of-a-binary-tree",
+  "title": "Lowest Common Ancestor (LCA) of a Binary Tree",
+  "originalTitle": "22. Lowest Common Ancestor (LCA) of a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree DP & Path Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Postorder Dual-Target Bubble-Up"
+  ],
+  "sourcePageStart": 1210,
+  "sourcePageEnd": 1214,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1210–1214",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a Binary Tree and two nodes `p` and `q` present in the tree, find their **Lowest Common Ancestor (LCA)** (a node can be a descendant of itself).",
+  "whatToCalculate": "Pointer to the deepest common ancestor.",
+  "inputFormat": "Root pointer and two node pointers `p`, `q`.",
+  "outputFormat": "Pointer to the deepest common ancestor.",
+  "constraints": [
+    "If one node is an ancestor of the other (`p=5, q=6`), returning `root` at `root == p` naturally yields `p` as the LCA when the other side returns `nullptr`!",
+    "Assumes both `p` and `q` actually exist in the tree"
+  ],
+  "observations": [
+    "Base `if (!root || root==p || root==q) return root;`; after `left` & `right`: if BOTH non-null return `root`, else non-null one!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer and two node pointers `p`, `q`.",
+      "output": "`3 -> (5 -> (6, 2), 1 -> (0, 8))`: `LCA(5, 1) = 3`; `LCA(5, 6) = 5`.",
+      "explanation": "`3 -> (5 -> (6, 2), 1 -> (0, 8))`: `LCA(5, 1) = 3`; `LCA(5, 6) = 5`."
+    }
+  ],
+  "intuition": [
+    "Postorder DFS bubbles up whichever target (`p` or `q`, or their already-found LCA) was seen in each subtree. The FIRST (deepest) node where BOTH `left != nullptr` and `right != nullptr` splits `p` and `q` across opposite sides — so that node MUST be their LCA!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Single-Pass Postorder LCA Bubble-Up (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Return `root` immediately if `!root || root==p || root==q`; recurse left & right; return `root` if both non-null, else the non-null child.",
+      "correctnessExplanation": "If both `p` and `q` live inside `p`'s subtree, returning `p` early and bubbling it up whenever `right` is `nullptr` automatically returns `p`!",
+      "algorithmSteps": [
+        "Base: `if (!root || root == p || root == q) return root;`.",
+        "Recurse `left` and `right`.",
+        "If `left && right` return `root`; else return `left ? left : right`."
+      ],
+      "cppCode": "struct TreeNode {\n    int data;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int val) : data(val) {}\n};\n\nTreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {\n    if (!root || root == p || root == q) return root;\n    TreeNode* left = lowestCommonAncestor(root->left, p, q);\n    TreeNode* right = lowestCommonAncestor(root->right, p, q);\n    if (left && right) return root;\n    return left ? left : right;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int data;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int val) : data(val) {}\n};\n\nTreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {\n    if (!root || root == p || root == q) return root;\n    TreeNode* left = lowestCommonAncestor(root->left, p, q);\n    TreeNode* right = lowestCommonAncestor(root->right, p, q);\n    if (left && right) return root;\n    return left ? left : right;\n}\n\nint main() {\n    TreeNode n3(3), n5(5), n1(1), n6(6), n2(2), n0(0), n8(8);\n    n3.left = &n5; n3.right = &n1; n5.left = &n6; n5.right = &n2; n1.left = &n0; n1.right = &n8;\n    cout << lowestCommonAncestor(&n3, &n5, &n1)->data << \"\\n\";\n    cout << lowestCommonAncestor(&n3, &n5, &n6)->data << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Visits each node at most once without storing two path vectors.",
+      "advantages": [
+        "If both `p` and `q` live inside `p`'s subtree, returning `p` early and bubbling it up whenever `right` is `nullptr` automatically returns `p`!"
+      ],
+      "limitations": [
+        "If `p` or `q` might NOT exist in the tree, you MUST also track `foundP` and `foundQ` flags so returning `p` alone isn't mistaken for LCA!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p291-d1",
+          "title": "LCA(5, 1) & LCA(5, 6)",
+          "headers": [
+            "Call",
+            "left",
+            "right",
+            "Returned"
+          ],
+          "rows": [
+            [
+              "root=3 (p=5, q=1)",
+              "5",
+              "1",
+              "left && right -> 3"
+            ],
+            [
+              "root=3 (p=5, q=6)",
+              "5 (hit base early)",
+              "null",
+              "left only -> 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "root=3 (p=5, q=1)",
+              "variables": {
+                "Call": "root=3 (p=5, q=1)",
+                "left": "5",
+                "right": "1",
+                "Returned": "left && right -> 3"
+              },
+              "dataStructureState": "Call: root=3 (p=5, q=1) | left: 5 | right: 1 | Returned: left && right -> 3",
+              "action": "1",
+              "explanation": "left && right -> 3",
+              "currentResult": "left && right -> 3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "root=3 (p=5, q=6)",
+              "variables": {
+                "Call": "root=3 (p=5, q=6)",
+                "left": "5 (hit base early)",
+                "right": "null",
+                "Returned": "left only -> 5"
+              },
+              "dataStructureState": "Call: root=3 (p=5, q=6) | left: 5 (hit base early) | right: null | Returned: left only -> 5",
+              "action": "null",
+              "explanation": "left only -> 5",
+              "currentResult": "left only -> 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Single-Pass Postorder LCA Bubble-Up (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "If both `p` and `q` live inside `p`'s subtree, returning `p` early and bubbling it up whenever `right` is `nullptr` automatically returns `p`!",
+      "limitation": "If `p` or `q` might NOT exist in the tree, you MUST also track `foundP` and `foundQ` flags so returning `p` alone isn't mistaken for LCA!"
+    }
+  ],
+  "keyTakeaway": "Base `if (!root || root==p || root==q) return root;`; after `left` & `right`: if BOTH non-null return `root`, else non-null one!",
+  "patternClues": "Find Lowest Common Ancestor (LCA) of two nodes in a general Binary Tree.",
+  "edgeCases": [
+    "One node is ancestor of the other (`LCA(5, 6) = 5`)",
+    "Both in opposite subtrees (`LCA(5, 1) = 3`)"
+  ],
+  "commonMistakes": [
+    "Using this 6-line version without extra validation when `p` or `q` could be missing from the tree (would wrongly return `p`!).",
+    "Using Binary Tree LCA (`O(N)`) on a BST where BST LCA (#313) runs in `O(H)` time / `O(1)` space!"
+  ],
+  "interviewTips": [
+    "Always explain WHY early-return on `root == p` STILL works when `q` is nested inside `p` (the other side returns `nullptr`!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Postorder Dual-Target Bubble-Up",
+    "oneLineStatement": "Given a Binary Tree and two nodes `p` and `q` present in the tree, find their **Lowest Common Ancestor (LCA)** (a node can be a descendant of itself).",
+    "keyObservation": "Base `if (!root || root==p || root==q) return root;`; after `left` & `right`: if BOTH non-null return `root`, else non-null one!",
+    "bestApproach": "Single-Pass Postorder LCA Bubble-Up (`O(N)`)",
+    "shortAlgorithm": "Base: `if (!root || root == p || root == q) return root;`. -> Recurse `left` and `right`. -> If `left && right` return `root`; else return `left ? left : right`.",
+    "importantCode": "struct TreeNode {\n    int data;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int val) : data(val) {}\n};\n\nTreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {\n    if (!root || root == p || root == q) return root;\n    TreeNode* left = lowestCommonAncestor(root->left, p, q);\n    TreeNode* right = lowestCommonAncestor(root->right, p, q);\n    if (left && right) return root;\n    return left ? left : right;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "One node is ancestor of the other (`LCA(5, 6) = 5`)",
+      "Both in opposite subtrees (`LCA(5, 1) = 3`)"
+    ],
+    "commonMistake": "Using this 6-line version without extra validation when `p` or `q` could be missing from the tree (would wrongly return `p`!).",
+    "oneLineTakeaway": "Base `root==p||q`, postorder `(left && right) ? root : (left ? left : right)` in `O(N), O(H)`."
+  },
+  "relatedProblems": [
+    290,
+    313
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

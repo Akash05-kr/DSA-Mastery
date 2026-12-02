@@ -1,0 +1,384 @@
+{
+  "id": 98,
+  "sourceNo": "32",
+  "slug": "median-of-row-wise-sorted-matrix",
+  "title": "Median of Row-Wise Sorted Matrix",
+  "originalTitle": "32. Median of Row-Wise Sorted Matrix",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on Value Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search on Answer",
+    "Upper Bound"
+  ],
+  "sourcePageStart": 318,
+  "sourcePageEnd": 324,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 318–324",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `M x N` matrix with odd `M * N` where every row is sorted ascending, find the **median** of all elements in the matrix without extra `O(M * N)` space.",
+  "whatToCalculate": "The `(M * N) / 2`-th (0-indexed) smallest element in the matrix.",
+  "inputFormat": "Row-sorted matrix `mat` with odd total cell count.",
+  "outputFormat": "Integer median value.",
+  "constraints": [
+    "Each row is sorted ascending",
+    "Total elements `M * N` is odd"
+  ],
+  "observations": [
+    "Median `x` is the **smallest value** for which at least `(M * N + 1) / 2` elements in the matrix are `<= x`.",
+    "Because rows are sorted, `upper_bound(row, mid) - row.begin()` counts elements `<= mid` in `O(log N)` per row."
+  ],
+  "examples": [
+    {
+      "input": "[[1,3,5],[2,6,9],[3,6,9]]",
+      "output": "5",
+      "explanation": "Sorted: [1,2,3,3,5,6,6,9,9] -> median is 5."
+    }
+  ],
+  "intuition": [
+    "Flattening and sorting takes `O(MN log(MN))` time and `O(MN)` extra space.",
+    "Instead, binary search the **value range** `[minFirstCol, maxLastCol]`. For any guess `mid`, count how many elements are `<= mid` using `upper_bound` on each row; find the smallest value with count `>= (MN + 1) / 2`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Flatten and Sort",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect all elements into a 1D vector, sort, and take middle element.",
+      "correctnessExplanation": "Direct definition of median.",
+      "algorithmSteps": [
+        "Push all elements into 1D array.",
+        "Sort array.",
+        "Return arr[arr.size()/2]."
+      ],
+      "cppCode": "int medianBrute(const vector<vector<int>>& mat) {\n    vector<int> all;\n    for (const auto& r : mat)\n        for (int x : r) all.push_back(x);\n    if (all.empty()) return 0;\n    sort(all.begin(), all.end());\n    return all[all.size() / 2];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint medianBrute(const vector<vector<int>>& mat) {\n    vector<int> all;\n    for (const auto& r : mat)\n        for (int x : r) all.push_back(x);\n    if (all.empty()) return 0;\n    sort(all.begin(), all.end());\n    return all[all.size() / 2];\n}\n\nint main() {\n    cout << medianBrute({{1, 4, 9}, {2, 5, 6}, {3, 8, 7}}) << \"\\n\";\n    cout << medianBrute({{1, 3, 5}, {2, 6, 9}, {3, 6, 9}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5\n5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(M * N log(M * N))",
+      "spaceComplexity": "O(M * N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(MN log(MN))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(MN)"
+        }
+      ],
+      "complexityExplanation": "Copies and sorts all M*N elements.",
+      "advantages": [
+        "Simple."
+      ],
+      "limitations": [
+        "Uses O(M*N) extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p98-a1-d1",
+          "title": "mat=[[1,3,5],[2,6,9],[3,6,9]]",
+          "headers": [
+            "Step",
+            "Array",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "Flatten",
+              "9 elements"
+            ],
+            [
+              "2",
+              "Sort",
+              "[1,2,3,3,5,6,6,9,9]"
+            ],
+            [
+              "3",
+              "Index 4",
+              "return 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Array": "Flatten",
+                "Result": "9 elements"
+              },
+              "dataStructureState": "Step: 1 | Array: Flatten | Result: 9 elements",
+              "action": "Flatten",
+              "explanation": "9 elements",
+              "currentResult": "9 elements"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Array": "Sort",
+                "Result": "[1,2,3,3,5,6,6,9,9]"
+              },
+              "dataStructureState": "Step: 2 | Array: Sort | Result: [1,2,3,3,5,6,6,9,9]",
+              "action": "Sort",
+              "explanation": "[1,2,3,3,5,6,6,9,9]",
+              "currentResult": "[1,2,3,3,5,6,6,9,9]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Array": "Index 4",
+                "Result": "return 5"
+              },
+              "dataStructureState": "Step: 3 | Array: Index 4 | Result: return 5",
+              "action": "Index 4",
+              "explanation": "return 5",
+              "currentResult": "return 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-98-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "5\n5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary Search on Value Space + upper_bound",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Binary search value range [min, max] for the smallest value with count(<= mid) >= (M*N+1)/2.",
+      "correctnessExplanation": "count(<= x) is monotonic; the first x reaching >= required is guaranteed to exist in the matrix.",
+      "algorithmSteps": [
+        "low = min(row[0]), high = max(row[cols-1]).",
+        "required = (rows * cols + 1) / 2.",
+        "While low < high: count <= mid via upper_bound; if count < required low = mid + 1 else high = mid."
+      ],
+      "cppCode": "int findMedian(const vector<vector<int>>& mat) {\n    if (mat.empty() || mat[0].empty()) return 0;\n    int rows = (int)mat.size(), cols = (int)mat[0].size();\n    int low = mat[0][0], high = mat[0][cols - 1];\n    for (int i = 1; i < rows; i++) {\n        low = min(low, mat[i][0]);\n        high = max(high, mat[i][cols - 1]);\n    }\n    int required = (rows * cols + 1) / 2;\n    while (low < high) {\n        int mid = low + (high - low) / 2;\n        int count = 0;\n        for (int i = 0; i < rows; i++) {\n            count += (int)(upper_bound(mat[i].begin(), mat[i].end(), mid) - mat[i].begin());\n        }\n        if (count < required) low = mid + 1;\n        else high = mid;\n    }\n    return low;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint findMedian(const vector<vector<int>>& mat) {\n    if (mat.empty() || mat[0].empty()) return 0;\n    int rows = (int)mat.size(), cols = (int)mat[0].size();\n    int low = mat[0][0], high = mat[0][cols - 1];\n    for (int i = 1; i < rows; i++) {\n        low = min(low, mat[i][0]);\n        high = max(high, mat[i][cols - 1]);\n    }\n    int required = (rows * cols + 1) / 2;\n    while (low < high) {\n        int mid = low + (high - low) / 2;\n        int count = 0;\n        for (int i = 0; i < rows; i++) {\n            count += (int)(upper_bound(mat[i].begin(), mat[i].end(), mid) - mat[i].begin());\n        }\n        if (count < required) low = mid + 1;\n        else high = mid;\n    }\n    return low;\n}\n\nint main() {\n    cout << findMedian({{1, 3, 5}, {2, 6, 9}, {3, 6, 9}}) << \"\\n\";\n    cout << findMedian({{1, 3, 8}, {2, 3, 4}, {1, 2, 5}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5\n3",
+      "codeExplanation": [
+        "`low + (high - low) / 2` avoids overflow on negative or large matrix values."
+      ],
+      "stlUsed": [
+        "upper_bound"
+      ],
+      "timeComplexity": "O(M log N log(max - min))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(M log N log(range))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "O(log(valueRange)) iterations of M row upper_bounds.",
+      "advantages": [
+        "O(1) auxiliary space."
+      ],
+      "limitations": [
+        "Depends logarithmically on value range."
+      ],
+      "dryRuns": [
+        {
+          "id": "p98-a2-d1",
+          "title": "mat=[[1,3,5],[2,6,9],[3,6,9]], req=5",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "Count <= mid",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "9",
+              "5",
+              "5",
+              "5 >= 5 -> high = 5"
+            ],
+            [
+              "1",
+              "5",
+              "3",
+              "4",
+              "4 < 5 -> low = 4"
+            ],
+            [
+              "4",
+              "5",
+              "4",
+              "4",
+              "4 < 5 -> low = 5"
+            ],
+            [
+              "5",
+              "5",
+              "-",
+              "-",
+              "low == high -> return 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "9",
+                "mid": "5",
+                "Count <= mid": "5",
+                "Decision": "5 >= 5 -> high = 5"
+              },
+              "dataStructureState": "low: 1 | high: 9 | mid: 5 | Count <= mid: 5 | Decision: 5 >= 5 -> high = 5",
+              "action": "5",
+              "explanation": "5 >= 5 -> high = 5",
+              "currentResult": "5 >= 5 -> high = 5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "5",
+                "mid": "3",
+                "Count <= mid": "4",
+                "Decision": "4 < 5 -> low = 4"
+              },
+              "dataStructureState": "low: 1 | high: 5 | mid: 3 | Count <= mid: 4 | Decision: 4 < 5 -> low = 4",
+              "action": "4",
+              "explanation": "4 < 5 -> low = 4",
+              "currentResult": "4 < 5 -> low = 4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "5",
+                "mid": "4",
+                "Count <= mid": "4",
+                "Decision": "4 < 5 -> low = 5"
+              },
+              "dataStructureState": "low: 4 | high: 5 | mid: 4 | Count <= mid: 4 | Decision: 4 < 5 -> low = 5",
+              "action": "4",
+              "explanation": "4 < 5 -> low = 5",
+              "currentResult": "4 < 5 -> low = 5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "low": "5",
+                "high": "5",
+                "mid": "-",
+                "Count <= mid": "-",
+                "Decision": "low == high -> return 5"
+              },
+              "dataStructureState": "low: 5 | high: 5 | mid: - | Count <= mid: - | Decision: low == high -> return 5",
+              "action": "-",
+              "explanation": "low == high -> return 5",
+              "currentResult": "low == high -> return 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-98-2",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "5\n3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Flatten & Sort",
+      "time": "O(MN log(MN))",
+      "space": "O(MN)",
+      "advantage": "Trivial",
+      "limitation": "O(MN) extra space"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "BS on Value Space",
+      "time": "O(M log N log(range))",
+      "space": "O(1)",
+      "advantage": "O(1) space",
+      "limitation": "Depends on value range"
+    }
+  ],
+  "keyTakeaway": "Median is the smallest value `x` with at least `(M*N + 1)/2` elements `<= x`, counted per row via `upper_bound`.",
+  "patternClues": "Median of row-sorted matrix in O(1) space.",
+  "edgeCases": [
+    "Duplicate values equal to median",
+    "1x1 matrix",
+    "Negative matrix entries (use `low + (high - low) / 2`)"
+  ],
+  "commonMistakes": [
+    "Using `lower_bound` instead of `upper_bound` (misses elements equal to `mid`)",
+    "Using `(low + high) / 2` with negative numbers"
+  ],
+  "interviewTips": [
+    "Explain why `low` is guaranteed to be an element actually present in the matrix at termination."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "upper_bound",
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Binary Search on Value Space",
+    "oneLineStatement": "Find median of row-sorted odd-size matrix in O(1) space.",
+    "keyObservation": "Count <= mid per row via upper_bound; find smallest value with count >= (MN+1)/2.",
+    "bestApproach": "BS on [min, max] + row upper_bound",
+    "shortAlgorithm": "while (low < high) { count = sum upper_bound(mid); if (count < req) low=mid+1; else high=mid; }",
+    "importantCode": "int findMedian(const vector<vector<int>>& mat) {\n    if (mat.empty() || mat[0].empty()) return 0;\n    int rows = (int)mat.size(), cols = (int)mat[0].size();\n    int low = mat[0][0], high = mat[0][cols - 1];\n    for (int i = 1; i < rows; i++) {\n        low = min(low, mat[i][0]);\n        high = max(high, mat[i][cols - 1]);\n    }\n    int required = (rows * cols + 1) / 2;\n    while (low < high) {\n        int mid = low + (high - low) / 2;\n        int count = 0;\n        for (int i = 0; i < rows; i++) {\n            count += (int)(upper_bound(mat[i].begin(), mat[i].end(), mid) - mat[i].begin());\n        }\n        if (count < required) low = mid + 1;\n        else high = mid;\n    }\n    return low;\n}",
+    "timeComplexity": "O(M log N log(range))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Duplicate medians",
+      "Negative numbers",
+      "Empty matrix guard"
+    ],
+    "commonMistake": "Using lower_bound instead of upper_bound.",
+    "oneLineTakeaway": "Value-space BS + row upper_bound finds matrix median in O(1) space."
+  },
+  "relatedProblems": [
+    92,
+    95
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Note: source Example 1 prints `[3, 8, 7]` in row 3 (unsorted typo in source diagram; brute force still sorts it). Added empty-matrix guard and overflow-safe midpoint."
+  ]
+}

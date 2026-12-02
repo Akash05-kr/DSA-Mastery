@@ -1,0 +1,529 @@
+{
+  "id": 387,
+  "sourceNo": "17",
+  "slug": "count-subsets-with-sum-k-dp-17",
+  "title": "Count Subsets with Sum K (DP-17)",
+  "originalTitle": "Count Subsets with Sum K (DP-17)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Subset Counting DP & Zero-Element Edge Case",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Count Subsets",
+    "Zero-Safe Base Case",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1704,
+  "sourcePageEnd": 1708,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1704–1708",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array `arr` of `n` non-negative integers and a target `K`, count the total number of subsets whose elements sum to `K`.",
+  "whatToCalculate": "Total subset count.",
+  "inputFormat": "Integer array `arr` and target `K`.",
+  "outputFormat": "Total subset count.",
+  "constraints": [
+    "`1 <= n <= 10^3`; `0 <= arr[i], K <= 10^3`."
+  ],
+  "observations": [
+    "Count ways via `take + notTake`; handle `ind == 0` cleanly (without early `target == 0` shortcut) whenever `0` can exist."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr` and target `K`.",
+      "output": "**Input**: `arr = [1, 2, 2, 3], K = 3`\n**Output**: `3` (`{1,2}`, `{1,2}`, `{3}`).",
+      "explanation": "**Input**: `arr = [1, 2, 2, 3], K = 3`\n**Output**: `3` (`{1,2}`, `{1,2}`, `{3}`)."
+    }
+  ],
+  "intuition": [
+    "Unlike existence checks (`||`), counting adds ways (`take + notTake`). **Crucial edge case**: if `arr` contains `0`s (e.g., `[0, 0, 1], K = 1`), returning early on `target == 0` misses picking vs not picking trailing `0`s! Handling `ind == 0` alone handles both positive integers AND zeros accurately."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Zero-Safe Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Evaluate base case only at `ind == 0` (`2` if `target == 0 && arr[0] == 0`, `1` if `target == 0 || target == arr[0]`, else `0`).",
+      "correctnessExplanation": "Handles both strictly positive inputs and zero-containing inputs correctly.",
+      "algorithmSteps": [
+        "Wait until `ind == 0`: return `2` if `target == 0 && arr[0] == 0`; `1` if `target == 0 || target == arr[0]`; else `0`.",
+        "Sum `notTake = solve(ind - 1, target)` and conditional `take = solve(ind - 1, target - arr[ind])`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int solve(int ind, int target, const vector<int>& arr, vector<vector<int>>& dp) {\n        if (ind == 0) {\n            if (target == 0 && arr[0] == 0) return 2;\n            if (target == 0 || target == arr[0]) return 1;\n            return 0;\n        }\n        if (dp[ind][target] != -1) return dp[ind][target];\n        int notTake = solve(ind - 1, target, arr, dp);\n        int take = (arr[ind] <= target) ? solve(ind - 1, target - arr[ind], arr, dp) : 0;\n        return dp[ind][target] = take + notTake;\n    }\n\n    int countSubsets(const vector<int>& arr, int K) {\n        int n = arr.size();\n        vector<vector<int>> dp(n, vector<int>(K + 1, -1));\n        return solve(n - 1, K, arr, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int solve(int ind, int target, const vector<int>& arr, vector<vector<int>>& dp) {\n        if (ind == 0) {\n            if (target == 0 && arr[0] == 0) return 2;\n            if (target == 0 || target == arr[0]) return 1;\n            return 0;\n        }\n        if (dp[ind][target] != -1) return dp[ind][target];\n        int notTake = solve(ind - 1, target, arr, dp);\n        int take = (arr[ind] <= target) ? solve(ind - 1, target - arr[ind], arr, dp) : 0;\n        return dp[ind][target] = take + notTake;\n    }\n\n    int countSubsets(const vector<int>& arr, int K) {\n        int n = arr.size();\n        vector<vector<int>> dp(n, vector<int>(K + 1, -1));\n        return solve(n - 1, K, arr, dp);\n    }\n};\n\nint main() {\n    vector<int> arr = {1, 2, 2, 3};\n    Solution obj;\n    cout << obj.countSubsets(arr, 3) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(N * K) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * K) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Computes each `(ind, target)` count once.",
+      "advantages": [
+        "Handles both strictly positive inputs and zero-containing inputs correctly."
+      ],
+      "limitations": [
+        "Uses `O(N * K)` memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Counts on [1, 2, 2, 3], K = 3",
+          "headers": [
+            "i",
+            "val",
+            "t=0",
+            "t=1",
+            "t=2",
+            "t=3"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "2",
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "2",
+              "1",
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "3",
+              "3",
+              "1",
+              "1",
+              "2",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "val": "1",
+                "t=0": "1",
+                "t=1": "1",
+                "t=2": "0",
+                "t=3": "0"
+              },
+              "dataStructureState": "i: 0 | val: 1 | t=0: 1 | t=1: 1 | t=2: 0 | t=3: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "val": "2",
+                "t=0": "1",
+                "t=1": "1",
+                "t=2": "1",
+                "t=3": "1"
+              },
+              "dataStructureState": "i: 1 | val: 2 | t=0: 1 | t=1: 1 | t=2: 1 | t=3: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "val": "2",
+                "t=0": "1",
+                "t=1": "1",
+                "t=2": "2",
+                "t=3": "2"
+              },
+              "dataStructureState": "i: 2 | val: 2 | t=0: 1 | t=1: 1 | t=2: 2 | t=3: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "val": "3",
+                "t=0": "1",
+                "t=1": "1",
+                "t=2": "2",
+                "t=3": "3"
+              },
+              "dataStructureState": "i: 3 | val: 3 | t=0: 1 | t=1: 1 | t=2: 2 | t=3: 3",
+              "action": "2",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Zero-Safe Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Initialize row `0` cleanly (`dp[0][0] = 2` if `arr[0] == 0` else `1`, plus `dp[0][arr[0]] = 1`) and fill `t = 0..K`.",
+      "correctnessExplanation": "Avoids recursion stack and accurately counts zero subsets when looping `t` from `0`.",
+      "algorithmSteps": [
+        "Set `dp[0][0] = (arr[0] == 0) ? 2 : 1;`.",
+        "If `arr[0] != 0 && arr[0] <= K`, set `dp[0][arr[0]] = 1`.",
+        "Loop `i = 1..n-1, t = 0..K`: `dp[i][t] = notTake + take`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int countSubsets(const vector<int>& arr, int K) {\n        int n = arr.size();\n        vector<vector<int>> dp(n, vector<int>(K + 1, 0));\n        dp[0][0] = (arr[0] == 0) ? 2 : 1;\n        if (arr[0] != 0 && arr[0] <= K) dp[0][arr[0]] = 1;\n        for (int i = 1; i < n; i++) {\n            for (int t = 0; t <= K; t++) {\n                int notTake = dp[i - 1][t];\n                int take = (arr[i] <= t) ? dp[i - 1][t - arr[i]] : 0;\n                dp[i][t] = take + notTake;\n            }\n        }\n        return dp[n - 1][K];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countSubsets(const vector<int>& arr, int K) {\n        int n = arr.size();\n        vector<vector<int>> dp(n, vector<int>(K + 1, 0));\n        dp[0][0] = (arr[0] == 0) ? 2 : 1;\n        if (arr[0] != 0 && arr[0] <= K) dp[0][arr[0]] = 1;\n        for (int i = 1; i < n; i++) {\n            for (int t = 0; t <= K; t++) {\n                int notTake = dp[i - 1][t];\n                int take = (arr[i] <= t) ? dp[i - 1][t - arr[i]] : 0;\n                dp[i][t] = take + notTake;\n            }\n        }\n        return dp[n - 1][K];\n    }\n};\n\nint main() {\n    vector<int> arr = {1, 2, 2, 3};\n    Solution obj;\n    cout << obj.countSubsets(arr, 3) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(N * K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * K)"
+        }
+      ],
+      "complexityExplanation": "Processes `(N * (K + 1))` entries bottom-up.",
+      "advantages": [
+        "Avoids recursion stack and accurately counts zero subsets when looping `t` from `0`."
+      ],
+      "limitations": [
+        "Large counts beyond `2^31 - 1` would require modulo `10^9 + 7`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation Count dp[i][t]",
+          "headers": [
+            "i",
+            "t = 0",
+            "t = 3"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "1",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "t = 0": "1",
+                "t = 3": "0"
+              },
+              "dataStructureState": "i: 0 | t = 0: 1 | t = 3: 0",
+              "action": "1",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "t = 0": "1",
+                "t = 3": "1"
+              },
+              "dataStructureState": "i: 1 | t = 0: 1 | t = 3: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "t = 0": "1",
+                "t = 3": "2"
+              },
+              "dataStructureState": "i: 2 | t = 0: 1 | t = 3: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "t = 0": "1",
+                "t = 3": "3"
+              },
+              "dataStructureState": "i: 3 | t = 0: 1 | t = 3: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "1D Backward Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Initialize `dp(K + 1, 0)` with `dp[0] = 1` and `dp[arr[0]]++` (if `<= K`), then sweep `t` backward `K -> arr[i]` for remaining elements.",
+      "correctnessExplanation": "Note why `dp[arr[0]]++` works even for `arr[0] == 0` (`dp[0]` becomes `2`!) and why reverse loop `K -> arr[i]` updates `dp[t]` safely even when `arr[i] == 0`!",
+      "algorithmSteps": [
+        "Set `dp[0] = 1` and if `arr[0] <= K`, increment `dp[arr[0]]++`.",
+        "For `i = 1..n-1`, iterate `t` from `K` down to `arr[i]` adding `dp[t - arr[i]]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int countSubsets(const vector<int>& arr, int K) {\n        vector<int> dp(K + 1, 0);\n        dp[0] = 1;\n        if (arr[0] <= K) dp[arr[0]]++;\n        for (int i = 1; i < (int)arr.size(); i++) {\n            for (int t = K; t >= arr[i]; t--) dp[t] += dp[t - arr[i]];\n        }\n        return dp[K];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countSubsets(const vector<int>& arr, int K) {\n        vector<int> dp(K + 1, 0);\n        dp[0] = 1;\n        if (arr[0] <= K) dp[arr[0]]++;\n        for (int i = 1; i < (int)arr.size(); i++) {\n            for (int t = K; t >= arr[i]; t--) dp[t] += dp[t - arr[i]];\n        }\n        return dp[K];\n    }\n};\n\nint main() {\n    vector<int> arr = {1, 2, 2, 3};\n    Solution obj;\n    cout << obj.countSubsets(arr, 3) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [
+        "In 1D DP, `dp[0] = 1; if (arr[0] <= K) dp[arr[0]]++;` plus reverse loop naturally supports `0`s—whereas PDF Memo/Tabulation early `if (target == 0) return 1;` fails on `0`s!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K)",
+      "spaceComplexity": "O(K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K)"
+        }
+      ],
+      "complexityExplanation": "Notice `t = K..0` backward also doubles counts cleanly when `arr[i] == 0` (`dp[t] += dp[t]` doubles every reachable count!).",
+      "advantages": [
+        "Note why `dp[arr[0]]++` works even for `arr[0] == 0` (`dp[0]` becomes `2`!) and why reverse loop `K -> arr[i]` updates `dp[t]` safely even when `arr[i] == 0`!"
+      ],
+      "limitations": [
+        "Assumes non-negative numbers."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "1D Backward Accumulation on [1, 2, 2, 3]",
+          "headers": [
+            "Element",
+            "dp[0..3] after pass"
+          ],
+          "rows": [
+            [
+              "init + 1",
+              "[1, 1, 0, 0]"
+            ],
+            [
+              "+ 2",
+              "[1, 1, 1, 1]"
+            ],
+            [
+              "+ 2",
+              "[1, 1, 2, 2]"
+            ],
+            [
+              "+ 3",
+              "[1, 1, 2, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init + 1",
+              "variables": {
+                "Element": "init + 1",
+                "dp[0..3] after pass": "[1, 1, 0, 0]"
+              },
+              "dataStructureState": "Element: init + 1 | dp[0..3] after pass: [1, 1, 0, 0]",
+              "action": "init + 1",
+              "explanation": "[1, 1, 0, 0]",
+              "currentResult": "[1, 1, 0, 0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "+ 2",
+              "variables": {
+                "Element": "+ 2",
+                "dp[0..3] after pass": "[1, 1, 1, 1]"
+              },
+              "dataStructureState": "Element: + 2 | dp[0..3] after pass: [1, 1, 1, 1]",
+              "action": "+ 2",
+              "explanation": "[1, 1, 1, 1]",
+              "currentResult": "[1, 1, 1, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "+ 2",
+              "variables": {
+                "Element": "+ 2",
+                "dp[0..3] after pass": "[1, 1, 2, 2]"
+              },
+              "dataStructureState": "Element: + 2 | dp[0..3] after pass: [1, 1, 2, 2]",
+              "action": "+ 2",
+              "explanation": "[1, 1, 2, 2]",
+              "currentResult": "[1, 1, 2, 2]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "+ 3",
+              "variables": {
+                "Element": "+ 3",
+                "dp[0..3] after pass": "[1, 1, 2, 3]"
+              },
+              "dataStructureState": "Element: + 3 | dp[0..3] after pass: [1, 1, 2, 3]",
+              "action": "+ 3",
+              "explanation": "[1, 1, 2, 3]",
+              "currentResult": "[1, 1, 2, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Zero-Safe Top-Down Memoization",
+      "time": "O(N * K)",
+      "space": "O(N * K) + O(N) stack",
+      "advantage": "Handles both strictly positive inputs and zero-containing inputs correctly",
+      "limitation": "Uses `O(N * K)` memory"
+    },
+    {
+      "approach": "Better",
+      "technique": "Zero-Safe Bottom-Up Tabulation",
+      "time": "O(N * K)",
+      "space": "O(N * K)",
+      "advantage": "Avoids recursion stack and accurately counts zero subsets when looping `t` from `0`",
+      "limitation": "Large counts beyond `2^31 - 1` would require modulo `10^9 + 7`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "1D Backward Space Optimization",
+      "time": "O(N * K)",
+      "space": "O(K)",
+      "advantage": "Note why `dp[arr[0]]++` works even for `arr[0] == 0` (`dp[0]` becomes `2`!) and why reverse loop `K -> arr[i]` updates `dp[t]` safely even when `arr[i] == 0`!",
+      "limitation": "Assumes non-negative numbers"
+    }
+  ],
+  "keyTakeaway": "Count ways via `take + notTake`; handle `ind == 0` cleanly (without early `target == 0` shortcut) whenever `0` can exist.",
+  "patternClues": "Count subsets with exact sum K; Zero elements double empty/target ways",
+  "edgeCases": [
+    "`arr = [0, 0, 1], K = 1` -> `4` ways",
+    "`K = 0` -> `2^(num zeros)`"
+  ],
+  "commonMistakes": [
+    "Returning `1` early on `target == 0` in memoization when trailing `0` elements exist",
+    "Setting `dp[0][0] = 1` instead of `2` when `arr[0] == 0`"
+  ],
+  "interviewTips": [
+    "Wait until `ind == 0` in top-down DP whenever `arr` may hold `0`s, or sort non-zeros first."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Count Subsets, Zero-Safe Base Case, Space Optimization",
+    "oneLineStatement": "Given an array `arr` of `n` non-negative integers and a target `K`, count the total number of subsets whose elements sum to `K`.",
+    "keyObservation": "Count ways via `take + notTake`; handle `ind == 0` cleanly (without early `target == 0` shortcut) whenever `0` can exist.",
+    "bestApproach": "1D Backward Space Optimization",
+    "shortAlgorithm": "Set `dp[0] = 1` and if `arr[0] <= K`, increment `dp[arr[0]]++`. -> For `i = 1..n-1`, iterate `t` from `K` down to `arr[i]` adding `dp[t - arr[i]]`.",
+    "importantCode": "class Solution {\npublic:\n    int countSubsets(const vector<int>& arr, int K) {\n        vector<int> dp(K + 1, 0);\n        dp[0] = 1;\n        if (arr[0] <= K) dp[arr[0]]++;\n        for (int i = 1; i < (int)arr.size(); i++) {\n            for (int t = K; t >= arr[i]; t--) dp[t] += dp[t - arr[i]];\n        }\n        return dp[K];\n    }\n};",
+    "timeComplexity": "O(N * K)",
+    "spaceComplexity": "O(K)",
+    "edgeCases": [
+      "`arr = [0, 0, 1], K = 1` -> `4` ways",
+      "`K = 0` -> `2^(num zeros)`"
+    ],
+    "commonMistake": "Returning `1` early on `target == 0` in memoization when trailing `0` elements exist",
+    "oneLineTakeaway": "Sum `notTake + take` ways with zero-safe `ind == 0` initialization and backward 1D rolling sweep."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF Memoization (`if (target == 0) return 1;`) and Tabulation (`dp[0][arr[0]] = 1`) fail if `arr` contains `0`s (compare `#391` Target Sum which gets `ind == 0` right). Updated Approaches 1 & 2 to be zero-safe cleanly."
+  ]
+}

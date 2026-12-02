@@ -1,0 +1,400 @@
+{
+  "id": 386,
+  "sourceNo": "16",
+  "slug": "partition-set-into-2-subsets-with-minimum-absolute-sum-difference-dp-16",
+  "title": "Partition Set Into 2 Subsets With Minimum Absolute Sum Difference (DP-16)",
+  "originalTitle": "Partition Set Into 2 Subsets With Minimum Absolute Sum Difference (DP-16)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Subset Sum Reachability Enumeration",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Subset Sum DP",
+    "Minimize |S - 2*s1|",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1697,
+  "sourcePageEnd": 1703,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1697–1703",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array `arr` of `n` non-negative integers with total sum `totSum`, partition it into two subsets `S1` and `S2` minimizing the **absolute difference `|sum(S1) - sum(S2)|`**.",
+  "whatToCalculate": "Minimum possible `|S1 - S2|`.",
+  "inputFormat": "Vector `arr` of length `n`.",
+  "outputFormat": "Minimum possible `|S1 - S2|`.",
+  "constraints": [
+    "`1 <= n <= 10^3`; `0 <= arr[i] <= 10^3`."
+  ],
+  "observations": [
+    "Subset Sum's final row exposes ALL achievable subset sums `s`, directly giving `min |totSum - 2*s|`."
+  ],
+  "examples": [
+    {
+      "input": "Vector `arr` of length `n`.",
+      "output": "**Input**: `arr = [1, 2, 3, 4]` (`totSum = 10`)\n**Output**: `0` (`{1,4}` vs `{2,3}` gives `|5 - 5| = 0`).",
+      "explanation": "**Input**: `arr = [1, 2, 3, 4]` (`totSum = 10`)\n**Output**: `0` (`{1,4}` vs `{2,3}` gives `|5 - 5| = 0`)."
+    }
+  ],
+  "intuition": [
+    "The last row of the Subset Sum DP table (`dp[n - 1][0..totSum]`) tells us **every achievable subset sum `s1`**. Since `s2 = totSum - s1`, the absolute difference is simply `|totSum - 2 * s1|`. Sweeping `s` from `0` to `totSum / 2` where `dp[n - 1][s]` is `true` finds the exact minimum!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Memoized Full-Sum Table Query",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Populate `dp[n - 1][s]` for `s = 0..totSum` via Subset Sum memoization, then minimize `|totSum - 2*s|`.",
+      "correctnessExplanation": "Direct reuse of DP-14 final row.",
+      "algorithmSteps": [
+        "Compute `totSum` and run `subsetSumUtil` for sums `0..totSum`.",
+        "Minimize `abs(totSum - 2 * s)` across all reachable `s`."
+      ],
+      "cppCode": "bool subsetSumUtil(int ind, int target, const vector<int>& arr, vector<vector<int>>& dp) {\n    if (target == 0) return true;\n    if (ind == 0) return arr[0] == target;\n    if (dp[ind][target] != -1) return dp[ind][target];\n    bool notTaken = subsetSumUtil(ind - 1, target, arr, dp);\n    bool taken = (arr[ind] <= target) ? subsetSumUtil(ind - 1, target - arr[ind], arr, dp) : false;\n    dp[ind][target] = (notTaken || taken);\n    return dp[ind][target];\n}\n\nint minSubsetSumDifference(const vector<int>& arr, int n) {\n    int totSum = accumulate(arr.begin(), arr.end(), 0);\n    vector<vector<int>> dp(n, vector<int>(totSum + 1, -1));\n    int mini = INT_MAX;\n    for (int s = 0; s <= totSum / 2; s++) {\n        if (subsetSumUtil(n - 1, s, arr, dp)) mini = min(mini, abs(totSum - 2 * s));\n    }\n    return mini;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool subsetSumUtil(int ind, int target, const vector<int>& arr, vector<vector<int>>& dp) {\n    if (target == 0) return true;\n    if (ind == 0) return arr[0] == target;\n    if (dp[ind][target] != -1) return dp[ind][target];\n    bool notTaken = subsetSumUtil(ind - 1, target, arr, dp);\n    bool taken = (arr[ind] <= target) ? subsetSumUtil(ind - 1, target - arr[ind], arr, dp) : false;\n    dp[ind][target] = (notTaken || taken);\n    return dp[ind][target];\n}\n\nint minSubsetSumDifference(const vector<int>& arr, int n) {\n    int totSum = accumulate(arr.begin(), arr.end(), 0);\n    vector<vector<int>> dp(n, vector<int>(totSum + 1, -1));\n    int mini = INT_MAX;\n    for (int s = 0; s <= totSum / 2; s++) {\n        if (subsetSumUtil(n - 1, s, arr, dp)) mini = min(mini, abs(totSum - 2 * s));\n    }\n    return mini;\n}\n\nint main() {\n    vector<int> arr = {1, 2, 3, 4};\n    cout << minSubsetSumDifference(arr, arr.size()) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * totSum)",
+      "spaceComplexity": "O(N * totSum)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * totSum)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * totSum)"
+        }
+      ],
+      "complexityExplanation": "Computes shared memo states once across all `s`.",
+      "advantages": [
+        "Direct reuse of DP-14 final row."
+      ],
+      "limitations": [
+        "Top-down table is larger than needed in memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Achievable Sums for [1,2,3,4] (totSum = 10)",
+          "headers": [
+            "s",
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "rows": [
+            [
+              "Achievable",
+              "T",
+              "T",
+              "T",
+              "T",
+              "T",
+              "T"
+            ],
+            [
+              "|10 - 2*s|",
+              "10",
+              "8",
+              "6",
+              "4",
+              "2",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Achievable",
+              "variables": {
+                "s": "Achievable",
+                "0": "T",
+                "1": "T",
+                "2": "T",
+                "3": "T",
+                "4": "T",
+                "5": "T"
+              },
+              "dataStructureState": "s: Achievable | 0: T | 1: T | 2: T | 3: T | 4: T | 5: T",
+              "action": "T",
+              "explanation": "T",
+              "currentResult": "T"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "|10 - 2*s|",
+              "variables": {
+                "s": "|10 - 2*s|",
+                "0": "10",
+                "1": "8",
+                "2": "6",
+                "3": "4",
+                "4": "2",
+                "5": "0"
+              },
+              "dataStructureState": "s: |10 - 2*s| | 0: 10 | 1: 8 | 2: 6 | 3: 4 | 4: 2 | 5: 0",
+              "action": "2",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Build `dp[n][totSum + 1]` bottom-up and scan the last row `dp[n - 1][0..totSum/2]`.",
+      "correctnessExplanation": "Eliminates recursion overhead and populates every achievable sum in one pass.",
+      "algorithmSteps": [
+        "Fill Subset Sum table `dp[n][totSum + 1]`.",
+        "Scan `dp[n - 1][s]` minimizing `totSum - 2 * s`."
+      ],
+      "cppCode": "int minSubsetSumDifference(const vector<int>& arr, int n) {\n    int totSum = accumulate(arr.begin(), arr.end(), 0);\n    vector<vector<bool>> dp(n, vector<bool>(totSum + 1, false));\n    for (int i = 0; i < n; i++) dp[i][0] = true;\n    if (arr[0] <= totSum) dp[0][arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        for (int s = 1; s <= totSum; s++) {\n            bool notTaken = dp[i - 1][s];\n            bool taken = (arr[i] <= s) ? dp[i - 1][s - arr[i]] : false;\n            dp[i][s] = notTaken || taken;\n        }\n    }\n    int mini = INT_MAX;\n    for (int s = 0; s <= totSum / 2; s++) {\n        if (dp[n - 1][s]) mini = min(mini, totSum - 2 * s);\n    }\n    return mini;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minSubsetSumDifference(const vector<int>& arr, int n) {\n    int totSum = accumulate(arr.begin(), arr.end(), 0);\n    vector<vector<bool>> dp(n, vector<bool>(totSum + 1, false));\n    for (int i = 0; i < n; i++) dp[i][0] = true;\n    if (arr[0] <= totSum) dp[0][arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        for (int s = 1; s <= totSum; s++) {\n            bool notTaken = dp[i - 1][s];\n            bool taken = (arr[i] <= s) ? dp[i - 1][s - arr[i]] : false;\n            dp[i][s] = notTaken || taken;\n        }\n    }\n    int mini = INT_MAX;\n    for (int s = 0; s <= totSum / 2; s++) {\n        if (dp[n - 1][s]) mini = min(mini, totSum - 2 * s);\n    }\n    return mini;\n}\n\nint main() {\n    vector<int> arr = {1, 2, 3, 4};\n    cout << minSubsetSumDifference(arr, arr.size()) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * totSum)",
+      "spaceComplexity": "O(N * totSum)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * totSum)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * totSum)"
+        }
+      ],
+      "complexityExplanation": "Single fill then half-table scan.",
+      "advantages": [
+        "Eliminates recursion overhead and populates every achievable sum in one pass."
+      ],
+      "limitations": [
+        "Stores 2D boolean matrix."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Last Row Sweep dp[n-1]",
+          "headers": [
+            "s",
+            "dp[3][s]",
+            "Difference |10 - 2*s|"
+          ],
+          "rows": [
+            [
+              "0..4",
+              "true",
+              "10..2"
+            ],
+            [
+              "5",
+              "true",
+              "0 (min)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0..4",
+              "variables": {
+                "s": "0..4",
+                "dp[3][s]": "true",
+                "Difference |10 - 2*s|": "10..2"
+              },
+              "dataStructureState": "s: 0..4 | dp[3][s]: true | Difference |10 - 2*s|: 10..2",
+              "action": "true",
+              "explanation": "10..2",
+              "currentResult": "10..2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "s": "5",
+                "dp[3][s]": "true",
+                "Difference |10 - 2*s|": "0 (min)"
+              },
+              "dataStructureState": "s: 5 | dp[3][s]: true | Difference |10 - 2*s|: 0 (min)",
+              "action": "true",
+              "explanation": "0 (min)",
+              "currentResult": "0 (min)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(totSum) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Roll 1D `prev[totSum + 1]` across elements and evaluate `totSum - 2 * s` for all `s <= totSum / 2`.",
+      "correctnessExplanation": "Halves memory allocation per row and removes `N` factor from space complexity.",
+      "algorithmSteps": [
+        "Initialize `prev(totSum + 1, false)` with `prev[0]` and `prev[arr[0]]`.",
+        "Roll `cur` across `i = 1..n-1`.",
+        "Scan `prev[0..totSum / 2]` for minimum difference."
+      ],
+      "cppCode": "int minSubsetSumDifference(const vector<int>& arr, int n) {\n    int totSum = accumulate(arr.begin(), arr.end(), 0);\n    vector<bool> prev(totSum + 1, false);\n    prev[0] = true;\n    if (arr[0] <= totSum) prev[arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        vector<bool> cur(totSum + 1, false);\n        cur[0] = true;\n        for (int s = 1; s <= totSum; s++) {\n            bool notTaken = prev[s];\n            bool taken = (arr[i] <= s) ? prev[s - arr[i]] : false;\n            cur[s] = notTaken || taken;\n        }\n        prev = cur;\n    }\n    int mini = INT_MAX;\n    for (int s = 0; s <= totSum / 2; s++) {\n        if (prev[s]) mini = min(mini, totSum - 2 * s);\n    }\n    return mini;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minSubsetSumDifference(const vector<int>& arr, int n) {\n    int totSum = accumulate(arr.begin(), arr.end(), 0);\n    vector<bool> prev(totSum + 1, false);\n    prev[0] = true;\n    if (arr[0] <= totSum) prev[arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        vector<bool> cur(totSum + 1, false);\n        cur[0] = true;\n        for (int s = 1; s <= totSum; s++) {\n            bool notTaken = prev[s];\n            bool taken = (arr[i] <= s) ? prev[s - arr[i]] : false;\n            cur[s] = notTaken || taken;\n        }\n        prev = cur;\n    }\n    int mini = INT_MAX;\n    for (int s = 0; s <= totSum / 2; s++) {\n        if (prev[s]) mini = min(mini, totSum - 2 * s);\n    }\n    return mini;\n}\n\nint main() {\n    vector<int> arr = {1, 2, 3, 4};\n    cout << minSubsetSumDifference(arr, arr.size()) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * totSum)",
+      "spaceComplexity": "O(totSum)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * totSum)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(totSum)"
+        }
+      ],
+      "complexityExplanation": "Only one boolean row kept at a time.",
+      "advantages": [
+        "Halves memory allocation per row and removes `N` factor from space complexity."
+      ],
+      "limitations": [
+        "Only handles non-negative integers (arrays with negative numbers require offset or meet-in-the-middle)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "1D Reachability Check",
+          "headers": [
+            "totSum",
+            "Closest s <= 5",
+            "Min Diff"
+          ],
+          "rows": [
+            [
+              "10",
+              "5",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "totSum": "10",
+                "Closest s <= 5": "5",
+                "Min Diff": "0"
+              },
+              "dataStructureState": "totSum: 10 | Closest s <= 5: 5 | Min Diff: 0",
+              "action": "5",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Memoized Full-Sum Table Query",
+      "time": "O(N * totSum)",
+      "space": "O(N * totSum)",
+      "advantage": "Direct reuse of DP-14 final row",
+      "limitation": "Top-down table is larger than needed in memory"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N * totSum)",
+      "space": "O(N * totSum)",
+      "advantage": "Eliminates recursion overhead and populates every achievable sum in one pass",
+      "limitation": "Stores 2D boolean matrix"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(totSum) Space Optimization",
+      "time": "O(N * totSum)",
+      "space": "O(totSum)",
+      "advantage": "Halves memory allocation per row and removes `N` factor from space complexity",
+      "limitation": "Only handles non-negative integers (arrays with negative numbers require offset or meet-in-the-middle)"
+    }
+  ],
+  "keyTakeaway": "Subset Sum's final row exposes ALL achievable subset sums `s`, directly giving `min |totSum - 2*s|`.",
+  "patternClues": "Partition into two subsets minimizing sum difference; Derived directly from Subset Sum final row",
+  "edgeCases": [
+    "Single element `[8]` -> `{8}, {}` -> diff `8`",
+    "Array with zeros"
+  ],
+  "commonMistakes": [
+    "Calling Subset Sum DP assuming `s = totSum / 2` works alone without checking nearby achievable sums"
+  ],
+  "interviewTips": [
+    "Notice `dp[n - 1][0..totSum/2]` is already built for you as a free byproduct of running Subset Sum up to `totSum / 2`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Subset Sum DP, Minimize |S - 2*s1|, Space Optimization",
+    "oneLineStatement": "Given an array `arr` of `n` non-negative integers with total sum `totSum`, partition it into two subsets `S1` and `S2` minimizing the **absolute difference `|sum(S1) - sum(S2)|`**.",
+    "keyObservation": "Subset Sum's final row exposes ALL achievable subset sums `s`, directly giving `min |totSum - 2*s|`.",
+    "bestApproach": "O(totSum) Space Optimization",
+    "shortAlgorithm": "Initialize `prev(totSum + 1, false)` with `prev[0]` and `prev[arr[0]]`. -> Roll `cur` across `i = 1..n-1`. -> Scan `prev[0..totSum / 2]` for minimum difference.",
+    "importantCode": "int minSubsetSumDifference(const vector<int>& arr, int n) {\n    int totSum = accumulate(arr.begin(), arr.end(), 0);\n    vector<bool> prev(totSum + 1, false);\n    prev[0] = true;\n    if (arr[0] <= totSum) prev[arr[0]] = true;\n    for (int i = 1; i < n; i++) {\n        vector<bool> cur(totSum + 1, false);\n        cur[0] = true;\n        for (int s = 1; s <= totSum; s++) {\n            bool notTaken = prev[s];\n            bool taken = (arr[i] <= s) ? prev[s - arr[i]] : false;\n            cur[s] = notTaken || taken;\n        }\n        prev = cur;\n    }\n    int mini = INT_MAX;\n    for (int s = 0; s <= totSum / 2; s++) {\n        if (prev[s]) mini = min(mini, totSum - 2 * s);\n    }\n    return mini;\n}",
+    "timeComplexity": "O(N * totSum)",
+    "spaceComplexity": "O(totSum)",
+    "edgeCases": [
+      "Single element `[8]` -> `{8}, {}` -> diff `8`",
+      "Array with zeros"
+    ],
+    "commonMistake": "Calling Subset Sum DP assuming `s = totSum / 2` works alone without checking nearby achievable sums",
+    "oneLineTakeaway": "Compute achievable sums in `dp[0..totSum/2]` via DP-14 and return minimum `totSum - 2 * s`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

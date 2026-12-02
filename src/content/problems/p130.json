@@ -1,0 +1,325 @@
+{
+  "id": 130,
+  "sourceNo": "8",
+  "slug": "reverse-a-doubly-linked-list",
+  "title": "Reverse a Doubly Linked List",
+  "originalTitle": "8. Reverse a Doubly Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Doubly Linked List Basics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "In-Place Link Swap"
+  ],
+  "sourcePageStart": 448,
+  "sourcePageEnd": 450,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 448–450",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Reverse a Doubly Linked List in-place so all `next` and `prev` directions flip.",
+  "whatToCalculate": "New head pointer (former tail).",
+  "inputFormat": "Head pointer `head` of DLL.",
+  "outputFormat": "New head pointer (former tail).",
+  "constraints": [
+    "Empty or single-node list returns `head` immediately",
+    "After swapping `cur->prev` and `cur->next`, the next node in the original list is at `cur->prev`"
+  ],
+  "observations": [
+    "Swap `cur->prev` and `cur->next` at every node, advance via `cur = cur->prev`, return `last->prev`."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` of DLL.",
+      "output": "`10 <-> 20 <-> 30 <-> 40` -> `40 <-> 30 <-> 20 <-> 10`.",
+      "explanation": "`10 <-> 20 <-> 30 <-> 40` -> `40 <-> 30 <-> 20 <-> 10`."
+    }
+  ],
+  "intuition": [
+    "Using a stack reverses node values in two passes (`O(N)` extra space).",
+    "True structural reversal swaps `cur->prev` and `cur->next` at every node in a single pass (`O(1)` space), then returns `last->prev` (the old tail)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Stack Value Replacement",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Push all node values onto a stack, then overwrite node values in a second pass.",
+      "correctnessExplanation": "LIFO reverses value order without changing pointers.",
+      "algorithmSteps": [
+        "Pass 1: push `cur->data` onto stack.",
+        "Pass 2: pop stack into `cur->data`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseDLLStack(Node* head) {\n    if (!head) return nullptr;\n    stack<int> st;\n    for (Node* cur = head; cur; cur = cur->next) st.push(cur->data);\n    for (Node* cur = head; cur; cur = cur->next) {\n        cur->data = st.top();\n        st.pop();\n    }\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseDLLStack(Node* head) {\n    if (!head) return nullptr;\n    stack<int> st;\n    for (Node* cur = head; cur; cur = cur->next) st.push(cur->data);\n    for (Node* cur = head; cur; cur = cur->next) {\n        cur->data = st.top();\n        st.pop();\n    }\n    return head;\n}\n\nint main() {\n    Node* head = buildDLL({10, 20, 30, 40});\n    head = reverseDLLStack(head);\n    printDLL(head);\n    return 0;\n}",
+      "expectedOutput": "40 <-> 30 <-> 20 <-> 10",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two passes and O(N) stack.",
+      "advantages": [
+        "LIFO reverses value order without changing pointers."
+      ],
+      "limitations": [
+        "Modifies data rather than pointers; O(N) space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p130-a1-d1",
+          "title": "10 <-> 20 <-> 30",
+          "headers": [
+            "Pass",
+            "Stack",
+            "Values"
+          ],
+          "rows": [
+            [
+              "1",
+              "[10, 20, 30]",
+              "push all"
+            ],
+            [
+              "2",
+              "[]",
+              "30 <-> 20 <-> 10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "Stack": "[10, 20, 30]",
+                "Values": "push all"
+              },
+              "dataStructureState": "Pass: 1 | Stack: [10, 20, 30] | Values: push all",
+              "action": "[10, 20, 30]",
+              "explanation": "push all",
+              "currentResult": "push all"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Pass": "2",
+                "Stack": "[]",
+                "Values": "30 <-> 20 <-> 10"
+              },
+              "dataStructureState": "Pass: 2 | Stack: [] | Values: 30 <-> 20 <-> 10",
+              "action": "[]",
+              "explanation": "30 <-> 20 <-> 10",
+              "currentResult": "30 <-> 20 <-> 10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "40 <-> 30 <-> 20 <-> 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Swap `next` & `prev` Links In-Place",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "At every node, swap `cur->prev` and `cur->next`, then advance `cur = cur->prev`.",
+      "correctnessExplanation": "When `cur` hits `nullptr`, `last` holds the second-to-last node's original `next` neighbor — i.e., `last->prev` is the new head.",
+      "algorithmSteps": [
+        "Guard `!head || !head->next`.",
+        "Loop: `last = cur->prev; swap(cur->prev, cur->next); cur = cur->prev;`.",
+        "Return `last->prev`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseDLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* cur = head;\n    Node* last = nullptr;\n    while (cur != nullptr) {\n        last = cur->prev;\n        cur->prev = cur->next;\n        cur->next = last;\n        cur = cur->prev;\n    }\n    return last->prev;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseDLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* cur = head;\n    Node* last = nullptr;\n    while (cur != nullptr) {\n        last = cur->prev;\n        cur->prev = cur->next;\n        cur->next = last;\n        cur = cur->prev;\n    }\n    return last->prev;\n}\n\nint main() {\n    Node* head = buildDLL({10, 20, 30, 40});\n    head = reverseDLL(head);\n    printDLL(head);\n    return 0;\n}",
+      "expectedOutput": "40 <-> 30 <-> 20 <-> 10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single pass with three pointer swaps per node.",
+      "advantages": [
+        "When `cur` hits `nullptr`, `last` holds the second-to-last node's original `next` neighbor — i.e., `last->prev` is the new head."
+      ],
+      "limitations": [
+        "Watch `cur = cur->prev` (because `next` and `prev` were swapped!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p130-a2-d1",
+          "title": "10 <-> 20 <-> 30",
+          "headers": [
+            "cur",
+            "Swapped Links",
+            "last (old prev)",
+            "Next cur"
+          ],
+          "rows": [
+            [
+              "10",
+              "prev=20, next=null",
+              "null",
+              "20"
+            ],
+            [
+              "20",
+              "prev=30, next=10",
+              "10",
+              "30"
+            ],
+            [
+              "30",
+              "prev=null, next=20",
+              "20",
+              "null -> head = 20->prev = 30"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "cur": "10",
+                "Swapped Links": "prev=20, next=null",
+                "last (old prev)": "null",
+                "Next cur": "20"
+              },
+              "dataStructureState": "cur: 10 | Swapped Links: prev=20, next=null | last (old prev): null | Next cur: 20",
+              "action": "null",
+              "explanation": "20",
+              "currentResult": "20"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "20",
+              "variables": {
+                "cur": "20",
+                "Swapped Links": "prev=30, next=10",
+                "last (old prev)": "10",
+                "Next cur": "30"
+              },
+              "dataStructureState": "cur: 20 | Swapped Links: prev=30, next=10 | last (old prev): 10 | Next cur: 30",
+              "action": "10",
+              "explanation": "30",
+              "currentResult": "30"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "30",
+              "variables": {
+                "cur": "30",
+                "Swapped Links": "prev=null, next=20",
+                "last (old prev)": "20",
+                "Next cur": "null -> head = 20->prev = 30"
+              },
+              "dataStructureState": "cur: 30 | Swapped Links: prev=null, next=20 | last (old prev): 20 | Next cur: null -> head = 20->prev = 30",
+              "action": "20",
+              "explanation": "null -> head = 20->prev = 30",
+              "currentResult": "null -> head = 20->prev = 30"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "40 <-> 30 <-> 20 <-> 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Stack Value Replacement",
+      "time": "O(2N) = O(N)",
+      "space": "O(N)",
+      "advantage": "LIFO reverses value order without changing pointers",
+      "limitation": "Modifies data rather than pointers; O(N) space"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Swap `next` & `prev` Links In-Place",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "When `cur` hits `nullptr`, `last` holds the second-to-last node's original `next` neighbor — i",
+      "limitation": "Watch `cur = cur->prev` (because `next` and `prev` were swapped!)"
+    }
+  ],
+  "keyTakeaway": "Swap `cur->prev` and `cur->next` at every node, advance via `cur = cur->prev`, return `last->prev`.",
+  "patternClues": "Reverse doubly linked list in O(1) space.",
+  "edgeCases": [
+    "Empty DLL",
+    "Single-node DLL",
+    "2-node DLL"
+  ],
+  "commonMistakes": [
+    "Advancing `cur = cur->next` after swapping links (loops backward instead of forward!)."
+  ],
+  "interviewTips": [
+    "Always point out `last->prev` carefully on a whiteboard with a 2-node example (`10 <-> 20`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "In-Place Link Swap",
+    "oneLineStatement": "Reverse a Doubly Linked List in-place so all `next` and `prev` directions flip.",
+    "keyObservation": "Swap `cur->prev` and `cur->next` at every node, advance via `cur = cur->prev`, return `last->prev`.",
+    "bestApproach": "Swap `next` & `prev` Links In-Place",
+    "shortAlgorithm": "Guard `!head || !head->next`. -> Loop: `last = cur->prev; swap(cur->prev, cur->next); cur = cur->prev;`. -> Return `last->prev`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseDLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* cur = head;\n    Node* last = nullptr;\n    while (cur != nullptr) {\n        last = cur->prev;\n        cur->prev = cur->next;\n        cur->next = last;\n        cur = cur->prev;\n    }\n    return last->prev;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty DLL",
+      "Single-node DLL",
+      "2-node DLL"
+    ],
+    "commonMistake": "Advancing `cur = cur->next` after swapping links (loops backward instead of forward!).",
+    "oneLineTakeaway": "Swap `prev`/`next` per node in one pass, step with `cur = cur->prev`, return `last->prev`."
+  },
+  "relatedProblems": [
+    132
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

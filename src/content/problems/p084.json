@@ -1,0 +1,394 @@
+{
+  "id": 84,
+  "sourceNo": "18",
+  "slug": "find-the-smallest-divisor-given-a-threshold",
+  "title": "Find the Smallest Divisor Given a Threshold",
+  "originalTitle": "18. Find the Smallest Divisor Given a Threshold",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary search on the divisor with a sum-of-ceilings check"
+  ],
+  "sourcePageStart": 256,
+  "sourcePageEnd": 258,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 256–258; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Choose a positive integer divisor `d`; the **result** is the sum of `ceil(a[i] / d)` over the array. Find the smallest `d` for which the sum is at most `limit`.",
+  "whatToCalculate": "smallest d with sum(ceil(a[i] / d)) <= limit, or -1",
+  "inputFormat": "array of positive integers, limit",
+  "outputFormat": "smallest d with sum(ceil(a[i] / d)) <= limit, or -1",
+  "constraints": [
+    "Dividing by a larger `d` can only make each term smaller or equal, so the sum is non-increasing in `d`: **monotone**, so binary search the divisor in `[1, max(a)]`.",
+    "Impossible when `n > limit`: every term is at least 1, so the sum is at least `n`. The answer for `limit >= n` is at most `max(a)` (every term becomes 1).",
+    "Sums can exceed 32 bits (n x max / d); the source accumulates in `int`."
+  ],
+  "observations": [
+    "ceilSum(d) is monotone decreasing in d: binary search the smallest d with ceilSum(d) <= limit (64-bit sums)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 2, 3, 4, 5]`, limit 8 -> **3** (1 + 1 + 1 + 2 + 2 = 7; d = 2 gives 9 > 8).",
+      "explanation": "`[1, 2, 3, 4, 5]`, limit 8 -> **3** (1 + 1 + 1 + 2 + 2 = 7; d = 2 gives 9 > 8)."
+    }
+  ],
+  "intuition": [
+    "Brute force: try `d = 1, 2, 3, ...` until the sum fits: O(max x N).",
+    "Binary search on `d`: if `ceilSum(mid) <= limit`, record `mid` and look for a smaller divisor; otherwise a larger divisor is needed. Same template as Koko with the check \"sum of ceilings <= limit\".",
+    "Use 64-bit sums: at `d = 1` the sum is the plain total of the array, which can exceed `int`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Try every divisor 1, 2, 3, ...",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Compute the sum of ceilings for each divisor until it is within the limit.",
+      "correctnessExplanation": "Compute the sum of ceilings for each divisor until it is within the limit.",
+      "algorithmSteps": [
+        "If `n > limit` return -1.",
+        "For `d = 1 .. max(a)`: if `ceilSum(d) <= limit` return `d`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long ceilSum(const vector<int>& a, int d) {\n    long long sum = 0;\n    for (int x : a) sum += ((long long)x + d - 1) / d;  // integer ceil(x / d), 64-bit\n    return sum;\n}\n\nint smallestDivisorLinear(const vector<int>& a, long long limit) {  // a non-empty\n    if ((long long)a.size() > limit) return -1;  // every term is at least 1\n    int maxVal = *max_element(a.begin(), a.end());\n    for (int d = 1; d <= maxVal; d++)\n        if (ceilSum(a, d) <= limit) return d;\n    return maxVal;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long ceilSum(const vector<int>& a, int d) {\n    long long sum = 0;\n    for (int x : a) sum += ((long long)x + d - 1) / d;  // integer ceil(x / d), 64-bit\n    return sum;\n}\n\nint smallestDivisorLinear(const vector<int>& a, long long limit) {  // a non-empty\n    if ((long long)a.size() > limit) return -1;  // every term is at least 1\n    int maxVal = *max_element(a.begin(), a.end());\n    for (int d = 1; d <= maxVal; d++)\n        if (ceilSum(a, d) <= limit) return d;\n    return maxVal;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{1, 2, 3, 4, 5}, 8}, {{44, 22, 33, 11, 1}, 5}, {{21212, 10101, 12121}, 1000000}, {{1, 2, 5, 9}, 6},\n        {{5}, 1}, {{1, 1, 1}, 2}};\n    for (const auto& [a, limit] : tests) cout << show(a) << \", limit = \" << limit << \" -> \" << smallestDivisorLinear(a, limit) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3, 4, 5], limit = 8 -> 3\n[44, 22, 33, 11, 1], limit = 5 -> 44\n[21212, 10101, 12121], limit = 1000000 -> 1\n[1, 2, 5, 9], limit = 6 -> 5\n[5], limit = 1 -> 5\n[1, 1, 1], limit = 2 -> -1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(max x N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(max x N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Up to max(a) candidate divisors, each costing one O(N) pass.",
+      "advantages": [],
+      "limitations": [
+        "Far too slow for large values (10^9)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p84-a1-dry1",
+          "title": "a = [1, 2, 3, 4, 5], limit = 8",
+          "headers": [
+            "d",
+            "ceil(a[i] / d) per element",
+            "sum",
+            "sum <= limit ?"
+          ],
+          "rows": [
+            [
+              "1",
+              "1 + 2 + 3 + 4 + 5",
+              "15",
+              "no"
+            ],
+            [
+              "2",
+              "1 + 1 + 2 + 2 + 3",
+              "9",
+              "no"
+            ],
+            [
+              "3",
+              "1 + 1 + 1 + 2 + 2",
+              "7",
+              "yes: answer"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "d": "1",
+                "ceil(a[i] / d) per element": "1 + 2 + 3 + 4 + 5",
+                "sum": "15",
+                "sum <= limit ?": "no"
+              },
+              "dataStructureState": "d: 1 | ceil(a[i] / d) per element: 1 + 2 + 3 + 4 + 5 | sum: 15 | sum <= limit ?: no",
+              "action": "15",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "d": "2",
+                "ceil(a[i] / d) per element": "1 + 1 + 2 + 2 + 3",
+                "sum": "9",
+                "sum <= limit ?": "no"
+              },
+              "dataStructureState": "d: 2 | ceil(a[i] / d) per element: 1 + 1 + 2 + 2 + 3 | sum: 9 | sum <= limit ?: no",
+              "action": "9",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "d": "3",
+                "ceil(a[i] / d) per element": "1 + 1 + 1 + 2 + 2",
+                "sum": "7",
+                "sum <= limit ?": "yes: answer"
+              },
+              "dataStructureState": "d: 3 | ceil(a[i] / d) per element: 1 + 1 + 1 + 2 + 2 | sum: 7 | sum <= limit ?: yes: answer",
+              "action": "7",
+              "explanation": "yes: answer",
+              "currentResult": "yes: answer"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-84-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3, 4, 5], limit = 8 -> 3\n[44, 22, 33, 11, 1], limit = 5 -> 44\n[21212, 10101, 12121], limit = 1000000 -> 1\n[1, 2, 5, 9], limit = 6 -> 5\n[5], limit = 1 -> 5\n[1, 1, 1], limit = 2 -> -1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search on the divisor",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Search `[1, max(a)]` for the smallest divisor whose sum of ceilings is within the limit.",
+      "correctnessExplanation": "ceilSum(d) is non-increasing in d, so \"ceilSum(d) <= limit\" holds from some divisor onward; binary search returns the first such divisor.",
+      "algorithmSteps": [
+        "If `n > limit` return -1. `low = 1`, `high = max(a)`, `ans = high`.",
+        "While `low <= high`: if `ceilSum(mid) <= limit`, `ans = mid`, `high = mid - 1`; else `low = mid + 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long ceilSum(const vector<int>& a, int d) {\n    long long sum = 0;\n    for (int x : a) sum += ((long long)x + d - 1) / d;  // integer ceil(x / d), 64-bit\n    return sum;\n}\n\nint smallestDivisor(const vector<int>& a, long long limit) {  // a non-empty\n    if ((long long)a.size() > limit) return -1;  // impossible: the sum is at least n\n    int low = 1, high = *max_element(a.begin(), a.end());\n    int ans = high;  // d = max(a) turns every term into 1, so it always works\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (ceilSum(a, mid) <= limit) {\n            ans = mid;  // valid: try a smaller divisor\n            high = mid - 1;\n        } else {\n            low = mid + 1;  // sum too large: need a bigger divisor\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nlong long ceilSum(const vector<int>& a, int d) {\n    long long sum = 0;\n    for (int x : a) sum += ((long long)x + d - 1) / d;  // integer ceil(x / d), 64-bit\n    return sum;\n}\n\nint smallestDivisor(const vector<int>& a, long long limit) {  // a non-empty\n    if ((long long)a.size() > limit) return -1;  // impossible: the sum is at least n\n    int low = 1, high = *max_element(a.begin(), a.end());\n    int ans = high;  // d = max(a) turns every term into 1, so it always works\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (ceilSum(a, mid) <= limit) {\n            ans = mid;  // valid: try a smaller divisor\n            high = mid - 1;\n        } else {\n            low = mid + 1;  // sum too large: need a bigger divisor\n        }\n    }\n    return ans;\n}\n\nint main() {\n    vector<pair<vector<int>, long long>> tests = {{{1, 2, 3, 4, 5}, 8}, {{44, 22, 33, 11, 1}, 5}, {{21212, 10101, 12121}, 1000000}, {{1, 2, 5, 9}, 6},\n        {{5}, 1}, {{1, 1, 1}, 2}, {{1000000000, 1000000000, 1000000000}, 3}};\n    for (const auto& [a, limit] : tests) cout << show(a) << \", limit = \" << limit << \" -> \" << smallestDivisor(a, limit) << \"\\n\";\n    // 100000 x 1e9 with limit 2e9: int sums would overflow\n    vector<int> big(100000, 1000000000);\n    cout << \"100000 x 1000000000, limit = 2000000000 -> \" << smallestDivisor(big, 2000000000LL) << \"\\n\";\n    mt19937 rng(35);  // randomised cross-check against the linear search\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        vector<int> a(1 + rng() % 7);\n        for (int& x : a) x = 1 + rng() % 40;\n        long long limit = a.size() + rng() % 40;\n        int expected = -1;\n        if ((long long)a.size() <= limit) { expected = *max_element(a.begin(), a.end()); for (int d = 1; d <= expected; d++) if (ceilSum(a, d) <= limit) { expected = d; break; } }\n        if (smallestDivisor(a, limit) != expected) ok = false;\n    }\n    cout << \"random cross-check vs linear search (3000 cases): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3, 4, 5], limit = 8 -> 3\n[44, 22, 33, 11, 1], limit = 5 -> 44\n[21212, 10101, 12121], limit = 1000000 -> 1\n[1, 2, 5, 9], limit = 6 -> 5\n[5], limit = 1 -> 5\n[1, 1, 1], limit = 2 -> -1\n[1000000000, 1000000000, 1000000000], limit = 3 -> 1000000000\n100000 x 1000000000, limit = 2000000000 -> 50000\nrandom cross-check vs linear search (3000 cases): all agree",
+      "codeExplanation": [
+        "`((long long)x + d - 1) / d` avoids both overflow and floating point.",
+        "Answer for `limit >= n` is at most `max(a)`: the last candidate always works, hence `ans = high` initially."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log(max))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log(max))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "About log2(max) <= 30 iterations, each summing N ceilings; only a few integers are stored.",
+      "advantages": [
+        "ceilSum(d) is non-increasing in d, so \"ceilSum(d) <= limit\" holds from some divisor onward; binary search returns the first such divisor."
+      ],
+      "limitations": [
+        "Needs the monotone property and a pass per check."
+      ],
+      "dryRuns": [
+        {
+          "id": "p84-a2-dry1",
+          "title": "a = [1, 2, 3, 4, 5], limit = 8",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "sum of ceilings",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "3",
+              "7",
+              "7 <= 8: ans = 3, hi = 2",
+              "3"
+            ],
+            [
+              "1",
+              "2",
+              "1",
+              "15",
+              "15 > 8: lo = 2",
+              "3"
+            ],
+            [
+              "2",
+              "2",
+              "2",
+              "9",
+              "9 > 8: lo = 3",
+              "3"
+            ],
+            [
+              "3",
+              "2",
+              "-",
+              "-",
+              "return 3",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "5",
+                "mid": "3",
+                "sum of ceilings": "7",
+                "Decision": "7 <= 8: ans = 3, hi = 2",
+                "ans": "3"
+              },
+              "dataStructureState": "low: 1 | high: 5 | mid: 3 | sum of ceilings: 7 | Decision: 7 <= 8: ans = 3, hi = 2 | ans: 3",
+              "action": "7 <= 8: ans = 3, hi = 2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "2",
+                "mid": "1",
+                "sum of ceilings": "15",
+                "Decision": "15 > 8: lo = 2",
+                "ans": "3"
+              },
+              "dataStructureState": "low: 1 | high: 2 | mid: 1 | sum of ceilings: 15 | Decision: 15 > 8: lo = 2 | ans: 3",
+              "action": "15 > 8: lo = 2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "2",
+                "mid": "2",
+                "sum of ceilings": "9",
+                "Decision": "9 > 8: lo = 3",
+                "ans": "3"
+              },
+              "dataStructureState": "low: 2 | high: 2 | mid: 2 | sum of ceilings: 9 | Decision: 9 > 8: lo = 3 | ans: 3",
+              "action": "9 > 8: lo = 3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "2",
+                "mid": "-",
+                "sum of ceilings": "-",
+                "Decision": "return 3",
+                "ans": "3"
+              },
+              "dataStructureState": "low: 3 | high: 2 | mid: - | sum of ceilings: - | Decision: return 3 | ans: 3",
+              "action": "return 3",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-84-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3, 4, 5], limit = 8 -> 3\n[44, 22, 33, 11, 1], limit = 5 -> 44\n[21212, 10101, 12121], limit = 1000000 -> 1\n[1, 2, 5, 9], limit = 6 -> 5\n[5], limit = 1 -> 5\n[1, 1, 1], limit = 2 -> -1\n[1000000000, 1000000000, 1000000000], limit = 3 -> 1000000000\n100000 x 1000000000, limit = 2000000000 -> 50000\nrandom cross-check vs linear search (3000 cases): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Try every divisor 1, 2, 3, ...",
+      "time": "O(max x N)",
+      "space": "O(1)",
+      "advantage": "Compute the sum of ceilings for each divisor until it is within the limit",
+      "limitation": "Far too slow for large values (10^9)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search on the divisor",
+      "time": "O(N log(max))",
+      "space": "O(1)",
+      "advantage": "ceilSum(d) is non-increasing in d, so \"ceilSum(d) <= limit\" holds from some divisor onward; binary search returns the first such divisor",
+      "limitation": "Needs the monotone property and a pass per check"
+    }
+  ],
+  "keyTakeaway": "ceilSum(d) is monotone decreasing in d: binary search the smallest d with ceilSum(d) <= limit (64-bit sums).",
+  "patternClues": "\"Smallest divisor / value such that sum of ceilings <= threshold\", binary search on the answer.",
+  "edgeCases": [
+    "n > limit",
+    "limit = n (answer = max)",
+    "single element",
+    "huge values (overflow)"
+  ],
+  "commonMistakes": [
+    "Accumulating the sum in `int`.",
+    "Using `ceil()` on doubles.",
+    "Forgetting the impossible case `n > limit`.",
+    "Search range starting at 0."
+  ],
+  "interviewTips": [
+    "Mirror the Koko solution: same template, different check."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary search on the divisor with a sum-of-ceilings check",
+    "oneLineStatement": "Choose a positive integer divisor `d`; the **result** is the sum of `ceil(a[i] / d)` over the array. Find the smallest `d` for which the sum is at most `limit`.",
+    "keyObservation": "ceilSum(d) is monotone decreasing in d: binary search the smallest d with ceilSum(d) <= limit (64-bit sums).",
+    "bestApproach": "Binary search on the divisor",
+    "shortAlgorithm": "If `n > limit` return -1. `low = 1`, `high = max(a)`, `ans = high`. -> While `low <= high`: if `ceilSum(mid) <= limit`, `ans = mid`, `high = mid - 1`; else `low = mid + 1`.",
+    "importantCode": "int smallestDivisor(const vector<int>& a, long long limit) {\n    if ((long long)a.size() > limit) return -1;\n    int low = 1, high = *max_element(a.begin(), a.end()), ans = high;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (ceilSum(a, mid) <= limit) { ans = mid; high = mid - 1; }\n        else low = mid + 1;\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N log(max))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n > limit",
+      "limit = n (answer = max)",
+      "single element",
+      "huge values (overflow)"
+    ],
+    "commonMistake": "Accumulating the sum in `int`.",
+    "oneLineTakeaway": "if (ceilSum(mid) <= limit) { ans = mid; high = mid - 1; } else low = mid + 1;"
+  },
+  "relatedProblems": [
+    83
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source accumulates `int sum += (x + d - 1) / d;`. For 100,000 elements of 10^9 and `limit = 2000000000` the sum overflows (UBSan) at some probed divisors; the source returned **1** while the true answer is **50,000**. (An earlier test with limit 10^9 happened not to overflow, so the bug depends on the input.) Fixed with 64-bit sums.",
+    "The source describes the brute force without code; the code is a straightforward implementation. Hinglish text translated."
+  ]
+}

@@ -1,0 +1,350 @@
+{
+  "id": 405,
+  "sourceNo": "35",
+  "slug": "stock-buy-and-sell-dp-35",
+  "title": "Stock Buy and Sell (DP-35)",
+  "originalTitle": "Stock Buy and Sell (DP-35)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Single-Transaction Stock Profit",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Running Minimum",
+    "Greedy / 1-Pass DP"
+  ],
+  "sourcePageStart": 1811,
+  "sourcePageEnd": 1814,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1811–1814",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given stock prices `prices[]` for `n` days, maximize your profit from **at most one transaction** (one buy followed later by one sell). Return `0` if no profit is possible.",
+  "whatToCalculate": "Maximum profit from a single buy/sell.",
+  "inputFormat": "Integer vector `prices`.",
+  "outputFormat": "Maximum profit from a single buy/sell.",
+  "constraints": [
+    "`1 <= n <= 10^5`; `0 <= prices[i] <= 10^4`."
+  ],
+  "observations": [
+    "Track running minimum prefix cost (`minPrice`) and compare `price[i] - minPrice` at each day."
+  ],
+  "examples": [
+    {
+      "input": "Integer vector `prices`.",
+      "output": "**Input**: `prices = [7, 1, 5, 3, 6, 4]`\n**Output**: `5` (buy at `1`, sell at `6`).",
+      "explanation": "**Input**: `prices = [7, 1, 5, 3, 6, 4]`\n**Output**: `5` (buy at `1`, sell at `6`)."
+    }
+  ],
+  "intuition": [
+    "If you sell on day `i`, the best possible buy day is simply the **minimum price seen before day `i`**. Remembering `minPrice` on the fly is essentially 0-state space-optimized DP (`DP on Stocks` foundation)!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Quadratic Pairwise Brute Force",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Test every `(buy=i, sell=j)` pair with `j > i` and track maximum `prices[j] - prices[i]`.",
+      "correctnessExplanation": "Baseline exhaustive check.",
+      "algorithmSteps": [
+        "Initialize `maxProfit = 0`.",
+        "Loop `i = 0..n-1, j = i+1..n-1` updating `maxProfit = max(maxProfit, prices[j] - prices[i])`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int maxProfit(const vector<int>& prices) {\n        int maxProfit = 0, n = prices.size();\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                maxProfit = max(maxProfit, prices[j] - prices[i]);\n            }\n        }\n        return maxProfit;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maxProfit(const vector<int>& prices) {\n        int maxProfit = 0, n = prices.size();\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                maxProfit = max(maxProfit, prices[j] - prices[i]);\n            }\n        }\n        return maxProfit;\n    }\n};\n\nint main() {\n    Solution obj;\n    cout << obj.maxProfit({7, 1, 5, 3, 6, 4}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Nested loops inspect every `(i, j)` pair.",
+      "advantages": [
+        "Baseline exhaustive check."
+      ],
+      "limitations": [
+        "TLE for `n = 10^5`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Pairwise Profit Scan",
+          "headers": [
+            "Buy Day i",
+            "Best Sell j",
+            "Profit",
+            "Best So Far"
+          ],
+          "rows": [
+            [
+              "0 (7)",
+              "none",
+              "0",
+              "0"
+            ],
+            [
+              "1 (1)",
+              "4 (6)",
+              "5",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (7)",
+              "variables": {
+                "Buy Day i": "0 (7)",
+                "Best Sell j": "none",
+                "Profit": "0",
+                "Best So Far": "0"
+              },
+              "dataStructureState": "Buy Day i: 0 (7) | Best Sell j: none | Profit: 0 | Best So Far: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (1)",
+              "variables": {
+                "Buy Day i": "1 (1)",
+                "Best Sell j": "4 (6)",
+                "Profit": "5",
+                "Best So Far": "5"
+              },
+              "dataStructureState": "Buy Day i: 1 (1) | Best Sell j: 4 (6) | Profit: 5 | Best So Far: 5",
+              "action": "5",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Single-Pass Running Minimum",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain `minPrice = min(minPrice, prices[i])` and update `maxProfit = max(maxProfit, prices[i] - minPrice)` left-to-right.",
+      "correctnessExplanation": "Reduces time from quadratic to single linear pass `O(n)` with `O(1)` memory.",
+      "algorithmSteps": [
+        "Initialize `minPrice = INT_MAX, maxProfit = 0`.",
+        "For each price `p`: update `minPrice = min(minPrice, p)` then `maxProfit = max(maxProfit, p - minPrice)`.",
+        "Return `maxProfit`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int maxProfit(const vector<int>& prices) {\n        int minPrice = INT_MAX, maxProfit = 0;\n        for (int p : prices) {\n            minPrice = min(minPrice, p);\n            maxProfit = max(maxProfit, p - minPrice);\n        }\n        return maxProfit;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maxProfit(const vector<int>& prices) {\n        int minPrice = INT_MAX, maxProfit = 0;\n        for (int p : prices) {\n            minPrice = min(minPrice, p);\n            maxProfit = max(maxProfit, p - minPrice);\n        }\n        return maxProfit;\n    }\n};\n\nint main() {\n    Solution obj;\n    cout << obj.maxProfit({7, 1, 5, 3, 6, 4}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each day checked once in constant work.",
+      "advantages": [
+        "Reduces time from quadratic to single linear pass `O(n)` with `O(1)` memory."
+      ],
+      "limitations": [
+        "Assumes at most 1 transaction; strictly decreasing array returns `0`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Running Min Trace on [7,1,5,3,6,4]",
+          "headers": [
+            "Day",
+            "Price",
+            "minPrice",
+            "Today Profit",
+            "maxProfit"
+          ],
+          "rows": [
+            [
+              "0",
+              "7",
+              "7",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "2",
+              "5",
+              "1",
+              "4",
+              "4"
+            ],
+            [
+              "4",
+              "6",
+              "1",
+              "5",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Day": "0",
+                "Price": "7",
+                "minPrice": "7",
+                "Today Profit": "0",
+                "maxProfit": "0"
+              },
+              "dataStructureState": "Day: 0 | Price: 7 | minPrice: 7 | Today Profit: 0 | maxProfit: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Day": "1",
+                "Price": "1",
+                "minPrice": "1",
+                "Today Profit": "0",
+                "maxProfit": "0"
+              },
+              "dataStructureState": "Day: 1 | Price: 1 | minPrice: 1 | Today Profit: 0 | maxProfit: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Day": "2",
+                "Price": "5",
+                "minPrice": "1",
+                "Today Profit": "4",
+                "maxProfit": "4"
+              },
+              "dataStructureState": "Day: 2 | Price: 5 | minPrice: 1 | Today Profit: 4 | maxProfit: 4",
+              "action": "4",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Day": "4",
+                "Price": "6",
+                "minPrice": "1",
+                "Today Profit": "5",
+                "maxProfit": "5"
+              },
+              "dataStructureState": "Day: 4 | Price: 6 | minPrice: 1 | Today Profit: 5 | maxProfit: 5",
+              "action": "5",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Quadratic Pairwise Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "advantage": "Baseline exhaustive check",
+      "limitation": "TLE for `n = 10^5`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single-Pass Running Minimum",
+      "time": "O(n)",
+      "space": "O(1)",
+      "advantage": "Reduces time from quadratic to single linear pass `O(n)` with `O(1)` memory",
+      "limitation": "Assumes at most 1 transaction; strictly decreasing array returns `0`"
+    }
+  ],
+  "keyTakeaway": "Track running minimum prefix cost (`minPrice`) and compare `price[i] - minPrice` at each day.",
+  "patternClues": "Buy once and sell once later; Best Time to Buy and Sell Stock I",
+  "edgeCases": [
+    "Strictly decreasing `[7, 6, 4, 3, 1]` -> `0`",
+    "Single price -> `0`"
+  ],
+  "commonMistakes": [
+    "Selling before buying (picking global max minus global min out of order)"
+  ],
+  "interviewTips": [
+    "Updating `minPrice` before checking `price - minPrice` yields `0` safely if today IS the new minimum."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Running Minimum, Greedy / 1-Pass DP",
+    "oneLineStatement": "Given stock prices `prices[]` for `n` days, maximize your profit from **at most one transaction** (one buy followed later by one sell). Return `0` if no profit is possible.",
+    "keyObservation": "Track running minimum prefix cost (`minPrice`) and compare `price[i] - minPrice` at each day.",
+    "bestApproach": "Single-Pass Running Minimum",
+    "shortAlgorithm": "Initialize `minPrice = INT_MAX, maxProfit = 0`. -> For each price `p`: update `minPrice = min(minPrice, p)` then `maxProfit = max(maxProfit, p - minPrice)`. -> Return `maxProfit`.",
+    "importantCode": "class Solution {\npublic:\n    int maxProfit(const vector<int>& prices) {\n        int minPrice = INT_MAX, maxProfit = 0;\n        for (int p : prices) {\n            minPrice = min(minPrice, p);\n            maxProfit = max(maxProfit, p - minPrice);\n        }\n        return maxProfit;\n    }\n};",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Strictly decreasing `[7, 6, 4, 3, 1]` -> `0`",
+      "Single price -> `0`"
+    ],
+    "commonMistake": "Selling before buying (picking global max minus global min out of order)",
+    "oneLineTakeaway": "Track running minimum price and update `max(maxProfit, price - minPrice)` in one `O(n)` pass."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,269 @@
+{
+  "id": 201,
+  "sourceNo": "7",
+  "slug": "check-for-balanced-parentheses",
+  "title": "Check for Balanced Parentheses",
+  "originalTitle": "7. Check for Balanced Parentheses",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Bracket & Expression Stacks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "LIFO Bracket Matching"
+  ],
+  "sourcePageStart": 724,
+  "sourcePageEnd": 725,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 724–725",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a string containing `(`, `)`, `{`, `}`, `[`, `]`, return whether all brackets are closed in valid matching nested order.",
+  "whatToCalculate": "`True` or `False`.",
+  "inputFormat": "Bracket string `s`.",
+  "outputFormat": "`True` or `False`.",
+  "constraints": [
+    "Multiple bracket types (`()`, `{}`, `[]`) require a stack (a single depth counter only works for 1 type `()`, not `([)]`!)",
+    "Check `st.empty()` both before popping a closing bracket AND at the very end"
+  ],
+  "observations": [
+    "Push openers; every closer must see a matching top opener; finish with `st.empty()`."
+  ],
+  "examples": [
+    {
+      "input": "Bracket string `s`.",
+      "output": "`\"()[{}()]\" -> True`; `\"([)]\" -> False`.",
+      "explanation": "`\"()[{}()]\" -> True`; `\"([)]\" -> False`."
+    }
+  ],
+  "intuition": [
+    "Every closing bracket must match the *most recent* unmatched opening bracket — exact LIFO semantics. Push openers onto a stack and verify every closer pops its exact matching opener."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Stack Matching Open & Close Brackets",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Push `(`, `{`, `[`; on any closer verify non-empty matching top and pop; return `st.empty()`.",
+      "correctnessExplanation": "Crossed brackets like `([)]` fail immediately because `top` is `'['` when `')'` arrives.",
+      "algorithmSteps": [
+        "Iterate chars: push opening brackets.",
+        "On closing bracket: if `st.empty()` or mismatch return `false`, else pop.",
+        "Return `st.empty()`."
+      ],
+      "cppCode": "bool isValidBrackets(const string& s) {\n    stack<char> st;\n    for (char ch : s) {\n        if (ch == '(' || ch == '{' || ch == '[') {\n            st.push(ch);\n        } else {\n            if (st.empty()) return false;\n            char top = st.top();\n            st.pop();\n            if ((ch == ')' && top != '(') ||\n                (ch == '}' && top != '{') ||\n                (ch == ']' && top != '[')) {\n                return false;\n            }\n        }\n    }\n    return st.empty();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isValidBrackets(const string& s) {\n    stack<char> st;\n    for (char ch : s) {\n        if (ch == '(' || ch == '{' || ch == '[') {\n            st.push(ch);\n        } else {\n            if (st.empty()) return false;\n            char top = st.top();\n            st.pop();\n            if ((ch == ')' && top != '(') ||\n                (ch == '}' && top != '{') ||\n                (ch == ']' && top != '[')) {\n                return false;\n            }\n        }\n    }\n    return st.empty();\n}\n\nint main() {\n    cout << (isValidBrackets(\"()[{}()]\") ? \"True\" : \"False\") << \"\\n\";\n    cout << (isValidBrackets(\"[( )\") ? \"True\" : \"False\") << \"\\n\";\n    cout << (isValidBrackets(\"([)]\") ? \"True\" : \"False\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "True\nFalse\nFalse",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each character pushed/popped at most once.",
+      "advantages": [
+        "Crossed brackets like `([)]` fail immediately because `top` is `'['` when `')'` arrives."
+      ],
+      "limitations": [
+        "Worst case stores N/2+ openers."
+      ],
+      "dryRuns": [
+        {
+          "id": "p201-d1",
+          "title": "s = \"()[{}]\"",
+          "headers": [
+            "char",
+            "stack after",
+            "Status"
+          ],
+          "rows": [
+            [
+              "(",
+              "(",
+              "push"
+            ],
+            [
+              ")",
+              "[]",
+              "matches ("
+            ],
+            [
+              "[",
+              "[",
+              "push"
+            ],
+            [
+              "{",
+              "[{",
+              "push"
+            ],
+            [
+              "}",
+              "[",
+              "matches {"
+            ],
+            [
+              "]",
+              "[]",
+              "end -> empty -> True"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(",
+              "variables": {
+                "char": "(",
+                "stack after": "(",
+                "Status": "push"
+              },
+              "dataStructureState": "char: ( | stack after: ( | Status: push",
+              "action": "(",
+              "explanation": "push",
+              "currentResult": "push"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": ")",
+              "variables": {
+                "char": ")",
+                "stack after": "[]",
+                "Status": "matches ("
+              },
+              "dataStructureState": "char: ) | stack after: [] | Status: matches (",
+              "action": "[]",
+              "explanation": "matches (",
+              "currentResult": "matches ("
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "[",
+              "variables": {
+                "char": "[",
+                "stack after": "[",
+                "Status": "push"
+              },
+              "dataStructureState": "char: [ | stack after: [ | Status: push",
+              "action": "[",
+              "explanation": "push",
+              "currentResult": "push"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "{",
+              "variables": {
+                "char": "{",
+                "stack after": "[{",
+                "Status": "push"
+              },
+              "dataStructureState": "char: { | stack after: [{ | Status: push",
+              "action": "[{",
+              "explanation": "push",
+              "currentResult": "push"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "}",
+              "variables": {
+                "char": "}",
+                "stack after": "[",
+                "Status": "matches {"
+              },
+              "dataStructureState": "char: } | stack after: [ | Status: matches {",
+              "action": "[",
+              "explanation": "matches {",
+              "currentResult": "matches {"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "]",
+              "variables": {
+                "char": "]",
+                "stack after": "[]",
+                "Status": "end -> empty -> True"
+              },
+              "dataStructureState": "char: ] | stack after: [] | Status: end -> empty -> True",
+              "action": "[]",
+              "explanation": "end -> empty -> True",
+              "currentResult": "end -> empty -> True"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "True\nFalse\nFalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Stack Matching Open & Close Brackets",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Crossed brackets like `([)]` fail immediately because `top` is `'['` when `')'` arrives",
+      "limitation": "Worst case stores N/2+ openers"
+    }
+  ],
+  "keyTakeaway": "Push openers; every closer must see a matching top opener; finish with `st.empty()`.",
+  "patternClues": "Validate multi-type balanced parentheses.",
+  "edgeCases": [
+    "Only closers `\")]}\"`",
+    "Leftover openers `\"((\"`",
+    "Interleaved `\"([)]\"`",
+    "Empty string -> True"
+  ],
+  "commonMistakes": [
+    "Returning `true` at the end when leftover unclosed `'((('` remain in the stack!",
+    "Using a scalar counter for mixed `()[]` brackets."
+  ],
+  "interviewTips": [
+    "Tip: pushing the *expected closer* (`')'` when seeing `'('`) simplifies mismatch check to `if (st.empty() || st.top() != ch) return false;`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "LIFO Bracket Matching",
+    "oneLineStatement": "Given a string containing `(`, `)`, `{`, `}`, `[`, `]`, return whether all brackets are closed in valid matching nested order.",
+    "keyObservation": "Push openers; every closer must see a matching top opener; finish with `st.empty()`.",
+    "bestApproach": "Stack Matching Open & Close Brackets",
+    "shortAlgorithm": "Iterate chars: push opening brackets. -> On closing bracket: if `st.empty()` or mismatch return `false`, else pop. -> Return `st.empty()`.",
+    "importantCode": "bool isValidBrackets(const string& s) {\n    stack<char> st;\n    for (char ch : s) {\n        if (ch == '(' || ch == '{' || ch == '[') {\n            st.push(ch);\n        } else {\n            if (st.empty()) return false;\n            char top = st.top();\n            st.pop();\n            if ((ch == ')' && top != '(') ||\n                (ch == '}' && top != '{') ||\n                (ch == ']' && top != '[')) {\n                return false;\n            }\n        }\n    }\n    return st.empty();\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Only closers `\")]}\"`",
+      "Leftover openers `\"((\"`",
+      "Interleaved `\"([)]\"`",
+      "Empty string -> True"
+    ],
+    "commonMistake": "Returning `true` at the end when leftover unclosed `'((('` remain in the stack!",
+    "oneLineTakeaway": "Stack LIFO matching; verify `!st.empty()` on closers and `st.empty()` at end."
+  },
+  "relatedProblems": [
+    99,
+    107
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

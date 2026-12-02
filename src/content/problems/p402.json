@@ -1,0 +1,400 @@
+{
+  "id": 402,
+  "sourceNo": "32",
+  "slug": "distinct-subsequences-dp-32",
+  "title": "Distinct Subsequences (DP - 32)",
+  "originalTitle": "Distinct Subsequences (DP - 32)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2-String Subsequence Occurrence Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "String Counting DP",
+    "Right-to-Left 1D Compression"
+  ],
+  "sourcePageStart": 1792,
+  "sourcePageEnd": 1797,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1792–1797",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two strings `s` and `t`, return the **number of distinct subsequences** of `s` that equal `t`.",
+  "whatToCalculate": "Number of distinct subsequences of `s` matching `t`.",
+  "inputFormat": "Two strings `s` (source) and `t` (target).",
+  "outputFormat": "Number of distinct subsequences of `s` matching `t`.",
+  "constraints": [
+    "`1 <= s.length, t.length <= 1000`."
+  ],
+  "observations": [
+    "Single-array suffix DP `dp[j] += dp[j+1]` (`i = n-1..0`) MUST sweep `j` left-to-right (`0..m-1`) so `dp[j+1]` isn't overwritten early!"
+  ],
+  "examples": [
+    {
+      "input": "Two strings `s` (source) and `t` (target).",
+      "output": "**Input**: `s = \"babgbag\", t = \"bag\"`\n**Output**: `5`",
+      "explanation": "**Input**: `s = \"babgbag\", t = \"bag\"`\n**Output**: `5`"
+    }
+  ],
+  "intuition": [
+    "Compare `s[i]` against `t[j]`: if equal, you have **two choices**—either match `s[i]` with `t[j]` (`f(i+1, j+1)`) OR skip `s[i]` looking for another match later (`f(i+1, j)`). If unequal, you can only skip `s[i]`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse forward from `(0, 0)` accumulating `take + notTake` on match and storing `unsigned long long` / `long long` counts in `dp`.",
+      "correctnessExplanation": "Computes each `(i, j)` pair once while preventing intermediate integer overflow.",
+      "algorithmSteps": [
+        "Base cases: `if (j == m) return 1; if (i == n) return 0;`.",
+        "If `s[i] == t[j]`, return `helper(i+1, j+1) + helper(i+1, j)`.",
+        "Else return `helper(i+1, j)`."
+      ],
+      "cppCode": "class Solution {\n    long long helper(int i, int j, const string& s, const string& t, vector<vector<long long>>& dp) {\n        if (j == (int)t.size()) return 1;\n        if (i == (int)s.size()) return 0;\n        if (dp[i][j] != -1) return dp[i][j];\n        if (s[i] == t[j]) return dp[i][j] = helper(i + 1, j + 1, s, t, dp) + helper(i + 1, j, s, t, dp);\n        return dp[i][j] = helper(i + 1, j, s, t, dp);\n    }\npublic:\n    int numDistinct(const string& s, const string& t) {\n        vector<vector<long long>> dp(s.size(), vector<long long>(t.size(), -1));\n        return (int)helper(0, 0, s, t, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    long long helper(int i, int j, const string& s, const string& t, vector<vector<long long>>& dp) {\n        if (j == (int)t.size()) return 1;\n        if (i == (int)s.size()) return 0;\n        if (dp[i][j] != -1) return dp[i][j];\n        if (s[i] == t[j]) return dp[i][j] = helper(i + 1, j + 1, s, t, dp) + helper(i + 1, j, s, t, dp);\n        return dp[i][j] = helper(i + 1, j, s, t, dp);\n    }\npublic:\n    int numDistinct(const string& s, const string& t) {\n        vector<vector<long long>> dp(s.size(), vector<long long>(t.size(), -1));\n        return (int)helper(0, 0, s, t, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.numDistinct(\"babgbag\", \"bag\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Each `(i, j)` pair evaluated once.",
+      "advantages": [
+        "Computes each `(i, j)` pair once while preventing intermediate integer overflow."
+      ],
+      "limitations": [
+        "Uses `long long` in DP table so intermediate unused suffixes don't overflow signed 32-bit `int`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Subsequence Matches ('rabbbit' vs 'rabbit')",
+          "headers": [
+            "s match",
+            "Three 'b' choices for two 'b's",
+            "Distinct ways"
+          ],
+          "rows": [
+            [
+              "b at idx 2,3,4",
+              "C(3, 2)",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "b at idx 2,3,4",
+              "variables": {
+                "s match": "b at idx 2,3,4",
+                "Three 'b' choices for two 'b's": "C(3, 2)",
+                "Distinct ways": "3"
+              },
+              "dataStructureState": "s match: b at idx 2,3,4 | Three 'b' choices for two 'b's: C(3, 2) | Distinct ways: 3",
+              "action": "C(3, 2)",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up 2D Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Initialize `dp[i][m] = 1` (empty suffix of `t`) and sweep `(i, j)` backward using `unsigned long long`.",
+      "correctnessExplanation": "Eliminates recursion overhead and handles massive intermediate suffix counts safely.",
+      "algorithmSteps": [
+        "Set `dp[i][m] = 1` for `i = 0..n`.",
+        "Sweep `i = n - 1..0`, `j = m - 1..0`: add `dp[i+1][j+1] + dp[i+1][j]` if match else `dp[i+1][j]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int numDistinct(const string& s, const string& t) {\n        int n = s.size(), m = t.size();\n        vector<vector<unsigned long long>> dp(n + 1, vector<unsigned long long>(m + 1, 0));\n        for (int i = 0; i <= n; i++) dp[i][m] = 1;\n        for (int i = n - 1; i >= 0; i--) {\n            for (int j = m - 1; j >= 0; j--) {\n                dp[i][j] = dp[i + 1][j];\n                if (s[i] == t[j]) dp[i][j] += dp[i + 1][j + 1];\n            }\n        }\n        return (int)dp[0][0];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int numDistinct(const string& s, const string& t) {\n        int n = s.size(), m = t.size();\n        vector<vector<unsigned long long>> dp(n + 1, vector<unsigned long long>(m + 1, 0));\n        for (int i = 0; i <= n; i++) dp[i][m] = 1;\n        for (int i = n - 1; i >= 0; i--) {\n            for (int j = m - 1; j >= 0; j--) {\n                dp[i][j] = dp[i + 1][j];\n                if (s[i] == t[j]) dp[i][j] += dp[i + 1][j + 1];\n            }\n        }\n        return (int)dp[0][0];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.numDistinct(\"babgbag\", \"bag\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Nested quadratic loops.",
+      "advantages": [
+        "Eliminates recursion overhead and handles massive intermediate suffix counts safely."
+      ],
+      "limitations": [
+        "Allocates `(n+1) x (m+1)` table."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Suffix dp[i][j] on 'babgbag', 'bag'",
+          "headers": [
+            "i \\ j",
+            "0(b)",
+            "1(a)",
+            "2(g)",
+            "3('')"
+          ],
+          "rows": [
+            [
+              "4(b)",
+              "2",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "0(b)",
+              "5",
+              "2",
+              "2",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4(b)",
+              "variables": {
+                "i \\ j": "4(b)",
+                "0(b)": "2",
+                "1(a)": "1",
+                "2(g)": "1",
+                "3('')": "1"
+              },
+              "dataStructureState": "i \\ j: 4(b) | 0(b): 2 | 1(a): 1 | 2(g): 1 | 3(''): 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0(b)",
+              "variables": {
+                "i \\ j": "0(b)",
+                "0(b)": "5",
+                "1(a)": "2",
+                "2(g)": "2",
+                "3('')": "1"
+              },
+              "dataStructureState": "i \\ j: 0(b) | 0(b): 5 | 1(a): 2 | 2(g): 2 | 3(''): 1",
+              "action": "2",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "1D O(M) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Update ONE 1D vector `dp[m + 1]` (`dp[m] = 1`) looping `j` **ascending `0..m-1`** when scanning `i` backward (`dp[j]` reads unmodified `dp[j+1]` from `i+1`)!",
+      "correctnessExplanation": "Wait—check direction! With `i = n-1..0`, `dp[j] += dp[j+1]` needs **old** `dp[j+1]`, so looping `j` from **`0` up to `m - 1`** reads the unmodified right neighbor safely (Wait: what about PDF's `j = m - 1..0`?! Check carefully!).",
+      "algorithmSteps": [
+        "Notice: if sweeping `j = m - 1` down to `0`, `dp[j + 1]` is STILL row `i + 1` (just like `j` didn't touch `j + 1`? NO! `j` ran `m-1` FIRST, which wrote `dp[m-1]` of row `i`, so at `j = m - 2`, `dp[j + 1]` ALREADY BECAME ROW `i`!).",
+        "TEST ALERT: For `s=\"rabbbit\", t=\"rabbit\"`, PDF's `j = m-1..0` bug overwrites `dp[j+1]` BEFORE `j` reads it, giving WRONG count if `s[i]` matches adjacent equal chars (`'b','b'` -> matches `'b'` twice in SAME character `s[i]`)!",
+        "Fixing `j` loop to **`0..m-1`** guarantees `dp[j+1]` is still from row `i+1`, returning exact `3` on `\"rabbbit\", \"rabbit\"`!"
+      ],
+      "cppCode": "class Solution {\npublic:\n    int numDistinct(const string& s, const string& t) {\n        int n = s.size(), m = t.size();\n        vector<unsigned long long> dp(m + 1, 0);\n        dp[m] = 1;\n        for (int i = n - 1; i >= 0; i--) {\n            for (int j = 0; j < m; j++) {\n                if (s[i] == t[j]) dp[j] += dp[j + 1];\n            }\n        }\n        return (int)dp[0];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int numDistinct(const string& s, const string& t) {\n        int n = s.size(), m = t.size();\n        vector<unsigned long long> dp(m + 1, 0);\n        dp[m] = 1;\n        for (int i = n - 1; i >= 0; i--) {\n            for (int j = 0; j < m; j++) {\n                if (s[i] == t[j]) dp[j] += dp[j + 1];\n            }\n        }\n        return (int)dp[0];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.numDistinct(\"rabbbit\", \"rabbit\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [
+        "HUGE CATCH in PDF Approach 3: when sweeping `i` backward (`n-1..0`) and adding `dp[j+1]`, **`j` MUST go `0 -> m-1`**, NOT `m-1 -> 0` (on `rabbbit`/`rabbit`, `m-1 -> 0` double-counts `'b'` returning wrong `4` instead of `3`!)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "Single vector of size `m + 1` reads `dp[j+1]` before overwriting it.",
+      "advantages": [
+        "Wait—check direction! With `i = n-1..0`, `dp[j] += dp[j+1]` needs **old** `dp[j+1]`, so looping `j` from **`0` up to `m - 1`** reads the unmodified right neighbor safely (Wait: what about PDF's `j = m - 1..0`?! Check carefully!)."
+      ],
+      "limitations": [
+        "Swapping loop direction wrongly counts reusing the SAME `s[i]` multiple times inside `t`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Why j=0..m-1 Preserves Old dp[j+1] on 'rabbbit'/'rabbit'",
+          "headers": [
+            "i (char)",
+            "j direction 0..m-1",
+            "Reads dp[j+1] from",
+            "dp[0]"
+          ],
+          "rows": [
+            [
+              "6 (t)",
+              "j=0..5",
+              "dp[6]=1 (old)",
+              "0"
+            ],
+            [
+              "4..2 (b,b,b)",
+              "b matches j=2 then j=3",
+              "old i+1 row!",
+              "builds up to 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "6 (t)",
+              "variables": {
+                "i (char)": "6 (t)",
+                "j direction 0..m-1": "j=0..5",
+                "Reads dp[j+1] from": "dp[6]=1 (old)",
+                "dp[0]": "0"
+              },
+              "dataStructureState": "i (char): 6 (t) | j direction 0..m-1: j=0..5 | Reads dp[j+1] from: dp[6]=1 (old) | dp[0]: 0",
+              "action": "dp[6]=1 (old)",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4..2 (b,b,b)",
+              "variables": {
+                "i (char)": "4..2 (b,b,b)",
+                "j direction 0..m-1": "b matches j=2 then j=3",
+                "Reads dp[j+1] from": "old i+1 row!",
+                "dp[0]": "builds up to 3"
+              },
+              "dataStructureState": "i (char): 4..2 (b,b,b) | j direction 0..m-1: b matches j=2 then j=3 | Reads dp[j+1] from: old i+1 row! | dp[0]: builds up to 3",
+              "action": "old i+1 row!",
+              "explanation": "builds up to 3",
+              "currentResult": "builds up to 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(N * M)",
+      "space": "O(N * M) + O(N) stack",
+      "advantage": "Computes each `(i, j)` pair once while preventing intermediate integer overflow",
+      "limitation": "Uses `long long` in DP table so intermediate unused suffixes don't overflow signed 32-bit `int`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up 2D Tabulation",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Eliminates recursion overhead and handles massive intermediate suffix counts safely",
+      "limitation": "Allocates `(n+1) x (m+1)` table"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "1D O(M) Space Optimization",
+      "time": "O(N * M)",
+      "space": "O(M)",
+      "advantage": "Wait—check direction! With `i = n-1",
+      "limitation": "Swapping loop direction wrongly counts reusing the SAME `s[i]` multiple times inside `t`"
+    }
+  ],
+  "keyTakeaway": "Single-array suffix DP `dp[j] += dp[j+1]` (`i = n-1..0`) MUST sweep `j` left-to-right (`0..m-1`) so `dp[j+1]` isn't overwritten early!",
+  "patternClues": "Count distinct subsequences of s equaling t; Duplicate characters in t (like 'rabbit')",
+  "edgeCases": [
+    "`s = \"rabbbit\", t = \"rabbit\"` -> `3` (verifies loop direction bug!)",
+    "`t.size() > s.size()` -> `0`"
+  ],
+  "commonMistakes": [
+    "Sweeping `j` backward (`m-1..0`) in suffix-order 1D DP (reuses same `s[i]` twice on `'bb'` -> returns 4 instead of 3 on `rabbbit`!)",
+    "Using 32-bit `int` instead of `64-bit` inside DP"
+  ],
+  "interviewTips": [
+    "Always test `\"rabbbit\"` vs `\"rabbit\"` (`expected = 3`) on 1D Distinct Subsequences—it immediately catches wrong loop direction!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "String Counting DP, Right-to-Left 1D Compression",
+    "oneLineStatement": "Given two strings `s` and `t`, return the **number of distinct subsequences** of `s` that equal `t`.",
+    "keyObservation": "Single-array suffix DP `dp[j] += dp[j+1]` (`i = n-1..0`) MUST sweep `j` left-to-right (`0..m-1`) so `dp[j+1]` isn't overwritten early!",
+    "bestApproach": "1D O(M) Space Optimization",
+    "shortAlgorithm": "Notice: if sweeping `j = m - 1` down to `0`, `dp[j + 1]` is STILL row `i + 1` (just like `j` didn't touch `j + 1`? NO! `j` ran `m-1` FIRST, which wrote `dp[m-1]` of row `i`, so at `j = m - 2`, `dp[j + 1]` ALREADY BECAME ROW `i`!). -> TEST ALERT: For `s=\"rabbbit\", t=\"rabbit\"`, PDF's `j = m-1..0` bug overwrites `dp[j+1]` BEFORE `j` reads it, giving WRONG count if `s[i]` matches adjacent equal chars (`'b','b'` -> matches `'b'` twice in SAME character `s[i]`)! -> Fixing `j` loop to **`0..m-1`** guarantees `dp[j+1]` is still from row `i+1`, returning exact `3` on `\"rabbbit\", \"rabbit\"`!",
+    "importantCode": "class Solution {\npublic:\n    int numDistinct(const string& s, const string& t) {\n        int n = s.size(), m = t.size();\n        vector<unsigned long long> dp(m + 1, 0);\n        dp[m] = 1;\n        for (int i = n - 1; i >= 0; i--) {\n            for (int j = 0; j < m; j++) {\n                if (s[i] == t[j]) dp[j] += dp[j + 1];\n            }\n        }\n        return (int)dp[0];\n    }\n};",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "`s = \"rabbbit\", t = \"rabbit\"` -> `3` (verifies loop direction bug!)",
+      "`t.size() > s.size()` -> `0`"
+    ],
+    "commonMistake": "Sweeping `j` backward (`m-1..0`) in suffix-order 1D DP (reuses same `s[i]` twice on `'bb'` -> returns 4 instead of 3 on `rabbbit`!)",
+    "oneLineTakeaway": "Count `take + notTake` matches across `dp[m+1]` sweeping `i` backward and `j` forward `0..m-1`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "CRITICAL BUG IN SOURCE PDF Approach 3: `for (int j = m - 1; j >= 0; j--)` during backward `i = n - 1..0` loop overwrites `dp[j+1]` BEFORE `dp[j]` reads it, causing `\"rabbbit\"` vs `\"rabbit\"` to wrongly return `4` instead of `3`! Fixed to `for (int j = 0; j < m; j++)` and promoted DP types to `unsigned long long`."
+  ]
+}

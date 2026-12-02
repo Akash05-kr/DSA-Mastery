@@ -1,0 +1,208 @@
+{
+  "id": 338,
+  "sourceNo": "19",
+  "slug": "detect-cycle-in-a-directed-graph-using-dfs-g-19",
+  "title": "Detect cycle in a directed graph (using DFS) : G-19",
+  "originalTitle": "19. Detect cycle in a directed graph (using DFS) : G-19",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Cycle Detection & Coloring",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Directed `vis[] + pathVis[]` Backtracking DFS"
+  ],
+  "sourcePageStart": 1442,
+  "sourcePageEnd": 1446,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1442–1446",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Detect whether a **directed graph** with `V` vertices contains any directed cycle using DFS.",
+  "whatToCalculate": "`true` if directed cycle exists, `false` if DAG.",
+  "inputFormat": "Vertex count `V` and directed adjacency list `adj`.",
+  "outputFormat": "`true` if directed cycle exists, `false` if DAG.",
+  "constraints": [
+    "Track TWO states: `vis[node]` (globally visited) AND `pathVis[node]` (currently on the active recursion stack)",
+    "A back-edge proves a directed cycle ONLY when `pathVis[it]` is `1` — reaching a previously finished diamond branch (`vis=1, pathVis=0`) is NOT a cycle!"
+  ],
+  "observations": [
+    "Directed cycle != Undirected cycle! Need BOTH `vis[]` AND `pathVis[]` (backtrack `pathVis[node]=0` on exit) — cycle exists iff edge hits `pathVis[nbr]==1`!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and directed adjacency list `adj`.",
+      "output": "Directed graph containing `8 -> 9 -> 10 -> 8 -> true`; straight DAG `1->2->3->4 -> false`.",
+      "explanation": "Directed graph containing `8 -> 9 -> 10 -> 8 -> true`; straight DAG `1->2->3->4 -> false`."
+    }
+  ],
+  "intuition": [
+    "In a directed diamond (`1->2->4` and `1->3->4`), `4` is reached twice along different paths without any cycle! Using `pathVis[node] = 1` on entry and clearing `pathVis[node] = 0` on unwind precisely marks ancestors currently on the call stack, detecting true cycles iff an edge hits `pathVis[it] == 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Dual-Flag Directed Cycle DFS (`vis + pathVis`, `O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain `vis` and active recursion `pathVis`; return `true` when an outgoing edge hits `pathVis[nbr] == 1`, clearing `pathVis[node] = 0` before return.",
+      "correctnessExplanation": "Directed DFS back-edge exists iff an ancestor still on the current recursion path is revisited.",
+      "algorithmSteps": [
+        "Init `vis(V, 0)` and `pathVis(V, 0)`.",
+        "Per unvisited vertex `i`, run `dfsCheck`: set `vis[node] = pathVis[node] = 1`.",
+        "For `it`: if `!vis[it]` recurse; else if `pathVis[it]` return `true`.",
+        "Reset `pathVis[node] = 0` before returning `false`."
+      ],
+      "cppCode": "bool dfsCheck(int node, const vector<vector<int>>& adj, vector<int>& vis, vector<int>& pathVis) {\n    vis[node] = 1;\n    pathVis[node] = 1;\n    for (int it : adj[node]) {\n        if (!vis[it]) {\n            if (dfsCheck(it, adj, vis, pathVis)) return true;\n        } else if (pathVis[it]) {\n            return true;\n        }\n    }\n    pathVis[node] = 0; // Backtrack off active recursion path!\n    return false;\n}\n\nbool isCyclicDFS(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0), pathVis(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!vis[i] && dfsCheck(i, adj, vis, pathVis)) return true;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool dfsCheck(int node, const vector<vector<int>>& adj, vector<int>& vis, vector<int>& pathVis) {\n    vis[node] = 1;\n    pathVis[node] = 1;\n    for (int it : adj[node]) {\n        if (!vis[it]) {\n            if (dfsCheck(it, adj, vis, pathVis)) return true;\n        } else if (pathVis[it]) {\n            return true;\n        }\n    }\n    pathVis[node] = 0; // Backtrack off active recursion path!\n    return false;\n}\n\nbool isCyclicDFS(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0), pathVis(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!vis[i] && dfsCheck(i, adj, vis, pathVis)) return true;\n    }\n    return false;\n}\n\nint main() {\n    vector<vector<int>> adjCyc = {{},{2},{3},{4,7},{5},{6},{},{5},{9},{10},{8}};\n    vector<vector<int>> adjDag = {{},{2},{3},{4},{}};\n    cout << boolalpha << isCyclicDFS(11, adjCyc) << \" \" << isCyclicDFS(5, adjDag) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true false",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Every node enters/leaves recursion stack once across `vis[]`.",
+      "advantages": [
+        "Directed DFS back-edge exists iff an ancestor still on the current recursion path is revisited."
+      ],
+      "limitations": [
+        "Can also use a single 3-state array (`0 = unvisited`, `1 = visiting`, `2 = done`) to halve visited memory!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p338-d1",
+          "title": "1->2->3->{4,7}->5->6 & 8->9->10->8",
+          "headers": [
+            "Node / Branch",
+            "vis / pathVis",
+            "Verdict"
+          ],
+          "rows": [
+            [
+              "3 -> 4 -> 5 -> 6",
+              "6 backtracks (pathVis[5,6]=0)",
+              "Not on stack!"
+            ],
+            [
+              "7 -> 5",
+              "vis[5]==1, pathVis[5]==0!",
+              "Diamond join -> NO cycle"
+            ],
+            [
+              "8 -> 9 -> 10 -> 8",
+              "pathVis[8]==1 on stack!",
+              "CYCLE DETECTED -> true!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3 -> 4 -> 5 -> 6",
+              "variables": {
+                "Node / Branch": "3 -> 4 -> 5 -> 6",
+                "vis / pathVis": "6 backtracks (pathVis[5,6]=0)",
+                "Verdict": "Not on stack!"
+              },
+              "dataStructureState": "Node / Branch: 3 -> 4 -> 5 -> 6 | vis / pathVis: 6 backtracks (pathVis[5,6]=0) | Verdict: Not on stack!",
+              "action": "6 backtracks (pathVis[5,6]=0)",
+              "explanation": "Not on stack!",
+              "currentResult": "Not on stack!"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "7 -> 5",
+              "variables": {
+                "Node / Branch": "7 -> 5",
+                "vis / pathVis": "vis[5]==1, pathVis[5]==0!",
+                "Verdict": "Diamond join -> NO cycle"
+              },
+              "dataStructureState": "Node / Branch: 7 -> 5 | vis / pathVis: vis[5]==1, pathVis[5]==0! | Verdict: Diamond join -> NO cycle",
+              "action": "vis[5]==1, pathVis[5]==0!",
+              "explanation": "Diamond join -> NO cycle",
+              "currentResult": "Diamond join -> NO cycle"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "8 -> 9 -> 10 -> 8",
+              "variables": {
+                "Node / Branch": "8 -> 9 -> 10 -> 8",
+                "vis / pathVis": "pathVis[8]==1 on stack!",
+                "Verdict": "CYCLE DETECTED -> true!"
+              },
+              "dataStructureState": "Node / Branch: 8 -> 9 -> 10 -> 8 | vis / pathVis: pathVis[8]==1 on stack! | Verdict: CYCLE DETECTED -> true!",
+              "action": "pathVis[8]==1 on stack!",
+              "explanation": "CYCLE DETECTED -> true!",
+              "currentResult": "CYCLE DETECTED -> true!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true false",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Dual-Flag Directed Cycle DFS (`vis + pathVis`, `O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V)",
+      "advantage": "Directed DFS back-edge exists iff an ancestor still on the current recursion path is revisited",
+      "limitation": "Can also use a single 3-state array (`0 = unvisited`, `1 = visiting`, `2 = done`) to halve visited memory!"
+    }
+  ],
+  "keyTakeaway": "Directed cycle != Undirected cycle! Need BOTH `vis[]` AND `pathVis[]` (backtrack `pathVis[node]=0` on exit) — cycle exists iff edge hits `pathVis[nbr]==1`!",
+  "patternClues": "Directed graph cycle check using DFS.",
+  "edgeCases": [
+    "Self-loop `u -> u`: `vis[u]` & `pathVis[u]` are both `1`, detected immediately!"
+  ],
+  "commonMistakes": [
+    "Checking `else if (vis[it])` instead of `else if (pathVis[it])` — treats DAG diamonds (`1->2->4, 1->3->4`) as fake cycles!",
+    "Forgetting `pathVis[node] = 0` on backtracking!"
+  ],
+  "interviewTips": [
+    "Mention Kahn's BFS alternative (`topo.size() != V` -> #341) AND single 3-state array (`0, 1, 2`) cleanly!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Directed `vis[] + pathVis[]` Backtracking DFS",
+    "oneLineStatement": "Detect whether a **directed graph** with `V` vertices contains any directed cycle using DFS.",
+    "keyObservation": "Directed cycle != Undirected cycle! Need BOTH `vis[]` AND `pathVis[]` (backtrack `pathVis[node]=0` on exit) — cycle exists iff edge hits `pathVis[nbr]==1`!",
+    "bestApproach": "Dual-Flag Directed Cycle DFS (`vis + pathVis`, `O(V + E)`)",
+    "shortAlgorithm": "Init `vis(V, 0)` and `pathVis(V, 0)`. -> Per unvisited vertex `i`, run `dfsCheck`: set `vis[node] = pathVis[node] = 1`. -> For `it`: if `!vis[it]` recurse; else if `pathVis[it]` return `true`. -> Reset `pathVis[node] = 0` before returning `false`.",
+    "importantCode": "bool dfsCheck(int node, const vector<vector<int>>& adj, vector<int>& vis, vector<int>& pathVis) {\n    vis[node] = 1;\n    pathVis[node] = 1;\n    for (int it : adj[node]) {\n        if (!vis[it]) {\n            if (dfsCheck(it, adj, vis, pathVis)) return true;\n        } else if (pathVis[it]) {\n            return true;\n        }\n    }\n    pathVis[node] = 0; // Backtrack off active recursion path!\n    return false;\n}\n\nbool isCyclicDFS(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0), pathVis(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!vis[i] && dfsCheck(i, adj, vis, pathVis)) return true;\n    }\n    return false;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "Self-loop `u -> u`: `vis[u]` & `pathVis[u]` are both `1`, detected immediately!"
+    ],
+    "commonMistake": "Checking `else if (vis[it])` instead of `else if (pathVis[it])` — treats DAG diamonds (`1->2->4, 1->3->4`) as fake cycles!",
+    "oneLineTakeaway": "Directed DFS tracking `vis` + `pathVis` (`=0` on unwind): hit `pathVis[nbr]` => cycle in `O(V + E)`."
+  },
+  "relatedProblems": [
+    330,
+    341
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLAs `int vis[V], pathVis[V]` with `std::vector<int>` and tested both cyclic & DAG graphs."
+  ]
+}

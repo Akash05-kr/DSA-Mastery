@@ -1,0 +1,303 @@
+{
+  "id": 223,
+  "sourceNo": "29",
+  "slug": "celebrity-problem",
+  "title": "Celebrity Problem",
+  "originalTitle": "29. Celebrity Problem",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Two-Pointer Elimination",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Pairwise Candidate Elimination"
+  ],
+  "sourcePageStart": 833,
+  "sourcePageEnd": 838,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 833–838",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "In a party of `N` people with `M[i][j] = 1` meaning `i` knows `j`, a celebrity is known by all `N - 1` others (`M[k][c] == 1`) and knows nobody (`M[c][k] == 0`). Find the celebrity index or `-1`.",
+  "whatToCalculate": "Celebrity index (`0..N-1`) or `-1`.",
+  "inputFormat": "`N x N` matrix `M`.",
+  "outputFormat": "Celebrity index (`0..N-1`) or `-1`.",
+  "constraints": [
+    "At most ONE celebrity can exist (because two celebrities would have to know and not know each other — contradiction!)",
+    "Comparing any `(a, b)` ALWAYS eliminates at least one non-celebrity in `O(1)`!"
+  ],
+  "observations": [
+    "Pairwise eliminate in `[top, down]` using `M[a][b]` (O(N)), then verify survivor's row=0 and col=1."
+  ],
+  "examples": [
+    {
+      "input": "`N x N` matrix `M`.",
+      "output": "4x4 matrix -> `1`; `{{0,0},{0,0}} -> -1`.",
+      "explanation": "4x4 matrix -> `1`; `{{0,0},{0,0}} -> -1`."
+    }
+  ],
+  "intuition": [
+    "Start `top = 0, down = N - 1`. If `top` knows `down`, `top` isn't a celebrity; else if `down` knows `top`, `down` isn't a celebrity; if neither knows the other, NEITHER can be known by everyone!",
+    "Verify the lone surviving candidate explicitly across row and column in `O(N)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Indegree / Outdegree Matrix Count",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Tally `knowMe[j]` and `iKnow[i]` over all `N^2` entries and find `knowMe == N-1 && iKnow == 0`.",
+      "correctnessExplanation": "Direct graph degree check.",
+      "algorithmSteps": [
+        "Scan entire matrix, check degrees."
+      ],
+      "cppCode": "int celebrityBrute(const vector<vector<int>>& M) {\n    int n = (int)M.size();\n    vector<int> iKnow(n, 0), knowMe(n, 0);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (i != j && M[i][j] == 1) { iKnow[i]++; knowMe[j]++; }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (knowMe[i] == n - 1 && iKnow[i] == 0) return i;\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint celebrityBrute(const vector<vector<int>>& M) {\n    int n = (int)M.size();\n    vector<int> iKnow(n, 0), knowMe(n, 0);\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (i != j && M[i][j] == 1) { iKnow[i]++; knowMe[j]++; }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        if (knowMe[i] == n - 1 && iKnow[i] == 0) return i;\n    }\n    return -1;\n}\n\nint main() {\n    cout << celebrityBrute({{0,1,1,0},{0,0,0,0},{1,1,0,0},{0,1,1,0}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Reads entire matrix.",
+      "advantages": [
+        "Direct graph degree check."
+      ],
+      "limitations": [
+        "Two pointers only queries `O(N)` cells!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p223-a1-d1",
+          "title": "4x4 M",
+          "headers": [
+            "i",
+            "iKnow",
+            "knowMe"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "3 == N-1 -> celeb"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "iKnow": "0",
+                "knowMe": "3 == N-1 -> celeb"
+              },
+              "dataStructureState": "i: 1 | iKnow: 0 | knowMe: 3 == N-1 -> celeb",
+              "action": "0",
+              "explanation": "3 == N-1 -> celeb",
+              "currentResult": "3 == N-1 -> celeb"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two-Pointer Elimination + Linear Verify",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Shrink `[top, down]` by querying `M[top][down]` / `M[down][top]`, then verify the survivor.",
+      "correctnessExplanation": "Elimination proves only `top` *could* be a celebrity; verification checks whether they actually satisfy both rules.",
+      "algorithmSteps": [
+        "While `top < down`: eliminate based on `M[top][down]` and `M[down][top]`.",
+        "If `top >= n` return `-1`.",
+        "Verify for all `i != top`: `M[top][i] == 0 && M[i][top] == 1`."
+      ],
+      "cppCode": "int celebrity(const vector<vector<int>>& M) {\n    int n = (int)M.size();\n    if (n == 0) return -1;\n    int top = 0, down = n - 1;\n    while (top < down) {\n        if (M[top][down] == 1) top++;\n        else if (M[down][top] == 1) down--;\n        else { top++; down--; }\n    }\n    if (top >= n) return -1;\n    for (int i = 0; i < n; i++) {\n        if (i != top && (M[top][i] == 1 || M[i][top] == 0)) return -1;\n    }\n    return top;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint celebrity(const vector<vector<int>>& M) {\n    int n = (int)M.size();\n    if (n == 0) return -1;\n    int top = 0, down = n - 1;\n    while (top < down) {\n        if (M[top][down] == 1) top++;\n        else if (M[down][top] == 1) down--;\n        else { top++; down--; }\n    }\n    if (top >= n) return -1;\n    for (int i = 0; i < n; i++) {\n        if (i != top && (M[top][i] == 1 || M[i][top] == 0)) return -1;\n    }\n    return top;\n}\n\nint main() {\n    cout << celebrity({{0,1,1,0},{0,0,0,0},{1,1,0,0},{0,1,1,0}}) << \"\\n\";\n    cout << celebrity({{0,0},{0,0}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n-1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(3N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(3N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Eliminates 1 or 2 people per step, then 1 verification pass.",
+      "advantages": [
+        "Elimination proves only `top` *could* be a celebrity; verification checks whether they actually satisfy both rules."
+      ],
+      "limitations": [
+        "Classic stack alternative pops two candidates `(a, b)` repeatedly with identical O(N) complexity."
+      ],
+      "dryRuns": [
+        {
+          "id": "p223-a2-d1",
+          "title": "4x4 M",
+          "headers": [
+            "top",
+            "down",
+            "Query",
+            "Eliminated"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "M[0][3]=0, M[3][0]=0",
+              "neither -> top=1, down=2"
+            ],
+            [
+              "1",
+              "2",
+              "M[1][2]=0, M[2][1]=1",
+              "down-- -> down=1 (cand=1)"
+            ],
+            [
+              "verify 1",
+              "-",
+              "row 1 all 0, col 1 all 1",
+              "return 1!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "top": "0",
+                "down": "3",
+                "Query": "M[0][3]=0, M[3][0]=0",
+                "Eliminated": "neither -> top=1, down=2"
+              },
+              "dataStructureState": "top: 0 | down: 3 | Query: M[0][3]=0, M[3][0]=0 | Eliminated: neither -> top=1, down=2",
+              "action": "M[0][3]=0, M[3][0]=0",
+              "explanation": "neither -> top=1, down=2",
+              "currentResult": "neither -> top=1, down=2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "top": "1",
+                "down": "2",
+                "Query": "M[1][2]=0, M[2][1]=1",
+                "Eliminated": "down-- -> down=1 (cand=1)"
+              },
+              "dataStructureState": "top: 1 | down: 2 | Query: M[1][2]=0, M[2][1]=1 | Eliminated: down-- -> down=1 (cand=1)",
+              "action": "M[1][2]=0, M[2][1]=1",
+              "explanation": "down-- -> down=1 (cand=1)",
+              "currentResult": "down-- -> down=1 (cand=1)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "verify 1",
+              "variables": {
+                "top": "verify 1",
+                "down": "-",
+                "Query": "row 1 all 0, col 1 all 1",
+                "Eliminated": "return 1!"
+              },
+              "dataStructureState": "top: verify 1 | down: - | Query: row 1 all 0, col 1 all 1 | Eliminated: return 1!",
+              "action": "row 1 all 0, col 1 all 1",
+              "explanation": "return 1!",
+              "currentResult": "return 1!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Indegree / Outdegree Matrix Count",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Direct graph degree check",
+      "limitation": "Two pointers only queries `O(N)` cells!"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two-Pointer Elimination + Linear Verify",
+      "time": "O(3N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Elimination proves only `top` *could* be a celebrity; verification checks whether they actually satisfy both rules",
+      "limitation": "Classic stack alternative pops two candidates `(a, b)` repeatedly with identical O(N) complexity"
+    }
+  ],
+  "keyTakeaway": "Pairwise eliminate in `[top, down]` using `M[a][b]` (O(N)), then verify survivor's row=0 and col=1.",
+  "patternClues": "Find graph sink with in-degree `N-1`, out-degree `0` in O(N).",
+  "edgeCases": [
+    "No celebrity (`{{0,0},{0,0}} -> -1`)",
+    "Single person (`[[0]] -> 0`)"
+  ],
+  "commonMistakes": [
+    "Skipping the final verification loop (returns a false candidate when NO celebrity exists!).",
+    "Assuming diagonal `M[c][c]` matters in verification (`if (i != top)` handles both `M[c][c]=0` and `1`!)."
+  ],
+  "interviewTips": [
+    "Mention the Stack equivalence too (`push 0..N-1`, pop two, push survivor) — two pointers simply removes the `O(N)` stack!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Pairwise Candidate Elimination",
+    "oneLineStatement": "In a party of `N` people with `M[i][j] = 1` meaning `i` knows `j`, a celebrity is known by all `N - 1` others (`M[k][c] == 1`) and knows nobody (`M[c][k] == 0`). Find the celebrity index or `-1`.",
+    "keyObservation": "Pairwise eliminate in `[top, down]` using `M[a][b]` (O(N)), then verify survivor's row=0 and col=1.",
+    "bestApproach": "Two-Pointer Elimination + Linear Verify",
+    "shortAlgorithm": "While `top < down`: eliminate based on `M[top][down]` and `M[down][top]`. -> If `top >= n` return `-1`. -> Verify for all `i != top`: `M[top][i] == 0 && M[i][top] == 1`.",
+    "importantCode": "int celebrity(const vector<vector<int>>& M) {\n    int n = (int)M.size();\n    if (n == 0) return -1;\n    int top = 0, down = n - 1;\n    while (top < down) {\n        if (M[top][down] == 1) top++;\n        else if (M[down][top] == 1) down--;\n        else { top++; down--; }\n    }\n    if (top >= n) return -1;\n    for (int i = 0; i < n; i++) {\n        if (i != top && (M[top][i] == 1 || M[i][top] == 0)) return -1;\n    }\n    return top;\n}",
+    "timeComplexity": "O(3N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "No celebrity (`{{0,0},{0,0}} -> -1`)",
+      "Single person (`[[0]] -> 0`)"
+    ],
+    "commonMistake": "Skipping the final verification loop (returns a false candidate when NO celebrity exists!).",
+    "oneLineTakeaway": "Eliminate non-celebrities inward `(top, down)`, then verify survivor in O(N), O(1)."
+  },
+  "relatedProblems": [
+    201
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty matrix & `top >= n` bounds check plus no-celebrity test case."
+  ]
+}

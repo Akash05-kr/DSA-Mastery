@@ -1,0 +1,321 @@
+{
+  "id": 181,
+  "sourceNo": "5",
+  "slug": "count-the-number-of-set-bits",
+  "title": "Count the number of set bits",
+  "originalTitle": "5. Count the number of set bits",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "Brian Kernighan Tricks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Brian Kernighan's `n & (n - 1)`"
+  ],
+  "sourcePageStart": 667,
+  "sourcePageEnd": 669,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 667–669",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the number of `1` bits (Hamming weight / popcount) in the 32-bit binary representation of `n`.",
+  "whatToCalculate": "Number of set bits.",
+  "inputFormat": "Integer `n`.",
+  "outputFormat": "Number of set bits.",
+  "constraints": [
+    "Use `unsigned int` so negative inputs don't infinite-loop on arithmetic right shifts",
+    "Each `n &= (n - 1)` strips ONLY the lowest set bit -> runs `O(k)` times where `k` is the popcount!"
+  ],
+  "observations": [
+    "`while (u) { u &= (u - 1); count++; }` visits ONLY the `k` set bits in `O(k)` steps."
+  ],
+  "examples": [
+    {
+      "input": "Integer `n`.",
+      "output": "`5 (101)` -> `2`; `15 (1111)` -> `4`.",
+      "explanation": "`5 (101)` -> `2`; `15 (1111)` -> `4`."
+    }
+  ],
+  "intuition": [
+    "Instead of checking all 32 bit positions blindly, Brian Kernighan's `u &= (u - 1)` jumps directly from one set bit to the next until `u == 0`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bit-by-Bit Right Shift",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Check LSB `u & 1` and shift right `u >>= 1` until `u == 0`.",
+      "correctnessExplanation": "Inspects every bit up to MSB.",
+      "algorithmSteps": [
+        "Convert `n` to unsigned.",
+        "Count `u & 1` while shifting right."
+      ],
+      "cppCode": "int countSetBitsShift(int n) {\n    unsigned int u = (unsigned int)n;\n    int count = 0;\n    while (u > 0) {\n        count += (int)(u & 1U);\n        u >>= 1;\n    }\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countSetBitsShift(int n) {\n    unsigned int u = (unsigned int)n;\n    int count = 0;\n    while (u > 0) {\n        count += (int)(u & 1U);\n        u >>= 1;\n    }\n    return count;\n}\n\nint main() {\n    cout << countSetBitsShift(5) << \"\\n\";\n    cout << countSetBitsShift(15) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2\n4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log n) (<= 32 steps)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log n) (<= 32 steps)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Iterates proportional to highest set bit position.",
+      "advantages": [
+        "Inspects every bit up to MSB."
+      ],
+      "limitations": [
+        "Checks unset 0 bits needlessly."
+      ],
+      "dryRuns": [
+        {
+          "id": "p181-a1-d1",
+          "title": "5 (101)",
+          "headers": [
+            "u",
+            "u&1",
+            "count"
+          ],
+          "rows": [
+            [
+              "101",
+              "1",
+              "1"
+            ],
+            [
+              "10",
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "101",
+              "variables": {
+                "u": "101",
+                "u&1": "1",
+                "count": "1"
+              },
+              "dataStructureState": "u: 101 | u&1: 1 | count: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "10",
+              "variables": {
+                "u": "10",
+                "u&1": "0",
+                "count": "1"
+              },
+              "dataStructureState": "u: 10 | u&1: 0 | count: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "u": "1",
+                "u&1": "1",
+                "count": "2"
+              },
+              "dataStructureState": "u: 1 | u&1: 1 | count: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Brian Kernighan's `u &= (u - 1)`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Repeatedly drop the lowest set bit with `u &= (u - 1)` and increment count.",
+      "correctnessExplanation": "`u - 1` flips the rightmost `1` and all trailing `0`s; ANDing with `u` clears strictly that rightmost `1`.",
+      "algorithmSteps": [
+        "Cast `unsigned int u = n`.",
+        "While `u > 0`: `u &= (u - 1); count++;`.",
+        "Return `count`."
+      ],
+      "cppCode": "int countSetBitsKernighan(int n) {\n    unsigned int u = (unsigned int)n;\n    int count = 0;\n    while (u > 0) {\n        u &= (u - 1); // Clears lowest set bit in O(1)\n        count++;\n    }\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countSetBitsKernighan(int n) {\n    unsigned int u = (unsigned int)n;\n    int count = 0;\n    while (u > 0) {\n        u &= (u - 1); // Clears lowest set bit in O(1)\n        count++;\n    }\n    return count;\n}\n\nint main() {\n    cout << countSetBitsKernighan(5) << \"\\n\";\n    cout << countSetBitsKernighan(15) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2\n4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(popcount(n)) <= O(32)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(popcount(n)) <= O(32)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Loop executes strictly `k = set bits` times.",
+      "advantages": [
+        "`u - 1` flips the rightmost `1` and all trailing `0`s; ANDing with `u` clears strictly that rightmost `1`."
+      ],
+      "limitations": [
+        "Mention `__builtin_popcount` / C++20 `std::popcount` in contests."
+      ],
+      "dryRuns": [
+        {
+          "id": "p181-a2-d1",
+          "title": "n = 12 (1100)",
+          "headers": [
+            "Iter",
+            "u",
+            "u - 1",
+            "u & (u-1)"
+          ],
+          "rows": [
+            [
+              "1",
+              "1100",
+              "1011",
+              "1000 (count=1)"
+            ],
+            [
+              "2",
+              "1000",
+              "0111",
+              "0000 (count=2 -> done)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Iter": "1",
+                "u": "1100",
+                "u - 1": "1011",
+                "u & (u-1)": "1000 (count=1)"
+              },
+              "dataStructureState": "Iter: 1 | u: 1100 | u - 1: 1011 | u & (u-1): 1000 (count=1)",
+              "action": "1011",
+              "explanation": "1000 (count=1)",
+              "currentResult": "1000 (count=1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Iter": "2",
+                "u": "1000",
+                "u - 1": "0111",
+                "u & (u-1)": "0000 (count=2 -> done)"
+              },
+              "dataStructureState": "Iter: 2 | u: 1000 | u - 1: 0111 | u & (u-1): 0000 (count=2 -> done)",
+              "action": "0111",
+              "explanation": "0000 (count=2 -> done)",
+              "currentResult": "0000 (count=2 -> done)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Bit-by-Bit Right Shift",
+      "time": "O(log n) (<= 32 steps)",
+      "space": "O(1)",
+      "advantage": "Inspects every bit up to MSB",
+      "limitation": "Checks unset 0 bits needlessly"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Brian Kernighan's `u &= (u - 1)`",
+      "time": "O(popcount(n)) <= O(32)",
+      "space": "O(1)",
+      "advantage": "`u - 1` flips the rightmost `1` and all trailing `0`s; ANDing with `u` clears strictly that rightmost `1`",
+      "limitation": "Mention `__builtin_popcount` / C++20 `std::popcount` in contests"
+    }
+  ],
+  "keyTakeaway": "`while (u) { u &= (u - 1); count++; }` visits ONLY the `k` set bits in `O(k)` steps.",
+  "patternClues": "Count 1 bits (Hamming weight).",
+  "edgeCases": [
+    "n == 0 -> 0",
+    "Power of 2 -> 1",
+    "INT_MAX -> 31"
+  ],
+  "commonMistakes": [
+    "Doing signed right-shift on negative `n` (`while (n)` loops or behaves unexpectedly on `n >>= 1`)."
+  ],
+  "interviewTips": [
+    "Mention C++ STL `__builtin_popcount(n)` (or `std::popcount` in C++20) alongside writing Kernighan from scratch."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Brian Kernighan's `n & (n - 1)`",
+    "oneLineStatement": "Count the number of `1` bits (Hamming weight / popcount) in the 32-bit binary representation of `n`.",
+    "keyObservation": "`while (u) { u &= (u - 1); count++; }` visits ONLY the `k` set bits in `O(k)` steps.",
+    "bestApproach": "Brian Kernighan's `u &= (u - 1)`",
+    "shortAlgorithm": "Cast `unsigned int u = n`. -> While `u > 0`: `u &= (u - 1); count++;`. -> Return `count`.",
+    "importantCode": "int countSetBitsKernighan(int n) {\n    unsigned int u = (unsigned int)n;\n    int count = 0;\n    while (u > 0) {\n        u &= (u - 1); // Clears lowest set bit in O(1)\n        count++;\n    }\n    return count;\n}",
+    "timeComplexity": "O(popcount(n)) <= O(32)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n == 0 -> 0",
+      "Power of 2 -> 1",
+      "INT_MAX -> 31"
+    ],
+    "commonMistake": "Doing signed right-shift on negative `n` (`while (n)` loops or behaves unexpectedly on `n >>= 1`).",
+    "oneLineTakeaway": "Brian Kernighan `u &= (u - 1)` strips lowest set bit per iteration."
+  },
+  "relatedProblems": [
+    180,
+    185
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cast to `unsigned int` safely in both shift and Kernighan implementations."
+  ]
+}

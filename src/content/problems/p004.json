@@ -1,0 +1,583 @@
+{
+  "id": 4,
+  "sourceNo": "4",
+  "slug": "gcd-or-hcf",
+  "title": "GCD or HCF",
+  "originalTitle": "4. GCD or HCF",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part A: Digit & Number Mathematics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Euclidean algorithm (reduce the pair with `%`)"
+  ],
+  "sourcePageStart": 6,
+  "sourcePageEnd": 7,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 6–7; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two integers `a` and `b`, find their greatest common divisor (the largest number that divides both).",
+  "whatToCalculate": "gcd(a, b)",
+  "inputFormat": "integers a and b",
+  "outputFormat": "gcd(a, b)",
+  "constraints": [
+    "`gcd(a, 0) = |a|`, and by convention `gcd(0, 0) = 0`.",
+    "The sign is ignored: `gcd(-12, 18) = 6`.",
+    "C++17 already has `std::gcd` in `<numeric>`; interviewers still expect you to know Euclid."
+  ],
+  "observations": [
+    "gcd(a, b) = gcd(b, a % b); stop when the second value is 0."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`a = 12, b = 18`: divisors of 12 are 1,2,3,4,6,12; of 18 are 1,2,3,6,9,18. The largest common one is **6**.",
+      "explanation": "`a = 12, b = 18`: divisors of 12 are 1,2,3,4,6,12; of 18 are 1,2,3,6,9,18. The largest common one is **6**."
+    }
+  ],
+  "intuition": [
+    "Brute force tries every candidate from `min(a, b)` downwards. Slow for big inputs.",
+    "Key fact: `gcd(a, b) = gcd(b, a % b)`. Any number that divides both a and b also divides `a - k*b`, in particular `a % b`. So the pair shrinks while the gcd stays the same.",
+    "When the second number reaches 0, the first one is the gcd, since `gcd(x, 0) = x`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Try every candidate downwards",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Start at `g = min(a, b)` and decrement until `g` divides both numbers. The first hit is the greatest.",
+      "correctnessExplanation": "Start at `g = min(a, b)` and decrement until `g` divides both numbers. The first hit is the greatest.",
+      "algorithmSteps": [
+        "If either is 0, return the other (absolute value).",
+        "Set `g = min(a, b)`.",
+        "While `a % g != 0` or `b % g != 0`: `g--`.",
+        "Return `g`."
+      ],
+      "cppCode": "long long gcdBrute(long long a, long long b) {\n    a = llabs(a); b = llabs(b);\n    if (a == 0 || b == 0) return a + b;  // gcd(0, x) = x\n    long long g = min(a, b);  // the gcd can never exceed the smaller number\n    while (a % g != 0 || b % g != 0) g--; // 1 divides everything, so this terminates\n    return g;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long gcdBrute(long long a, long long b) {\n    a = llabs(a); b = llabs(b);\n    if (a == 0 || b == 0) return a + b;  // gcd(0, x) = x\n    long long g = min(a, b);  // the gcd can never exceed the smaller number\n    while (a % g != 0 || b % g != 0) g--; // 1 divides everything, so this terminates\n    return g;\n}\n\nint main() {\n    vector<pair<long long, long long>> tests = {{12, 18}, {0, 5}, {17, 13}, {-12, 18}, {100, 75}};\n    for (auto [a, b] : tests) cout << a << \" \" << b << \" -> \" << gcdBrute(a, b) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "12 18 -> 6\n0 5 -> 5\n17 13 -> 1\n-12 18 -> 6\n100 75 -> 25",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(min(a, b))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1) when min(a,b) itself divides both"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(min(a, b))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "In the worst case (for example coprime numbers) g counts all the way down to 1, which is min(a, b) iterations.",
+      "advantages": [],
+      "limitations": [
+        "Far too slow for values like 10^9 (about a billion iterations)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p4-a1-dry1",
+          "title": "a = 12, b = 18",
+          "headers": [
+            "g",
+            "a % g",
+            "b % g",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "12",
+              "12 % 12 = 0",
+              "18 % 12 = 6",
+              "not both zero, g--"
+            ],
+            [
+              "11",
+              "12 % 11 = 1",
+              "18 % 11 = 7",
+              "not both zero, g--"
+            ],
+            [
+              "10",
+              "12 % 10 = 2",
+              "18 % 10 = 8",
+              "not both zero, g--"
+            ],
+            [
+              "9",
+              "12 % 9 = 3",
+              "18 % 9 = 0",
+              "not both zero, g--"
+            ],
+            [
+              "8",
+              "12 % 8 = 4",
+              "18 % 8 = 2",
+              "not both zero, g--"
+            ],
+            [
+              "7",
+              "12 % 7 = 5",
+              "18 % 7 = 4",
+              "not both zero, g--"
+            ],
+            [
+              "6",
+              "12 % 6 = 0",
+              "18 % 6 = 0",
+              "common divisor, STOP"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "12",
+              "variables": {
+                "g": "12",
+                "a % g": "12 % 12 = 0",
+                "b % g": "18 % 12 = 6",
+                "Decision": "not both zero, g--"
+              },
+              "dataStructureState": "g: 12 | a % g: 12 % 12 = 0 | b % g: 18 % 12 = 6 | Decision: not both zero, g--",
+              "action": "18 % 12 = 6",
+              "explanation": "not both zero, g--",
+              "currentResult": "not both zero, g--"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "11",
+              "variables": {
+                "g": "11",
+                "a % g": "12 % 11 = 1",
+                "b % g": "18 % 11 = 7",
+                "Decision": "not both zero, g--"
+              },
+              "dataStructureState": "g: 11 | a % g: 12 % 11 = 1 | b % g: 18 % 11 = 7 | Decision: not both zero, g--",
+              "action": "18 % 11 = 7",
+              "explanation": "not both zero, g--",
+              "currentResult": "not both zero, g--"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "10",
+              "variables": {
+                "g": "10",
+                "a % g": "12 % 10 = 2",
+                "b % g": "18 % 10 = 8",
+                "Decision": "not both zero, g--"
+              },
+              "dataStructureState": "g: 10 | a % g: 12 % 10 = 2 | b % g: 18 % 10 = 8 | Decision: not both zero, g--",
+              "action": "18 % 10 = 8",
+              "explanation": "not both zero, g--",
+              "currentResult": "not both zero, g--"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "9",
+              "variables": {
+                "g": "9",
+                "a % g": "12 % 9 = 3",
+                "b % g": "18 % 9 = 0",
+                "Decision": "not both zero, g--"
+              },
+              "dataStructureState": "g: 9 | a % g: 12 % 9 = 3 | b % g: 18 % 9 = 0 | Decision: not both zero, g--",
+              "action": "18 % 9 = 0",
+              "explanation": "not both zero, g--",
+              "currentResult": "not both zero, g--"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "8",
+              "variables": {
+                "g": "8",
+                "a % g": "12 % 8 = 4",
+                "b % g": "18 % 8 = 2",
+                "Decision": "not both zero, g--"
+              },
+              "dataStructureState": "g: 8 | a % g: 12 % 8 = 4 | b % g: 18 % 8 = 2 | Decision: not both zero, g--",
+              "action": "18 % 8 = 2",
+              "explanation": "not both zero, g--",
+              "currentResult": "not both zero, g--"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "7",
+              "variables": {
+                "g": "7",
+                "a % g": "12 % 7 = 5",
+                "b % g": "18 % 7 = 4",
+                "Decision": "not both zero, g--"
+              },
+              "dataStructureState": "g: 7 | a % g: 12 % 7 = 5 | b % g: 18 % 7 = 4 | Decision: not both zero, g--",
+              "action": "18 % 7 = 4",
+              "explanation": "not both zero, g--",
+              "currentResult": "not both zero, g--"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "g": "6",
+                "a % g": "12 % 6 = 0",
+                "b % g": "18 % 6 = 0",
+                "Decision": "common divisor, STOP"
+              },
+              "dataStructureState": "g: 6 | a % g: 12 % 6 = 0 | b % g: 18 % 6 = 0 | Decision: common divisor, STOP",
+              "action": "18 % 6 = 0",
+              "explanation": "common divisor, STOP",
+              "currentResult": "common divisor, STOP"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-4-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "12 18 -> 6\n0 5 -> 5\n17 13 -> 1\n-12 18 -> 6\n100 75 -> 25",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Euclidean algorithm",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Replace `(a, b)` with `(b, a % b)` until `b` is 0.",
+      "correctnessExplanation": "Any common divisor of a and b divides a - k*b for every k, in particular a % b. Hence gcd(a, b) = gcd(b, a % b), and the sizes drop quickly.",
+      "algorithmSteps": [
+        "Take absolute values of a and b.",
+        "While `b != 0`: `r = a % b`, `a = b`, `b = r`.",
+        "Return `a`."
+      ],
+      "cppCode": "// Named gcdEuclid to avoid clashing with std::gcd (C++17, <numeric>).\nlong long gcdEuclid(long long a, long long b) {\n    a = llabs(a); b = llabs(b);\n    while (b != 0) {\n        long long r = a % b;  // remainder is always < b, so the pair shrinks fast\n        a = b;\n        b = r;\n    }\n    return a;  // gcd(a, 0) = a\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Named gcdEuclid to avoid clashing with std::gcd (C++17, <numeric>).\nlong long gcdEuclid(long long a, long long b) {\n    a = llabs(a); b = llabs(b);\n    while (b != 0) {\n        long long r = a % b;  // remainder is always < b, so the pair shrinks fast\n        a = b;\n        b = r;\n    }\n    return a;  // gcd(a, 0) = a\n}\n\nint main() {\n    vector<pair<long long, long long>> tests = {{12, 18}, {0, 5}, {17, 13}, {-12, 18}, {100, 75},\n        {7, 0}, {0, 0}, {1000000007LL, 998244353LL}, {832040, 514229}, {1071, 462}};\n    for (auto [a, b] : tests) {\n        long long g = gcdEuclid(a, b);\n        cout << a << \" \" << b << \" -> \" << g << (g == std::gcd(a, b) ? \"\" : \"  MISMATCH\") << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "12 18 -> 6\n0 5 -> 5\n17 13 -> 1\n-12 18 -> 6\n100 75 -> 25\n7 0 -> 7\n0 0 -> 0\n1000000007 998244353 -> 1\n832040 514229 -> 1\n1071 462 -> 21",
+      "codeExplanation": [
+        "If a < b the first step swaps them (a % b = a), so the order of arguments does not matter.",
+        "`for (auto [a, b] : tests)` uses C++17 structured bindings."
+      ],
+      "stlUsed": [
+        "`std::gcd(a, b)` in `<numeric>` (C++17) is used above only as a cross-check."
+      ],
+      "timeComplexity": "O(log min(a, b))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1) (b divides a immediately)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(log min(a, b)) (consecutive Fibonacci numbers)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "After every two steps the larger value at least halves, so there are at most about 2*log2(min(a,b)) steps. The worst case is two consecutive Fibonacci numbers (e.g. 832040 and 514229).",
+      "advantages": [
+        "Any common divisor of a and b divides a - k*b for every k, in particular a % b. Hence gcd(a, b) = gcd(b, a % b), and the sizes drop quickly."
+      ],
+      "limitations": [
+        "None meaningful for a single gcd. (For many numbers, fold gcd across them.)"
+      ],
+      "dryRuns": [
+        {
+          "id": "p4-a2-dry1",
+          "title": "a = 12, b = 18",
+          "headers": [
+            "Iter",
+            "a",
+            "b",
+            "r = a % b",
+            "Next pair"
+          ],
+          "rows": [
+            [
+              "1",
+              "12",
+              "18",
+              "12 % 18 = 12",
+              "a = 18, b = 12"
+            ],
+            [
+              "2",
+              "18",
+              "12",
+              "18 % 12 = 6",
+              "a = 12, b = 6"
+            ],
+            [
+              "3",
+              "12",
+              "6",
+              "12 % 6 = 0",
+              "a = 6, b = 0"
+            ],
+            [
+              "end",
+              "6",
+              "0",
+              "b == 0",
+              "return 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Iter": "1",
+                "a": "12",
+                "b": "18",
+                "r = a % b": "12 % 18 = 12",
+                "Next pair": "a = 18, b = 12"
+              },
+              "dataStructureState": "Iter: 1 | a: 12 | b: 18 | r = a % b: 12 % 18 = 12 | Next pair: a = 18, b = 12",
+              "action": "12 % 18 = 12",
+              "explanation": "a = 18, b = 12",
+              "currentResult": "a = 18, b = 12"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Iter": "2",
+                "a": "18",
+                "b": "12",
+                "r = a % b": "18 % 12 = 6",
+                "Next pair": "a = 12, b = 6"
+              },
+              "dataStructureState": "Iter: 2 | a: 18 | b: 12 | r = a % b: 18 % 12 = 6 | Next pair: a = 12, b = 6",
+              "action": "18 % 12 = 6",
+              "explanation": "a = 12, b = 6",
+              "currentResult": "a = 12, b = 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Iter": "3",
+                "a": "12",
+                "b": "6",
+                "r = a % b": "12 % 6 = 0",
+                "Next pair": "a = 6, b = 0"
+              },
+              "dataStructureState": "Iter: 3 | a: 12 | b: 6 | r = a % b: 12 % 6 = 0 | Next pair: a = 6, b = 0",
+              "action": "12 % 6 = 0",
+              "explanation": "a = 6, b = 0",
+              "currentResult": "a = 6, b = 0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "end",
+              "variables": {
+                "Iter": "end",
+                "a": "6",
+                "b": "0",
+                "r = a % b": "b == 0",
+                "Next pair": "return 6"
+              },
+              "dataStructureState": "Iter: end | a: 6 | b: 0 | r = a % b: b == 0 | Next pair: return 6",
+              "action": "b == 0",
+              "explanation": "return 6",
+              "currentResult": "return 6"
+            }
+          ]
+        },
+        {
+          "id": "p4-a2-dry2-1",
+          "title": "A longer trace (a = 1071, b = 462)",
+          "headers": [
+            "Iter",
+            "a",
+            "b",
+            "r = a % b",
+            "Next pair"
+          ],
+          "rows": [
+            [
+              "1",
+              "1071",
+              "462",
+              "1071 % 462 = 147",
+              "a = 462, b = 147"
+            ],
+            [
+              "2",
+              "462",
+              "147",
+              "462 % 147 = 21",
+              "a = 147, b = 21"
+            ],
+            [
+              "3",
+              "147",
+              "21",
+              "147 % 21 = 0",
+              "a = 21, b = 0"
+            ],
+            [
+              "end",
+              "21",
+              "0",
+              "b == 0",
+              "return 21"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Iter": "1",
+                "a": "1071",
+                "b": "462",
+                "r = a % b": "1071 % 462 = 147",
+                "Next pair": "a = 462, b = 147"
+              },
+              "dataStructureState": "Iter: 1 | a: 1071 | b: 462 | r = a % b: 1071 % 462 = 147 | Next pair: a = 462, b = 147",
+              "action": "1071 % 462 = 147",
+              "explanation": "a = 462, b = 147",
+              "currentResult": "a = 462, b = 147"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Iter": "2",
+                "a": "462",
+                "b": "147",
+                "r = a % b": "462 % 147 = 21",
+                "Next pair": "a = 147, b = 21"
+              },
+              "dataStructureState": "Iter: 2 | a: 462 | b: 147 | r = a % b: 462 % 147 = 21 | Next pair: a = 147, b = 21",
+              "action": "462 % 147 = 21",
+              "explanation": "a = 147, b = 21",
+              "currentResult": "a = 147, b = 21"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Iter": "3",
+                "a": "147",
+                "b": "21",
+                "r = a % b": "147 % 21 = 0",
+                "Next pair": "a = 21, b = 0"
+              },
+              "dataStructureState": "Iter: 3 | a: 147 | b: 21 | r = a % b: 147 % 21 = 0 | Next pair: a = 21, b = 0",
+              "action": "147 % 21 = 0",
+              "explanation": "a = 21, b = 0",
+              "currentResult": "a = 21, b = 0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "end",
+              "variables": {
+                "Iter": "end",
+                "a": "21",
+                "b": "0",
+                "r = a % b": "b == 0",
+                "Next pair": "return 21"
+              },
+              "dataStructureState": "Iter: end | a: 21 | b: 0 | r = a % b: b == 0 | Next pair: return 21",
+              "action": "b == 0",
+              "explanation": "return 21",
+              "currentResult": "return 21"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-4-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "12 18 -> 6\n0 5 -> 5\n17 13 -> 1\n-12 18 -> 6\n100 75 -> 25\n7 0 -> 7\n0 0 -> 0\n1000000007 998244353 -> 1\n832040 514229 -> 1\n1071 462 -> 21",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Try every candidate downwards",
+      "time": "O(min(a, b))",
+      "space": "O(1)",
+      "advantage": "Start at `g = min(a, b)` and decrement until `g` divides both numbers",
+      "limitation": "Far too slow for values like 10^9 (about a billion iterations)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Euclidean algorithm",
+      "time": "O(log min(a, b))",
+      "space": "O(1)",
+      "advantage": "Any common divisor of a and b divides a - k*b for every k, in particular a % b",
+      "limitation": "None meaningful for a single gcd"
+    }
+  ],
+  "keyTakeaway": "gcd(a, b) = gcd(b, a % b); stop when the second value is 0.",
+  "patternClues": "Keywords \"greatest common divisor\", \"HCF\", \"largest number dividing both\", or reducing a fraction; lcm = a / gcd * b.",
+  "edgeCases": [
+    "a = 0 or b = 0",
+    "both 0",
+    "negative inputs",
+    "a == b",
+    "coprime inputs"
+  ],
+  "commonMistakes": [
+    "Naming your function `gcd` while `using namespace std` is active in C++17 (can clash with `std::gcd`).",
+    "Computing lcm as `a * b / gcd` (overflow); use `a / gcd * b`.",
+    "Not handling zeros or negatives."
+  ],
+  "interviewTips": [
+    "Write the one-line recurrence first, then the loop. Quote O(log min(a, b)) and mention the Fibonacci worst case."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`std::gcd(a, b)` in `<numeric>` (C++17) is used above only as a cross-check."
+  ],
+  "quickRevision": {
+    "pattern": "Euclidean algorithm (reduce the pair with `%`)",
+    "oneLineStatement": "Given two integers `a` and `b`, find their greatest common divisor (the largest number that divides both).",
+    "keyObservation": "gcd(a, b) = gcd(b, a % b); stop when the second value is 0.",
+    "bestApproach": "Euclidean algorithm",
+    "shortAlgorithm": "Take absolute values of a and b. -> While `b != 0`: `r = a % b`, `a = b`, `b = r`. -> Return `a`.",
+    "importantCode": "long long gcdEuclid(long long a, long long b) {\n    a = llabs(a); b = llabs(b);\n    while (b != 0) { long long r = a % b; a = b; b = r; }\n    return a;\n}",
+    "timeComplexity": "O(log min(a, b))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "a = 0 or b = 0",
+      "both 0",
+      "negative inputs",
+      "a == b"
+    ],
+    "commonMistake": "Naming your function `gcd` while `using namespace std` is active in C++17 (can clash with `std::gcd`).",
+    "oneLineTakeaway": "gcd(a, b) = gcd(b, a % b), stop at 0."
+  },
+  "relatedProblems": [
+    3
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Function renamed from `gcd` to `gcdEuclid` to avoid ambiguity with `std::gcd` under `using namespace std` (C++17).",
+    "Source loop already correct; added `long long`, absolute values and zero handling."
+  ]
+}

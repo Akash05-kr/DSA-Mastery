@@ -1,0 +1,271 @@
+{
+  "id": 411,
+  "sourceNo": "41",
+  "slug": "printing-longest-increasing-subsequence-dp-42",
+  "title": "Printing Longest Increasing Subsequence | (DP - 42)",
+  "originalTitle": "Printing Longest Increasing Subsequence | (DP - 42)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "1D Tabulation + Predecessor Reconstruction",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "1D LIS DP",
+    "Parent Hash Backtracking"
+  ],
+  "sourcePageStart": 1847,
+  "sourcePageEnd": 1849,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1847–1849",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an integer array `nums`, reconstruct and return the **Longest Increasing Subsequence** itself (earliest-index tie-broken when multiple LIS exist).",
+  "whatToCalculate": "Sequence of integers forming the LIS.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "Sequence of integers forming the LIS.",
+  "constraints": [
+    "`1 <= nums.length <= 2500`."
+  ],
+  "observations": [
+    "`dp[i]` = LIS length ending at `i`, plus `prev[i]` parent pointer recovers the exact LIS sequence in `O(N)` space."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "**Input**: `nums = [10, 22, 9, 33, 21, 50, 41, 60, 80]`\n**Output**: `10 22 33 50 60 80`",
+      "explanation": "**Input**: `nums = [10, 22, 9, 33, 21, 50, 41, 60, 80]`\n**Output**: `10 22 33 50 60 80`"
+    }
+  ],
+  "intuition": [
+    "Define `dp[i]` as the length of the LIS **ending cleanly at index `i`** (`O(N)` memory instead of `O(N^2)`!). Whenever `nums[j] < nums[i]` raises `dp[j] + 1 > dp[i]`, record `prev[i] = j` so backtracking from the peak `dp[lastIndex]` recovers the subsequence!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "1D LIS Tabulation with prev[] Backtrack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute `dp[i]` and predecessor links `prev[i]` for `0 <= j < i`, then walk backward from `lastIndex` and reverse.",
+      "correctnessExplanation": "`O(N^2)` time with only `O(N)` auxiliary space, and strict `<` comparison preserves earliest-occurrence tie-breaking.",
+      "algorithmSteps": [
+        "Initialize `dp(n, 1)` and `prev(n, -1)`.",
+        "For `i = 0..n-1, j = 0..i-1`: if `nums[j] < nums[i] && dp[j] + 1 > dp[i]`, update `dp[i] = dp[j] + 1` and `prev[i] = j`.",
+        "Find first index maximizing `dp[i]` (`lastIndex`).",
+        "Walk `prev[lastIndex]` to `-1`, pushing `nums[lastIndex]` and reversing at the end."
+      ],
+      "cppCode": "class Solution {\npublic:\n    vector<int> longestIncreasingSubsequence(const vector<int>& nums) {\n        int n = nums.size();\n        if (n == 0) return {};\n        vector<int> dp(n, 1), prev(n, -1);\n        for (int i = 1; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) {\n                    dp[i] = dp[j] + 1;\n                    prev[i] = j;\n                }\n            }\n        }\n        int maxLen = 0, lastIndex = 0;\n        for (int i = 0; i < n; i++) {\n            if (dp[i] > maxLen) {\n                maxLen = dp[i];\n                lastIndex = i;\n            }\n        }\n        vector<int> lis;\n        while (lastIndex != -1) {\n            lis.push_back(nums[lastIndex]);\n            lastIndex = prev[lastIndex];\n        }\n        reverse(lis.begin(), lis.end());\n        return lis;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    vector<int> longestIncreasingSubsequence(const vector<int>& nums) {\n        int n = nums.size();\n        if (n == 0) return {};\n        vector<int> dp(n, 1), prev(n, -1);\n        for (int i = 1; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) {\n                    dp[i] = dp[j] + 1;\n                    prev[i] = j;\n                }\n            }\n        }\n        int maxLen = 0, lastIndex = 0;\n        for (int i = 0; i < n; i++) {\n            if (dp[i] > maxLen) {\n                maxLen = dp[i];\n                lastIndex = i;\n            }\n        }\n        vector<int> lis;\n        while (lastIndex != -1) {\n            lis.push_back(nums[lastIndex]);\n            lastIndex = prev[lastIndex];\n        }\n        reverse(lis.begin(), lis.end());\n        return lis;\n    }\n};\n\nint main() {\n    Solution sol;\n    vector<int> lis = sol.longestIncreasingSubsequence({10, 22, 9, 33, 21, 50, 41, 60, 80});\n    for (size_t i = 0; i < lis.size(); i++) cout << (i ? \" \" : \"\") << lis[i];\n    cout << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "10 22 33 50 60 80",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Nested quadratic loops fill two `O(N)` arrays; reconstruction is `O(N)`.",
+      "advantages": [
+        "`O(N^2)` time with only `O(N)` auxiliary space, and strict `<` comparison preserves earliest-occurrence tie-breaking."
+      ],
+      "limitations": [
+        "Note `dp[j] + 1 > dp[i]` (strict `>`) ensures earliest-occurring indices win ties cleanly."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "dp[] & prev[] Build Trace",
+          "headers": [
+            "i",
+            "nums[i]",
+            "dp[i]",
+            "prev[i]"
+          ],
+          "rows": [
+            [
+              "0",
+              "10",
+              "1",
+              "-1"
+            ],
+            [
+              "1",
+              "22",
+              "2",
+              "0"
+            ],
+            [
+              "3",
+              "33",
+              "3",
+              "1"
+            ],
+            [
+              "5",
+              "50",
+              "4",
+              "3"
+            ],
+            [
+              "7",
+              "60",
+              "5",
+              "5"
+            ],
+            [
+              "8",
+              "80",
+              "6",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "nums[i]": "10",
+                "dp[i]": "1",
+                "prev[i]": "-1"
+              },
+              "dataStructureState": "i: 0 | nums[i]: 10 | dp[i]: 1 | prev[i]: -1",
+              "action": "1",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "nums[i]": "22",
+                "dp[i]": "2",
+                "prev[i]": "0"
+              },
+              "dataStructureState": "i: 1 | nums[i]: 22 | dp[i]: 2 | prev[i]: 0",
+              "action": "2",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "nums[i]": "33",
+                "dp[i]": "3",
+                "prev[i]": "1"
+              },
+              "dataStructureState": "i: 3 | nums[i]: 33 | dp[i]: 3 | prev[i]: 1",
+              "action": "3",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "nums[i]": "50",
+                "dp[i]": "4",
+                "prev[i]": "3"
+              },
+              "dataStructureState": "i: 5 | nums[i]: 50 | dp[i]: 4 | prev[i]: 3",
+              "action": "4",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "7",
+              "variables": {
+                "i": "7",
+                "nums[i]": "60",
+                "dp[i]": "5",
+                "prev[i]": "5"
+              },
+              "dataStructureState": "i: 7 | nums[i]: 60 | dp[i]: 5 | prev[i]: 5",
+              "action": "5",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "8",
+              "variables": {
+                "i": "8",
+                "nums[i]": "80",
+                "dp[i]": "6",
+                "prev[i]": "7"
+              },
+              "dataStructureState": "i: 8 | nums[i]: 80 | dp[i]: 6 | prev[i]: 7",
+              "action": "6",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "10 22 33 50 60 80",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "1D LIS Tabulation with prev[] Backtrack",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "`O(N^2)` time with only `O(N)` auxiliary space, and strict `<` comparison preserves earliest-occurrence tie-breaking",
+      "limitation": "Note `dp[j] + 1 > dp[i]` (strict `>`) ensures earliest-occurring indices win ties cleanly"
+    }
+  ],
+  "keyTakeaway": "`dp[i]` = LIS length ending at `i`, plus `prev[i]` parent pointer recovers the exact LIS sequence in `O(N)` space.",
+  "patternClues": "Print / reconstruct LIS elements; 1D `dp[i]` + `prev[i]`",
+  "edgeCases": [
+    "Single element -> `{nums[0]}`",
+    "Empty vector guard"
+  ],
+  "commonMistakes": [
+    "Using Binary Search `temp` array to print LIS directly (`temp` overwrites tail values so it is NOT a valid subsequence!)"
+  ],
+  "interviewTips": [
+    "Remember why `temp` in Binary Search (`DP-43`) CANNOT be printed directly: replacing tails in-place alters order!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "1D LIS DP, Parent Hash Backtracking",
+    "oneLineStatement": "Given an integer array `nums`, reconstruct and return the **Longest Increasing Subsequence** itself (earliest-index tie-broken when multiple LIS exist).",
+    "keyObservation": "`dp[i]` = LIS length ending at `i`, plus `prev[i]` parent pointer recovers the exact LIS sequence in `O(N)` space.",
+    "bestApproach": "1D LIS Tabulation with prev[] Backtrack",
+    "shortAlgorithm": "Initialize `dp(n, 1)` and `prev(n, -1)`. -> For `i = 0..n-1, j = 0..i-1`: if `nums[j] < nums[i] && dp[j] + 1 > dp[i]`, update `dp[i] = dp[j] + 1` and `prev[i] = j`. -> Find first index maximizing `dp[i]` (`lastIndex`). -> Walk `prev[lastIndex]` to `-1`, pushing `nums[lastIndex]` and reversing at the end.",
+    "importantCode": "class Solution {\npublic:\n    vector<int> longestIncreasingSubsequence(const vector<int>& nums) {\n        int n = nums.size();\n        if (n == 0) return {};\n        vector<int> dp(n, 1), prev(n, -1);\n        for (int i = 1; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                if (nums[j] < nums[i] && dp[j] + 1 > dp[i]) {\n                    dp[i] = dp[j] + 1;\n                    prev[i] = j;\n                }\n            }\n        }\n        int maxLen = 0, lastIndex = 0;\n        for (int i = 0; i < n; i++) {\n            if (dp[i] > maxLen) {\n                maxLen = dp[i];\n                lastIndex = i;\n            }\n        }\n        vector<int> lis;\n        while (lastIndex != -1) {\n            lis.push_back(nums[lastIndex]);\n            lastIndex = prev[lastIndex];\n        }\n        reverse(lis.begin(), lis.end());\n        return lis;\n    }\n};",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Single element -> `{nums[0]}`",
+      "Empty vector guard"
+    ],
+    "commonMistake": "Using Binary Search `temp` array to print LIS directly (`temp` overwrites tail values so it is NOT a valid subsequence!)",
+    "oneLineTakeaway": "Compute 1D `dp[i]` with predecessor links `prev[i]`, walk back from max index, and reverse."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

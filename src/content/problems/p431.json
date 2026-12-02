@@ -1,0 +1,357 @@
+{
+  "id": 431,
+  "sourceNo": "6",
+  "slug": "maximum-xor-of-two-numbers-in-an-array",
+  "title": "Maximum XOR of Two Numbers in an Array",
+  "originalTitle": "6. Maximum XOR of Two Numbers in an Array",
+  "topic": "Tries",
+  "topicSlug": "tries",
+  "subtopic": "Bitwise Trie Greedy Maximization",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Trie",
+    "XOR Maximization",
+    "Greedy Bits"
+  ],
+  "sourcePageStart": 1939,
+  "sourcePageEnd": 1944,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1939–1944",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a non-negative integer array `nums` of length `N`, find the **maximum possible value** of `nums[i] ^ nums[j]` over all valid index pairs `0 <= i, j < N`.",
+  "whatToCalculate": "Maximum XOR value achievable between two array elements.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "Maximum XOR value achievable between two array elements.",
+  "constraints": [
+    "`1 <= N <= 2 * 10^5`; `0 <= nums[i] <= 2^31 - 1`."
+  ],
+  "observations": [
+    "Greedily pick the opposite bit `1 - bit` from MSB to LSB inside a Binary Trie."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "**Input**: `nums = [3, 10, 5, 25, 2, 8]`\n**Output**: `28` (`5 ^ 25 = 28`).",
+      "explanation": "**Input**: `nums = [3, 10, 5, 25, 2, 8]`\n**Output**: `28` (`5 ^ 25 = 28`)."
+    }
+  ],
+  "intuition": [
+    "To maximize `x ^ y`, at every bit position from MSB (`31`) down to LSB (`0`), we greedily want `y` to have the **opposite bit** `1 - bit(x, i)` so their XOR bit is `1`. A 2-child Binary Trie stores all numbers cleanly so finding the best partner `y` for any `x` takes `O(32)` time instead of scanning `O(N)` partners."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Pair Brute Force",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Evaluate `nums[i] ^ nums[j]` for every pair `(i, j)` and take the maximum.",
+      "correctnessExplanation": "Shows quadratic baseline before optimizing bit-level lookup.",
+      "algorithmSteps": [
+        "Initialize `best = 0`.",
+        "Loop `i = 0..n-1` and `j = i..n-1`, updating `best = max(best, nums[i] ^ nums[j])`."
+      ],
+      "cppCode": "int findMaximumXOR(const vector<int>& nums) {\n    int best = 0;\n    int n = nums.size();\n    for (int i = 0; i < n; i++) {\n        for (int j = i; j < n; j++) {\n            best = max(best, nums[i] ^ nums[j]);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint findMaximumXOR(const vector<int>& nums) {\n    int best = 0;\n    int n = nums.size();\n    for (int i = 0; i < n; i++) {\n        for (int j = i; j < n; j++) {\n            best = max(best, nums[i] ^ nums[j]);\n        }\n    }\n    return best;\n}\n\nint main() {\n    vector<int> nums = {3, 10, 5, 25, 2, 8};\n    cout << findMaximumXOR(nums) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "28",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "All `N(N+1)/2` pairs are checked.",
+      "advantages": [
+        "Shows quadratic baseline before optimizing bit-level lookup."
+      ],
+      "limitations": [
+        "TLE for `N > 10^4`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Pairwise Scan on [3, 10, 5, 25, 2, 8]",
+          "headers": [
+            "i",
+            "j",
+            "nums[i] ^ nums[j]",
+            "best"
+          ],
+          "rows": [
+            [
+              "0 (3)",
+              "3 (25)",
+              "26",
+              "26"
+            ],
+            [
+              "2 (5)",
+              "3 (25)",
+              "28",
+              "28"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (3)",
+              "variables": {
+                "i": "0 (3)",
+                "j": "3 (25)",
+                "nums[i] ^ nums[j]": "26",
+                "best": "26"
+              },
+              "dataStructureState": "i: 0 (3) | j: 3 (25) | nums[i] ^ nums[j]: 26 | best: 26",
+              "action": "26",
+              "explanation": "26",
+              "currentResult": "26"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2 (5)",
+              "variables": {
+                "i": "2 (5)",
+                "j": "3 (25)",
+                "nums[i] ^ nums[j]": "28",
+                "best": "28"
+              },
+              "dataStructureState": "i: 2 (5) | j: 3 (25) | nums[i] ^ nums[j]: 28 | best: 28",
+              "action": "28",
+              "explanation": "28",
+              "currentResult": "28"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "28",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary Bitwise Trie (MSB to LSB)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Insert every integer's 32 bits from MSB `31` down to `0` into a Binary Trie, then for each `x`, greedily pick branch `1 - bit` whenever present.",
+      "correctnessExplanation": "Reduces best-partner search from `O(N)` to constant `32` bit probes.",
+      "algorithmSteps": [
+        "Define `Node* links[2] = {nullptr}` with destructor cleanup.",
+        "Insert every `num` from `i = 31` down to `0` using `bit = ((unsigned)num >> i) & 1U`.",
+        "For each `num`, walk `i = 31..0`: if branch `1 - bit` exists, set `(1U << i)` in `maxNum` and take that branch; else take `bit`.",
+        "Take maximum across all numbers."
+      ],
+      "cppCode": "struct Node {\n    Node* links[2] = {nullptr};\n    ~Node() { delete links[0]; delete links[1]; }\n    bool containsKey(int bit) const { return links[bit] != nullptr; }\n    Node* get(int bit) const { return links[bit]; }\n    void put(int bit, Node* node) { links[bit] = node; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(int num) {\n        Node* node = root;\n        for (int i = 31; i >= 0; i--) {\n            int bit = (static_cast<unsigned int>(num) >> i) & 1U;\n            if (!node->containsKey(bit)) node->put(bit, new Node());\n            node = node->get(bit);\n        }\n    }\n\n    int getMax(int num) const {\n        Node* node = root;\n        unsigned int maxNum = 0;\n        for (int i = 31; i >= 0; i--) {\n            int bit = (static_cast<unsigned int>(num) >> i) & 1U;\n            if (node->containsKey(1 - bit)) {\n                maxNum |= (1U << i);\n                node = node->get(1 - bit);\n            } else {\n                node = node->get(bit);\n            }\n        }\n        return static_cast<int>(maxNum);\n    }\n};\n\nclass Solution {\npublic:\n    int findMaximumXOR(vector<int>& nums) {\n        if (nums.empty()) return 0;\n        Trie trie;\n        for (int num : nums) trie.insert(num);\n        int maxi = 0;\n        for (int num : nums) maxi = max(maxi, trie.getMax(num));\n        return maxi;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    Node* links[2] = {nullptr};\n    ~Node() { delete links[0]; delete links[1]; }\n    bool containsKey(int bit) const { return links[bit] != nullptr; }\n    Node* get(int bit) const { return links[bit]; }\n    void put(int bit, Node* node) { links[bit] = node; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(int num) {\n        Node* node = root;\n        for (int i = 31; i >= 0; i--) {\n            int bit = (static_cast<unsigned int>(num) >> i) & 1U;\n            if (!node->containsKey(bit)) node->put(bit, new Node());\n            node = node->get(bit);\n        }\n    }\n\n    int getMax(int num) const {\n        Node* node = root;\n        unsigned int maxNum = 0;\n        for (int i = 31; i >= 0; i--) {\n            int bit = (static_cast<unsigned int>(num) >> i) & 1U;\n            if (node->containsKey(1 - bit)) {\n                maxNum |= (1U << i);\n                node = node->get(1 - bit);\n            } else {\n                node = node->get(bit);\n            }\n        }\n        return static_cast<int>(maxNum);\n    }\n};\n\nclass Solution {\npublic:\n    int findMaximumXOR(vector<int>& nums) {\n        if (nums.empty()) return 0;\n        Trie trie;\n        for (int num : nums) trie.insert(num);\n        int maxi = 0;\n        for (int num : nums) maxi = max(maxi, trie.getMax(num));\n        return maxi;\n    }\n};\n\nint main() {\n    Solution obj;\n    vector<int> nums = {3, 10, 5, 25, 2, 8};\n    cout << obj.findMaximumXOR(nums) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "28",
+      "codeExplanation": [
+        "Use unsigned `(1U << i)` and `((unsigned)num >> i)` to prevent signed shift UB at `i == 31`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(32 * N) = O(N)",
+      "spaceComplexity": "O(32 * N) Binary Trie nodes",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(32 * N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(32 * N) Binary Trie nodes"
+        }
+      ],
+      "complexityExplanation": "Each number makes at most 32 constant-time steps during insertion and 32 during lookup.",
+      "advantages": [
+        "Reduces best-partner search from `O(N)` to constant `32` bit probes."
+      ],
+      "limitations": [
+        "Assumes non-negative 32-bit integers (`0 <= nums[i] <= 2^31 - 1`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Greedy MSB Selection for num = 5 (00101_2)",
+          "headers": [
+            "Bit i",
+            "bit(5, i)",
+            "Desired",
+            "Chosen Branch",
+            "XOR Bit Set?"
+          ],
+          "rows": [
+            [
+              "4 (16)",
+              "0",
+              "1",
+              "1 (exists in 25)",
+              "yes (+16)"
+            ],
+            [
+              "3 (8)",
+              "0",
+              "1",
+              "1 (exists in 25)",
+              "yes (+8)"
+            ],
+            [
+              "2 (4)",
+              "1",
+              "0",
+              "0 (exists in 25)",
+              "yes (+4)"
+            ],
+            [
+              "1 (2)",
+              "0",
+              "1",
+              "0 (only 0 under 25)",
+              "no -> total 28"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4 (16)",
+              "variables": {
+                "Bit i": "4 (16)",
+                "bit(5, i)": "0",
+                "Desired": "1",
+                "Chosen Branch": "1 (exists in 25)",
+                "XOR Bit Set?": "yes (+16)"
+              },
+              "dataStructureState": "Bit i: 4 (16) | bit(5, i): 0 | Desired: 1 | Chosen Branch: 1 (exists in 25) | XOR Bit Set?: yes (+16)",
+              "action": "1 (exists in 25)",
+              "explanation": "yes (+16)",
+              "currentResult": "yes (+16)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 (8)",
+              "variables": {
+                "Bit i": "3 (8)",
+                "bit(5, i)": "0",
+                "Desired": "1",
+                "Chosen Branch": "1 (exists in 25)",
+                "XOR Bit Set?": "yes (+8)"
+              },
+              "dataStructureState": "Bit i: 3 (8) | bit(5, i): 0 | Desired: 1 | Chosen Branch: 1 (exists in 25) | XOR Bit Set?: yes (+8)",
+              "action": "1 (exists in 25)",
+              "explanation": "yes (+8)",
+              "currentResult": "yes (+8)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (4)",
+              "variables": {
+                "Bit i": "2 (4)",
+                "bit(5, i)": "1",
+                "Desired": "0",
+                "Chosen Branch": "0 (exists in 25)",
+                "XOR Bit Set?": "yes (+4)"
+              },
+              "dataStructureState": "Bit i: 2 (4) | bit(5, i): 1 | Desired: 0 | Chosen Branch: 0 (exists in 25) | XOR Bit Set?: yes (+4)",
+              "action": "0 (exists in 25)",
+              "explanation": "yes (+4)",
+              "currentResult": "yes (+4)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1 (2)",
+              "variables": {
+                "Bit i": "1 (2)",
+                "bit(5, i)": "0",
+                "Desired": "1",
+                "Chosen Branch": "0 (only 0 under 25)",
+                "XOR Bit Set?": "no -> total 28"
+              },
+              "dataStructureState": "Bit i: 1 (2) | bit(5, i): 0 | Desired: 1 | Chosen Branch: 0 (only 0 under 25) | XOR Bit Set?: no -> total 28",
+              "action": "0 (only 0 under 25)",
+              "explanation": "no -> total 28",
+              "currentResult": "no -> total 28"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "28",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Nested Pair Brute Force",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Shows quadratic baseline before optimizing bit-level lookup",
+      "limitation": "TLE for `N > 10^4`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary Bitwise Trie (MSB to LSB)",
+      "time": "O(32 * N) = O(N)",
+      "space": "O(32 * N) Binary Trie nodes",
+      "advantage": "Reduces best-partner search from `O(N)` to constant `32` bit probes",
+      "limitation": "Assumes non-negative 32-bit integers (`0 <= nums[i] <= 2^31 - 1`)"
+    }
+  ],
+  "keyTakeaway": "Greedily pick the opposite bit `1 - bit` from MSB to LSB inside a Binary Trie.",
+  "patternClues": "Maximum XOR of pair in array; `N <= 2 * 10^5` rules out `O(N^2)`",
+  "edgeCases": [
+    "Single element array `[7]` -> `7 ^ 7 = 0`",
+    "All equal numbers -> `0`"
+  ],
+  "commonMistakes": [
+    "Signed shift `1 << 31` in C++",
+    "Iterating bits LSB-to-MSB instead of MSB-to-LSB"
+  ],
+  "interviewTips": [
+    "Remember every number is guaranteed non-empty in the Trie once inserted, so `node->get(bit)` is always valid when `1 - bit` is absent."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary Trie, XOR Maximization, Greedy Bits",
+    "oneLineStatement": "Given a non-negative integer array `nums` of length `N`, find the **maximum possible value** of `nums[i] ^ nums[j]` over all valid index pairs `0 <= i, j < N`.",
+    "keyObservation": "Greedily pick the opposite bit `1 - bit` from MSB to LSB inside a Binary Trie.",
+    "bestApproach": "Binary Bitwise Trie (MSB to LSB)",
+    "shortAlgorithm": "Define `Node* links[2] = {nullptr}` with destructor cleanup. -> Insert every `num` from `i = 31` down to `0` using `bit = ((unsigned)num >> i) & 1U`. -> For each `num`, walk `i = 31..0`: if branch `1 - bit` exists, set `(1U << i)` in `maxNum` and take that branch; else take `bit`. -> Take maximum across all numbers.",
+    "importantCode": "struct Node {\n    Node* links[2] = {nullptr};\n    ~Node() { delete links[0]; delete links[1]; }\n    bool containsKey(int bit) const { return links[bit] != nullptr; }\n    Node* get(int bit) const { return links[bit]; }\n    void put(int bit, Node* node) { links[bit] = node; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(int num) {\n        Node* node = root;\n        for (int i = 31; i >= 0; i--) {\n            int bit = (static_cast<unsigned int>(num) >> i) & 1U;\n            if (!node->containsKey(bit)) node->put(bit, new Node());\n            node = node->get(bit);\n        }\n    }\n\n    int getMax(int num) const {\n        Node* node = root;\n        unsigned int maxNum = 0;\n        for (int i = 31; i >= 0; i--) {\n            int bit = (static_cast<unsigned int>(num) >> i) & 1U;\n            if (node->containsKey(1 - bit)) {\n                maxNum |= (1U << i);\n                node = node->get(1 - bit);\n            } else {\n                node = node->get(bit);\n            }\n        }\n        return static_cast<int>(maxNum);\n    }\n};\n\nclass Solution {\npublic:\n    int findMaximumXOR(vector<int>& nums) {\n        if (nums.empty()) return 0;\n        Trie trie;\n        for (int num : nums) trie.insert(num);\n        int maxi = 0;\n        for (int num : nums) maxi = max(maxi, trie.getMax(num));\n        return maxi;\n    }\n};",
+    "timeComplexity": "O(32 * N) = O(N)",
+    "spaceComplexity": "O(32 * N) Binary Trie nodes",
+    "edgeCases": [
+      "Single element array `[7]` -> `7 ^ 7 = 0`",
+      "All equal numbers -> `0`"
+    ],
+    "commonMistake": "Signed shift `1 << 31` in C++",
+    "oneLineTakeaway": "Insert numbers into a 32-bit Binary Trie and walk MSB->LSB preferring opposite bits."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF used signed `(1 << i)` at `i == 31` (UB in C++17); replaced with unsigned `1U << i` and `static_cast<unsigned int>(num)` plus destructor memory cleanup."
+  ]
+}

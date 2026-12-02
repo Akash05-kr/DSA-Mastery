@@ -1,0 +1,208 @@
+{
+  "id": 208,
+  "sourceNo": "14",
+  "slug": "infix-to-prefix",
+  "title": "Infix to Prefix",
+  "originalTitle": "14. Infix to Prefix",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Bracket & Expression Stacks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Reverse-Swap-Postfix-Reverse"
+  ],
+  "sourcePageStart": 757,
+  "sourcePageEnd": 760,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 757–760",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert an infix expression into prefix notation using the Reverse -> Postfix -> Reverse algorithm.",
+  "whatToCalculate": "Prefix string.",
+  "inputFormat": "Infix string.",
+  "outputFormat": "Prefix string.",
+  "constraints": [
+    "Step 1: Reverse string AND swap `(` <-> `)`",
+    "Step 2: Run modified Infix-to-Postfix where equal-precedence only pops `^` (because reversing flips associativity!)",
+    "Step 3: Reverse output"
+  ],
+  "observations": [
+    "Reverse + swap `(`/` )` -> pop `<` (and `==` ONLY for `^`) -> reverse result."
+  ],
+  "examples": [
+    {
+      "input": "Infix string.",
+      "output": "`x+y*z/w+u` -> `++x/*yzwu`; `a^b^c` -> `^a^bc`.",
+      "explanation": "`x+y*z/w+u` -> `++x/*yzwu`; `a^b^c` -> `^a^bc`."
+    }
+  ],
+  "intuition": [
+    "Reversing the infix expression turns prefix into postfix — EXCEPT associativity flips! Wait: left-associative `+ - * /` become right-associative while reversed (pop strictly `<`), whereas right-associative `^` becomes left-associative (`<=`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Reverse + Swap Brackets + Controlled-Associativity Postfix + Reverse",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Reverse and swap brackets, run postfix with reversed associativity (`c == '^'` pops equal, others pop `<`), then reverse result.",
+      "correctnessExplanation": "Reversing associativity rule guarantees right-associative `a^b^c` produces `^a^bc` (`a^(b^c)`) and left-associative `a-b-c` produces `--abc` (`(a-b)-c`).",
+      "algorithmSteps": [
+        "Reverse `infix` and swap `'('` <-> `')'`.",
+        "Run operator stack popping when `prec(c) < prec(top)` or `(prec == && c == '^')`.",
+        "Reverse output."
+      ],
+      "cppCode": "int prioPrefix(char c) {\n    if (c == '^') return 3;\n    if (c == '*' || c == '/') return 2;\n    if (c == '+' || c == '-') return 1;\n    return -1;\n}\n\nstring infixToPrefix(string infix) {\n    reverse(infix.begin(), infix.end());\n    for (char& c : infix) {\n        if (c == '(') c = ')';\n        else if (c == ')') c = '(';\n    }\n    stack<char> st;\n    string out;\n    for (char c : infix) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            out += c;\n        } else if (c == '(') {\n            st.push(c);\n        } else if (c == ')') {\n            while (!st.empty() && st.top() != '(') { out += st.top(); st.pop(); }\n            if (!st.empty()) st.pop();\n        } else {\n            // Reversed infix flips associativity: pop ^ on ==, pop +-*/ strictly on <\n            while (!st.empty() && st.top() != '(' &&\n                   (prioPrefix(c) < prioPrefix(st.top()) || (prioPrefix(c) == prioPrefix(st.top()) && c == '^'))) {\n                out += st.top();\n                st.pop();\n            }\n            st.push(c);\n        }\n    }\n    while (!st.empty()) { out += st.top(); st.pop(); }\n    reverse(out.begin(), out.end());\n    return out;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint prioPrefix(char c) {\n    if (c == '^') return 3;\n    if (c == '*' || c == '/') return 2;\n    if (c == '+' || c == '-') return 1;\n    return -1;\n}\n\nstring infixToPrefix(string infix) {\n    reverse(infix.begin(), infix.end());\n    for (char& c : infix) {\n        if (c == '(') c = ')';\n        else if (c == ')') c = '(';\n    }\n    stack<char> st;\n    string out;\n    for (char c : infix) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            out += c;\n        } else if (c == '(') {\n            st.push(c);\n        } else if (c == ')') {\n            while (!st.empty() && st.top() != '(') { out += st.top(); st.pop(); }\n            if (!st.empty()) st.pop();\n        } else {\n            // Reversed infix flips associativity: pop ^ on ==, pop +-*/ strictly on <\n            while (!st.empty() && st.top() != '(' &&\n                   (prioPrefix(c) < prioPrefix(st.top()) || (prioPrefix(c) == prioPrefix(st.top()) && c == '^'))) {\n                out += st.top();\n                st.pop();\n            }\n            st.push(c);\n        }\n    }\n    while (!st.empty()) { out += st.top(); st.pop(); }\n    reverse(out.begin(), out.end());\n    return out;\n}\n\nint main() {\n    cout << infixToPrefix(\"x+y*z/w+u\") << \"\\n\";\n    cout << infixToPrefix(\"(p+q)*(m-n)\") << \"\\n\";\n    cout << infixToPrefix(\"a^b^c\") << \"\\n\"; // Expect ^a^bc\n    return 0;\n}",
+      "expectedOutput": "++x/*yzwu\n*+pq-mn\n^a^bc",
+      "codeExplanation": [],
+      "stlUsed": [
+        "reverse",
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two reversals plus single linear stack scan.",
+      "advantages": [
+        "Reversing associativity rule guarantees right-associative `a^b^c` produces `^a^bc` (`a^(b^c)`) and left-associative `a-b-c` produces `--abc` (`(a-b)-c`)."
+      ],
+      "limitations": [
+        "Must keep reversed associativity check accurate for `^`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p208-d1",
+          "title": "x+y*z/w+u",
+          "headers": [
+            "Stage",
+            "String"
+          ],
+          "rows": [
+            [
+              "1. Reverse & swap",
+              "u+w/z*y+x"
+            ],
+            [
+              "2. Controlled postfix",
+              "uwzy*/+x+"
+            ],
+            [
+              "3. Reverse",
+              "++x/*yzwu"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1. Reverse & swap",
+              "variables": {
+                "Stage": "1. Reverse & swap",
+                "String": "u+w/z*y+x"
+              },
+              "dataStructureState": "Stage: 1. Reverse & swap | String: u+w/z*y+x",
+              "action": "1. Reverse & swap",
+              "explanation": "u+w/z*y+x",
+              "currentResult": "u+w/z*y+x"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2. Controlled postfix",
+              "variables": {
+                "Stage": "2. Controlled postfix",
+                "String": "uwzy*/+x+"
+              },
+              "dataStructureState": "Stage: 2. Controlled postfix | String: uwzy*/+x+",
+              "action": "2. Controlled postfix",
+              "explanation": "uwzy*/+x+",
+              "currentResult": "uwzy*/+x+"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3. Reverse",
+              "variables": {
+                "Stage": "3. Reverse",
+                "String": "++x/*yzwu"
+              },
+              "dataStructureState": "Stage: 3. Reverse | String: ++x/*yzwu",
+              "action": "3. Reverse",
+              "explanation": "++x/*yzwu",
+              "currentResult": "++x/*yzwu"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "++x/*yzwu\n*+pq-mn\n^a^bc",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Reverse + Swap Brackets + Controlled-Associativity Postfix + Reverse",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Reversing associativity rule guarantees right-associative `a^b^c` produces `^a^bc` (`a^(b^c)`) and left-associative `a-b-c` produces `--abc` (`(a-b)-c`)",
+      "limitation": "Must keep reversed associativity check accurate for `^`"
+    }
+  ],
+  "keyTakeaway": "Reverse + swap `(`/` )` -> pop `<` (and `==` ONLY for `^`) -> reverse result.",
+  "patternClues": "Convert Infix to Prefix.",
+  "edgeCases": [
+    "Right-associative `a^b^c -> ^a^bc`",
+    "No parentheses around entire input needed if `!st.empty()` checked"
+  ],
+  "commonMistakes": [
+    "Using `<=` for `+ - * /` after reversing (turns `(a+b)-c` into wrong `-+abc` vs `+-abc`? Wait: `a-b+c`: reversed `c+b-a`, strict `<` gives `cb-a+` -> rev `+a-bc` vs `-ab+c`! Strict `<` keeps left-associativity exact!).",
+    "Empty stack access when popping `st.top()` without `!st.empty()`."
+  ],
+  "interviewTips": [
+    "Impress interviewers by explicitly demonstrating why associativity flips during string reversal (`c == '^'` pops on tie, `+ - * /` do NOT)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "reverse",
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Reverse-Swap-Postfix-Reverse",
+    "oneLineStatement": "Convert an infix expression into prefix notation using the Reverse -> Postfix -> Reverse algorithm.",
+    "keyObservation": "Reverse + swap `(`/` )` -> pop `<` (and `==` ONLY for `^`) -> reverse result.",
+    "bestApproach": "Reverse + Swap Brackets + Controlled-Associativity Postfix + Reverse",
+    "shortAlgorithm": "Reverse `infix` and swap `'('` <-> `')'`. -> Run operator stack popping when `prec(c) < prec(top)` or `(prec == && c == '^')`. -> Reverse output.",
+    "importantCode": "int prioPrefix(char c) {\n    if (c == '^') return 3;\n    if (c == '*' || c == '/') return 2;\n    if (c == '+' || c == '-') return 1;\n    return -1;\n}\n\nstring infixToPrefix(string infix) {\n    reverse(infix.begin(), infix.end());\n    for (char& c : infix) {\n        if (c == '(') c = ')';\n        else if (c == ')') c = '(';\n    }\n    stack<char> st;\n    string out;\n    for (char c : infix) {\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            out += c;\n        } else if (c == '(') {\n            st.push(c);\n        } else if (c == ')') {\n            while (!st.empty() && st.top() != '(') { out += st.top(); st.pop(); }\n            if (!st.empty()) st.pop();\n        } else {\n            // Reversed infix flips associativity: pop ^ on ==, pop +-*/ strictly on <\n            while (!st.empty() && st.top() != '(' &&\n                   (prioPrefix(c) < prioPrefix(st.top()) || (prioPrefix(c) == prioPrefix(st.top()) && c == '^'))) {\n                out += st.top();\n                st.pop();\n            }\n            st.push(c);\n        }\n    }\n    while (!st.empty()) { out += st.top(); st.pop(); }\n    reverse(out.begin(), out.end());\n    return out;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Right-associative `a^b^c -> ^a^bc`",
+      "No parentheses around entire input needed if `!st.empty()` checked"
+    ],
+    "commonMistake": "Using `<=` for `+ - * /` after reversing (turns `(a+b)-c` into wrong `-+abc` vs `+-abc`? Wait: `a-b+c`: reversed `c+b-a`, strict `<` gives `cb-a+` -> rev `+a-bc` vs `-ab+c`! Strict `<` keeps left-associativity exact!).",
+    "oneLineTakeaway": "Reverse + swap parens -> controlled-associativity postfix -> reverse."
+  },
+  "relatedProblems": [
+    203
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added right-associative `c == '^'` tie-pop rule (missing in source), added `!st.empty()` guards, and removed unused `isOperator`."
+  ]
+}

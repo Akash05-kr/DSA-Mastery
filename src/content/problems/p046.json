@@ -1,0 +1,502 @@
+{
+  "id": 46,
+  "sourceNo": "20",
+  "slug": "stock-buy-and-sell",
+  "title": "Stock Buy and Sell",
+  "originalTitle": "20. Stock Buy And Sell",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Track the minimum so far; best profit = max(price - minSoFar)"
+  ],
+  "sourcePageStart": 103,
+  "sourcePageEnd": 104,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 103–104; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given daily stock prices, find the maximum profit from **one** buy followed by one later sell (0 if no profit is possible).",
+  "whatToCalculate": "maximum profit (>= 0)",
+  "inputFormat": "array of prices, one per day",
+  "outputFormat": "maximum profit (>= 0)",
+  "constraints": [
+    "You must buy before you sell: pairs `(i, j)` with `j > i`.",
+    "If prices only fall, the answer is 0 (do not trade).",
+    "This is numbered **20** in the source (there is no 19; see the Kadane entry)."
+  ],
+  "observations": [
+    "For each day the best purchase is the minimum price so far; track it and the best difference."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[7, 1, 5, 3, 6, 4]` -> **5** (buy at 1, sell at 6).",
+      "explanation": "`[7, 1, 5, 3, 6, 4]` -> **5** (buy at 1, sell at 6)."
+    }
+  ],
+  "intuition": [
+    "Brute force: every pair `(i, j)`, `j > i`, profit `a[j] - a[i]`: O(N^2).",
+    "For a fixed selling day the best buying day is the **cheapest price seen so far**. So walk left to right keeping `minPrice`, compute `price - minPrice` for each day and keep the best. O(N) time, O(1) space.",
+    "It is the same \"running best\" idea as Kadane: the maximum difference is the maximum subarray sum of the day-to-day price changes."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Check every (buy, sell) pair",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try every pair `i < j` and keep the largest `a[j] - a[i]` (never below 0).",
+      "correctnessExplanation": "Try every pair `i < j` and keep the largest `a[j] - a[i]` (never below 0).",
+      "algorithmSteps": [
+        "Set `best = 0`.",
+        "For every `i < j`: `best = max(best, a[j] - a[i])`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxProfitBrute(const vector<int>& prices) {\n    int n = (int)prices.size();\n    long long best = 0;  // 0 = do not trade\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            best = max(best, (long long)prices[j] - prices[i]);\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxProfitBrute(const vector<int>& prices) {\n    int n = (int)prices.size();\n    long long best = 0;  // 0 = do not trade\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            best = max(best, (long long)prices[j] - prices[i]);\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{7, 1, 5, 3, 6, 4}, {7, 6, 4, 3, 1}, {}, {1}, {1, 2}, {2, 4, 1}, {3, 3, 3}, {5, 1, 6, 2, 8}};\n    for (const auto& p : tests) cout << show(p) << \" -> \" << maxProfitBrute(p) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 1, 5, 3, 6, 4] -> 5\n[7, 6, 4, 3, 1] -> 0\n[] -> 0\n[1] -> 0\n[1, 2] -> 1\n[2, 4, 1] -> 2\n[3, 3, 3] -> 0\n[5, 1, 6, 2, 8] -> 7",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N(N-1)/2 pairs.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p46-a1-dry1",
+          "title": "prices = [7, 1, 5, 3]",
+          "headers": [
+            "buy day i",
+            "sell day j",
+            "Profit",
+            "Action",
+            "best"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1 - 7 = -6",
+              "no improvement",
+              "0"
+            ],
+            [
+              "0",
+              "2",
+              "5 - 7 = -2",
+              "no improvement",
+              "0"
+            ],
+            [
+              "0",
+              "3",
+              "3 - 7 = -4",
+              "no improvement",
+              "0"
+            ],
+            [
+              "1",
+              "2",
+              "5 - 1 = 4",
+              "new best 4",
+              "4"
+            ],
+            [
+              "1",
+              "3",
+              "3 - 1 = 2",
+              "no improvement",
+              "4"
+            ],
+            [
+              "2",
+              "3",
+              "3 - 5 = -2",
+              "no improvement",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "buy day i": "0",
+                "sell day j": "1",
+                "Profit": "1 - 7 = -6",
+                "Action": "no improvement",
+                "best": "0"
+              },
+              "dataStructureState": "buy day i: 0 | sell day j: 1 | Profit: 1 - 7 = -6 | Action: no improvement | best: 0",
+              "action": "no improvement",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "buy day i": "0",
+                "sell day j": "2",
+                "Profit": "5 - 7 = -2",
+                "Action": "no improvement",
+                "best": "0"
+              },
+              "dataStructureState": "buy day i: 0 | sell day j: 2 | Profit: 5 - 7 = -2 | Action: no improvement | best: 0",
+              "action": "no improvement",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "buy day i": "0",
+                "sell day j": "3",
+                "Profit": "3 - 7 = -4",
+                "Action": "no improvement",
+                "best": "0"
+              },
+              "dataStructureState": "buy day i: 0 | sell day j: 3 | Profit: 3 - 7 = -4 | Action: no improvement | best: 0",
+              "action": "no improvement",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "buy day i": "1",
+                "sell day j": "2",
+                "Profit": "5 - 1 = 4",
+                "Action": "new best 4",
+                "best": "4"
+              },
+              "dataStructureState": "buy day i: 1 | sell day j: 2 | Profit: 5 - 1 = 4 | Action: new best 4 | best: 4",
+              "action": "new best 4",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "buy day i": "1",
+                "sell day j": "3",
+                "Profit": "3 - 1 = 2",
+                "Action": "no improvement",
+                "best": "4"
+              },
+              "dataStructureState": "buy day i: 1 | sell day j: 3 | Profit: 3 - 1 = 2 | Action: no improvement | best: 4",
+              "action": "no improvement",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "2",
+              "variables": {
+                "buy day i": "2",
+                "sell day j": "3",
+                "Profit": "3 - 5 = -2",
+                "Action": "no improvement",
+                "best": "4"
+              },
+              "dataStructureState": "buy day i: 2 | sell day j: 3 | Profit: 3 - 5 = -2 | Action: no improvement | best: 4",
+              "action": "no improvement",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-46-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 1, 5, 3, 6, 4] -> 5\n[7, 6, 4, 3, 1] -> 0\n[] -> 0\n[1] -> 0\n[1, 2] -> 1\n[2, 4, 1] -> 2\n[3, 3, 3] -> 0\n[5, 1, 6, 2, 8] -> 7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "One pass with the minimum so far",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain `minPrice`; for each day compute `price - minPrice` and keep the best.",
+      "correctnessExplanation": "The best profit for a given sell day uses the lowest earlier price, and the maximum over all sell days is the overall best.",
+      "algorithmSteps": [
+        "Set `minPrice = infinity`, `best = 0`.",
+        "For each price `x`: `minPrice = min(minPrice, x)`.",
+        "`best = max(best, x - minPrice)`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxProfit(const vector<int>& prices) {\n    long long minPrice = LLONG_MAX, best = 0;\n    for (int x : prices) {\n        minPrice = min(minPrice, (long long)x);  // cheapest buying day so far (today included)\n        // sell today: profit is today's price minus that minimum\n        best = max(best, (long long)x - minPrice);\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long maxProfit(const vector<int>& prices) {\n    long long minPrice = LLONG_MAX, best = 0;\n    for (int x : prices) {\n        minPrice = min(minPrice, (long long)x);  // cheapest buying day so far (today included)\n        // sell today: profit is today's price minus that minimum\n        best = max(best, (long long)x - minPrice);\n    }\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{7, 1, 5, 3, 6, 4}, {7, 6, 4, 3, 1}, {}, {1}, {1, 2}, {2, 4, 1}, {3, 3, 3}, {5, 1, 6, 2, 8}};\n    for (const auto& p : tests) cout << show(p) << \" -> \" << maxProfit(p) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[7, 1, 5, 3, 6, 4] -> 5\n[7, 6, 4, 3, 1] -> 0\n[] -> 0\n[1] -> 0\n[1, 2] -> 1\n[2, 4, 1] -> 2\n[3, 3, 3] -> 0\n[5, 1, 6, 2, 8] -> 7",
+      "codeExplanation": [
+        "Updating `minPrice` **before** computing the profit means a day can pair with itself (profit 0), which keeps `best` non-negative and avoids special cases."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass, constant work per day, two variables.",
+      "advantages": [
+        "The best profit for a given sell day uses the lowest earlier price, and the maximum over all sell days is the overall best."
+      ],
+      "limitations": [
+        "Handles exactly one transaction; several transactions need a different (greedy / DP) approach."
+      ],
+      "dryRuns": [
+        {
+          "id": "p46-a2-dry1",
+          "title": "prices = [7, 1, 5, 3, 6, 4]",
+          "headers": [
+            "day i",
+            "price",
+            "minPrice so far",
+            "profit if sold today",
+            "best"
+          ],
+          "rows": [
+            [
+              "0",
+              "7",
+              "7",
+              "7 - 7 = 0",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "1 - 1 = 0",
+              "0"
+            ],
+            [
+              "2",
+              "5",
+              "1",
+              "5 - 1 = 4",
+              "4"
+            ],
+            [
+              "3",
+              "3",
+              "1",
+              "3 - 1 = 2",
+              "4"
+            ],
+            [
+              "4",
+              "6",
+              "1",
+              "6 - 1 = 5",
+              "5"
+            ],
+            [
+              "5",
+              "4",
+              "1",
+              "4 - 1 = 3",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "day i": "0",
+                "price": "7",
+                "minPrice so far": "7",
+                "profit if sold today": "7 - 7 = 0",
+                "best": "0"
+              },
+              "dataStructureState": "day i: 0 | price: 7 | minPrice so far: 7 | profit if sold today: 7 - 7 = 0 | best: 0",
+              "action": "7 - 7 = 0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "day i": "1",
+                "price": "1",
+                "minPrice so far": "1",
+                "profit if sold today": "1 - 1 = 0",
+                "best": "0"
+              },
+              "dataStructureState": "day i: 1 | price: 1 | minPrice so far: 1 | profit if sold today: 1 - 1 = 0 | best: 0",
+              "action": "1 - 1 = 0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "day i": "2",
+                "price": "5",
+                "minPrice so far": "1",
+                "profit if sold today": "5 - 1 = 4",
+                "best": "4"
+              },
+              "dataStructureState": "day i: 2 | price: 5 | minPrice so far: 1 | profit if sold today: 5 - 1 = 4 | best: 4",
+              "action": "5 - 1 = 4",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "day i": "3",
+                "price": "3",
+                "minPrice so far": "1",
+                "profit if sold today": "3 - 1 = 2",
+                "best": "4"
+              },
+              "dataStructureState": "day i: 3 | price: 3 | minPrice so far: 1 | profit if sold today: 3 - 1 = 2 | best: 4",
+              "action": "3 - 1 = 2",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "day i": "4",
+                "price": "6",
+                "minPrice so far": "1",
+                "profit if sold today": "6 - 1 = 5",
+                "best": "5"
+              },
+              "dataStructureState": "day i: 4 | price: 6 | minPrice so far: 1 | profit if sold today: 6 - 1 = 5 | best: 5",
+              "action": "6 - 1 = 5",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "day i": "5",
+                "price": "4",
+                "minPrice so far": "1",
+                "profit if sold today": "4 - 1 = 3",
+                "best": "5"
+              },
+              "dataStructureState": "day i: 5 | price: 4 | minPrice so far: 1 | profit if sold today: 4 - 1 = 3 | best: 5",
+              "action": "4 - 1 = 3",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-46-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, 1, 5, 3, 6, 4] -> 5\n[7, 6, 4, 3, 1] -> 0\n[] -> 0\n[1] -> 0\n[1, 2] -> 1\n[2, 4, 1] -> 2\n[3, 3, 3] -> 0\n[5, 1, 6, 2, 8] -> 7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Check every (buy, sell) pair",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Try every pair `i < j` and keep the largest `a[j] - a[i]` (never below 0)",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "One pass with the minimum so far",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "The best profit for a given sell day uses the lowest earlier price, and the maximum over all sell days is the overall best",
+      "limitation": "Handles exactly one transaction; several transactions need a different (greedy / DP) approach"
+    }
+  ],
+  "keyTakeaway": "For each day the best purchase is the minimum price so far; track it and the best difference.",
+  "patternClues": "\"Buy once, sell once\", \"max difference with later index larger\", running-minimum problems.",
+  "edgeCases": [
+    "empty array",
+    "single day",
+    "strictly decreasing prices (answer 0)",
+    "equal prices",
+    "min at the end"
+  ],
+  "commonMistakes": [
+    "Selling before buying (using `max - min` of the whole array).",
+    "Returning a negative profit instead of 0.",
+    "Forgetting that the array may be empty."
+  ],
+  "interviewTips": [
+    "Explain \"for each sell day the best buy day is the cheapest earlier day\", then mention the link to Kadane."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Track the minimum so far; best profit = max(price - minSoFar)",
+    "oneLineStatement": "Given daily stock prices, find the maximum profit from **one** buy followed by one later sell (0 if no profit is possible).",
+    "keyObservation": "For each day the best purchase is the minimum price so far; track it and the best difference.",
+    "bestApproach": "One pass with the minimum so far",
+    "shortAlgorithm": "Set `minPrice = infinity`, `best = 0`. -> For each price `x`: `minPrice = min(minPrice, x)`. -> `best = max(best, x - minPrice)`.",
+    "importantCode": "long long maxProfit(const vector<int>& prices) {\n    long long minPrice = LLONG_MAX, best = 0;\n    for (int x : prices) {\n        minPrice = min(minPrice, (long long)x);\n        best = max(best, (long long)x - minPrice);\n    }\n    return best;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "single day",
+      "strictly decreasing prices (answer 0)",
+      "equal prices"
+    ],
+    "commonMistake": "Selling before buying (using `max - min` of the whole array).",
+    "oneLineTakeaway": "minPrice = min(minPrice, x); best = max(best, x - minPrice)."
+  },
+  "relatedProblems": [
+    45
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source uses `int` for prices and profit with `INT_MAX`; differences of extreme values (for example INT_MAX - INT_MIN) overflow. Rewritten with `long long`.",
+    "Source numbers this entry 20 and skips 19; the missing 19 is the \"print the subarray\" part of the Kadane entry (#45 here)."
+  ]
+}

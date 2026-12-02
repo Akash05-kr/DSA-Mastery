@@ -1,0 +1,193 @@
+{
+  "id": 368,
+  "sourceNo": "49",
+  "slug": "bridges-in-graph-using-tarjans-algorithm-time-in-low-time-g-55",
+  "title": "Bridges in Graph – Using Tarjan’s Algorithm (Time In & Low Time): G-55",
+  "originalTitle": "49. Bridges in Graph – Using Tarjan’s Algorithm (Time In & Low Time): G-55",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Tarjan's Bridges & Articulation + Kosaraju SCC",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Tarjan's `tin` / `low` Bridge Condition (`low[it] > tin[node]`)"
+  ],
+  "sourcePageStart": 1586,
+  "sourcePageEnd": 1589,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1586–1589",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all **Bridges (Critical Connections)** in an undirected network — edges whose removal increases the number of connected components — using **Tarjan's Algorithm**.",
+  "whatToCalculate": "List of bridge edges `[u, v]`.",
+  "inputFormat": "`n` vertices and undirected `connections`.",
+  "outputFormat": "List of bridge edges `[u, v]`.",
+  "constraints": [
+    "Bridge condition on DFS tree edge `node -> it`: **`low[it] > tin[node]`** (strict `>`, meaning `it`'s entire subtree has ZERO back-edges climbing up to `node` or higher!)",
+    "Update back-edge `else` with `min(low[node], tin[it])` (same as `low[it]` for Bridges, CRITICAL for Articulation Points #369!)"
+  ],
+  "observations": [
+    "Bridge iff child subtree cannot escape above `node`: **`low[child] > tin[node]`** (strict `>`); skip `it == parent`!"
+  ],
+  "examples": [
+    {
+      "input": "`n` vertices and undirected `connections`.",
+      "output": "`[[0,1],[1,2],[2,0],[1,3]]`: cycle `0-1-2` prevents bridges inside triangle -> `[1, 3]` ONLY!",
+      "explanation": "`[[0,1],[1,2],[2,0],[1,3]]`: cycle `0-1-2` prevents bridges inside triangle -> `[1, 3]` ONLY!"
+    }
+  ],
+  "intuition": [
+    "Run DFS assigning entry time `tin[node]` and `low[node]` (earliest `tin` reachable from `node`'s subtree without crossing the immediate parent edge).",
+    "After child `it` finishes DFS, check whether `it` managed to reach `node` or an ancestor (`low[it] <= tin[node]`): if NOT (`low[it] > tin[node]`), edge `(node, it)` is the sole lifeline keeping `it` connected — hence a Bridge!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Tarjan's Bridge DFS (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track DFS discovery `tin[]` and earliest reachable ancestor `low[]`; flag tree edge `node -> it` as bridge iff `low[it] > tin[node]`.",
+      "correctnessExplanation": "Without `node -> it`, subtree `it` can only escape upward via back-edges reaching `time <= tin[node]` iff `low[it] <= tin[node]`.",
+      "algorithmSteps": [
+        "Assign `tin[node] = low[node] = timer++`.",
+        "Skip `it == parent`.",
+        "If unvisited `it`: recurse, `low[node] = min(low[node], low[it])`, record bridge iff `low[it] > tin[node]`.",
+        "Else back-edge: `low[node] = min(low[node], tin[it])`."
+      ],
+      "cppCode": "void dfs(int node, int parent, int& timer, const vector<vector<int>>& adj,\n         vector<int>& vis, vector<int>& tin, vector<int>& low, vector<vector<int>>& bridges) {\n    vis[node] = 1;\n    tin[node] = low[node] = timer++;\n    for (int it : adj[node]) {\n        if (it == parent) continue;\n        if (!vis[it]) {\n            dfs(it, node, timer, adj, vis, tin, low, bridges);\n            low[node] = min(low[node], low[it]);\n            if (low[it] > tin[node]) {\n                bridges.push_back({node, it});\n            }\n        } else {\n            low[node] = min(low[node], tin[it]);\n        }\n    }\n}\n\nvector<vector<int>> criticalConnections(int n, const vector<vector<int>>& connections) {\n    vector<vector<int>> adj(n);\n    for (const auto& e : connections) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    vector<int> vis(n, 0), tin(n, 0), low(n, 0);\n    vector<vector<int>> bridges;\n    int timer = 1;\n    for (int i = 0; i < n; i++) {\n        if (!vis[i]) dfs(i, -1, timer, adj, vis, tin, low, bridges);\n    }\n    return bridges;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfs(int node, int parent, int& timer, const vector<vector<int>>& adj,\n         vector<int>& vis, vector<int>& tin, vector<int>& low, vector<vector<int>>& bridges) {\n    vis[node] = 1;\n    tin[node] = low[node] = timer++;\n    for (int it : adj[node]) {\n        if (it == parent) continue;\n        if (!vis[it]) {\n            dfs(it, node, timer, adj, vis, tin, low, bridges);\n            low[node] = min(low[node], low[it]);\n            if (low[it] > tin[node]) {\n                bridges.push_back({node, it});\n            }\n        } else {\n            low[node] = min(low[node], tin[it]);\n        }\n    }\n}\n\nvector<vector<int>> criticalConnections(int n, const vector<vector<int>>& connections) {\n    vector<vector<int>> adj(n);\n    for (const auto& e : connections) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    vector<int> vis(n, 0), tin(n, 0), low(n, 0);\n    vector<vector<int>> bridges;\n    int timer = 1;\n    for (int i = 0; i < n; i++) {\n        if (!vis[i]) dfs(i, -1, timer, adj, vis, tin, low, bridges);\n    }\n    return bridges;\n}\n\nint main() {\n    auto ans = criticalConnections(4, {{0,1},{1,2},{2,0},{1,3}});\n    for (size_t i = 0; i < ans.size(); i++) {\n        cout << (i ? \" \" : \"\") << \"[\" << ans[i][0] << \",\" << ans[i][1] << \"]\";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "[1,3]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Single DFS pass computing `tin` and `low` across all components.",
+      "advantages": [
+        "Without `node -> it`, subtree `it` can only escape upward via back-edges reaching `time <= tin[node]` iff `low[it] <= tin[node]`."
+      ],
+      "limitations": [
+        "For multigraphs with parallel edges between `(u, v)`, track `parentEdgeId` rather than `parent` vertex so parallel edges aren't confused with `parent`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p368-d1",
+          "title": "0-1-2-0 cycle + 1-3 tail",
+          "headers": [
+            "DFS Step",
+            "tin / low",
+            "Bridge Check"
+          ],
+          "rows": [
+            [
+              "0 (1) -> 1 (2) -> 2 (3)",
+              "back-edge 2->0 lowers low[2]=1, low[1]=1",
+              "low[1]=1 <= tin[0]=1 -> no bridge"
+            ],
+            [
+              "1 -> 3 (tin=4, low=4)",
+              "3 has no other edges",
+              "low[3]=4 > tin[1]=2 -> BRIDGE [1,3]!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (1) -> 1 (2) -> 2 (3)",
+              "variables": {
+                "DFS Step": "0 (1) -> 1 (2) -> 2 (3)",
+                "tin / low": "back-edge 2->0 lowers low[2]=1, low[1]=1",
+                "Bridge Check": "low[1]=1 <= tin[0]=1 -> no bridge"
+              },
+              "dataStructureState": "DFS Step: 0 (1) -> 1 (2) -> 2 (3) | tin / low: back-edge 2->0 lowers low[2]=1, low[1]=1 | Bridge Check: low[1]=1 <= tin[0]=1 -> no bridge",
+              "action": "back-edge 2->0 lowers low[2]=1, low[1]=1",
+              "explanation": "low[1]=1 <= tin[0]=1 -> no bridge",
+              "currentResult": "low[1]=1 <= tin[0]=1 -> no bridge"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 -> 3 (tin=4, low=4)",
+              "variables": {
+                "DFS Step": "1 -> 3 (tin=4, low=4)",
+                "tin / low": "3 has no other edges",
+                "Bridge Check": "low[3]=4 > tin[1]=2 -> BRIDGE [1,3]!"
+              },
+              "dataStructureState": "DFS Step: 1 -> 3 (tin=4, low=4) | tin / low: 3 has no other edges | Bridge Check: low[3]=4 > tin[1]=2 -> BRIDGE [1,3]!",
+              "action": "3 has no other edges",
+              "explanation": "low[3]=4 > tin[1]=2 -> BRIDGE [1,3]!",
+              "currentResult": "low[3]=4 > tin[1]=2 -> BRIDGE [1,3]!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1,3]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Tarjan's Bridge DFS (`O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "advantage": "Without `node -> it`, subtree `it` can only escape upward via back-edges reaching `time <= tin[node]` iff `low[it] <= tin[node]`",
+      "limitation": "For multigraphs with parallel edges between `(u, v)`, track `parentEdgeId` rather than `parent` vertex so parallel edges aren't confused with `parent`!"
+    }
+  ],
+  "keyTakeaway": "Bridge iff child subtree cannot escape above `node`: **`low[child] > tin[node]`** (strict `>`); skip `it == parent`!",
+  "patternClues": "Find critical connections / bridges in an undirected graph.",
+  "edgeCases": [
+    "Disconnected components covered by `for (i = 0..n-1) if (!vis[i])`",
+    "Triangle / 2-edge-connected graphs -> `0` bridges"
+  ],
+  "commonMistakes": [
+    "Using `>=` (`low[it] >= tin[node]`) — wrongly flags cycle closing vertices as bridges (bridge is strict `>`, articulation point is `>=` #369)!",
+    "Calling `dfs(0)` alone without looping `0..n-1` misses bridges in disconnected components; also replaced PDF's VLAs (`int tin[n], low[n]`)!"
+  ],
+  "interviewTips": [
+    "Always place **Bridge (`low[it] > tin[node]`)** side-by-side with **Articulation Point (`low[it] >= tin[node] && parent != -1`)**!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Tarjan's `tin` / `low` Bridge Condition (`low[it] > tin[node]`)",
+    "oneLineStatement": "Find all **Bridges (Critical Connections)** in an undirected network — edges whose removal increases the number of connected components — using **Tarjan's Algorithm**.",
+    "keyObservation": "Bridge iff child subtree cannot escape above `node`: **`low[child] > tin[node]`** (strict `>`); skip `it == parent`!",
+    "bestApproach": "Tarjan's Bridge DFS (`O(V + E)`)",
+    "shortAlgorithm": "Assign `tin[node] = low[node] = timer++`. -> Skip `it == parent`. -> If unvisited `it`: recurse, `low[node] = min(low[node], low[it])`, record bridge iff `low[it] > tin[node]`. -> Else back-edge: `low[node] = min(low[node], tin[it])`.",
+    "importantCode": "void dfs(int node, int parent, int& timer, const vector<vector<int>>& adj,\n         vector<int>& vis, vector<int>& tin, vector<int>& low, vector<vector<int>>& bridges) {\n    vis[node] = 1;\n    tin[node] = low[node] = timer++;\n    for (int it : adj[node]) {\n        if (it == parent) continue;\n        if (!vis[it]) {\n            dfs(it, node, timer, adj, vis, tin, low, bridges);\n            low[node] = min(low[node], low[it]);\n            if (low[it] > tin[node]) {\n                bridges.push_back({node, it});\n            }\n        } else {\n            low[node] = min(low[node], tin[it]);\n        }\n    }\n}\n\nvector<vector<int>> criticalConnections(int n, const vector<vector<int>>& connections) {\n    vector<vector<int>> adj(n);\n    for (const auto& e : connections) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    vector<int> vis(n, 0), tin(n, 0), low(n, 0);\n    vector<vector<int>> bridges;\n    int timer = 1;\n    for (int i = 0; i < n; i++) {\n        if (!vis[i]) dfs(i, -1, timer, adj, vis, tin, low, bridges);\n    }\n    return bridges;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Disconnected components covered by `for (i = 0..n-1) if (!vis[i])`",
+      "Triangle / 2-edge-connected graphs -> `0` bridges"
+    ],
+    "commonMistake": "Using `>=` (`low[it] >= tin[node]`) — wrongly flags cycle closing vertices as bridges (bridge is strict `>`, articulation point is `>=` #369)!",
+    "oneLineTakeaway": "Tarjan DFS (`tin`, `low`): edge `(node, it)` is a bridge iff `low[it] > tin[node]` in `O(V + E)`."
+  },
+  "relatedProblems": [
+    369,
+    370
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLAs (`int tin[n], low[n]`, `vector<int> adj[n]`), removed mutable class `timer`, and added multi-component outer DFS loop."
+  ]
+}

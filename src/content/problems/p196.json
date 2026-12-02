@@ -1,0 +1,234 @@
+{
+  "id": 196,
+  "sourceNo": "2",
+  "slug": "implement-queue-using-array",
+  "title": "Implement Queue Using Array",
+  "originalTitle": "2. Implement Queue Using Array",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Stack & Queue Foundations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Circular Array Modulo Buffer"
+  ],
+  "sourcePageStart": 706,
+  "sourcePageEnd": 708,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 706–708",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement a FIFO Queue backed by a fixed-size circular array supporting `O(1)` `push(x)`, `pop()`, `peek()`, and `isEmpty()`.",
+  "whatToCalculate": "Outputs for FIFO & wrap-around checks.",
+  "inputFormat": "Queue operations.",
+  "outputFormat": "Outputs for FIFO & wrap-around checks.",
+  "constraints": [
+    "Use modulo arithmetic `(idx + 1) % maxSize` so freed front slots are reused!",
+    "Track `curSize` explicitly to distinguish empty (`curSize == 0`) vs full (`curSize == maxSize`) cleanly"
+  ],
+  "observations": [
+    "Wrap `start` and `end` modulo `maxSize` and track `curSize` for `O(1)` ring-buffer FIFO."
+  ],
+  "examples": [
+    {
+      "input": "Queue operations.",
+      "output": "`push(5), push(10), peek()=5, pop()=5`.",
+      "explanation": "`push(5), push(10), peek()=5, pop()=5`."
+    }
+  ],
+  "intuition": [
+    "Maintain `start` (front), `end` (rear), and `curSize` over a ring buffer of size `maxSize`. Advancing pointers modulo `maxSize` eliminates `O(N)` array shifts on `pop`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Circular Buffer with `curSize` Counter",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Advance `end` and `start` modulo `maxSize` while tracking `curSize`.",
+      "correctnessExplanation": "Tracking `curSize` cleanly separates empty vs full states without sacrificing 1 buffer slot.",
+      "algorithmSteps": [
+        "Check `curSize == maxSize` before pushing.",
+        "Wrap `end = (end + 1) % maxSize` (reset to 0 if `curSize == 0`).",
+        "On `pop`: read `arr[start]`, wrap `start`, decrement `curSize` (reset `-1` if `curSize == 1`)."
+      ],
+      "cppCode": "class ArrayQueue {\n    vector<int> arr;\n    int start, end, curSize, maxSize;\npublic:\n    ArrayQueue(int cap = 10) : arr(cap), start(-1), end(-1), curSize(0), maxSize(cap) {}\n    void push(int x) {\n        if (curSize == maxSize) { cout << \"Queue is full\\n\"; return; }\n        if (curSize == 0) { start = 0; end = 0; }\n        else end = (end + 1) % maxSize;\n        arr[end] = x;\n        curSize++;\n    }\n    int pop() {\n        if (isEmpty()) return -1;\n        int val = arr[start];\n        if (curSize == 1) { start = -1; end = -1; }\n        else start = (start + 1) % maxSize;\n        curSize--;\n        return val;\n    }\n    int peek() const { return isEmpty() ? -1 : arr[start]; }\n    bool isEmpty() const { return curSize == 0; }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass ArrayQueue {\n    vector<int> arr;\n    int start, end, curSize, maxSize;\npublic:\n    ArrayQueue(int cap = 10) : arr(cap), start(-1), end(-1), curSize(0), maxSize(cap) {}\n    void push(int x) {\n        if (curSize == maxSize) { cout << \"Queue is full\\n\"; return; }\n        if (curSize == 0) { start = 0; end = 0; }\n        else end = (end + 1) % maxSize;\n        arr[end] = x;\n        curSize++;\n    }\n    int pop() {\n        if (isEmpty()) return -1;\n        int val = arr[start];\n        if (curSize == 1) { start = -1; end = -1; }\n        else start = (start + 1) % maxSize;\n        curSize--;\n        return val;\n    }\n    int peek() const { return isEmpty() ? -1 : arr[start]; }\n    bool isEmpty() const { return curSize == 0; }\n};\n\nint main() {\n    ArrayQueue q(3);\n    q.push(5); q.push(10);\n    cout << q.peek() << \" \" << q.pop() << \" \" << (q.isEmpty() ? \"true\" : \"false\") << \"\\n\";\n    q.push(20); q.push(30); q.push(40);\n    cout << q.pop() << \" \" << q.pop() << \" \" << q.pop() << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5 5 false\nQueue is full\n10 20 30",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(1) per op",
+      "spaceComplexity": "O(capacity)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1) per op"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(capacity)"
+        }
+      ],
+      "complexityExplanation": "Modulo arithmetic wraps in O(1).",
+      "advantages": [
+        "Tracking `curSize` cleanly separates empty vs full states without sacrificing 1 buffer slot."
+      ],
+      "limitations": [
+        "Fixed capacity ring buffer."
+      ],
+      "dryRuns": [
+        {
+          "id": "p196-d1",
+          "title": "cap=3",
+          "headers": [
+            "Op",
+            "start",
+            "end",
+            "curSize"
+          ],
+          "rows": [
+            [
+              "push(5)",
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "push(10)",
+              "0",
+              "1",
+              "2"
+            ],
+            [
+              "pop() -> 5",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "push(20), push(30)",
+              "1",
+              "0 (wrapped!)",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "push(5)",
+              "variables": {
+                "Op": "push(5)",
+                "start": "0",
+                "end": "0",
+                "curSize": "1"
+              },
+              "dataStructureState": "Op: push(5) | start: 0 | end: 0 | curSize: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "push(10)",
+              "variables": {
+                "Op": "push(10)",
+                "start": "0",
+                "end": "1",
+                "curSize": "2"
+              },
+              "dataStructureState": "Op: push(10) | start: 0 | end: 1 | curSize: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "pop() -> 5",
+              "variables": {
+                "Op": "pop() -> 5",
+                "start": "1",
+                "end": "1",
+                "curSize": "1"
+              },
+              "dataStructureState": "Op: pop() -> 5 | start: 1 | end: 1 | curSize: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "push(20), push(30)",
+              "variables": {
+                "Op": "push(20), push(30)",
+                "start": "1",
+                "end": "0 (wrapped!)",
+                "curSize": "3"
+              },
+              "dataStructureState": "Op: push(20), push(30) | start: 1 | end: 0 (wrapped!) | curSize: 3",
+              "action": "0 (wrapped!)",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 5 false\nQueue is full\n10 20 30",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Circular Buffer with `curSize` Counter",
+      "time": "O(1) per op",
+      "space": "O(capacity)",
+      "advantage": "Tracking `curSize` cleanly separates empty vs full states without sacrificing 1 buffer slot",
+      "limitation": "Fixed capacity ring buffer"
+    }
+  ],
+  "keyTakeaway": "Wrap `start` and `end` modulo `maxSize` and track `curSize` for `O(1)` ring-buffer FIFO.",
+  "patternClues": "Circular array queue implementation.",
+  "edgeCases": [
+    "Pop to empty (`curSize == 1` reset)",
+    "Wrap-around fill after pops"
+  ],
+  "commonMistakes": [
+    "Using linear `start++` without `% maxSize` (runs out of array space even after elements pop!)."
+  ],
+  "interviewTips": [
+    "Explain why `curSize` makes empty vs full trivial compared to `start == (end + 1) % N` sentinel tricks."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Circular Array Modulo Buffer",
+    "oneLineStatement": "Implement a FIFO Queue backed by a fixed-size circular array supporting `O(1)` `push(x)`, `pop()`, `peek()`, and `isEmpty()`.",
+    "keyObservation": "Wrap `start` and `end` modulo `maxSize` and track `curSize` for `O(1)` ring-buffer FIFO.",
+    "bestApproach": "Circular Buffer with `curSize` Counter",
+    "shortAlgorithm": "Check `curSize == maxSize` before pushing. -> Wrap `end = (end + 1) % maxSize` (reset to 0 if `curSize == 0`). -> On `pop`: read `arr[start]`, wrap `start`, decrement `curSize` (reset `-1` if `curSize == 1`).",
+    "importantCode": "class ArrayQueue {\n    vector<int> arr;\n    int start, end, curSize, maxSize;\npublic:\n    ArrayQueue(int cap = 10) : arr(cap), start(-1), end(-1), curSize(0), maxSize(cap) {}\n    void push(int x) {\n        if (curSize == maxSize) { cout << \"Queue is full\\n\"; return; }\n        if (curSize == 0) { start = 0; end = 0; }\n        else end = (end + 1) % maxSize;\n        arr[end] = x;\n        curSize++;\n    }\n    int pop() {\n        if (isEmpty()) return -1;\n        int val = arr[start];\n        if (curSize == 1) { start = -1; end = -1; }\n        else start = (start + 1) % maxSize;\n        curSize--;\n        return val;\n    }\n    int peek() const { return isEmpty() ? -1 : arr[start]; }\n    bool isEmpty() const { return curSize == 0; }\n};",
+    "timeComplexity": "O(1) per op",
+    "spaceComplexity": "O(capacity)",
+    "edgeCases": [
+      "Pop to empty (`curSize == 1` reset)",
+      "Wrap-around fill after pops"
+    ],
+    "commonMistake": "Using linear `start++` without `% maxSize` (runs out of array space even after elements pop!).",
+    "oneLineTakeaway": "Modulo `(idx + 1) % maxSize` + `curSize` gives O(1) circular queue."
+  },
+  "relatedProblems": [
+    200
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced raw `new int[]` (source omitted `~ArrayQueue()` destructor -> leak) with `vector<int>` and added wrap-around test."
+  ]
+}

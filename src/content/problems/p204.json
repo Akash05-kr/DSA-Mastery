@@ -1,0 +1,245 @@
+{
+  "id": 204,
+  "sourceNo": "10",
+  "slug": "prefix-to-infix-conversion",
+  "title": "Prefix to Infix Conversion",
+  "originalTitle": "10. Prefix to Infix Conversion",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Bracket & Expression Stacks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Reverse-Scan Expression Stack"
+  ],
+  "sourcePageStart": 744,
+  "sourcePageEnd": 746,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 744–746",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert a valid prefix expression into a fully parenthesized infix expression.",
+  "whatToCalculate": "Parenthesized infix expression.",
+  "inputFormat": "Valid prefix string (single-char operands, binary operators).",
+  "outputFormat": "Parenthesized infix expression.",
+  "constraints": [
+    "Scan **right-to-left** so the first popped item is `op1` (left operand) and second popped is `op2` (right operand)!"
+  ],
+  "observations": [
+    "Scan Prefix **right-to-left**: first pop is `op1`, second is `op2` -> `\"(\" + op1 + c + op2 + \")\"`."
+  ],
+  "examples": [
+    {
+      "input": "Valid prefix string (single-char operands, binary operators).",
+      "output": "`*+ab-cd` -> `((a+b)*(c-d))`.",
+      "explanation": "`*+ab-cd` -> `((a+b)*(c-d))`."
+    }
+  ],
+  "intuition": [
+    "Because prefix places operators *before* operands, scanning right-to-left converts every operator's two sub-expressions first, sitting at `top` (`op1`) and below-top (`op2`). Combine as `\"(\" + op1 + c + op2 + \")\"`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Right-to-Left String Stack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Traverse `i = n-1` down to `0`; push operands, or pop `op1`, `op2` and push `(op1 + op + op2)`.",
+      "correctnessExplanation": "Reverse scan encounters right-to-left subtrees bottom-up.",
+      "algorithmSteps": [
+        "Loop `i = n - 1` down to `0`.",
+        "Operand -> `st.push(string(1, c))`.",
+        "Operator -> pop `op1`, pop `op2`, push `'(' + op1 + c + op2 + ')'`."
+      ],
+      "cppCode": "string prefixToInfix(const string& prefix) {\n    stack<string> st;\n    for (int i = (int)prefix.size() - 1; i >= 0; i--) {\n        char c = prefix[i];\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op1 = st.top(); st.pop();\n            string op2 = st.top(); st.pop();\n            st.push(\"(\" + op1 + c + op2 + \")\");\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring prefixToInfix(const string& prefix) {\n    stack<string> st;\n    for (int i = (int)prefix.size() - 1; i >= 0; i--) {\n        char c = prefix[i];\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op1 = st.top(); st.pop();\n            string op2 = st.top(); st.pop();\n            st.push(\"(\" + op1 + c + op2 + \")\");\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}\n\nint main() {\n    cout << prefixToInfix(\"*+ab-cd\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "((a+b)*(c-d))",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N^2) worst (string concat) / O(N) tokens",
+      "spaceComplexity": "O(N^2) worst string size",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2) worst (string concat) / O(N) tokens"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) worst string size"
+        }
+      ],
+      "complexityExplanation": "Each token processed once; nested string concatenation can total O(N^2) characters cleanly avoidable with an AST.",
+      "advantages": [
+        "Reverse scan encounters right-to-left subtrees bottom-up."
+      ],
+      "limitations": [
+        "Assumes valid prefix input."
+      ],
+      "dryRuns": [
+        {
+          "id": "p204-d1",
+          "title": "*+ab-cd (right->left)",
+          "headers": [
+            "Char",
+            "Action",
+            "Stack Top"
+          ],
+          "rows": [
+            [
+              "d, c",
+              "push d, c",
+              "c, d"
+            ],
+            [
+              "-",
+              "pop c, d",
+              "(c-d)"
+            ],
+            [
+              "b, a",
+              "push b, a",
+              "a, b, (c-d)"
+            ],
+            [
+              "+",
+              "pop a, b",
+              "(a+b), (c-d)"
+            ],
+            [
+              "*",
+              "pop (a+b), (c-d)",
+              "((a+b)*(c-d))"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "d, c",
+              "variables": {
+                "Char": "d, c",
+                "Action": "push d, c",
+                "Stack Top": "c, d"
+              },
+              "dataStructureState": "Char: d, c | Action: push d, c | Stack Top: c, d",
+              "action": "push d, c",
+              "explanation": "c, d",
+              "currentResult": "c, d"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "-",
+              "variables": {
+                "Char": "-",
+                "Action": "pop c, d",
+                "Stack Top": "(c-d)"
+              },
+              "dataStructureState": "Char: - | Action: pop c, d | Stack Top: (c-d)",
+              "action": "pop c, d",
+              "explanation": "(c-d)",
+              "currentResult": "(c-d)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "b, a",
+              "variables": {
+                "Char": "b, a",
+                "Action": "push b, a",
+                "Stack Top": "a, b, (c-d)"
+              },
+              "dataStructureState": "Char: b, a | Action: push b, a | Stack Top: a, b, (c-d)",
+              "action": "push b, a",
+              "explanation": "a, b, (c-d)",
+              "currentResult": "a, b, (c-d)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "+",
+              "variables": {
+                "Char": "+",
+                "Action": "pop a, b",
+                "Stack Top": "(a+b), (c-d)"
+              },
+              "dataStructureState": "Char: + | Action: pop a, b | Stack Top: (a+b), (c-d)",
+              "action": "pop a, b",
+              "explanation": "(a+b), (c-d)",
+              "currentResult": "(a+b), (c-d)"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "*",
+              "variables": {
+                "Char": "*",
+                "Action": "pop (a+b), (c-d)",
+                "Stack Top": "((a+b)*(c-d))"
+              },
+              "dataStructureState": "Char: * | Action: pop (a+b), (c-d) | Stack Top: ((a+b)*(c-d))",
+              "action": "pop (a+b), (c-d)",
+              "explanation": "((a+b)*(c-d))",
+              "currentResult": "((a+b)*(c-d))"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "((a+b)*(c-d))",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Right-to-Left String Stack",
+      "time": "O(N^2) worst (string concat) / O(N) tokens",
+      "space": "O(N^2) worst string size",
+      "advantage": "Reverse scan encounters right-to-left subtrees bottom-up",
+      "limitation": "Assumes valid prefix input"
+    }
+  ],
+  "keyTakeaway": "Scan Prefix **right-to-left**: first pop is `op1`, second is `op2` -> `\"(\" + op1 + c + op2 + \")\"`.",
+  "patternClues": "Convert prefix expression to infix.",
+  "edgeCases": [
+    "Subtraction/division order `(a-b)` vs `(b-a)`"
+  ],
+  "commonMistakes": [
+    "Swapping `op1` and `op2` (wrong for non-commutative `-` and `/`!)."
+  ],
+  "interviewTips": [
+    "Memory rule across ALL conversions: Postfix scans L->R (`op2` first, `op1` second); Prefix scans R->L (`op1` first, `op2` second)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Reverse-Scan Expression Stack",
+    "oneLineStatement": "Convert a valid prefix expression into a fully parenthesized infix expression.",
+    "keyObservation": "Scan Prefix **right-to-left**: first pop is `op1`, second is `op2` -> `\"(\" + op1 + c + op2 + \")\"`.",
+    "bestApproach": "Right-to-Left String Stack",
+    "shortAlgorithm": "Loop `i = n - 1` down to `0`. -> Operand -> `st.push(string(1, c))`. -> Operator -> pop `op1`, pop `op2`, push `'(' + op1 + c + op2 + ')'`.",
+    "importantCode": "string prefixToInfix(const string& prefix) {\n    stack<string> st;\n    for (int i = (int)prefix.size() - 1; i >= 0; i--) {\n        char c = prefix[i];\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op1 = st.top(); st.pop();\n            string op2 = st.top(); st.pop();\n            st.push(\"(\" + op1 + c + op2 + \")\");\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}",
+    "timeComplexity": "O(N^2) worst (string concat) / O(N) tokens",
+    "spaceComplexity": "O(N^2) worst string size",
+    "edgeCases": [
+      "Subtraction/division order `(a-b)` vs `(b-a)`"
+    ],
+    "commonMistake": "Swapping `op1` and `op2` (wrong for non-commutative `-` and `/`!).",
+    "oneLineTakeaway": "Scan right-to-left: pop `op1`, pop `op2`, push `(op1 + c + op2)`."
+  },
+  "relatedProblems": [
+    205,
+    207
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Removed Hinglish explanatory lines cleanly and cast `(unsigned char)c` for `isalnum`."
+  ]
+}

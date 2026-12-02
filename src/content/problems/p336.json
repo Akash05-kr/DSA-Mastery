@@ -1,0 +1,192 @@
+{
+  "id": 336,
+  "sourceNo": "17",
+  "slug": "number-of-islands",
+  "title": "Number of Islands",
+  "originalTitle": "17. Number of Islands",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Connected Components & Flood Fill",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "8-Directional Grid Component BFS"
+  ],
+  "sourcePageStart": 1431,
+  "sourcePageEnd": 1435,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1431–1435",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `N x M` grid of `'1'` (land) and `'0'` (water), count the total number of **islands** (connected components of `'1'`s across **all 8 directions**: 4 cardinal + 4 diagonal, per GFG specification).",
+  "whatToCalculate": "Total island count.",
+  "inputFormat": "`N x M` grid of `'1'` / `'0'` characters.",
+  "outputFormat": "Total island count.",
+  "constraints": [
+    "Verify problem definition in interviews: GFG uses **8-directional** connectivity (`1` island here!), whereas LeetCode 200 uses **4-directional** connectivity (`3` islands here!)"
+  ],
+  "observations": [
+    "Grid Connected Components: scan for unvisited `'1'`, increment count, BFS/DFS 8 neighbors (or 4 neighbors on LeetCode 200)!"
+  ],
+  "examples": [
+    {
+      "input": "`N x M` grid of `'1'` / `'0'` characters.",
+      "output": "Grid `[[1,1,0,0,0],[1,1,0,0,0],[0,0,1,0,0],[0,0,0,1,1]]`: diagonally touching `(1,1)->(2,2)->(3,3)` merges into **`1` island** under 8-way (NOTE: PDF text Example 1 mistakenly printed `3`, which is the 4-directional LeetCode answer, while its own 8-way BFS code outputs `1`!).",
+      "explanation": "Grid `[[1,1,0,0,0],[1,1,0,0,0],[0,0,1,0,0],[0,0,0,1,1]]`: diagonally touching `(1,1)->(2,2)->(3,3)` merges into **`1` island** under 8-way (NOTE: PDF text Example 1 mistakenly printed `3`, which is the 4-directional LeetCode answer, while its own 8-way BFS code outputs `1`!)."
+    }
+  ],
+  "intuition": [
+    "Each cell `'1'` is a node in an implicit grid graph. Scanning row-major for unvisited `'1'`s and flooding its component via BFS/DFS counts total islands in `O(N * M)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "8-Directional Grid Component BFS (`O(N * M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Loop over all cells; for each unvisited `'1'`, increment `count` and run 8-neighbor BFS marking the connected island.",
+      "correctnessExplanation": "Counts connected components of `'1'` cells under 8-connectivity in a single grid pass.",
+      "algorithmSteps": [
+        "Check every `(i, j)` in grid.",
+        "When `!vis[i][j] && grid[i][j] == '1'`, `count++` and BFS all 8 directions (`-1..1` offsets)."
+      ],
+      "cppCode": "void bfs(int row, int col, vector<vector<int>>& vis, const vector<vector<char>>& grid) {\n    queue<pair<int, int>> q;\n    q.push({row, col});\n    vis[row][col] = 1;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    int delRow[8] = {-1, -1, -1, 0, 1, 1, 1, 0};\n    int delCol[8] = {-1, 0, 1, 1, 1, 0, -1, -1};\n    while (!q.empty()) {\n        auto [r, c] = q.front();\n        q.pop();\n        for (int i = 0; i < 8; i++) {\n            int nr = r + delRow[i], nc = c + delCol[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && grid[nr][nc] == '1') {\n                vis[nr][nc] = 1;\n                q.push({nr, nc});\n            }\n        }\n    }\n}\n\nint numIslands(const vector<vector<char>>& grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (!vis[i][j] && grid[i][j] == '1') {\n                count++;\n                bfs(i, j, vis, grid);\n            }\n        }\n    }\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid bfs(int row, int col, vector<vector<int>>& vis, const vector<vector<char>>& grid) {\n    queue<pair<int, int>> q;\n    q.push({row, col});\n    vis[row][col] = 1;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    int delRow[8] = {-1, -1, -1, 0, 1, 1, 1, 0};\n    int delCol[8] = {-1, 0, 1, 1, 1, 0, -1, -1};\n    while (!q.empty()) {\n        auto [r, c] = q.front();\n        q.pop();\n        for (int i = 0; i < 8; i++) {\n            int nr = r + delRow[i], nc = c + delCol[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && grid[nr][nc] == '1') {\n                vis[nr][nc] = 1;\n                q.push({nr, nc});\n            }\n        }\n    }\n}\n\nint numIslands(const vector<vector<char>>& grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (!vis[i][j] && grid[i][j] == '1') {\n                count++;\n                bfs(i, j, vis, grid);\n            }\n        }\n    }\n    return count;\n}\n\nint main() {\n    cout << numIslands({\n        {'1','1','0','0','0'},\n        {'1','1','0','0','0'},\n        {'0','0','1','0','0'},\n        {'0','0','0','1','1'}\n    }) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Every grid cell enqueued and visited at most once.",
+      "advantages": [
+        "Counts connected components of `'1'` cells under 8-connectivity in a single grid pass."
+      ],
+      "limitations": [
+        "Always confirm 4-way vs 8-way connectivity with your interviewer!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p336-d1",
+          "title": "GFG 8-way vs LC 4-way",
+          "headers": [
+            "Mode",
+            "Grid Islands Count",
+            "Why"
+          ],
+          "rows": [
+            [
+              "8-directional (GFG/PDF code)",
+              "1",
+              "(1,1) touches (2,2) diagonally & (2,2) touches (3,3) diagonally!"
+            ],
+            [
+              "4-directional (LeetCode 200)",
+              "3",
+              "Diagonals ignored -> 3 separate islands"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "8-directional (GFG/PDF code)",
+              "variables": {
+                "Mode": "8-directional (GFG/PDF code)",
+                "Grid Islands Count": "1",
+                "Why": "(1,1) touches (2,2) diagonally & (2,2) touches (3,3) diagonally!"
+              },
+              "dataStructureState": "Mode: 8-directional (GFG/PDF code) | Grid Islands Count: 1 | Why: (1,1) touches (2,2) diagonally & (2,2) touches (3,3) diagonally!",
+              "action": "1",
+              "explanation": "(1,1) touches (2,2) diagonally & (2,2) touches (3,3) diagonally!",
+              "currentResult": "(1,1) touches (2,2) diagonally & (2,2) touches (3,3) diagonally!"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4-directional (LeetCode 200)",
+              "variables": {
+                "Mode": "4-directional (LeetCode 200)",
+                "Grid Islands Count": "3",
+                "Why": "Diagonals ignored -> 3 separate islands"
+              },
+              "dataStructureState": "Mode: 4-directional (LeetCode 200) | Grid Islands Count: 3 | Why: Diagonals ignored -> 3 separate islands",
+              "action": "3",
+              "explanation": "Diagonals ignored -> 3 separate islands",
+              "currentResult": "Diagonals ignored -> 3 separate islands"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "8-Directional Grid Component BFS (`O(N * M)`)",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Counts connected components of `'1'` cells under 8-connectivity in a single grid pass",
+      "limitation": "Always confirm 4-way vs 8-way connectivity with your interviewer!"
+    }
+  ],
+  "keyTakeaway": "Grid Connected Components: scan for unvisited `'1'`, increment count, BFS/DFS 8 neighbors (or 4 neighbors on LeetCode 200)!",
+  "patternClues": "Count islands of '1's in a 2D land/water grid.",
+  "edgeCases": [
+    "Empty grid -> `0`",
+    "Diagonal connections clarify 8-way vs 4-way immediately"
+  ],
+  "commonMistakes": [
+    "PDF Example 1 conflict (p. 1432): stated 'Output: 3' right after specifying 8-directional connectivity — for `[[1,1,0,0,0],[1,1,0,0,0],[0,0,1,0,0],[0,0,0,1,1]]`, 8-directional code outputs **`1`** because `(1,1)-(2,2)-(3,3)` connect diagonally! (`3` is for 4-directional!)"
+  ],
+  "interviewTips": [
+    "Point out the `(1,1)-(2,2)-(3,3)` diagonal chain so you never mix up GFG 8-way (`1`) vs LeetCode 4-way (`3`)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "8-Directional Grid Component BFS",
+    "oneLineStatement": "Given an `N x M` grid of `'1'` (land) and `'0'` (water), count the total number of **islands** (connected components of `'1'`s across **all 8 directions**: 4 cardinal + 4 diagonal, per GFG specification).",
+    "keyObservation": "Grid Connected Components: scan for unvisited `'1'`, increment count, BFS/DFS 8 neighbors (or 4 neighbors on LeetCode 200)!",
+    "bestApproach": "8-Directional Grid Component BFS (`O(N * M)`)",
+    "shortAlgorithm": "Check every `(i, j)` in grid. -> When `!vis[i][j] && grid[i][j] == '1'`, `count++` and BFS all 8 directions (`-1..1` offsets).",
+    "importantCode": "void bfs(int row, int col, vector<vector<int>>& vis, const vector<vector<char>>& grid) {\n    queue<pair<int, int>> q;\n    q.push({row, col});\n    vis[row][col] = 1;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    int delRow[8] = {-1, -1, -1, 0, 1, 1, 1, 0};\n    int delCol[8] = {-1, 0, 1, 1, 1, 0, -1, -1};\n    while (!q.empty()) {\n        auto [r, c] = q.front();\n        q.pop();\n        for (int i = 0; i < 8; i++) {\n            int nr = r + delRow[i], nc = c + delCol[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && grid[nr][nc] == '1') {\n                vis[nr][nc] = 1;\n                q.push({nr, nc});\n            }\n        }\n    }\n}\n\nint numIslands(const vector<vector<char>>& grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (!vis[i][j] && grid[i][j] == '1') {\n                count++;\n                bfs(i, j, vis, grid);\n            }\n        }\n    }\n    return count;\n}",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "Empty grid -> `0`",
+      "Diagonal connections clarify 8-way vs 4-way immediately"
+    ],
+    "commonMistake": "PDF Example 1 conflict (p. 1432): stated 'Output: 3' right after specifying 8-directional connectivity — for `[[1,1,0,0,0],[1,1,0,0,0],[0,0,1,0,0],[0,0,0,1,1]]`, 8-directional code outputs **`1`** because `(1,1)-(2,2)-(3,3)` connect diagonally! (`3` is for 4-directional!)",
+    "oneLineTakeaway": "Unvisited `'1'` starts a BFS component flood across 8 (GFG) or 4 (LC) directions in `O(N * M)`."
+  },
+  "relatedProblems": [
+    325,
+    333
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "CRITICAL SOURCE DISCREPANCY: PDF Example 1 (p. 1432) printed `Output: 3` (the 4-directional answer) even though its problem rule & 8-directional C++ BFS code connect `(1,1)-(2,2)-(3,3)` diagonally to output `1`; documented honestly and verified `1`!"
+  ]
+}

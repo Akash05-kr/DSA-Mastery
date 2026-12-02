@@ -1,0 +1,527 @@
+{
+  "id": 81,
+  "sourceNo": "15",
+  "slug": "nth-root-of-a-number-using-binary-search",
+  "title": "Nth Root of a Number Using Binary Search",
+  "originalTitle": "15. Nth Root of a Number using Binary Search",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary search on the answer with an overflow-safe power"
+  ],
+  "sourcePageStart": 244,
+  "sourcePageEnd": 246,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 244–246; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given integers `n` and `m`, find an integer `x` with `x^n = m`, or return -1 if no such integer exists.",
+  "whatToCalculate": "the integer n-th root of m, or -1",
+  "inputFormat": "n >= 1 and m >= 1",
+  "outputFormat": "the integer n-th root of m, or -1",
+  "constraints": [
+    "The candidate roots lie in `[1, m]`; `x^n` grows monotonically with `x`, so we binary search the answer and compare `mid^n` with `m`.",
+    "Never use `pow()`: it is floating point and the value can overflow. Multiply step by step and **stop as soon as the product exceeds `m`** (the comparison result is already known).",
+    "Return -1 when no integer root exists (for example the 4th root of 69)."
+  ],
+  "observations": [
+    "x^n is monotone in x: binary search the root and compare mid^n (computed with an early-exit cap) with m."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`n = 3, m = 27` -> **3**.   `n = 4, m = 69` -> **-1**.",
+      "explanation": "`n = 3, m = 27` -> **3**.   `n = 4, m = 69` -> **-1**."
+    }
+  ],
+  "intuition": [
+    "Brute force tries `x = 1, 2, 3, ...` and stops when `x^n > m`.",
+    "Binary search: if `mid^n == m` return `mid`; if smaller, search right; if larger, search left. If the range empties, there is no integer root.",
+    "To compare `mid^n` with `m` safely compute the power with a **cap**: multiply `n` times and return \"too big\" as soon as the running product exceeds `m`. The product never exceeds `m * mid <= 2^62`, so 64 bits suffice."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Try 1, 2, 3, ... with a capped power",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Compute `i^n` (stopping early) and compare with `m` until it exceeds `m`.",
+      "correctnessExplanation": "Compute `i^n` (stopping early) and compare with `m` until it exceeds `m`.",
+      "algorithmSteps": [
+        "For `i = 1, 2, ...`: `p = powerCapped(i, n, m)`.",
+        "If `p == m` return `i`; if `p > m` stop. Return -1."
+      ],
+      "cppCode": "// base^n, or cap + 1 as soon as it exceeds cap\nlong long powerCapped(long long base, int n, long long cap) {\n    long long result = 1;\n    for (int i = 0; i < n; i++) {\n        result *= base;\n        // stop early: no overflow (result <= cap * base <= 2^62)\n        if (result > cap) return cap + 1;\n    }\n    return result;\n}\n\nlong long iterations = 0;\n\nint nthRootLinear(int n, int m) {\n    for (int i = 1; i <= m; i++) {\n        iterations++;\n        long long p = powerCapped(i, n, m);\n        if (p == m) return i;\n        if (p > m) break;  // powers only grow with i: no larger i can work\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n// base^n, or cap + 1 as soon as it exceeds cap\nlong long powerCapped(long long base, int n, long long cap) {\n    long long result = 1;\n    for (int i = 0; i < n; i++) {\n        result *= base;\n        // stop early: no overflow (result <= cap * base <= 2^62)\n        if (result > cap) return cap + 1;\n    }\n    return result;\n}\n\nlong long iterations = 0;\n\nint nthRootLinear(int n, int m) {\n    for (int i = 1; i <= m; i++) {\n        iterations++;\n        long long p = powerCapped(i, n, m);\n        if (p == m) return i;\n        if (p > m) break;  // powers only grow with i: no larger i can work\n    }\n    return -1;\n}\n\nint main() {\n    vector<pair<int, int>> tests = {{3, 27}, {4, 69}, {2, 16}, {1, 5}, {5, 1}, {31, INT_MAX}, {3, 1000000000}, {2, 46340 * 46340}, {100, 1}, {100, 2}, {2, 2}, {6, 64}};\n    for (auto [n, m] : tests) cout << \"nthRoot(n = \" << n << \", m = \" << m << \") -> \" << nthRootLinear(n, m) << \"\\n\";\n    iterations = 0;\n    nthRootLinear(100, 1000000);\n    cout << \"corrected brute iterations for n = 100, m = 1000000: \" << iterations << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "nthRoot(n = 3, m = 27) -> 3\nnthRoot(n = 4, m = 69) -> -1\nnthRoot(n = 2, m = 16) -> 4\nnthRoot(n = 1, m = 5) -> 5\nnthRoot(n = 5, m = 1) -> 1\nnthRoot(n = 31, m = 2147483647) -> -1\nnthRoot(n = 3, m = 1000000000) -> 1000\nnthRoot(n = 2, m = 2147395600) -> 46340\nnthRoot(n = 100, m = 1) -> 1\nnthRoot(n = 100, m = 2) -> -1\nnthRoot(n = 2, m = 2) -> -1\nnthRoot(n = 6, m = 64) -> 2\ncorrected brute iterations for n = 100, m = 1000000: 2",
+      "codeExplanation": [
+        "**Tested:** the source assigns `long long power = pow(i, n);`. For `n = 100, m = 1000000`, `pow(2, 100)` is about 1.3e30, which does not fit in `long long`; the conversion yields a huge negative value, `power > m` is false, the `break` never triggers and the loop ran **1,000,000 iterations** (correct early break: 2 iterations)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(m^(1/n) x n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(m^(1/n) x n) (up to O(m) for n = 1)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The loop runs up to the first i with i^n > m, about m^(1/n) iterations, each costing O(n) multiplications (O(1) for n = 1: m iterations).",
+      "advantages": [],
+      "limitations": [
+        "For n = 1 it needs m iterations; binary search is logarithmic. The source version uses `pow()` and loses its early exit when `pow` overflows."
+      ],
+      "dryRuns": [
+        {
+          "id": "p81-a1-dry1",
+          "title": "n = 3, m = 27",
+          "headers": [
+            "i",
+            "i^n",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "1^3 = 1",
+              "< 27: continue"
+            ],
+            [
+              "2",
+              "2^3 = 8",
+              "< 27: continue"
+            ],
+            [
+              "3",
+              "3^3 = 27",
+              "== 27: return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "i^n": "1^3 = 1",
+                "Decision": "< 27: continue"
+              },
+              "dataStructureState": "i: 1 | i^n: 1^3 = 1 | Decision: < 27: continue",
+              "action": "1^3 = 1",
+              "explanation": "< 27: continue",
+              "currentResult": "< 27: continue"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "i^n": "2^3 = 8",
+                "Decision": "< 27: continue"
+              },
+              "dataStructureState": "i: 2 | i^n: 2^3 = 8 | Decision: < 27: continue",
+              "action": "2^3 = 8",
+              "explanation": "< 27: continue",
+              "currentResult": "< 27: continue"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "i^n": "3^3 = 27",
+                "Decision": "== 27: return 3"
+              },
+              "dataStructureState": "i: 3 | i^n: 3^3 = 27 | Decision: == 27: return 3",
+              "action": "3^3 = 27",
+              "explanation": "== 27: return 3",
+              "currentResult": "== 27: return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-81-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "nthRoot(n = 3, m = 27) -> 3\nnthRoot(n = 4, m = 69) -> -1\nnthRoot(n = 2, m = 16) -> 4\nnthRoot(n = 1, m = 5) -> 5\nnthRoot(n = 5, m = 1) -> 1\nnthRoot(n = 31, m = 2147483647) -> -1\nnthRoot(n = 3, m = 1000000000) -> 1000\nnthRoot(n = 2, m = 2147395600) -> 46340\nnthRoot(n = 100, m = 1) -> 1\nnthRoot(n = 100, m = 2) -> -1\nnthRoot(n = 2, m = 2) -> -1\nnthRoot(n = 6, m = 64) -> 2\ncorrected brute iterations for n = 100, m = 1000000: 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search on the root",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Search `[1, m]`; compare `mid^n` (capped) with `m`.",
+      "correctnessExplanation": "Since x^n is strictly increasing for x >= 1, comparing mid^n with m tells exactly on which side the root can be.",
+      "algorithmSteps": [
+        "`low = 1`, `high = m`.",
+        "While `low <= high`: `val = powerCapped(mid, n, m)`.",
+        "If `val == m` return `mid`; if `val < m` `low = mid + 1`; else `high = mid - 1`. Return -1."
+      ],
+      "cppCode": "// base^n, or cap + 1 as soon as it exceeds cap\nlong long powerCapped(long long base, int n, long long cap) {\n    long long result = 1;\n    for (int i = 0; i < n; i++) {\n        result *= base;\n        // stop early: no overflow (result <= cap * base <= 2^62)\n        if (result > cap) return cap + 1;\n    }\n    return result;\n}\n\nint nthRoot(int n, int m) {\n    int low = 1, high = m;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        long long val = powerCapped(mid, n, m);  // mid^n, or m + 1 if it exceeds m\n        if (val == m) return mid;  // exact root\n        else if (val < m) low = mid + 1;  // root (if any) is larger\n        else high = mid - 1;  // mid^n is too big\n    }\n    return -1;  // no integer root\n}\n\nint nthRootLinear(int n, int m) {  // reference for the cross-check\n    for (int i = 1; i <= m; i++) {\n        long long p = powerCapped(i, n, m);\n        if (p == m) return i;\n        if (p > m) break;\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n// base^n, or cap + 1 as soon as it exceeds cap\nlong long powerCapped(long long base, int n, long long cap) {\n    long long result = 1;\n    for (int i = 0; i < n; i++) {\n        result *= base;\n        // stop early: no overflow (result <= cap * base <= 2^62)\n        if (result > cap) return cap + 1;\n    }\n    return result;\n}\n\nint nthRoot(int n, int m) {\n    int low = 1, high = m;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        long long val = powerCapped(mid, n, m);  // mid^n, or m + 1 if it exceeds m\n        if (val == m) return mid;  // exact root\n        else if (val < m) low = mid + 1;  // root (if any) is larger\n        else high = mid - 1;  // mid^n is too big\n    }\n    return -1;  // no integer root\n}\n\nint nthRootLinear(int n, int m) {  // reference for the cross-check\n    for (int i = 1; i <= m; i++) {\n        long long p = powerCapped(i, n, m);\n        if (p == m) return i;\n        if (p > m) break;\n    }\n    return -1;\n}\n\nint main() {\n    vector<pair<int, int>> tests = {{3, 27}, {4, 69}, {2, 16}, {1, 5}, {5, 1}, {31, INT_MAX}, {3, 1000000000}, {2, 46340 * 46340}, {100, 1}, {100, 2}, {2, 2}, {6, 64}};\n    for (auto [n, m] : tests) cout << \"nthRoot(n = \" << n << \", m = \" << m << \") -> \" << nthRoot(n, m) << \"\\n\";\n    mt19937 rng(29);  // randomised cross-check against the linear version\n    bool ok = true;\n    for (int trial = 0; trial < 4000 && ok; trial++) {\n        int n = 1 + rng() % 10, m = 1 + rng() % 5000;\n        if (nthRoot(n, m) != nthRootLinear(n, m)) ok = false;\n    }\n    cout << \"random cross-check vs linear search (4000 cases): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "nthRoot(n = 3, m = 27) -> 3\nnthRoot(n = 4, m = 69) -> -1\nnthRoot(n = 2, m = 16) -> 4\nnthRoot(n = 1, m = 5) -> 5\nnthRoot(n = 5, m = 1) -> 1\nnthRoot(n = 31, m = 2147483647) -> -1\nnthRoot(n = 3, m = 1000000000) -> 1000\nnthRoot(n = 2, m = 2147395600) -> 46340\nnthRoot(n = 100, m = 1) -> 1\nnthRoot(n = 100, m = 2) -> -1\nnthRoot(n = 2, m = 2) -> -1\nnthRoot(n = 6, m = 64) -> 2\nrandom cross-check vs linear search (4000 cases): all agree",
+      "codeExplanation": [
+        "The cap `cap + 1` keeps intermediate values small: `result <= cap` before the multiplication and `mid <= 2^31`, so the product stays below 2^62.",
+        "Using `pow(mid, n)` would be slow, inexact and can overflow."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(n log m)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n log m)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "About log2(m) iterations; each computes mid^n with at most n multiplications (fewer thanks to the early exit): O(n log m) in total.",
+      "advantages": [
+        "Since x^n is strictly increasing for x >= 1, comparing mid^n with m tells exactly on which side the root can be."
+      ],
+      "limitations": [
+        "None; for very large n the early exit makes each power cheap."
+      ],
+      "dryRuns": [
+        {
+          "id": "p81-a2-dry1",
+          "title": "n = 3, m = 27",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "mid^n",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "27",
+              "14",
+              "14^3 = > 27 (stopped early)",
+              "> 27: hi = 13"
+            ],
+            [
+              "1",
+              "13",
+              "7",
+              "7^3 = > 27 (stopped early)",
+              "> 27: hi = 6"
+            ],
+            [
+              "1",
+              "6",
+              "3",
+              "3^3 = 27",
+              "== 27: return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "27",
+                "mid": "14",
+                "mid^n": "14^3 = > 27 (stopped early)",
+                "Decision": "> 27: hi = 13"
+              },
+              "dataStructureState": "low: 1 | high: 27 | mid: 14 | mid^n: 14^3 = > 27 (stopped early) | Decision: > 27: hi = 13",
+              "action": "14^3 = > 27 (stopped early)",
+              "explanation": "> 27: hi = 13",
+              "currentResult": "> 27: hi = 13"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "13",
+                "mid": "7",
+                "mid^n": "7^3 = > 27 (stopped early)",
+                "Decision": "> 27: hi = 6"
+              },
+              "dataStructureState": "low: 1 | high: 13 | mid: 7 | mid^n: 7^3 = > 27 (stopped early) | Decision: > 27: hi = 6",
+              "action": "7^3 = > 27 (stopped early)",
+              "explanation": "> 27: hi = 6",
+              "currentResult": "> 27: hi = 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "6",
+                "mid": "3",
+                "mid^n": "3^3 = 27",
+                "Decision": "== 27: return 3"
+              },
+              "dataStructureState": "low: 1 | high: 6 | mid: 3 | mid^n: 3^3 = 27 | Decision: == 27: return 3",
+              "action": "3^3 = 27",
+              "explanation": "== 27: return 3",
+              "currentResult": "== 27: return 3"
+            }
+          ]
+        },
+        {
+          "id": "p81-a2-dry2",
+          "title": "n = 3, m = 27",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "mid^n",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "69",
+              "35",
+              "35^4 = > 69 (stopped early)",
+              "> 69: hi = 34"
+            ],
+            [
+              "1",
+              "34",
+              "17",
+              "17^4 = > 69 (stopped early)",
+              "> 69: hi = 16"
+            ],
+            [
+              "1",
+              "16",
+              "8",
+              "8^4 = > 69 (stopped early)",
+              "> 69: hi = 7"
+            ],
+            [
+              "1",
+              "7",
+              "4",
+              "4^4 = > 69 (stopped early)",
+              "> 69: hi = 3"
+            ],
+            [
+              "1",
+              "3",
+              "2",
+              "2^4 = 16",
+              "< 69: lo = 3"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "3^4 = > 69 (stopped early)",
+              "> 69: hi = 2"
+            ],
+            [
+              "3",
+              "2",
+              "-",
+              "-",
+              "range empty: return -1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "69",
+                "mid": "35",
+                "mid^n": "35^4 = > 69 (stopped early)",
+                "Decision": "> 69: hi = 34"
+              },
+              "dataStructureState": "low: 1 | high: 69 | mid: 35 | mid^n: 35^4 = > 69 (stopped early) | Decision: > 69: hi = 34",
+              "action": "35^4 = > 69 (stopped early)",
+              "explanation": "> 69: hi = 34",
+              "currentResult": "> 69: hi = 34"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "34",
+                "mid": "17",
+                "mid^n": "17^4 = > 69 (stopped early)",
+                "Decision": "> 69: hi = 16"
+              },
+              "dataStructureState": "low: 1 | high: 34 | mid: 17 | mid^n: 17^4 = > 69 (stopped early) | Decision: > 69: hi = 16",
+              "action": "17^4 = > 69 (stopped early)",
+              "explanation": "> 69: hi = 16",
+              "currentResult": "> 69: hi = 16"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "16",
+                "mid": "8",
+                "mid^n": "8^4 = > 69 (stopped early)",
+                "Decision": "> 69: hi = 7"
+              },
+              "dataStructureState": "low: 1 | high: 16 | mid: 8 | mid^n: 8^4 = > 69 (stopped early) | Decision: > 69: hi = 7",
+              "action": "8^4 = > 69 (stopped early)",
+              "explanation": "> 69: hi = 7",
+              "currentResult": "> 69: hi = 7"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "7",
+                "mid": "4",
+                "mid^n": "4^4 = > 69 (stopped early)",
+                "Decision": "> 69: hi = 3"
+              },
+              "dataStructureState": "low: 1 | high: 7 | mid: 4 | mid^n: 4^4 = > 69 (stopped early) | Decision: > 69: hi = 3",
+              "action": "4^4 = > 69 (stopped early)",
+              "explanation": "> 69: hi = 3",
+              "currentResult": "> 69: hi = 3"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "3",
+                "mid": "2",
+                "mid^n": "2^4 = 16",
+                "Decision": "< 69: lo = 3"
+              },
+              "dataStructureState": "low: 1 | high: 3 | mid: 2 | mid^n: 2^4 = 16 | Decision: < 69: lo = 3",
+              "action": "2^4 = 16",
+              "explanation": "< 69: lo = 3",
+              "currentResult": "< 69: lo = 3"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "3",
+                "mid": "3",
+                "mid^n": "3^4 = > 69 (stopped early)",
+                "Decision": "> 69: hi = 2"
+              },
+              "dataStructureState": "low: 3 | high: 3 | mid: 3 | mid^n: 3^4 = > 69 (stopped early) | Decision: > 69: hi = 2",
+              "action": "3^4 = > 69 (stopped early)",
+              "explanation": "> 69: hi = 2",
+              "currentResult": "> 69: hi = 2"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "2",
+                "mid": "-",
+                "mid^n": "-",
+                "Decision": "range empty: return -1"
+              },
+              "dataStructureState": "low: 3 | high: 2 | mid: - | mid^n: - | Decision: range empty: return -1",
+              "action": "-",
+              "explanation": "range empty: return -1",
+              "currentResult": "range empty: return -1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-81-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "nthRoot(n = 3, m = 27) -> 3\nnthRoot(n = 4, m = 69) -> -1\nnthRoot(n = 2, m = 16) -> 4\nnthRoot(n = 1, m = 5) -> 5\nnthRoot(n = 5, m = 1) -> 1\nnthRoot(n = 31, m = 2147483647) -> -1\nnthRoot(n = 3, m = 1000000000) -> 1000\nnthRoot(n = 2, m = 2147395600) -> 46340\nnthRoot(n = 100, m = 1) -> 1\nnthRoot(n = 100, m = 2) -> -1\nnthRoot(n = 2, m = 2) -> -1\nnthRoot(n = 6, m = 64) -> 2\nrandom cross-check vs linear search (4000 cases): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Try 1, 2, 3, ... with a capped power",
+      "time": "O(m^(1/n) x n)",
+      "space": "O(1)",
+      "advantage": "Compute `i^n` (stopping early) and compare with `m` until it exceeds `m`",
+      "limitation": "For n = 1 it needs m iterations; binary search is logarithmic"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search on the root",
+      "time": "O(n log m)",
+      "space": "O(1)",
+      "advantage": "Since x^n is strictly increasing for x >= 1, comparing mid^n with m tells exactly on which side the root can be",
+      "limitation": "None; for very large n the early exit makes each power cheap"
+    }
+  ],
+  "keyTakeaway": "x^n is monotone in x: binary search the root and compare mid^n (computed with an early-exit cap) with m.",
+  "patternClues": "\"Integer n-th root\", \"largest x with x^n <= m\", power-comparison searches.",
+  "edgeCases": [
+    "n = 1 (root is m)",
+    "m = 1",
+    "large n",
+    "no integer root"
+  ],
+  "commonMistakes": [
+    "`pow()` for integer powers.",
+    "Overflow of `mid^n` without a cap.",
+    "Forgetting to return -1 when no exact root exists."
+  ],
+  "interviewTips": [
+    "Say \"binary search the answer; compare mid^n with m using an early-exit power\"."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary search on the answer with an overflow-safe power",
+    "oneLineStatement": "Given integers `n` and `m`, find an integer `x` with `x^n = m`, or return -1 if no such integer exists.",
+    "keyObservation": "x^n is monotone in x: binary search the root and compare mid^n (computed with an early-exit cap) with m.",
+    "bestApproach": "Binary search on the root",
+    "shortAlgorithm": "`low = 1`, `high = m`. -> While `low <= high`: `val = powerCapped(mid, n, m)`. -> If `val == m` return `mid`; if `val < m` `low = mid + 1`; else `high = mid - 1`. Return -1.",
+    "importantCode": "int nthRoot(int n, int m) {\n    int low = 1, high = m;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        long long val = powerCapped(mid, n, m);\n        if (val == m) return mid;\n        else if (val < m) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+    "timeComplexity": "O(n log m)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n = 1 (root is m)",
+      "m = 1",
+      "large n",
+      "no integer root"
+    ],
+    "commonMistake": "`pow()` for integer powers.",
+    "oneLineTakeaway": "powerCapped multiplies and stops at > m; compare to m, move low/high."
+  },
+  "relatedProblems": [
+    80
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source brute force computes `long long power = pow(i, n);` (a `double` converted to `long long`). When `pow` exceeds the `long long` range the conversion is undefined (it produced a huge negative number here), so `if (power > m) break;` never fires: for `n = 100, m = 1000000` the source loop ran 1,000,000 iterations instead of 2. The corrected brute force multiplies with an early exit.",
+    "The source optimal version is correct: its `power()` helper stops as soon as the product exceeds `m`, so there is no overflow. Hinglish text translated."
+  ]
+}

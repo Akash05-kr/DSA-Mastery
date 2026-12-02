@@ -1,0 +1,602 @@
+{
+  "id": 36,
+  "sourceNo": "10",
+  "slug": "intersection-of-two-sorted-arrays-unnumbered-in-source",
+  "title": "Intersection of Two Sorted Arrays",
+  "originalTitle": "Intersection of Two Sorted Arrays (unnumbered in source)",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 1: Basics, Rotations, Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two pointers on sorted arrays (advance the smaller)"
+  ],
+  "sourcePageStart": 62,
+  "sourcePageEnd": 64,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 62–64; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two sorted arrays, return the values that appear in both. Two variants appear in the source: **multiset** intersection (a value is repeated as many times as it appears in both) and **unique** intersection (each common value once).",
+  "whatToCalculate": "common elements, sorted (with or without multiplicity)",
+  "inputFormat": "sorted arrays a (size n1) and b (size n2)",
+  "outputFormat": "common elements, sorted (with or without multiplicity)",
+  "constraints": [
+    "`[1,2,2,3]` and `[2,2,2]`: multiset -> `[2,2]` (min of the counts 2 and 3), unique -> `[2]`.",
+    "The source heading is unnumbered (it directly follows the Union problem, #9).",
+    "Both brute-force variants use a `visited` array for matched positions in `b`; the \"sorted\" early exit `if (b[j] > a[i]) break` is only valid because the inputs are sorted."
+  ],
+  "observations": [
+    "Sorted inputs: advance the pointer holding the smaller value; record on equality."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`a = [1,2,2,3,3,4,5,6]`, `b = [2,3,3,5,6,6,7]` -> multiset `[2,3,3,5,6]`, unique `[2,3,5,6]`.",
+      "explanation": "`a = [1,2,2,3,3,4,5,6]`, `b = [2,3,3,5,6,6,7]` -> multiset `[2,3,3,5,6]`, unique `[2,3,5,6]`."
+    }
+  ],
+  "intuition": [
+    "Brute force: for each element of `a`, search `b` for an unused equal element: O(n1 x n2).",
+    "Sorted inputs allow a merge-style scan: if `a[i] == b[j]` it is common; otherwise the smaller of the two cannot match anything later (everything after it in the other array is at least as large), so advance that pointer. O(n1 + n2).",
+    "For the unique variant, after recording a common value skip all its copies in both arrays."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested loops with a visited array",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each `a[i]`, scan `b` for an unused equal element, mark it used, and stop early once `b[j]` exceeds `a[i]`.",
+      "correctnessExplanation": "For each `a[i]`, scan `b` for an unused equal element, mark it used, and stop early once `b[j]` exceeds `a[i]`.",
+      "algorithmSteps": [
+        "For each `i`: loop over `j`.",
+        "If `b[j]` is unused and equals `a[i]`: record it, mark `visited[j]`, stop scanning `b` (multiset). For the unique variant skip repeated `a[i]` first and stop after the first match.",
+        "If `b[j] > a[i]`, stop scanning (inputs are sorted)."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> intersectionBruteMulti(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    vector<int> visited(b.size(), 0);  // visited[j] = b[j] was already matched\n    for (size_t i = 0; i < a.size(); i++) {\n        for (size_t j = 0; j < b.size(); j++) {\n            if (!visited[j] && a[i] == b[j]) {\n                result.push_back(a[i]);\n                visited[j] = 1;  // this copy in b is consumed\n                break;  // go to the next a[i]\n            }\n            if (b[j] > a[i]) break;  // sorted: no later b[j] can equal a[i]\n        }\n    }\n    return result;\n}\n\nvector<int> intersectionBruteUnique(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    for (size_t i = 0; i < a.size(); i++) {\n        if (i > 0 && a[i] == a[i - 1]) continue;  // skip repeated values of a\n        for (size_t j = 0; j < b.size(); j++) {\n            if (a[i] == b[j]) { result.push_back(a[i]); break; }  // once is enough\n            if (b[j] > a[i]) break;\n        }\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> intersectionBruteMulti(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    vector<int> visited(b.size(), 0);  // visited[j] = b[j] was already matched\n    for (size_t i = 0; i < a.size(); i++) {\n        for (size_t j = 0; j < b.size(); j++) {\n            if (!visited[j] && a[i] == b[j]) {\n                result.push_back(a[i]);\n                visited[j] = 1;  // this copy in b is consumed\n                break;  // go to the next a[i]\n            }\n            if (b[j] > a[i]) break;  // sorted: no later b[j] can equal a[i]\n        }\n    }\n    return result;\n}\n\nvector<int> intersectionBruteUnique(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    for (size_t i = 0; i < a.size(); i++) {\n        if (i > 0 && a[i] == a[i - 1]) continue;  // skip repeated values of a\n        for (size_t j = 0; j < b.size(); j++) {\n            if (a[i] == b[j]) { result.push_back(a[i]); break; }  // once is enough\n            if (b[j] > a[i]) break;\n        }\n    }\n    return result;\n}\n\nint main() {\n    vector<pair<vector<int>, vector<int>>> tests = {\n        {{1, 2, 2, 3}, {2, 2, 2}}, {{1, 2, 2, 3, 3, 4, 5, 6}, {2, 3, 3, 5, 6, 6, 7}}, {{}, {1, 2}},\n        {{1, 2}, {3, 4}}, {{1, 1}, {1, 1}}, {{1, 2, 3}, {}}};\n    for (const auto& [a, b] : tests)\n        cout << show(a) << \" ^ \" << show(b) << \" -> multiset \" << show(intersectionBruteMulti(a, b)) << \", set \" << show(intersectionBruteUnique(a, b)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 2, 3] ^ [2, 2, 2] -> multiset [2, 2], set [2]\n[1, 2, 2, 3, 3, 4, 5, 6] ^ [2, 3, 3, 5, 6, 6, 7] -> multiset [2, 3, 3, 5, 6], set [2, 3, 5, 6]\n[] ^ [1, 2] -> multiset [], set []\n[1, 2] ^ [3, 4] -> multiset [], set []\n[1, 1] ^ [1, 1] -> multiset [1, 1], set [1]\n[1, 2, 3] ^ [] -> multiset [], set []",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n1 x n2)",
+      "spaceComplexity": "O(n2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(n1) when the first element of b already exceeds each a[i]"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(n1 x n2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n2) for `visited`"
+        }
+      ],
+      "complexityExplanation": "In the worst case every `a[i]` scans all of `b` (for example when no early exit triggers), giving n1 x n2 comparisons; the `visited` array has n2 flags.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic and needs the extra `visited` array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p36-a1-dry1",
+          "title": "a = [1, 2, 2, 3], b = [2, 2, 2] (multiset variant)",
+          "headers": [
+            "i",
+            "a[i]",
+            "Scan of b",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "j=0: 2 > 1, stop (sorted)",
+              "[]"
+            ],
+            [
+              "1",
+              "2",
+              "j=0: 2 == 2, match, mark visited[0]",
+              "[2]"
+            ],
+            [
+              "2",
+              "2",
+              "j=0: already used; j=1: 2 == 2, match, mark visited[1]",
+              "[2, 2]"
+            ],
+            [
+              "3",
+              "3",
+              "j=0: already used; j=1: already used; j=2: 2 vs 3 no match",
+              "[2, 2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "1",
+                "Scan of b": "j=0: 2 > 1, stop (sorted)",
+                "Result": "[]"
+              },
+              "dataStructureState": "i: 0 | a[i]: 1 | Scan of b: j=0: 2 > 1, stop (sorted) | Result: []",
+              "action": "j=0: 2 > 1, stop (sorted)",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "2",
+                "Scan of b": "j=0: 2 == 2, match, mark visited[0]",
+                "Result": "[2]"
+              },
+              "dataStructureState": "i: 1 | a[i]: 2 | Scan of b: j=0: 2 == 2, match, mark visited[0] | Result: [2]",
+              "action": "j=0: 2 == 2, match, mark visited[0]",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "2",
+                "Scan of b": "j=0: already used; j=1: 2 == 2, match, mark visited[1]",
+                "Result": "[2, 2]"
+              },
+              "dataStructureState": "i: 2 | a[i]: 2 | Scan of b: j=0: already used; j=1: 2 == 2, match, mark visited[1] | Result: [2, 2]",
+              "action": "j=0: already used; j=1: 2 == 2, match, mark visited[1]",
+              "explanation": "[2, 2]",
+              "currentResult": "[2, 2]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "3",
+                "Scan of b": "j=0: already used; j=1: already used; j=2: 2 vs 3 no match",
+                "Result": "[2, 2]"
+              },
+              "dataStructureState": "i: 3 | a[i]: 3 | Scan of b: j=0: already used; j=1: already used; j=2: 2 vs 3 no match | Result: [2, 2]",
+              "action": "j=0: already used; j=1: already used; j=2: 2 vs 3 no match",
+              "explanation": "[2, 2]",
+              "currentResult": "[2, 2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-36-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 2, 3] ^ [2, 2, 2] -> multiset [2, 2], set [2]\n[1, 2, 2, 3, 3, 4, 5, 6] ^ [2, 3, 3, 5, 6, 6, 7] -> multiset [2, 3, 3, 5, 6], set [2, 3, 5, 6]\n[] ^ [1, 2] -> multiset [], set []\n[1, 2] ^ [3, 4] -> multiset [], set []\n[1, 1] ^ [1, 1] -> multiset [1, 1], set [1]\n[1, 2, 3] ^ [] -> multiset [], set []",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two pointers",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Walk both arrays; on equality record the value; otherwise advance the pointer with the smaller value.",
+      "correctnessExplanation": "If a[i] < b[j], then every remaining element of b is >= b[j] > a[i], so a[i] has no partner and can be discarded (and symmetrically for b[j]).",
+      "algorithmSteps": [
+        "Set `i = 0`, `j = 0`.",
+        "While `i < n1` and `j < n2`: if equal, record (multiset: advance both; unique: record once and skip all copies in both); else if `a[i] < b[j]`, `i++`; else `j++`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> intersectionTwoPointerMulti(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] == b[j]) { result.push_back(a[i]); i++; j++; }  // pair the two copies\n        else if (a[i] < b[j]) i++;  // a[i] is too small to appear in b\n        else j++;  // b[j] is too small to appear in a\n    }\n    return result;\n}\n\nvector<int> intersectionTwoPointerUnique(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] == b[j]) {\n            int value = a[i];\n            if (result.empty() || result.back() != value) result.push_back(value);\n            while (i < a.size() && a[i] == value) i++;  // skip every copy in a\n            while (j < b.size() && b[j] == value) j++;  // and in b\n        } else if (a[i] < b[j]) i++;\n        else j++;\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> intersectionTwoPointerMulti(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] == b[j]) { result.push_back(a[i]); i++; j++; }  // pair the two copies\n        else if (a[i] < b[j]) i++;  // a[i] is too small to appear in b\n        else j++;  // b[j] is too small to appear in a\n    }\n    return result;\n}\n\nvector<int> intersectionTwoPointerUnique(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] == b[j]) {\n            int value = a[i];\n            if (result.empty() || result.back() != value) result.push_back(value);\n            while (i < a.size() && a[i] == value) i++;  // skip every copy in a\n            while (j < b.size() && b[j] == value) j++;  // and in b\n        } else if (a[i] < b[j]) i++;\n        else j++;\n    }\n    return result;\n}\n\nint main() {\n    vector<pair<vector<int>, vector<int>>> tests = {\n        {{1, 2, 2, 3}, {2, 2, 2}}, {{1, 2, 2, 3, 3, 4, 5, 6}, {2, 3, 3, 5, 6, 6, 7}}, {{}, {1, 2}},\n        {{1, 2}, {3, 4}}, {{1, 1}, {1, 1}}, {{1, 2, 3}, {}}};\n    for (const auto& [a, b] : tests)\n        cout << show(a) << \" ^ \" << show(b) << \" -> multiset \" << show(intersectionTwoPointerMulti(a, b)) << \", set \" << show(intersectionTwoPointerUnique(a, b)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 2, 3] ^ [2, 2, 2] -> multiset [2, 2], set [2]\n[1, 2, 2, 3, 3, 4, 5, 6] ^ [2, 3, 3, 5, 6, 6, 7] -> multiset [2, 3, 3, 5, 6], set [2, 3, 5, 6]\n[] ^ [1, 2] -> multiset [], set []\n[1, 2] ^ [3, 4] -> multiset [], set []\n[1, 1] ^ [1, 1] -> multiset [1, 1], set [1]\n[1, 2, 3] ^ [] -> multiset [], set []",
+      "codeExplanation": [
+        "In the unique version the two `while` loops skip all copies of `value` in both arrays, so the result never repeats.",
+        "The multiset version pairs one copy from each array, so the output contains each value `min(count in a, count in b)` times."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(n1 + n2)",
+      "spaceComplexity": "O(1) beyond the output",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(n1 + n2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) beyond the output"
+        }
+      ],
+      "complexityExplanation": "Each iteration advances at least one pointer, so there are at most n1 + n2 iterations. The unique variant's inner skipping loops also only move pointers forward.",
+      "advantages": [
+        "If a[i] < b[j], then every remaining element of b is >= b[j] > a[i], so a[i] has no partner and can be discarded (and symmetrically for b[j])."
+      ],
+      "limitations": [
+        "Requires sorted input."
+      ],
+      "dryRuns": [
+        {
+          "id": "p36-a2-dry1",
+          "title": "a = [1, 2, 2, 3, 3, 4, 5, 6], b = [2, 3, 3, 5, 6, 6, 7] (multiset variant)",
+          "headers": [
+            "i",
+            "j",
+            "Comparison",
+            "Action",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "1 < 2",
+              "i++ (a[i] cannot be in b)",
+              "[]"
+            ],
+            [
+              "1",
+              "0",
+              "2 == 2",
+              "add 2, i++, j++",
+              "[2]"
+            ],
+            [
+              "2",
+              "1",
+              "2 < 3",
+              "i++ (a[i] cannot be in b)",
+              "[2]"
+            ],
+            [
+              "3",
+              "1",
+              "3 == 3",
+              "add 3, i++, j++",
+              "[2, 3]"
+            ],
+            [
+              "4",
+              "2",
+              "3 == 3",
+              "add 3, i++, j++",
+              "[2, 3, 3]"
+            ],
+            [
+              "5",
+              "3",
+              "4 < 5",
+              "i++ (a[i] cannot be in b)",
+              "[2, 3, 3]"
+            ],
+            [
+              "6",
+              "3",
+              "5 == 5",
+              "add 5, i++, j++",
+              "[2, 3, 3, 5]"
+            ],
+            [
+              "7",
+              "4",
+              "6 == 6",
+              "add 6, i++, j++",
+              "[2, 3, 3, 5, 6]"
+            ],
+            [
+              "end",
+              "-",
+              "one array exhausted",
+              "stop",
+              "[2, 3, 3, 5, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "0",
+                "Comparison": "1 < 2",
+                "Action": "i++ (a[i] cannot be in b)",
+                "Result": "[]"
+              },
+              "dataStructureState": "i: 0 | j: 0 | Comparison: 1 < 2 | Action: i++ (a[i] cannot be in b) | Result: []",
+              "action": "i++ (a[i] cannot be in b)",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "0",
+                "Comparison": "2 == 2",
+                "Action": "add 2, i++, j++",
+                "Result": "[2]"
+              },
+              "dataStructureState": "i: 1 | j: 0 | Comparison: 2 == 2 | Action: add 2, i++, j++ | Result: [2]",
+              "action": "add 2, i++, j++",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "1",
+                "Comparison": "2 < 3",
+                "Action": "i++ (a[i] cannot be in b)",
+                "Result": "[2]"
+              },
+              "dataStructureState": "i: 2 | j: 1 | Comparison: 2 < 3 | Action: i++ (a[i] cannot be in b) | Result: [2]",
+              "action": "i++ (a[i] cannot be in b)",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "j": "1",
+                "Comparison": "3 == 3",
+                "Action": "add 3, i++, j++",
+                "Result": "[2, 3]"
+              },
+              "dataStructureState": "i: 3 | j: 1 | Comparison: 3 == 3 | Action: add 3, i++, j++ | Result: [2, 3]",
+              "action": "add 3, i++, j++",
+              "explanation": "[2, 3]",
+              "currentResult": "[2, 3]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "j": "2",
+                "Comparison": "3 == 3",
+                "Action": "add 3, i++, j++",
+                "Result": "[2, 3, 3]"
+              },
+              "dataStructureState": "i: 4 | j: 2 | Comparison: 3 == 3 | Action: add 3, i++, j++ | Result: [2, 3, 3]",
+              "action": "add 3, i++, j++",
+              "explanation": "[2, 3, 3]",
+              "currentResult": "[2, 3, 3]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "j": "3",
+                "Comparison": "4 < 5",
+                "Action": "i++ (a[i] cannot be in b)",
+                "Result": "[2, 3, 3]"
+              },
+              "dataStructureState": "i: 5 | j: 3 | Comparison: 4 < 5 | Action: i++ (a[i] cannot be in b) | Result: [2, 3, 3]",
+              "action": "i++ (a[i] cannot be in b)",
+              "explanation": "[2, 3, 3]",
+              "currentResult": "[2, 3, 3]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "j": "3",
+                "Comparison": "5 == 5",
+                "Action": "add 5, i++, j++",
+                "Result": "[2, 3, 3, 5]"
+              },
+              "dataStructureState": "i: 6 | j: 3 | Comparison: 5 == 5 | Action: add 5, i++, j++ | Result: [2, 3, 3, 5]",
+              "action": "add 5, i++, j++",
+              "explanation": "[2, 3, 3, 5]",
+              "currentResult": "[2, 3, 3, 5]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "7",
+              "variables": {
+                "i": "7",
+                "j": "4",
+                "Comparison": "6 == 6",
+                "Action": "add 6, i++, j++",
+                "Result": "[2, 3, 3, 5, 6]"
+              },
+              "dataStructureState": "i: 7 | j: 4 | Comparison: 6 == 6 | Action: add 6, i++, j++ | Result: [2, 3, 3, 5, 6]",
+              "action": "add 6, i++, j++",
+              "explanation": "[2, 3, 3, 5, 6]",
+              "currentResult": "[2, 3, 3, 5, 6]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "j": "-",
+                "Comparison": "one array exhausted",
+                "Action": "stop",
+                "Result": "[2, 3, 3, 5, 6]"
+              },
+              "dataStructureState": "i: end | j: - | Comparison: one array exhausted | Action: stop | Result: [2, 3, 3, 5, 6]",
+              "action": "stop",
+              "explanation": "[2, 3, 3, 5, 6]",
+              "currentResult": "[2, 3, 3, 5, 6]"
+            }
+          ]
+        },
+        {
+          "id": "p36-a2-dry2-1",
+          "title": "Unique variant: a = [1, 2, 2, 3], b = [2, 2, 2]",
+          "headers": [
+            "i",
+            "j",
+            "Comparison",
+            "Action",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "1 < 2",
+              "i++ (a[i] cannot be in b)",
+              "[]"
+            ],
+            [
+              "1",
+              "0",
+              "2 == 2",
+              "add 2 once, skip all 2 in both arrays",
+              "[2]"
+            ],
+            [
+              "end",
+              "-",
+              "one array exhausted",
+              "stop",
+              "[2]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "0",
+                "Comparison": "1 < 2",
+                "Action": "i++ (a[i] cannot be in b)",
+                "Result": "[]"
+              },
+              "dataStructureState": "i: 0 | j: 0 | Comparison: 1 < 2 | Action: i++ (a[i] cannot be in b) | Result: []",
+              "action": "i++ (a[i] cannot be in b)",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "0",
+                "Comparison": "2 == 2",
+                "Action": "add 2 once, skip all 2 in both arrays",
+                "Result": "[2]"
+              },
+              "dataStructureState": "i: 1 | j: 0 | Comparison: 2 == 2 | Action: add 2 once, skip all 2 in both arrays | Result: [2]",
+              "action": "add 2 once, skip all 2 in both arrays",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "j": "-",
+                "Comparison": "one array exhausted",
+                "Action": "stop",
+                "Result": "[2]"
+              },
+              "dataStructureState": "i: end | j: - | Comparison: one array exhausted | Action: stop | Result: [2]",
+              "action": "stop",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-36-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 2, 3] ^ [2, 2, 2] -> multiset [2, 2], set [2]\n[1, 2, 2, 3, 3, 4, 5, 6] ^ [2, 3, 3, 5, 6, 6, 7] -> multiset [2, 3, 3, 5, 6], set [2, 3, 5, 6]\n[] ^ [1, 2] -> multiset [], set []\n[1, 2] ^ [3, 4] -> multiset [], set []\n[1, 1] ^ [1, 1] -> multiset [1, 1], set [1]\n[1, 2, 3] ^ [] -> multiset [], set []",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested loops with a visited array",
+      "time": "O(n1 x n2)",
+      "space": "O(n2)",
+      "advantage": "For each `a[i]`, scan `b` for an unused equal element, mark it used, and stop early once `b[j]` exceeds `a[i]`",
+      "limitation": "Quadratic and needs the extra `visited` array"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two pointers",
+      "time": "O(n1 + n2)",
+      "space": "O(1) beyond the output",
+      "advantage": "If a[i] < b[j], then every remaining element of b is >= b[j] > a[i], so a[i] has no partner and can be discarded (and symmetrically for b[j])",
+      "limitation": "Requires sorted input"
+    }
+  ],
+  "keyTakeaway": "Sorted inputs: advance the pointer holding the smaller value; record on equality.",
+  "patternClues": "\"Common elements of sorted arrays\", \"intersection with multiplicity\", merge-style two pointers.",
+  "edgeCases": [
+    "one empty array",
+    "disjoint arrays",
+    "duplicates on one side only",
+    "identical arrays"
+  ],
+  "commonMistakes": [
+    "Using the multiset logic when the problem wants unique values (duplicates appear in the result).",
+    "Not skipping all copies in the unique variant.",
+    "Using the brute-force early exit on unsorted arrays."
+  ],
+  "interviewTips": [
+    "Clarify first: unique or with multiplicity? Then explain why advancing the smaller pointer never loses a match."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Two pointers on sorted arrays (advance the smaller)",
+    "oneLineStatement": "Given two sorted arrays, return the values that appear in both. Two variants appear in the source: **multiset** intersection (a value is repeated as many times as it appears in both) and **unique** intersection (each common value once).",
+    "keyObservation": "Sorted inputs: advance the pointer holding the smaller value; record on equality.",
+    "bestApproach": "Two pointers",
+    "shortAlgorithm": "Set `i = 0`, `j = 0`. -> While `i < n1` and `j < n2`: if equal, record (multiset: advance both; unique: record once and skip all copies in both); else if `a[i] < b[j]`, `i++`; else `j++`.",
+    "importantCode": "vector<int> intersectionTwoPointerMulti(const vector<int>& a, const vector<int>& b) {\n    vector<int> result;\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] == b[j]) { result.push_back(a[i]); i++; j++; }\n        else if (a[i] < b[j]) i++;\n        else j++;\n    }\n    return result;\n}",
+    "timeComplexity": "O(n1 + n2)",
+    "spaceComplexity": "O(1) beyond the output",
+    "edgeCases": [
+      "one empty array",
+      "disjoint arrays",
+      "duplicates on one side only",
+      "identical arrays"
+    ],
+    "commonMistake": "Using the multiset logic when the problem wants unique values (duplicates appear in the result).",
+    "oneLineTakeaway": "Equal: record; smaller one: advance it."
+  },
+  "relatedProblems": [
+    35
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source heading for this section has no number (it follows #9 Union). Counted as its own entry (#36 in the inventory).",
+    "Source text is partly in Hinglish (\"visited array ke saath\", \"output ke alawa\"); translated.",
+    "No logic errors found: both brute-force variants and both two-pointer variants matched the expected results in all tests. Index types changed from `int` to `size_t` consistently to avoid signed/unsigned warnings."
+  ],
+  "flag": "Unnumbered in source; follows Union (#9); Hinglish text"
+}

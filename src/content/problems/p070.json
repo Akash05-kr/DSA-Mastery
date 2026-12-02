@@ -1,0 +1,396 @@
+{
+  "id": 70,
+  "sourceNo": "4",
+  "slug": "search-insert-position",
+  "title": "Search Insert Position",
+  "originalTitle": "4. Search Insert Position",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 1: Basics, Bounds, Rotated Arrays",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Insertion point = lower bound"
+  ],
+  "sourcePageStart": 207,
+  "sourcePageEnd": 209,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 207–209; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a sorted array of distinct integers and a target `x`, return the index where `x` is found, or the index where it would have to be inserted to keep the array sorted.",
+  "whatToCalculate": "index of x, or its insertion index (0..n)",
+  "inputFormat": "sorted array of distinct integers, x",
+  "outputFormat": "index of x, or its insertion index (0..n)",
+  "constraints": [
+    "If `x` is present its index is returned; otherwise the insertion index equals the number of elements smaller than `x`.",
+    "This is **exactly the lower bound** from the previous entry.",
+    "Insert at the end (`n`) when `x` is larger than everything."
+  ],
+  "observations": [
+    "Insertion index = lower bound."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 2, 4, 7]`, x = 6 -> **3** (6 goes between 4 and 7).",
+      "explanation": "`[1, 2, 4, 7]`, x = 6 -> **3** (6 goes between 4 and 7)."
+    }
+  ],
+  "intuition": [
+    "The insertion index is the first position holding an element `>= x`: if `x` exists it is at that position, otherwise `x` slides in just before the first larger element.",
+    "So the answer is `lower_bound(x)`: same binary search, same `ans = n` default. Recognising that a \"new\" problem is a known template is the whole skill here."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear scan for the first element >= x",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Return the first index with `arr[i] >= x`, else `n`.",
+      "correctnessExplanation": "Return the first index with `arr[i] >= x`, else `n`.",
+      "algorithmSteps": [
+        "For `i = 0 .. n-1`: if `arr[i] >= x` return `i`.",
+        "Return `n`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint searchInsertLinear(const vector<int>& arr, int x) {\n    for (int i = 0; i < (int)arr.size(); i++)\n        if (arr[i] >= x) return i;  // x is here, or belongs just before this element\n    return (int)arr.size();  // x belongs at the end\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint searchInsertLinear(const vector<int>& arr, int x) {\n    for (int i = 0; i < (int)arr.size(); i++)\n        if (arr[i] >= x) return i;  // x is here, or belongs just before this element\n    return (int)arr.size();  // x belongs at the end\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{1, 2, 4, 7}, 6}, {{1, 3, 5, 6}, 5}, {{1, 3, 5, 6}, 2}, {{1, 3, 5, 6}, 7}, {{1, 3, 5, 6}, 0}, {{}, 3},\n                                            {{4}, 4}, {{4}, 1}};\n    for (const auto& [a, x] : tests) cout << show(a) << \", x = \" << x << \" -> \" << searchInsertLinear(a, x) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 4, 7], x = 6 -> 3\n[1, 3, 5, 6], x = 5 -> 2\n[1, 3, 5, 6], x = 2 -> 1\n[1, 3, 5, 6], x = 7 -> 4\n[1, 3, 5, 6], x = 0 -> 0\n[], x = 3 -> 0\n[4], x = 4 -> 0\n[4], x = 1 -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Up to N comparisons.",
+      "advantages": [],
+      "limitations": [
+        "Linear."
+      ],
+      "dryRuns": [
+        {
+          "id": "p70-a1-dry1",
+          "title": "a = [1, 2, 4, 7], x = 6",
+          "headers": [
+            "i",
+            "arr[i]",
+            "Test"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1 >= 6? no"
+            ],
+            [
+              "1",
+              "2",
+              "2 >= 6? no"
+            ],
+            [
+              "2",
+              "4",
+              "4 >= 6? no"
+            ],
+            [
+              "3",
+              "7",
+              "7 >= 6: return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "arr[i]": "1",
+                "Test": "1 >= 6? no"
+              },
+              "dataStructureState": "i: 0 | arr[i]: 1 | Test: 1 >= 6? no",
+              "action": "1",
+              "explanation": "1 >= 6? no",
+              "currentResult": "1 >= 6? no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "2",
+                "Test": "2 >= 6? no"
+              },
+              "dataStructureState": "i: 1 | arr[i]: 2 | Test: 2 >= 6? no",
+              "action": "2",
+              "explanation": "2 >= 6? no",
+              "currentResult": "2 >= 6? no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "arr[i]": "4",
+                "Test": "4 >= 6? no"
+              },
+              "dataStructureState": "i: 2 | arr[i]: 4 | Test: 4 >= 6? no",
+              "action": "4",
+              "explanation": "4 >= 6? no",
+              "currentResult": "4 >= 6? no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "arr[i]": "7",
+                "Test": "7 >= 6: return 3"
+              },
+              "dataStructureState": "i: 3 | arr[i]: 7 | Test: 7 >= 6: return 3",
+              "action": "7",
+              "explanation": "7 >= 6: return 3",
+              "currentResult": "7 >= 6: return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-70-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 4, 7], x = 6 -> 3\n[1, 3, 5, 6], x = 5 -> 2\n[1, 3, 5, 6], x = 2 -> 1\n[1, 3, 5, 6], x = 7 -> 4\n[1, 3, 5, 6], x = 0 -> 0\n[], x = 3 -> 0\n[4], x = 4 -> 0\n[4], x = 1 -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search (the lower bound)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Search for the first index with `arr[mid] >= x`; if none, the answer is `n`.",
+      "correctnessExplanation": "All indices before the returned one hold values < x, and the returned index holds a value >= x (or is n), which is precisely where x must go (or already is).",
+      "algorithmSteps": [
+        "`low = 0`, `high = n - 1`, `ans = n`.",
+        "If `arr[mid] >= x`: `ans = mid`, `high = mid - 1`; else `low = mid + 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint searchInsert(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1;\n    int ans = (int)arr.size();  // insert at the end if no element is >= x\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] >= x) {\n            ans = mid;  // x could be inserted here ...\n            high = mid - 1;  // ... or even earlier\n        } else {\n            low = mid + 1;\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint searchInsert(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1;\n    int ans = (int)arr.size();  // insert at the end if no element is >= x\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] >= x) {\n            ans = mid;  // x could be inserted here ...\n            high = mid - 1;  // ... or even earlier\n        } else {\n            low = mid + 1;\n        }\n    }\n    return ans;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{1, 2, 4, 7}, 6}, {{1, 3, 5, 6}, 5}, {{1, 3, 5, 6}, 2}, {{1, 3, 5, 6}, 7}, {{1, 3, 5, 6}, 0}, {{}, 3},\n                                            {{4}, 4}, {{4}, 1}};\n    for (const auto& [a, x] : tests) cout << show(a) << \", x = \" << x << \" -> \" << searchInsert(a, x) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 4, 7], x = 6 -> 3\n[1, 3, 5, 6], x = 5 -> 2\n[1, 3, 5, 6], x = 2 -> 1\n[1, 3, 5, 6], x = 7 -> 4\n[1, 3, 5, 6], x = 0 -> 0\n[], x = 3 -> 0\n[4], x = 4 -> 0\n[4], x = 1 -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Halving search space: at most floor(log2 N) + 1 iterations.",
+      "advantages": [
+        "All indices before the returned one hold values < x, and the returned index holds a value >= x (or is n), which is precisely where x must go (or already is)."
+      ],
+      "limitations": [
+        "None."
+      ],
+      "dryRuns": [
+        {
+          "id": "p70-a2-dry1",
+          "title": "a = [1, 2, 4, 7], x = 6",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "arr[mid]",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "1",
+              "2",
+              "2 >= 6? no: low = 2",
+              "4"
+            ],
+            [
+              "2",
+              "3",
+              "2",
+              "4",
+              "4 >= 6? no: low = 3",
+              "4"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "7",
+              "7 >= 6: ans = 3, high = 2",
+              "3"
+            ],
+            [
+              "3",
+              "2",
+              "-",
+              "-",
+              "low > high: return 3",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "3",
+                "mid": "1",
+                "arr[mid]": "2",
+                "Decision": "2 >= 6? no: low = 2",
+                "ans": "4"
+              },
+              "dataStructureState": "low: 0 | high: 3 | mid: 1 | arr[mid]: 2 | Decision: 2 >= 6? no: low = 2 | ans: 4",
+              "action": "2 >= 6? no: low = 2",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "3",
+                "mid": "2",
+                "arr[mid]": "4",
+                "Decision": "4 >= 6? no: low = 3",
+                "ans": "4"
+              },
+              "dataStructureState": "low: 2 | high: 3 | mid: 2 | arr[mid]: 4 | Decision: 4 >= 6? no: low = 3 | ans: 4",
+              "action": "4 >= 6? no: low = 3",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "3",
+                "mid": "3",
+                "arr[mid]": "7",
+                "Decision": "7 >= 6: ans = 3, high = 2",
+                "ans": "3"
+              },
+              "dataStructureState": "low: 3 | high: 3 | mid: 3 | arr[mid]: 7 | Decision: 7 >= 6: ans = 3, high = 2 | ans: 3",
+              "action": "7 >= 6: ans = 3, high = 2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "2",
+                "mid": "-",
+                "arr[mid]": "-",
+                "Decision": "low > high: return 3",
+                "ans": "3"
+              },
+              "dataStructureState": "low: 3 | high: 2 | mid: - | arr[mid]: - | Decision: low > high: return 3 | ans: 3",
+              "action": "low > high: return 3",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-70-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 4, 7], x = 6 -> 3\n[1, 3, 5, 6], x = 5 -> 2\n[1, 3, 5, 6], x = 2 -> 1\n[1, 3, 5, 6], x = 7 -> 4\n[1, 3, 5, 6], x = 0 -> 0\n[], x = 3 -> 0\n[4], x = 4 -> 0\n[4], x = 1 -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Linear scan for the first element >= x",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Return the first index with `arr[i] >= x`, else `n`",
+      "limitation": "Linear"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search (the lower bound)",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "All indices before the returned one hold values < x, and the returned index holds a value >= x (or is n), which is precisely where x must go (or already is)",
+      "limitation": "None"
+    }
+  ],
+  "keyTakeaway": "Insertion index = lower bound.",
+  "patternClues": "\"Where would x go\", \"first index not smaller than x\", \"count of smaller elements\".",
+  "edgeCases": [
+    "empty array (0)",
+    "x before the first / after the last element",
+    "x present"
+  ],
+  "commonMistakes": [
+    "Returning `-1` for a missing target (the problem wants an insertion index).",
+    "Off-by-one when x is larger than everything (should be n)."
+  ],
+  "interviewTips": [
+    "Say it is the lower bound and reuse the template."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Insertion point = lower bound",
+    "oneLineStatement": "Given a sorted array of distinct integers and a target `x`, return the index where `x` is found, or the index where it would have to be inserted to keep the array sorted.",
+    "keyObservation": "Insertion index = lower bound.",
+    "bestApproach": "Binary search (the lower bound)",
+    "shortAlgorithm": "`low = 0`, `high = n - 1`, `ans = n`. -> If `arr[mid] >= x`: `ans = mid`, `high = mid - 1`; else `low = mid + 1`.",
+    "importantCode": "int searchInsert(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, ans = (int)arr.size();\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] >= x) { ans = mid; high = mid - 1; }\n        else low = mid + 1;\n    }\n    return ans;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array (0)",
+      "x before the first / after the last element",
+      "x present"
+    ],
+    "commonMistake": "Returning `-1` for a missing target (the problem wants an insertion index).",
+    "oneLineTakeaway": "ans = n; if (arr[mid] >= x) { ans = mid; high = mid - 1; } else low = mid + 1."
+  },
+  "relatedProblems": [
+    69
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source gives only the binary-search version (the same code as the lower bound); the linear scan is a supplementary baseline. Hinglish text translated; the code is correct."
+  ]
+}

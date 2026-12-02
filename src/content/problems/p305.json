@@ -1,0 +1,208 @@
+{
+  "id": 305,
+  "sourceNo": "2",
+  "slug": "search-in-a-binary-search-tree",
+  "title": "Search in a Binary Search Tree",
+  "originalTitle": "2. Search in a Binary Search Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Queries & Updates",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Iterative Binary-Search Descent"
+  ],
+  "sourcePageStart": 1279,
+  "sourcePageEnd": 1283,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1279–1283",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given the root of a BST and an integer `target`, return the node whose value equals `target` (or `nullptr` if absent).",
+  "whatToCalculate": "Matching `TreeNode*` or `nullptr`.",
+  "inputFormat": "Root pointer and `target`.",
+  "outputFormat": "Matching `TreeNode*` or `nullptr`.",
+  "constraints": [
+    "Iterative loop runs in strict `O(1)` auxiliary space (no recursion stack!)"
+  ],
+  "observations": [
+    "Iterative `while (root && root->val != target) root = target < root->val ? root->left : root->right;` -> `O(H)` time, `O(1)` space."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer and `target`.",
+      "output": "BST `[4, 2, 7, 1, 3]`: `search(2) -> 2`; `search(5) -> null`.",
+      "explanation": "BST `[4, 2, 7, 1, 3]`: `search(2) -> 2`; `search(5) -> null`."
+    }
+  ],
+  "intuition": [
+    "At each node, `target < root->val` eliminates the ENTIRE right subtree immediately, and `target > root->val` eliminates the entire left subtree — tail-recursive descent collapses cleanly into a single `while` loop."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Iterative Single-Path Descent (`O(H)` Time, `O(1)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Step `root = target < root->val ? root->left : root->right` until `root == nullptr` or `root->val == target`.",
+      "correctnessExplanation": "Tail-linear path descent uses BST ordering to prune half the search space cleanly without recursion overhead.",
+      "algorithmSteps": [
+        "While `root != nullptr && root->val != target`:",
+        "Move `left` if `target < root->val`, else move `right`.",
+        "Return `root`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* searchBST(TreeNode* root, int target) {\n    while (root != nullptr && root->val != target) {\n        root = (target < root->val) ? root->left : root->right;\n    }\n    return root;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* searchBST(TreeNode* root, int target) {\n    while (root != nullptr && root->val != target) {\n        root = (target < root->val) ? root->left : root->right;\n    }\n    return root;\n}\n\nint main() {\n    TreeNode n4(4), n2(2), n7(7), n1(1), n3(3);\n    n4.left = &n2; n4.right = &n7; n2.left = &n1; n2.right = &n3;\n    TreeNode* found = searchBST(&n4, 2);\n    TreeNode* miss = searchBST(&n4, 5);\n    cout << (found ? to_string(found->val) : \"null\") << \"\\n\";\n    cout << (miss ? to_string(miss->val) : \"null\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2\nnull",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H) (log N bal / N worst)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H) (log N bal / N worst)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Visits at most one node per depth level.",
+      "advantages": [
+        "Tail-linear path descent uses BST ordering to prune half the search space cleanly without recursion overhead."
+      ],
+      "limitations": [
+        "Returns `nullptr` gracefully on empty tree."
+      ],
+      "dryRuns": [
+        {
+          "id": "p305-d1",
+          "title": "target = 3 on [4,2,7,1,3]",
+          "headers": [
+            "curr->val",
+            "Compare",
+            "Next Pointer"
+          ],
+          "rows": [
+            [
+              "4",
+              "3 < 4",
+              "left -> 2"
+            ],
+            [
+              "2",
+              "3 > 2",
+              "right -> 3"
+            ],
+            [
+              "3",
+              "3 == 3",
+              "return node(3)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "curr->val": "4",
+                "Compare": "3 < 4",
+                "Next Pointer": "left -> 2"
+              },
+              "dataStructureState": "curr->val: 4 | Compare: 3 < 4 | Next Pointer: left -> 2",
+              "action": "3 < 4",
+              "explanation": "left -> 2",
+              "currentResult": "left -> 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "curr->val": "2",
+                "Compare": "3 > 2",
+                "Next Pointer": "right -> 3"
+              },
+              "dataStructureState": "curr->val: 2 | Compare: 3 > 2 | Next Pointer: right -> 3",
+              "action": "3 > 2",
+              "explanation": "right -> 3",
+              "currentResult": "right -> 3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "curr->val": "3",
+                "Compare": "3 == 3",
+                "Next Pointer": "return node(3)"
+              },
+              "dataStructureState": "curr->val: 3 | Compare: 3 == 3 | Next Pointer: return node(3)",
+              "action": "3 == 3",
+              "explanation": "return node(3)",
+              "currentResult": "return node(3)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\nnull",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Single-Path Descent (`O(H)` Time, `O(1)` Space)",
+      "time": "O(H) (log N bal / N worst)",
+      "space": "O(1)",
+      "advantage": "Tail-linear path descent uses BST ordering to prune half the search space cleanly without recursion overhead",
+      "limitation": "Returns `nullptr` gracefully on empty tree"
+    }
+  ],
+  "keyTakeaway": "Iterative `while (root && root->val != target) root = target < root->val ? root->left : root->right;` -> `O(H)` time, `O(1)` space.",
+  "patternClues": "Search a target key in a Binary Search Tree.",
+  "edgeCases": [
+    "Empty tree -> `nullptr`",
+    "Target absent -> falls off leaf returning `nullptr`"
+  ],
+  "commonMistakes": [
+    "Recursing down BOTH sides like a normal Binary Tree (`O(N)` time, `O(H)` stack)!"
+  ],
+  "interviewTips": [
+    "Always write the `while` loop instead of recursion for BST Search — saves `O(H)` stack space trivially!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Iterative Binary-Search Descent",
+    "oneLineStatement": "Given the root of a BST and an integer `target`, return the node whose value equals `target` (or `nullptr` if absent).",
+    "keyObservation": "Iterative `while (root && root->val != target) root = target < root->val ? root->left : root->right;` -> `O(H)` time, `O(1)` space.",
+    "bestApproach": "Iterative Single-Path Descent (`O(H)` Time, `O(1)` Space)",
+    "shortAlgorithm": "While `root != nullptr && root->val != target`: -> Move `left` if `target < root->val`, else move `right`. -> Return `root`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* searchBST(TreeNode* root, int target) {\n    while (root != nullptr && root->val != target) {\n        root = (target < root->val) ? root->left : root->right;\n    }\n    return root;\n}",
+    "timeComplexity": "O(H) (log N bal / N worst)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty tree -> `nullptr`",
+      "Target absent -> falls off leaf returning `nullptr`"
+    ],
+    "commonMistake": "Recursing down BOTH sides like a normal Binary Tree (`O(N)` time, `O(H)` stack)!",
+    "oneLineTakeaway": "Single iterative loop `target < val ? left : right` in `O(H)` time, `O(1)` space."
+  },
+  "relatedProblems": [
+    304,
+    306,
+    307
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added both hit and miss test assertions cleanly in `main()`."
+  ]
+}

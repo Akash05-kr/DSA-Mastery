@@ -1,0 +1,230 @@
+{
+  "id": 349,
+  "sourceNo": "30",
+  "slug": "g-36-shortest-distance-in-a-binary-maze",
+  "title": "G-36: Shortest Distance in a Binary Maze",
+  "originalTitle": "30. G-36: Shortest Distance in a Binary Maze",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Grid Shortest Path & Dijkstra Variants",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Unit-Step Grid Queue BFS"
+  ],
+  "sourcePageStart": 1506,
+  "sourcePageEnd": 1510,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1506–1510",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `n x m` binary matrix (`1` passable, `0` blocked), `source`, and `destination`, find the shortest 4-directional step count from `source` to `destination` (`-1` if impossible).",
+  "whatToCalculate": "Minimum step count or `-1`.",
+  "inputFormat": "Binary grid, `source`, `destination`.",
+  "outputFormat": "Minimum step count or `-1`.",
+  "constraints": [
+    "Because every grid step costs `1`, plain FIFO `queue` suffices (`O(N * M)`) — skip `priority_queue` overhead!",
+    "Check `source == destination -> 0` (if `grid[source] == 1`) before entering BFS"
+  ],
+  "observations": [
+    "Grid with equal step cost `1` = plain FIFO BFS (`O(NM)`), NO heap! Check `src==dst` & `grid[src]==1` up front!"
+  ],
+  "examples": [
+    {
+      "input": "Binary grid, `source`, `destination`.",
+      "output": "`source=(0,1), dest=(2,2) -> 3`; `dest=(4,3)` isolated -> `-1`.",
+      "explanation": "`source=(0,1), dest=(2,2) -> 3`; `dest=(4,3)` isolated -> `-1`."
+    }
+  ],
+  "intuition": [
+    "Grid cells with unit transition cost form an unweighted graph (`#345`). Simply run 4-way FIFO BFS from `source` and return `dis + 1` the instant `destination` is generated!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Plain Queue 4-Way Maze BFS (`O(N * M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Guard `source == destination`, run 4-directional FIFO BFS updating `dist` on valid `1` cells, and return `dis + 1` immediately on reaching `destination`.",
+      "correctnessExplanation": "Every step adds `+1`, so queue entries strictly advance by distance, settling `destination` optimally on first hit.",
+      "algorithmSteps": [
+        "Guard `grid[src] == 0` -> `-1` and `src == dst` -> `0`.",
+        "Enqueue `{0, source}`.",
+        "Check 4 neighbors: if `1` and `dis + 1 < dist`, update `dist`, return if destination, else push."
+      ],
+      "cppCode": "int shortestPathMaze(const vector<vector<int>>& grid, pair<int, int> source, pair<int, int> destination) {\n    if (grid.empty() || grid[0].empty()) return -1;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    if (grid[source.first][source.second] == 0 || grid[destination.first][destination.second] == 0) return -1;\n    if (source == destination) return 0;\n    vector<vector<int>> dist(n, vector<int>(m, 1e9));\n    queue<pair<int, pair<int, int>>> q;\n    dist[source.first][source.second] = 0;\n    q.push({0, source});\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!q.empty()) {\n        auto [dis, cell] = q.front();\n        q.pop();\n        auto [r, c] = cell;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && grid[nr][nc] == 1 && dis + 1 < dist[nr][nc]) {\n                dist[nr][nc] = dis + 1;\n                if (nr == destination.first && nc == destination.second) return dis + 1;\n                q.push({dis + 1, {nr, nc}});\n            }\n        }\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint shortestPathMaze(const vector<vector<int>>& grid, pair<int, int> source, pair<int, int> destination) {\n    if (grid.empty() || grid[0].empty()) return -1;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    if (grid[source.first][source.second] == 0 || grid[destination.first][destination.second] == 0) return -1;\n    if (source == destination) return 0;\n    vector<vector<int>> dist(n, vector<int>(m, 1e9));\n    queue<pair<int, pair<int, int>>> q;\n    dist[source.first][source.second] = 0;\n    q.push({0, source});\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!q.empty()) {\n        auto [dis, cell] = q.front();\n        q.pop();\n        auto [r, c] = cell;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && grid[nr][nc] == 1 && dis + 1 < dist[nr][nc]) {\n                dist[nr][nc] = dis + 1;\n                if (nr == destination.first && nc == destination.second) return dis + 1;\n                q.push({dis + 1, {nr, nc}});\n            }\n        }\n    }\n    return -1;\n}\n\nint main() {\n    vector<vector<int>> grid = {\n        {1,1,1,1},\n        {1,1,0,1},\n        {1,1,1,1},\n        {1,1,0,0},\n        {1,0,0,1}\n    };\n    cout << shortestPathMaze(grid, {0, 1}, {2, 2}) << \"\\n\";\n    cout << shortestPathMaze(grid, {0, 1}, {4, 3}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n-1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Every passable cell enters queue at most once (`<= N * M`).",
+      "advantages": [
+        "Every step adds `+1`, so queue entries strictly advance by distance, settling `destination` optimally on first hit."
+      ],
+      "limitations": [
+        "When diagonal steps are allowed (LeetCode 1091 Shortest Path in Binary Matrix — passing on `0`s!), expand 8 directions instead of 4."
+      ],
+      "dryRuns": [
+        {
+          "id": "p349-d1",
+          "title": "src=(0,1) -> dst=(2,2)",
+          "headers": [
+            "Steps",
+            "Explored Cells",
+            "Hit?"
+          ],
+          "rows": [
+            [
+              "0",
+              "(0,1)",
+              "No"
+            ],
+            [
+              "1",
+              "(1,1), (0,0), (0,2)",
+              "No"
+            ],
+            [
+              "2",
+              "(2,1), (1,0), (0,3)",
+              "No"
+            ],
+            [
+              "3",
+              "(2,2) reached from (2,1)",
+              "YES -> return 3!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Steps": "0",
+                "Explored Cells": "(0,1)",
+                "Hit?": "No"
+              },
+              "dataStructureState": "Steps: 0 | Explored Cells: (0,1) | Hit?: No",
+              "action": "(0,1)",
+              "explanation": "No",
+              "currentResult": "No"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Steps": "1",
+                "Explored Cells": "(1,1), (0,0), (0,2)",
+                "Hit?": "No"
+              },
+              "dataStructureState": "Steps: 1 | Explored Cells: (1,1), (0,0), (0,2) | Hit?: No",
+              "action": "(1,1), (0,0), (0,2)",
+              "explanation": "No",
+              "currentResult": "No"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Steps": "2",
+                "Explored Cells": "(2,1), (1,0), (0,3)",
+                "Hit?": "No"
+              },
+              "dataStructureState": "Steps: 2 | Explored Cells: (2,1), (1,0), (0,3) | Hit?: No",
+              "action": "(2,1), (1,0), (0,3)",
+              "explanation": "No",
+              "currentResult": "No"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Steps": "3",
+                "Explored Cells": "(2,2) reached from (2,1)",
+                "Hit?": "YES -> return 3!"
+              },
+              "dataStructureState": "Steps: 3 | Explored Cells: (2,2) reached from (2,1) | Hit?: YES -> return 3!",
+              "action": "(2,2) reached from (2,1)",
+              "explanation": "YES -> return 3!",
+              "currentResult": "YES -> return 3!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Plain Queue 4-Way Maze BFS (`O(N * M)`)",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Every step adds `+1`, so queue entries strictly advance by distance, settling `destination` optimally on first hit",
+      "limitation": "When diagonal steps are allowed (LeetCode 1091 Shortest Path in Binary Matrix — passing on `0`s!), expand 8 directions instead of 4"
+    }
+  ],
+  "keyTakeaway": "Grid with equal step cost `1` = plain FIFO BFS (`O(NM)`), NO heap! Check `src==dst` & `grid[src]==1` up front!",
+  "patternClues": "Shortest path between two cells in a 0/1 grid maze.",
+  "edgeCases": [
+    "`source == destination` with passable cell -> `0`",
+    "Unreachable island `1` -> `-1`"
+  ],
+  "commonMistakes": [
+    "Forgetting `grid[src] == 0` guard when `src == dst` or forgetting `source == destination -> 0` before BFS!"
+  ],
+  "interviewTips": [
+    "Always check GFG (`1` passable, 4 directions) vs LC 1091 (`0` passable, 8 directions) carefully!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Unit-Step Grid Queue BFS",
+    "oneLineStatement": "Given an `n x m` binary matrix (`1` passable, `0` blocked), `source`, and `destination`, find the shortest 4-directional step count from `source` to `destination` (`-1` if impossible).",
+    "keyObservation": "Grid with equal step cost `1` = plain FIFO BFS (`O(NM)`), NO heap! Check `src==dst` & `grid[src]==1` up front!",
+    "bestApproach": "Plain Queue 4-Way Maze BFS (`O(N * M)`)",
+    "shortAlgorithm": "Guard `grid[src] == 0` -> `-1` and `src == dst` -> `0`. -> Enqueue `{0, source}`. -> Check 4 neighbors: if `1` and `dis + 1 < dist`, update `dist`, return if destination, else push.",
+    "importantCode": "int shortestPathMaze(const vector<vector<int>>& grid, pair<int, int> source, pair<int, int> destination) {\n    if (grid.empty() || grid[0].empty()) return -1;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    if (grid[source.first][source.second] == 0 || grid[destination.first][destination.second] == 0) return -1;\n    if (source == destination) return 0;\n    vector<vector<int>> dist(n, vector<int>(m, 1e9));\n    queue<pair<int, pair<int, int>>> q;\n    dist[source.first][source.second] = 0;\n    q.push({0, source});\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!q.empty()) {\n        auto [dis, cell] = q.front();\n        q.pop();\n        auto [r, c] = cell;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && grid[nr][nc] == 1 && dis + 1 < dist[nr][nc]) {\n                dist[nr][nc] = dis + 1;\n                if (nr == destination.first && nc == destination.second) return dis + 1;\n                q.push({dis + 1, {nr, nc}});\n            }\n        }\n    }\n    return -1;\n}",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "`source == destination` with passable cell -> `0`",
+      "Unreachable island `1` -> `-1`"
+    ],
+    "commonMistake": "Forgetting `grid[src] == 0` guard when `src == dst` or forgetting `source == destination -> 0` before BFS!",
+    "oneLineTakeaway": "FIFO 4-way BFS over `1` cells returns `dis + 1` on hitting `destination` in `O(NM)`."
+  },
+  "relatedProblems": [
+    345,
+    350
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added blocked `source`/`destination` guard (`grid == 0 -> -1`) and unreachable test case."
+  ]
+}

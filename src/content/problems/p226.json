@@ -1,0 +1,319 @@
+{
+  "id": 226,
+  "sourceNo": "1",
+  "slug": "length-of-longest-substring-without-any-repeating-character",
+  "title": "Length of Longest Substring without any Repeating Character",
+  "originalTitle": "1. Length of Longest Substring without any Repeating Character",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "Variable Window + Last-Seen Jump",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sliding Window with Last-Seen Index"
+  ],
+  "sourcePageStart": 855,
+  "sourcePageEnd": 858,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 855–858",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the length of the longest contiguous substring of `s` containing zero duplicate characters.",
+  "whatToCalculate": "Integer length of longest unique-character substring.",
+  "inputFormat": "String `s`.",
+  "outputFormat": "Integer length of longest unique-character substring.",
+  "constraints": [
+    "MUST use `left = max(left, lastSeen[ch] + 1)` — plain `left = lastSeen[ch] + 1` jumps BACKWARD on `\"abba\"` when seeing the second `'a'` after `left` already jumped to index 2!"
+  ],
+  "observations": [
+    "Jump `left = max(left, lastSeen[s[right]] + 1)` so stale duplicates before `left` never pull `left` backward."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "`\"abcddabac\"` -> `4` (`\"abcd\"`); `\"aaabbbccc\"` -> `2`; `\"abba\"` -> `2`.",
+      "explanation": "`\"abcddabac\"` -> `4` (`\"abcd\"`); `\"aaabbbccc\"` -> `2`; `\"abba\"` -> `2`."
+    }
+  ],
+  "intuition": [
+    "Instead of shrinking `left` step-by-step in an inner `while` loop, store each character's last seen index and jump `left` immediately past `lastSeen[ch]` whenever `lastSeen[ch] >= left`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Substrings Starting at Each `i`",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try every start index `i` and break on first repeated ASCII character.",
+      "correctnessExplanation": "Exhaustive start check.",
+      "algorithmSteps": [
+        "Check `seen[s[j]]`, stop on repeat."
+      ],
+      "cppCode": "int lengthOfLongestSubstringBrute(const string& s) {\n    int n = (int)s.size(), maxLen = 0;\n    for (int i = 0; i < n; i++) {\n        bool seen[256] = {false};\n        for (int j = i; j < n; j++) {\n            unsigned char ch = (unsigned char)s[j];\n            if (seen[ch]) break;\n            seen[ch] = true;\n            maxLen = max(maxLen, j - i + 1);\n        }\n    }\n    return maxLen;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint lengthOfLongestSubstringBrute(const string& s) {\n    int n = (int)s.size(), maxLen = 0;\n    for (int i = 0; i < n; i++) {\n        bool seen[256] = {false};\n        for (int j = i; j < n; j++) {\n            unsigned char ch = (unsigned char)s[j];\n            if (seen[ch]) break;\n            seen[ch] = true;\n            maxLen = max(maxLen, j - i + 1);\n        }\n    }\n    return maxLen;\n}\n\nint main() {\n    cout << lengthOfLongestSubstringBrute(\"abcddabac\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1) (256 bools)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (256 bools)"
+        }
+      ],
+      "complexityExplanation": "Nested scans up to duplicate.",
+      "advantages": [
+        "Exhaustive start check."
+      ],
+      "limitations": [
+        "Quadratic on all-unique strings."
+      ],
+      "dryRuns": [
+        {
+          "id": "p226-a1-d1",
+          "title": "abcdd",
+          "headers": [
+            "i=0..3",
+            "j=4 ('d')"
+          ],
+          "rows": [
+            [
+              "abcd len 4",
+              "seen['d']==true -> break"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "abcd len 4",
+              "variables": {
+                "i=0..3": "abcd len 4",
+                "j=4 ('d')": "seen['d']==true -> break"
+              },
+              "dataStructureState": "i=0..3: abcd len 4 | j=4 ('d'): seen['d']==true -> break",
+              "action": "abcd len 4",
+              "explanation": "seen['d']==true -> break",
+              "currentResult": "seen['d']==true -> break"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Single-Pass Jump Sliding Window (`lastSeen[256]`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Update `left = max(left, lastSeen[ch] + 1)` on every character in one linear sweep.",
+      "correctnessExplanation": "Clamping with `max(left, ...)` guarantees `left` never moves backward even when encountering stale characters outside `[left, right]`.",
+      "algorithmSteps": [
+        "Init `lastSeen[256] = {-1}`, `left = 0`.",
+        "For each `right`: `left = max(left, lastSeen[s[right]] + 1)`, update `lastSeen[s[right]] = right`, update `maxLen`."
+      ],
+      "cppCode": "int lengthOfLongestSubstring(const string& s) {\n    int n = (int)s.size();\n    int lastSeen[256];\n    fill(begin(lastSeen), end(lastSeen), -1);\n    int left = 0, maxLen = 0;\n    for (int right = 0; right < n; right++) {\n        unsigned char ch = (unsigned char)s[right];\n        if (lastSeen[ch] != -1) {\n            left = max(left, lastSeen[ch] + 1);\n        }\n        lastSeen[ch] = right;\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint lengthOfLongestSubstring(const string& s) {\n    int n = (int)s.size();\n    int lastSeen[256];\n    fill(begin(lastSeen), end(lastSeen), -1);\n    int left = 0, maxLen = 0;\n    for (int right = 0; right < n; right++) {\n        unsigned char ch = (unsigned char)s[right];\n        if (lastSeen[ch] != -1) {\n            left = max(left, lastSeen[ch] + 1);\n        }\n        lastSeen[ch] = right;\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}\n\nint main() {\n    cout << lengthOfLongestSubstring(\"abcddabac\") << \"\\n\";\n    cout << lengthOfLongestSubstring(\"aaabbbccc\") << \"\\n\";\n    cout << lengthOfLongestSubstring(\"abba\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4\n2\n2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) (256 ints)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (256 ints)"
+        }
+      ],
+      "complexityExplanation": "Exact single pass `O(N)` without inner `while` loop.",
+      "advantages": [
+        "Clamping with `max(left, ...)` guarantees `left` never moves backward even when encountering stale characters outside `[left, right]`."
+      ],
+      "limitations": [
+        "Assumes extended ASCII (`unsigned char` cast prevents negative index UB)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p226-a2-d1",
+          "title": "s = \"abba\"",
+          "headers": [
+            "right (ch)",
+            "lastSeen[ch]",
+            "left = max(left, last+1)",
+            "maxLen"
+          ],
+          "rows": [
+            [
+              "0 (a)",
+              "-1",
+              "0",
+              "1"
+            ],
+            [
+              "1 (b)",
+              "-1",
+              "0",
+              "2"
+            ],
+            [
+              "2 (b)",
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "3 (a)",
+              "0",
+              "max(2, 0+1) = 2 (no jump back!)",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (a)",
+              "variables": {
+                "right (ch)": "0 (a)",
+                "lastSeen[ch]": "-1",
+                "left = max(left, last+1)": "0",
+                "maxLen": "1"
+              },
+              "dataStructureState": "right (ch): 0 (a) | lastSeen[ch]: -1 | left = max(left, last+1): 0 | maxLen: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (b)",
+              "variables": {
+                "right (ch)": "1 (b)",
+                "lastSeen[ch]": "-1",
+                "left = max(left, last+1)": "0",
+                "maxLen": "2"
+              },
+              "dataStructureState": "right (ch): 1 (b) | lastSeen[ch]: -1 | left = max(left, last+1): 0 | maxLen: 2",
+              "action": "0",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (b)",
+              "variables": {
+                "right (ch)": "2 (b)",
+                "lastSeen[ch]": "1",
+                "left = max(left, last+1)": "2",
+                "maxLen": "2"
+              },
+              "dataStructureState": "right (ch): 2 (b) | lastSeen[ch]: 1 | left = max(left, last+1): 2 | maxLen: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3 (a)",
+              "variables": {
+                "right (ch)": "3 (a)",
+                "lastSeen[ch]": "0",
+                "left = max(left, last+1)": "max(2, 0+1) = 2 (no jump back!)",
+                "maxLen": "2"
+              },
+              "dataStructureState": "right (ch): 3 (a) | lastSeen[ch]: 0 | left = max(left, last+1): max(2, 0+1) = 2 (no jump back!) | maxLen: 2",
+              "action": "max(2, 0+1) = 2 (no jump back!)",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4\n2\n2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Substrings Starting at Each `i`",
+      "time": "O(N^2)",
+      "space": "O(1) (256 bools)",
+      "advantage": "Exhaustive start check",
+      "limitation": "Quadratic on all-unique strings"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single-Pass Jump Sliding Window (`lastSeen[256]`)",
+      "time": "O(N)",
+      "space": "O(1) (256 ints)",
+      "advantage": "Clamping with `max(left, ",
+      "limitation": "Assumes extended ASCII (`unsigned char` cast prevents negative index UB)"
+    }
+  ],
+  "keyTakeaway": "Jump `left = max(left, lastSeen[s[right]] + 1)` so stale duplicates before `left` never pull `left` backward.",
+  "patternClues": "Longest substring without repeating characters.",
+  "edgeCases": [
+    "Empty string -> 0",
+    "\"abba\" (stale index jump-back test)",
+    "Non-ASCII / negative char cast"
+  ],
+  "commonMistakes": [
+    "Writing `left = lastSeen[ch] + 1` without `max(left, ...)` (fails `\"abba\"`!).",
+    "Indexing `hash[s[r]]` directly without `(unsigned char)`."
+  ],
+  "interviewTips": [
+    "Always dry-run `\"abba\"`! It proves why `max(left, lastSeen[ch] + 1)` is mandatory."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sliding Window with Last-Seen Index",
+    "oneLineStatement": "Find the length of the longest contiguous substring of `s` containing zero duplicate characters.",
+    "keyObservation": "Jump `left = max(left, lastSeen[s[right]] + 1)` so stale duplicates before `left` never pull `left` backward.",
+    "bestApproach": "Single-Pass Jump Sliding Window (`lastSeen[256]`)",
+    "shortAlgorithm": "Init `lastSeen[256] = {-1}`, `left = 0`. -> For each `right`: `left = max(left, lastSeen[s[right]] + 1)`, update `lastSeen[s[right]] = right`, update `maxLen`.",
+    "importantCode": "int lengthOfLongestSubstring(const string& s) {\n    int n = (int)s.size();\n    int lastSeen[256];\n    fill(begin(lastSeen), end(lastSeen), -1);\n    int left = 0, maxLen = 0;\n    for (int right = 0; right < n; right++) {\n        unsigned char ch = (unsigned char)s[right];\n        if (lastSeen[ch] != -1) {\n            left = max(left, lastSeen[ch] + 1);\n        }\n        lastSeen[ch] = right;\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) (256 ints)",
+    "edgeCases": [
+      "Empty string -> 0",
+      "\"abba\" (stale index jump-back test)",
+      "Non-ASCII / negative char cast"
+    ],
+    "commonMistake": "Writing `left = lastSeen[ch] + 1` without `max(left, ...)` (fails `\"abba\"`!).",
+    "oneLineTakeaway": "Store `lastSeen[256]`, jump `left = max(left, lastSeen[ch] + 1)`, maximize `right - left + 1`."
+  },
+  "relatedProblems": [
+    234
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cast `(unsigned char)s[right]` safely before indexing `lastSeen[256]` and added `\"abba\"` test."
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "id": 168,
+  "sourceNo": "17",
+  "slug": "letter-combinations-of-a-phone-number",
+  "title": "Letter Combinations of a Phone Number",
+  "originalTitle": "17. Letter Combinations of a Phone Number",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Combinatorial Generation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Cartesian Product Backtracking"
+  ],
+  "sourcePageStart": 603,
+  "sourcePageEnd": 607,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 603–607",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a string containing digits `'2'-'9'`, return all possible letter combinations the number could represent on a telephone keypad.",
+  "whatToCalculate": "All letter strings forming the Cartesian product.",
+  "inputFormat": "Digit string `digits`.",
+  "outputFormat": "All letter strings forming the Cartesian product.",
+  "constraints": [
+    "Empty `digits` string must return `{}` (NOT `{\"\"}`!)",
+    "Digits `7` (`pqrs`) and `9` (`wxyz`) map to 4 letters instead of 3"
+  ],
+  "observations": [
+    "Guard empty input -> `{}`; iterate `mp[digit]` characters per index with `push_back`/`pop_back`."
+  ],
+  "examples": [
+    {
+      "input": "Digit string `digits`.",
+      "output": "`\"34\"` -> `dg dh di eg eh ei fg fh fi`.",
+      "explanation": "`\"34\"` -> `dg dh di eg eh ei fg fh fi`."
+    }
+  ],
+  "intuition": [
+    "At position `idx`, iterate over the 3 or 4 characters mapped to `digits[idx]`, append, recurse to `idx + 1`, and pop on backtrack."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Keypad Mapping DFS Backtracking",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Map each digit `'2'-'9'` to its keypad letters and branch per index.",
+      "correctnessExplanation": "Explores the exact Cartesian product of digit letter sets.",
+      "algorithmSteps": [
+        "If `digits.empty()` return `{}`.",
+        "Look up `mp[digits[idx] - '0']` and branch over each letter."
+      ],
+      "cppCode": "void solvePhone(int idx, const string& digits, string& curr, vector<string>& ans, const string mp[]) {\n    if (idx == (int)digits.size()) {\n        ans.push_back(curr);\n        return;\n    }\n    int d = digits[idx] - '0';\n    for (char ch : mp[d]) {\n        curr.push_back(ch);\n        solvePhone(idx + 1, digits, curr, ans, mp);\n        curr.pop_back();\n    }\n}\n\nvector<string> letterCombinations(const string& digits) {\n    if (digits.empty()) return {};\n    static const string mp[10] = {\"\", \"\", \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqrs\", \"tuv\", \"wxyz\"};\n    vector<string> ans;\n    string curr;\n    solvePhone(0, digits, curr, ans, mp);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid solvePhone(int idx, const string& digits, string& curr, vector<string>& ans, const string mp[]) {\n    if (idx == (int)digits.size()) {\n        ans.push_back(curr);\n        return;\n    }\n    int d = digits[idx] - '0';\n    for (char ch : mp[d]) {\n        curr.push_back(ch);\n        solvePhone(idx + 1, digits, curr, ans, mp);\n        curr.pop_back();\n    }\n}\n\nvector<string> letterCombinations(const string& digits) {\n    if (digits.empty()) return {};\n    static const string mp[10] = {\"\", \"\", \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqrs\", \"tuv\", \"wxyz\"};\n    vector<string> ans;\n    string curr;\n    solvePhone(0, digits, curr, ans, mp);\n    return ans;\n}\n\nint main() {\n    for (const auto& s : letterCombinations(\"34\")) cout << s << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "dg dh di eg eh ei fg fh fi",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * 4^N)",
+      "spaceComplexity": "O(N) stack + output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 4^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack + output"
+        }
+      ],
+      "complexityExplanation": "At most 4 choices per digit across length N.",
+      "advantages": [
+        "Explores the exact Cartesian product of digit letter sets."
+      ],
+      "limitations": [
+        "Output size grows exponentially (`4^N`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p168-d1",
+          "title": "digits=\"34\"",
+          "headers": [
+            "idx (digit)",
+            "Letter",
+            "curr"
+          ],
+          "rows": [
+            [
+              "0 ('3')",
+              "d",
+              "\"d\""
+            ],
+            [
+              "1 ('4')",
+              "g,h,i",
+              "\"dg\",\"dh\",\"di\""
+            ],
+            [
+              "0 ('3')",
+              "e,f",
+              "\"eg\"..\"fi\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 ('3')",
+              "variables": {
+                "idx (digit)": "0 ('3')",
+                "Letter": "d",
+                "curr": "\"d\""
+              },
+              "dataStructureState": "idx (digit): 0 ('3') | Letter: d | curr: \"d\"",
+              "action": "d",
+              "explanation": "\"d\"",
+              "currentResult": "\"d\""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 ('4')",
+              "variables": {
+                "idx (digit)": "1 ('4')",
+                "Letter": "g,h,i",
+                "curr": "\"dg\",\"dh\",\"di\""
+              },
+              "dataStructureState": "idx (digit): 1 ('4') | Letter: g,h,i | curr: \"dg\",\"dh\",\"di\"",
+              "action": "g,h,i",
+              "explanation": "\"dg\",\"dh\",\"di\"",
+              "currentResult": "\"dg\",\"dh\",\"di\""
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0 ('3')",
+              "variables": {
+                "idx (digit)": "0 ('3')",
+                "Letter": "e,f",
+                "curr": "\"eg\"..\"fi\""
+              },
+              "dataStructureState": "idx (digit): 0 ('3') | Letter: e,f | curr: \"eg\"..\"fi\"",
+              "action": "e,f",
+              "explanation": "\"eg\"..\"fi\"",
+              "currentResult": "\"eg\"..\"fi\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "dg dh di eg eh ei fg fh fi",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Keypad Mapping DFS Backtracking",
+      "time": "O(N * 4^N)",
+      "space": "O(N) stack + output",
+      "advantage": "Explores the exact Cartesian product of digit letter sets",
+      "limitation": "Output size grows exponentially (`4^N`)"
+    }
+  ],
+  "keyTakeaway": "Guard empty input -> `{}`; iterate `mp[digit]` characters per index with `push_back`/`pop_back`.",
+  "patternClues": "Cartesian product over mapped digit strings.",
+  "edgeCases": [
+    "Empty string -> {}",
+    "Single digit \"3\"",
+    "Digits 7 and 9 (4 letters)"
+  ],
+  "commonMistakes": [
+    "Returning `{\"\"}` on empty input `\"\"` instead of `{}`.",
+    "Forgetting `'7'` (`pqrs`) and `'9'` (`wxyz`) have 4 letters."
+  ],
+  "interviewTips": [
+    "Mention iterative BFS queue build as an alternative to DFS recursion."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Cartesian Product Backtracking",
+    "oneLineStatement": "Given a string containing digits `'2'-'9'`, return all possible letter combinations the number could represent on a telephone keypad.",
+    "keyObservation": "Guard empty input -> `{}`; iterate `mp[digit]` characters per index with `push_back`/`pop_back`.",
+    "bestApproach": "Keypad Mapping DFS Backtracking",
+    "shortAlgorithm": "If `digits.empty()` return `{}`. -> Look up `mp[digits[idx] - '0']` and branch over each letter.",
+    "importantCode": "void solvePhone(int idx, const string& digits, string& curr, vector<string>& ans, const string mp[]) {\n    if (idx == (int)digits.size()) {\n        ans.push_back(curr);\n        return;\n    }\n    int d = digits[idx] - '0';\n    for (char ch : mp[d]) {\n        curr.push_back(ch);\n        solvePhone(idx + 1, digits, curr, ans, mp);\n        curr.pop_back();\n    }\n}\n\nvector<string> letterCombinations(const string& digits) {\n    if (digits.empty()) return {};\n    static const string mp[10] = {\"\", \"\", \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqrs\", \"tuv\", \"wxyz\"};\n    vector<string> ans;\n    string curr;\n    solvePhone(0, digits, curr, ans, mp);\n    return ans;\n}",
+    "timeComplexity": "O(N * 4^N)",
+    "spaceComplexity": "O(N) stack + output",
+    "edgeCases": [
+      "Empty string -> {}",
+      "Single digit \"3\"",
+      "Digits 7 and 9 (4 letters)"
+    ],
+    "commonMistake": "Returning `{\"\"}` on empty input `\"\"` instead of `{}`.",
+    "oneLineTakeaway": "Empty check + DFS over `mp[digits[idx] - '0']` characters."
+  },
+  "relatedProblems": [
+    163
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

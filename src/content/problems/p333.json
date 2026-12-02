@@ -1,0 +1,186 @@
+{
+  "id": 333,
+  "sourceNo": "14",
+  "slug": "number-of-enclaves",
+  "title": "Number of Enclaves",
+  "originalTitle": "14. Number of Enclaves",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Boundary-Anchor Reverse Traversal",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Multi-Source Perimeter BFS Count"
+  ],
+  "sourcePageStart": 1416,
+  "sourcePageEnd": 1420,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1416–1420",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `N x M` binary grid (`0` sea, `1` land), return the count of **enclave** land cells from which you CANNOT walk off the grid boundary via 4-directional land moves.",
+  "whatToCalculate": "Count of interior land enclaves.",
+  "inputFormat": "`N x M` binary grid.",
+  "outputFormat": "Count of interior land enclaves.",
+  "constraints": [
+    "Exact twin of Surrounded Regions (#332): push all boundary `1`s into BFS queue, mark reachable `1`s, and count remaining unvisited `1`s!"
+  ],
+  "observations": [
+    "Border-anchor BFS: push ALL boundary `1`s -> flood-mark -> count remaining unvisited `1`s (`O(NM)`)!"
+  ],
+  "examples": [
+    {
+      "input": "`N x M` binary grid.",
+      "output": "`[[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]` -> `3` (`(1,2),(2,1),(2,2)` cannot reach border, whereas `(1,0)` CAN).",
+      "explanation": "`[[0,0,0,0],[1,0,1,0],[0,1,1,0],[0,0,0,0]]` -> `3` (`(1,2),(2,1),(2,2)` cannot reach border, whereas `(1,0)` CAN)."
+    }
+  ],
+  "intuition": [
+    "Enqueue all land cells touching row `0`, row `n-1`, col `0`, or col `m-1`. BFS floods all boundary-escaping land, so simply count remaining unvisited `1`s!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Boundary Multi-Source Land BFS (`O(N * M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Enqueue all perimeter `1` cells, BFS-mark reachable land, then count unvisited `1` cells.",
+      "correctnessExplanation": "Any land cell not reachable from the perimeter cannot possibly reach the perimeter.",
+      "algorithmSteps": [
+        "Push every `(i, j)` on perimeter with `grid[i][j] == 1` into queue + `vis`.",
+        "Drain 4-way BFS over `1` cells.",
+        "Count cells where `grid[i][j] == 1 && !vis[i][j]`."
+      ],
+      "cppCode": "int numberOfEnclaves(const vector<vector<int>>& grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    queue<pair<int, int>> q;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if ((i == 0 || j == 0 || i == n - 1 || j == m - 1) && grid[i][j] == 1) {\n                vis[i][j] = 1;\n                q.push({i, j});\n            }\n        }\n    }\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!q.empty()) {\n        auto [r, c] = q.front();\n        q.pop();\n        for (int k = 0; k < 4; k++) {\n            int nr = r + dr[k], nc = c + dc[k];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && grid[nr][nc] == 1) {\n                vis[nr][nc] = 1;\n                q.push({nr, nc});\n            }\n        }\n    }\n    int cnt = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (grid[i][j] == 1 && !vis[i][j]) cnt++;\n        }\n    }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint numberOfEnclaves(const vector<vector<int>>& grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    queue<pair<int, int>> q;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if ((i == 0 || j == 0 || i == n - 1 || j == m - 1) && grid[i][j] == 1) {\n                vis[i][j] = 1;\n                q.push({i, j});\n            }\n        }\n    }\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!q.empty()) {\n        auto [r, c] = q.front();\n        q.pop();\n        for (int k = 0; k < 4; k++) {\n            int nr = r + dr[k], nc = c + dc[k];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && grid[nr][nc] == 1) {\n                vis[nr][nc] = 1;\n                q.push({nr, nc});\n            }\n        }\n    }\n    int cnt = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (grid[i][j] == 1 && !vis[i][j]) cnt++;\n        }\n    }\n    return cnt;\n}\n\nint main() {\n    cout << numberOfEnclaves({{0,0,0,0},{1,0,1,0},{0,1,1,0},{0,0,0,0}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Iterative BFS handles up to 500x500 grids safely without recursion stack risk.",
+      "advantages": [
+        "Any land cell not reachable from the perimeter cannot possibly reach the perimeter."
+      ],
+      "limitations": [
+        "Exact iterative twin of #332."
+      ],
+      "dryRuns": [
+        {
+          "id": "p333-d1",
+          "title": "4x4 Land/Sea Grid",
+          "headers": [
+            "Step",
+            "Marked/Counted Cells"
+          ],
+          "rows": [
+            [
+              "Border BFS",
+              "(1,0) on left edge marked safe"
+            ],
+            [
+              "Count unvisited 1s",
+              "(1,2), (2,1), (2,2) -> count = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Border BFS",
+              "variables": {
+                "Step": "Border BFS",
+                "Marked/Counted Cells": "(1,0) on left edge marked safe"
+              },
+              "dataStructureState": "Step: Border BFS | Marked/Counted Cells: (1,0) on left edge marked safe",
+              "action": "Border BFS",
+              "explanation": "(1,0) on left edge marked safe",
+              "currentResult": "(1,0) on left edge marked safe"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Count unvisited 1s",
+              "variables": {
+                "Step": "Count unvisited 1s",
+                "Marked/Counted Cells": "(1,2), (2,1), (2,2) -> count = 3"
+              },
+              "dataStructureState": "Step: Count unvisited 1s | Marked/Counted Cells: (1,2), (2,1), (2,2) -> count = 3",
+              "action": "Count unvisited 1s",
+              "explanation": "(1,2), (2,1), (2,2) -> count = 3",
+              "currentResult": "(1,2), (2,1), (2,2) -> count = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Boundary Multi-Source Land BFS (`O(N * M)`)",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Any land cell not reachable from the perimeter cannot possibly reach the perimeter",
+      "limitation": "Exact iterative twin of #332"
+    }
+  ],
+  "keyTakeaway": "Border-anchor BFS: push ALL boundary `1`s -> flood-mark -> count remaining unvisited `1`s (`O(NM)`)!",
+  "patternClues": "Count land cells unable to walk off grid boundary.",
+  "edgeCases": [
+    "All sea `0`s -> `0`",
+    "All land `1`s -> `0` (all connected to border!)"
+  ],
+  "commonMistakes": [
+    "Checking border reachability separately from each `1` (`O((NM)^2)`) instead of flooding inward from the borders once!"
+  ],
+  "interviewTips": [
+    "BFS here avoids recursive stack overflow on adversarial 500x500 snake paths that might crash DFS!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Multi-Source Perimeter BFS Count",
+    "oneLineStatement": "Given an `N x M` binary grid (`0` sea, `1` land), return the count of **enclave** land cells from which you CANNOT walk off the grid boundary via 4-directional land moves.",
+    "keyObservation": "Border-anchor BFS: push ALL boundary `1`s -> flood-mark -> count remaining unvisited `1`s (`O(NM)`)!",
+    "bestApproach": "Boundary Multi-Source Land BFS (`O(N * M)`)",
+    "shortAlgorithm": "Push every `(i, j)` on perimeter with `grid[i][j] == 1` into queue + `vis`. -> Drain 4-way BFS over `1` cells. -> Count cells where `grid[i][j] == 1 && !vis[i][j]`.",
+    "importantCode": "int numberOfEnclaves(const vector<vector<int>>& grid) {\n    if (grid.empty() || grid[0].empty()) return 0;\n    int n = (int)grid.size(), m = (int)grid[0].size();\n    vector<vector<int>> vis(n, vector<int>(m, 0));\n    queue<pair<int, int>> q;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if ((i == 0 || j == 0 || i == n - 1 || j == m - 1) && grid[i][j] == 1) {\n                vis[i][j] = 1;\n                q.push({i, j});\n            }\n        }\n    }\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!q.empty()) {\n        auto [r, c] = q.front();\n        q.pop();\n        for (int k = 0; k < 4; k++) {\n            int nr = r + dr[k], nc = c + dc[k];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m && !vis[nr][nc] && grid[nr][nc] == 1) {\n                vis[nr][nc] = 1;\n                q.push({nr, nc});\n            }\n        }\n    }\n    int cnt = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (grid[i][j] == 1 && !vis[i][j]) cnt++;\n        }\n    }\n    return cnt;\n}",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "All sea `0`s -> `0`",
+      "All land `1`s -> `0` (all connected to border!)"
+    ],
+    "commonMistake": "Checking border reachability separately from each `1` (`O((NM)^2)`) instead of flooding inward from the borders once!",
+    "oneLineTakeaway": "Multi-source BFS from perimeter `1`s marks escapable land; unvisited `1` count = enclaves."
+  },
+  "relatedProblems": [
+    332,
+    336
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

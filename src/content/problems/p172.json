@@ -1,0 +1,209 @@
+{
+  "id": 172,
+  "sourceNo": "21",
+  "slug": "rat-in-a-maze",
+  "title": "Rat in a Maze",
+  "originalTitle": "21. Rat in a Maze",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Partitioning & Grid Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Lexicographical 4-Dir DFS"
+  ],
+  "sourcePageStart": 627,
+  "sourcePageEnd": 633,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 627–633",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all paths from `(0, 0)` to `(n-1, n-1)` in an `n x n` binary grid (`1` = open, `0` = wall) in lexicographical order without revisiting cells in the same path.",
+  "whatToCalculate": "Sorted list of direction strings (`D`, `L`, `R`, `U`).",
+  "inputFormat": "`n x n` binary grid `maze`.",
+  "outputFormat": "Sorted list of direction strings (`D`, `L`, `R`, `U`).",
+  "constraints": [
+    "Exploring directions strictly in `'D', 'L', 'R', 'U'` alphabetical order emits answers already sorted without needing `std::sort`!",
+    "Guard BOTH `maze[0][0] == 0` AND `maze[n-1][n-1] == 0` at start"
+  ],
+  "observations": [
+    "Iterate directions in alphabetical `D, L, R, U` order so paths emerge lexicographically sorted; always unmark `vis[r][c] = 0`."
+  ],
+  "examples": [
+    {
+      "input": "`n x n` binary grid `maze`.",
+      "output": "4x4 grid -> `DDRDRR DRDDRR`.",
+      "explanation": "4x4 grid -> `DDRDRR DRDDRR`."
+    }
+  ],
+  "intuition": [
+    "Mark `(r, c)` visited on entry, try the 4 neighbors in alphabetical `'D' < 'L' < 'R' < 'U'` order, and unmark `(r, c)` upon backtracking so other distinct paths can reuse that cell."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Direction-Array D-L-R-U Backtracking",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Traverse neighbors in D-L-R-U order using static offset arrays, toggling `vis[r][c]` around the loop.",
+      "correctnessExplanation": "Alphabetical neighbor order + unmarking `vis[r][c] = 0` produces every simple path already sorted.",
+      "algorithmSteps": [
+        "Guard empty / blocked start or blocked destination.",
+        "At `(n-1, n-1)`, push `path`.",
+        "Mark `vis[r][c]=1`, iterate `D, L, R, U`, recurse, `pop_back()`, unmark `vis[r][c]=0`."
+      ],
+      "cppCode": "void solveMaze(int r, int c, int n, const vector<vector<int>>& maze,\n               vector<vector<int>>& vis, string& path, vector<string>& res) {\n    if (r == n - 1 && c == n - 1) {\n        res.push_back(path);\n        return;\n    }\n    static const int dr[4] = {1, 0, 0, -1};\n    static const int dc[4] = {0, -1, 1, 0};\n    static const char dir[4] = {'D', 'L', 'R', 'U'};\n    vis[r][c] = 1;\n    for (int d = 0; d < 4; d++) {\n        int nr = r + dr[d], nc = c + dc[d];\n        if (nr >= 0 && nr < n && nc >= 0 && nc < n && maze[nr][nc] == 1 && !vis[nr][nc]) {\n            path.push_back(dir[d]);\n            solveMaze(nr, nc, n, maze, vis, path, res);\n            path.pop_back();\n        }\n    }\n    vis[r][c] = 0;\n}\n\nvector<string> findPath(const vector<vector<int>>& maze) {\n    int n = (int)maze.size();\n    if (n == 0 || maze[0][0] == 0 || maze[n - 1][n - 1] == 0) return {};\n    vector<vector<int>> vis(n, vector<int>(n, 0));\n    vector<string> res;\n    string path;\n    solveMaze(0, 0, n, maze, vis, path, res);\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid solveMaze(int r, int c, int n, const vector<vector<int>>& maze,\n               vector<vector<int>>& vis, string& path, vector<string>& res) {\n    if (r == n - 1 && c == n - 1) {\n        res.push_back(path);\n        return;\n    }\n    static const int dr[4] = {1, 0, 0, -1};\n    static const int dc[4] = {0, -1, 1, 0};\n    static const char dir[4] = {'D', 'L', 'R', 'U'};\n    vis[r][c] = 1;\n    for (int d = 0; d < 4; d++) {\n        int nr = r + dr[d], nc = c + dc[d];\n        if (nr >= 0 && nr < n && nc >= 0 && nc < n && maze[nr][nc] == 1 && !vis[nr][nc]) {\n            path.push_back(dir[d]);\n            solveMaze(nr, nc, n, maze, vis, path, res);\n            path.pop_back();\n        }\n    }\n    vis[r][c] = 0;\n}\n\nvector<string> findPath(const vector<vector<int>>& maze) {\n    int n = (int)maze.size();\n    if (n == 0 || maze[0][0] == 0 || maze[n - 1][n - 1] == 0) return {};\n    vector<vector<int>> vis(n, vector<int>(n, 0));\n    vector<string> res;\n    string path;\n    solveMaze(0, 0, n, maze, vis, path, res);\n    return res;\n}\n\nint main() {\n    vector<vector<int>> grid = {\n        {1, 0, 0, 0},\n        {1, 1, 0, 1},\n        {1, 1, 0, 0},\n        {0, 1, 1, 1}\n    };\n    for (const auto& p : findPath(grid)) cout << p << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "DDRDRR DRDDRR",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(4^(N^2))",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(4^(N^2))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Up to 3 choices per unvisited cell across N^2 grid.",
+      "advantages": [
+        "Alphabetical neighbor order + unmarking `vis[r][c] = 0` produces every simple path already sorted."
+      ],
+      "limitations": [
+        "Direction-array loop eliminates 4 copy-pasted `if` blocks."
+      ],
+      "dryRuns": [
+        {
+          "id": "p172-d1",
+          "title": "4x4 maze",
+          "headers": [
+            "Cell",
+            "Move Tried",
+            "path"
+          ],
+          "rows": [
+            [
+              "(0,0)",
+              "D",
+              "\"D\""
+            ],
+            [
+              "(1,0)->(2,0)",
+              "D",
+              "\"DD\" (dead after R)"
+            ],
+            [
+              "(1,0)->(1,1)",
+              "R->D->D->R->R",
+              "\"DRDDRR\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0,0)",
+              "variables": {
+                "Cell": "(0,0)",
+                "Move Tried": "D",
+                "path": "\"D\""
+              },
+              "dataStructureState": "Cell: (0,0) | Move Tried: D | path: \"D\"",
+              "action": "D",
+              "explanation": "\"D\"",
+              "currentResult": "\"D\""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(1,0)->(2,0)",
+              "variables": {
+                "Cell": "(1,0)->(2,0)",
+                "Move Tried": "D",
+                "path": "\"DD\" (dead after R)"
+              },
+              "dataStructureState": "Cell: (1,0)->(2,0) | Move Tried: D | path: \"DD\" (dead after R)",
+              "action": "D",
+              "explanation": "\"DD\" (dead after R)",
+              "currentResult": "\"DD\" (dead after R)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(1,0)->(1,1)",
+              "variables": {
+                "Cell": "(1,0)->(1,1)",
+                "Move Tried": "R->D->D->R->R",
+                "path": "\"DRDDRR\""
+              },
+              "dataStructureState": "Cell: (1,0)->(1,1) | Move Tried: R->D->D->R->R | path: \"DRDDRR\"",
+              "action": "R->D->D->R->R",
+              "explanation": "\"DRDDRR\"",
+              "currentResult": "\"DRDDRR\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "DDRDRR DRDDRR",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Direction-Array D-L-R-U Backtracking",
+      "time": "O(4^(N^2))",
+      "space": "O(N^2)",
+      "advantage": "Alphabetical neighbor order + unmarking `vis[r][c] = 0` produces every simple path already sorted",
+      "limitation": "Direction-array loop eliminates 4 copy-pasted `if` blocks"
+    }
+  ],
+  "keyTakeaway": "Iterate directions in alphabetical `D, L, R, U` order so paths emerge lexicographically sorted; always unmark `vis[r][c] = 0`.",
+  "patternClues": "All simple grid paths in lexicographical order.",
+  "edgeCases": [
+    "Start `(0,0) == 0` -> []",
+    "Destination `(n-1,n-1) == 0` -> []",
+    "1x1 open grid -> [\"\"]"
+  ],
+  "commonMistakes": [
+    "Forgetting `vis[r][c] = 0` on exit (blocks alternative paths through that cell!) or exploring `U, D, L, R` (unsorted output)."
+  ],
+  "interviewTips": [
+    "Point out how `dr/dc/dir` static arrays cleanly replace 4 duplicated directional `if` branches."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Lexicographical 4-Dir DFS",
+    "oneLineStatement": "Find all paths from `(0, 0)` to `(n-1, n-1)` in an `n x n` binary grid (`1` = open, `0` = wall) in lexicographical order without revisiting cells in the same path.",
+    "keyObservation": "Iterate directions in alphabetical `D, L, R, U` order so paths emerge lexicographically sorted; always unmark `vis[r][c] = 0`.",
+    "bestApproach": "Direction-Array D-L-R-U Backtracking",
+    "shortAlgorithm": "Guard empty / blocked start or blocked destination. -> At `(n-1, n-1)`, push `path`. -> Mark `vis[r][c]=1`, iterate `D, L, R, U`, recurse, `pop_back()`, unmark `vis[r][c]=0`.",
+    "importantCode": "void solveMaze(int r, int c, int n, const vector<vector<int>>& maze,\n               vector<vector<int>>& vis, string& path, vector<string>& res) {\n    if (r == n - 1 && c == n - 1) {\n        res.push_back(path);\n        return;\n    }\n    static const int dr[4] = {1, 0, 0, -1};\n    static const int dc[4] = {0, -1, 1, 0};\n    static const char dir[4] = {'D', 'L', 'R', 'U'};\n    vis[r][c] = 1;\n    for (int d = 0; d < 4; d++) {\n        int nr = r + dr[d], nc = c + dc[d];\n        if (nr >= 0 && nr < n && nc >= 0 && nc < n && maze[nr][nc] == 1 && !vis[nr][nc]) {\n            path.push_back(dir[d]);\n            solveMaze(nr, nc, n, maze, vis, path, res);\n            path.pop_back();\n        }\n    }\n    vis[r][c] = 0;\n}\n\nvector<string> findPath(const vector<vector<int>>& maze) {\n    int n = (int)maze.size();\n    if (n == 0 || maze[0][0] == 0 || maze[n - 1][n - 1] == 0) return {};\n    vector<vector<int>> vis(n, vector<int>(n, 0));\n    vector<string> res;\n    string path;\n    solveMaze(0, 0, n, maze, vis, path, res);\n    return res;\n}",
+    "timeComplexity": "O(4^(N^2))",
+    "spaceComplexity": "O(N^2)",
+    "edgeCases": [
+      "Start `(0,0) == 0` -> []",
+      "Destination `(n-1,n-1) == 0` -> []",
+      "1x1 open grid -> [\"\"]"
+    ],
+    "commonMistake": "Forgetting `vis[r][c] = 0` on exit (blocks alternative paths through that cell!) or exploring `U, D, L, R` (unsorted output).",
+    "oneLineTakeaway": "D-L-R-U direction array DFS + `vis` unmarking yields sorted simple paths."
+  },
+  "relatedProblems": [
+    170
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Consolidated 4 duplicated directional branches into `dr/dc/dir` loop, added `maze[n-1][n-1] == 0` fast guard, and added `main()`."
+  ]
+}

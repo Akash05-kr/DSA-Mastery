@@ -1,0 +1,250 @@
+{
+  "id": 224,
+  "sourceNo": "30",
+  "slug": "implement-lru-cache",
+  "title": "Implement LRU Cache",
+  "originalTitle": "30. Implement LRU Cache",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Cache Design (DLL + HashMap)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "HashMap + Doubly Linked List"
+  ],
+  "sourcePageStart": 839,
+  "sourcePageEnd": 845,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 839–845",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Design a Least Recently Used (LRU) Cache supporting `O(1)` average `get(key)` and `put(key, value)` with fixed capacity.",
+  "whatToCalculate": "Return values for `get` sequence.",
+  "inputFormat": "Capacity and `get`/`put` operations.",
+  "outputFormat": "Return values for `get` sequence.",
+  "constraints": [
+    "`unordered_map<int, Node*>` gives O(1) key lookup",
+    "Doubly Linked List with sentinel `head` (MRU) and `tail` (LRU) gives O(1) unlinking + re-insertion at front without null edge cases!",
+    "Always `delete` evicted nodes to avoid memory leaks!"
+  ],
+  "observations": [
+    "HashMap (`key -> Node*`) for O(1) lookup + sentinel Doubly Linked List (`head=MRU`, `tail=LRU`) for O(1) recency move/evict."
+  ],
+  "examples": [
+    {
+      "input": "Capacity and `get`/`put` operations.",
+      "output": "`cap=2: put(1,1), put(2,2), get(1)->1, put(3,3) [evicts 2], get(2)->-1, put(4,4) [evicts 1], get(1)->-1, get(3)->3, get(4)->4`.",
+      "explanation": "`cap=2: put(1,1), put(2,2), get(1)->1, put(3,3) [evicts 2], get(2)->-1, put(4,4) [evicts 1], get(1)->-1, get(3)->3, get(4)->4`."
+    }
+  ],
+  "intuition": [
+    "Combine an `unordered_map<int, Node*>` (for `O(1)` random lookup) with a Doubly Linked List flanked by sentinel `head` and `tail` nodes (for `O(1)` recency promotion and LRU tail eviction)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "HashMap + Sentinel Doubly Linked List",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Keep MRU right after `head` and LRU right before `tail`; move accessed nodes to front and evict `tail->prev` when full.",
+      "correctnessExplanation": "Sentinel nodes eliminate null head/tail checks during `addAfterHead` and `removeNode`, guaranteeing true `O(1)` mutations.",
+      "algorithmSteps": [
+        "Init dummy `head <-> tail`.",
+        "`get`: lookup in map; if found, unlink & move after `head`.",
+        "`put`: update & promote existing key, else evict & delete `tail->prev` if full, then insert new node after `head`."
+      ],
+      "cppCode": "class LRUCache {\n    struct Node {\n        int key, val;\n        Node *prev, *next;\n        Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}\n    };\n    int cap;\n    unordered_map<int, Node*> mp;\n    Node *head, *tail;\n\n    void addAfterHead(Node* node) {\n        Node* nxt = head->next;\n        node->next = nxt;\n        node->prev = head;\n        head->next = node;\n        nxt->prev = node;\n    }\n    void removeNode(Node* node) {\n        node->prev->next = node->next;\n        node->next->prev = node->prev;\n    }\npublic:\n    LRUCache(int capacity) : cap(capacity) {\n        head = new Node(-1, -1);\n        tail = new Node(-1, -1);\n        head->next = tail;\n        tail->prev = head;\n    }\n    ~LRUCache() {\n        for (Node* cur = head; cur != nullptr; ) {\n            Node* nxt = cur->next;\n            delete cur;\n            cur = nxt;\n        }\n    }\n    int get(int key) {\n        auto it = mp.find(key);\n        if (it == mp.end()) return -1;\n        Node* node = it->second;\n        removeNode(node);\n        addAfterHead(node);\n        return node->val;\n    }\n    void put(int key, int value) {\n        if (cap <= 0) return;\n        auto it = mp.find(key);\n        if (it != mp.end()) {\n            Node* node = it->second;\n            node->val = value;\n            removeNode(node);\n            addAfterHead(node);\n            return;\n        }\n        if ((int)mp.size() == cap) {\n            Node* lru = tail->prev;\n            mp.erase(lru->key);\n            removeNode(lru);\n            delete lru;\n        }\n        Node* node = new Node(key, value);\n        addAfterHead(node);\n        mp[key] = node;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass LRUCache {\n    struct Node {\n        int key, val;\n        Node *prev, *next;\n        Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}\n    };\n    int cap;\n    unordered_map<int, Node*> mp;\n    Node *head, *tail;\n\n    void addAfterHead(Node* node) {\n        Node* nxt = head->next;\n        node->next = nxt;\n        node->prev = head;\n        head->next = node;\n        nxt->prev = node;\n    }\n    void removeNode(Node* node) {\n        node->prev->next = node->next;\n        node->next->prev = node->prev;\n    }\npublic:\n    LRUCache(int capacity) : cap(capacity) {\n        head = new Node(-1, -1);\n        tail = new Node(-1, -1);\n        head->next = tail;\n        tail->prev = head;\n    }\n    ~LRUCache() {\n        for (Node* cur = head; cur != nullptr; ) {\n            Node* nxt = cur->next;\n            delete cur;\n            cur = nxt;\n        }\n    }\n    int get(int key) {\n        auto it = mp.find(key);\n        if (it == mp.end()) return -1;\n        Node* node = it->second;\n        removeNode(node);\n        addAfterHead(node);\n        return node->val;\n    }\n    void put(int key, int value) {\n        if (cap <= 0) return;\n        auto it = mp.find(key);\n        if (it != mp.end()) {\n            Node* node = it->second;\n            node->val = value;\n            removeNode(node);\n            addAfterHead(node);\n            return;\n        }\n        if ((int)mp.size() == cap) {\n            Node* lru = tail->prev;\n            mp.erase(lru->key);\n            removeNode(lru);\n            delete lru;\n        }\n        Node* node = new Node(key, value);\n        addAfterHead(node);\n        mp[key] = node;\n    }\n};\n\nint main() {\n    LRUCache cache(2);\n    cache.put(1, 1); cache.put(2, 2);\n    cout << cache.get(1) << \" \";\n    cache.put(3, 3);\n    cout << cache.get(2) << \" \";\n    cache.put(4, 4);\n    cout << cache.get(1) << \" \" << cache.get(3) << \" \" << cache.get(4) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 -1 -1 3 4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(1) avg `get` & `put`",
+      "spaceComplexity": "O(capacity)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1) avg `get` & `put`"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(capacity)"
+        }
+      ],
+      "complexityExplanation": "Hash map lookup + constant DLL pointer updates.",
+      "advantages": [
+        "Sentinel nodes eliminate null head/tail checks during `addAfterHead` and `removeNode`, guaranteeing true `O(1)` mutations."
+      ],
+      "limitations": [
+        "In C++, `std::list` + `unordered_map<int, list<pair<int,int>>::iterator>` is an STL alternative via `splice()`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p224-d1",
+          "title": "cap=2",
+          "headers": [
+            "Op",
+            "DLL Order (MRU->LRU)",
+            "Out"
+          ],
+          "rows": [
+            [
+              "put(1,1), put(2,2)",
+              "[2, 1]",
+              "-"
+            ],
+            [
+              "get(1) -> 1",
+              "[1, 2]",
+              "1"
+            ],
+            [
+              "put(3,3) evict 2",
+              "[3, 1]",
+              "-"
+            ],
+            [
+              "get(2)",
+              "[3, 1]",
+              "-1"
+            ],
+            [
+              "put(4,4) evict 1",
+              "[4, 3]",
+              "-"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "put(1,1), put(2,2)",
+              "variables": {
+                "Op": "put(1,1), put(2,2)",
+                "DLL Order (MRU->LRU)": "[2, 1]",
+                "Out": "-"
+              },
+              "dataStructureState": "Op: put(1,1), put(2,2) | DLL Order (MRU->LRU): [2, 1] | Out: -",
+              "action": "[2, 1]",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "get(1) -> 1",
+              "variables": {
+                "Op": "get(1) -> 1",
+                "DLL Order (MRU->LRU)": "[1, 2]",
+                "Out": "1"
+              },
+              "dataStructureState": "Op: get(1) -> 1 | DLL Order (MRU->LRU): [1, 2] | Out: 1",
+              "action": "[1, 2]",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "put(3,3) evict 2",
+              "variables": {
+                "Op": "put(3,3) evict 2",
+                "DLL Order (MRU->LRU)": "[3, 1]",
+                "Out": "-"
+              },
+              "dataStructureState": "Op: put(3,3) evict 2 | DLL Order (MRU->LRU): [3, 1] | Out: -",
+              "action": "[3, 1]",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "get(2)",
+              "variables": {
+                "Op": "get(2)",
+                "DLL Order (MRU->LRU)": "[3, 1]",
+                "Out": "-1"
+              },
+              "dataStructureState": "Op: get(2) | DLL Order (MRU->LRU): [3, 1] | Out: -1",
+              "action": "[3, 1]",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "put(4,4) evict 1",
+              "variables": {
+                "Op": "put(4,4) evict 1",
+                "DLL Order (MRU->LRU)": "[4, 3]",
+                "Out": "-"
+              },
+              "dataStructureState": "Op: put(4,4) evict 1 | DLL Order (MRU->LRU): [4, 3] | Out: -",
+              "action": "[4, 3]",
+              "explanation": "-",
+              "currentResult": "-"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -1 -1 3 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "HashMap + Sentinel Doubly Linked List",
+      "time": "O(1) avg `get` & `put`",
+      "space": "O(capacity)",
+      "advantage": "Sentinel nodes eliminate null head/tail checks during `addAfterHead` and `removeNode`, guaranteeing true `O(1)` mutations",
+      "limitation": "In C++, `std::list` + `unordered_map<int, list<pair<int,int>>::iterator>` is an STL alternative via `splice()`"
+    }
+  ],
+  "keyTakeaway": "HashMap (`key -> Node*`) for O(1) lookup + sentinel Doubly Linked List (`head=MRU`, `tail=LRU`) for O(1) recency move/evict.",
+  "patternClues": "Design O(1) LRU Cache.",
+  "edgeCases": [
+    "Capacity <= 0",
+    "`put` updating value of an *existing* key when cache is already at full capacity!"
+  ],
+  "commonMistakes": [
+    "Leaking memory by calling `removeNode(lru)` without `delete lru` (fixed here!).",
+    "Updating an existing key in `put` without updating its recency to MRU front."
+  ],
+  "interviewTips": [
+    "Mention `cap == 0` guard and updating `node->val = value` in-place without freeing & reallocating on existing keys."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "HashMap + Doubly Linked List",
+    "oneLineStatement": "Design a Least Recently Used (LRU) Cache supporting `O(1)` average `get(key)` and `put(key, value)` with fixed capacity.",
+    "keyObservation": "HashMap (`key -> Node*`) for O(1) lookup + sentinel Doubly Linked List (`head=MRU`, `tail=LRU`) for O(1) recency move/evict.",
+    "bestApproach": "HashMap + Sentinel Doubly Linked List",
+    "shortAlgorithm": "Init dummy `head <-> tail`. -> `get`: lookup in map; if found, unlink & move after `head`. -> `put`: update & promote existing key, else evict & delete `tail->prev` if full, then insert new node after `head`.",
+    "importantCode": "class LRUCache {\n    struct Node {\n        int key, val;\n        Node *prev, *next;\n        Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}\n    };\n    int cap;\n    unordered_map<int, Node*> mp;\n    Node *head, *tail;\n\n    void addAfterHead(Node* node) {\n        Node* nxt = head->next;\n        node->next = nxt;\n        node->prev = head;\n        head->next = node;\n        nxt->prev = node;\n    }\n    void removeNode(Node* node) {\n        node->prev->next = node->next;\n        node->next->prev = node->prev;\n    }\npublic:\n    LRUCache(int capacity) : cap(capacity) {\n        head = new Node(-1, -1);\n        tail = new Node(-1, -1);\n        head->next = tail;\n        tail->prev = head;\n    }\n    ~LRUCache() {\n        for (Node* cur = head; cur != nullptr; ) {\n            Node* nxt = cur->next;\n            delete cur;\n            cur = nxt;\n        }\n    }\n    int get(int key) {\n        auto it = mp.find(key);\n        if (it == mp.end()) return -1;\n        Node* node = it->second;\n        removeNode(node);\n        addAfterHead(node);\n        return node->val;\n    }\n    void put(int key, int value) {\n        if (cap <= 0) return;\n        auto it = mp.find(key);\n        if (it != mp.end()) {\n            Node* node = it->second;\n            node->val = value;\n            removeNode(node);\n            addAfterHead(node);\n            return;\n        }\n        if ((int)mp.size() == cap) {\n            Node* lru = tail->prev;\n            mp.erase(lru->key);\n            removeNode(lru);\n            delete lru;\n        }\n        Node* node = new Node(key, value);\n        addAfterHead(node);\n        mp[key] = node;\n    }\n};",
+    "timeComplexity": "O(1) avg `get` & `put`",
+    "spaceComplexity": "O(capacity)",
+    "edgeCases": [
+      "Capacity <= 0",
+      "`put` updating value of an *existing* key when cache is already at full capacity!"
+    ],
+    "commonMistake": "Leaking memory by calling `removeNode(lru)` without `delete lru` (fixed here!).",
+    "oneLineTakeaway": "HashMap -> DLL Node* with dummy head(MRU)/tail(LRU) moves/evicts in O(1)."
+  },
+  "relatedProblems": [
+    127,
+    225
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `delete lru` on eviction (source leaked evicted nodes), added RAII `~LRUCache()`, updated existing node value in place, and guarded `cap <= 0`."
+  ]
+}

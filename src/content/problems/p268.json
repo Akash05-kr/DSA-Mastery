@@ -1,0 +1,231 @@
+{
+  "id": 268,
+  "sourceNo": "15",
+  "slug": "merge-overlapping-sub-intervals",
+  "title": "Merge Overlapping Sub-intervals",
+  "originalTitle": "15. Merge Overlapping Sub-intervals",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Interval Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort by Start + Extend Last End"
+  ],
+  "sourcePageStart": 1096,
+  "sourcePageEnd": 1099,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1096–1099",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given possibly unsorted `intervals[i] = [start, end]`, merge all overlapping intervals and return the consolidated non-overlapping intervals.",
+  "whatToCalculate": "Merged non-overlapping intervals.",
+  "inputFormat": "List of `[start, end]` intervals.",
+  "outputFormat": "Merged non-overlapping intervals.",
+  "constraints": [
+    "Sort ascending by start time FIRST!",
+    "Extend `merged.back()[1] = max(merged.back()[1], cur[1])` — NEVER overwrite without `max(...)` in case `[1, 4]` completely encloses `[2, 3]`!"
+  ],
+  "observations": [
+    "Sort by start time, compare against `merged.back()[1]`, extend with `max(merged.back()[1], cur[1])`."
+  ],
+  "examples": [
+    {
+      "input": "List of `[start, end]` intervals.",
+      "output": "`{{1,3},{2,6},{8,10},{15,18}} -> [1,6] [8,10] [15,18]`; `{{1,4},{2,3}} -> [1,4]`.",
+      "explanation": "`{{1,3},{2,6},{8,10},{15,18}} -> [1,6] [8,10] [15,18]`; `{{1,4},{2,3}} -> [1,4]`."
+    }
+  ],
+  "intuition": [
+    "Sorting by `start` ensures any interval that overlaps an earlier group MUST overlap the *last* merged interval `merged.back()`. Either extend its end (`max`) or start a new interval."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort by Start + Single Linear Merge (`O(N log N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort intervals ascending by start; coalesce into `merged.back()` whenever `cur[0] <= merged.back()[1]`.",
+      "correctnessExplanation": "Monotonic start times make overlap transitive with only the latest active interval.",
+      "algorithmSteps": [
+        "Guard empty `intervals`.",
+        "Sort ascending.",
+        "Push first interval; for `i = 1..n-1`: if `cur[0] <= merged.back()[1]`, update `max(end)`, else push `cur`."
+      ],
+      "cppCode": "vector<vector<int>> mergeIntervals(vector<vector<int>> intervals) {\n    if (intervals.empty()) return {};\n    sort(intervals.begin(), intervals.end());\n    vector<vector<int>> merged;\n    merged.push_back(intervals[0]);\n    for (int i = 1; i < (int)intervals.size(); i++) {\n        if (intervals[i][0] <= merged.back()[1]) {\n            merged.back()[1] = max(merged.back()[1], intervals[i][1]);\n        } else {\n            merged.push_back(intervals[i]);\n        }\n    }\n    return merged;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<vector<int>> mergeIntervals(vector<vector<int>> intervals) {\n    if (intervals.empty()) return {};\n    sort(intervals.begin(), intervals.end());\n    vector<vector<int>> merged;\n    merged.push_back(intervals[0]);\n    for (int i = 1; i < (int)intervals.size(); i++) {\n        if (intervals[i][0] <= merged.back()[1]) {\n            merged.back()[1] = max(merged.back()[1], intervals[i][1]);\n        } else {\n            merged.push_back(intervals[i]);\n        }\n    }\n    return merged;\n}\n\nint main() {\n    auto r1 = mergeIntervals({{1, 3}, {2, 6}, {8, 10}, {15, 18}});\n    for (size_t i = 0; i < r1.size(); i++) {\n        cout << (i ? \" \" : \"\") << \"[\" << r1[i][0] << \",\" << r1[i][1] << \"]\";\n    }\n    cout << \"\\n\";\n    auto r2 = mergeIntervals({{1, 4}, {2, 3}});\n    for (size_t i = 0; i < r2.size(); i++) {\n        cout << (i ? \" \" : \"\") << \"[\" << r2[i][0] << \",\" << r2[i][1] << \"]\";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "[1,6] [8,10] [15,18]\n[1,4]",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(1) aux (O(N) output)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux (O(N) output)"
+        }
+      ],
+      "complexityExplanation": "Sorting takes O(N log N); merging is strictly O(N).",
+      "advantages": [
+        "Monotonic start times make overlap transitive with only the latest active interval."
+      ],
+      "limitations": [
+        "Source Brute Force (`i = j`) ALSO ran in O(N log N) despite claiming O(N^2)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p268-d1",
+          "title": "{{1,3},{2,6},{8,10},{15,18}}",
+          "headers": [
+            "cur",
+            "cur[0] <= back[1]?",
+            "merged"
+          ],
+          "rows": [
+            [
+              "[1,3]",
+              "-",
+              "[[1,3]]"
+            ],
+            [
+              "[2,6]",
+              "2 <= 3 Yes",
+              "[[1,6]]"
+            ],
+            [
+              "[8,10]",
+              "8 <= 6 No",
+              "[[1,6],[8,10]]"
+            ],
+            [
+              "[15,18]",
+              "15 <= 10 No",
+              "[[1,6],[8,10],[15,18]]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1,3]",
+              "variables": {
+                "cur": "[1,3]",
+                "cur[0] <= back[1]?": "-",
+                "merged": "[[1,3]]"
+              },
+              "dataStructureState": "cur: [1,3] | cur[0] <= back[1]?: - | merged: [[1,3]]",
+              "action": "-",
+              "explanation": "[[1,3]]",
+              "currentResult": "[[1,3]]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[2,6]",
+              "variables": {
+                "cur": "[2,6]",
+                "cur[0] <= back[1]?": "2 <= 3 Yes",
+                "merged": "[[1,6]]"
+              },
+              "dataStructureState": "cur: [2,6] | cur[0] <= back[1]?: 2 <= 3 Yes | merged: [[1,6]]",
+              "action": "2 <= 3 Yes",
+              "explanation": "[[1,6]]",
+              "currentResult": "[[1,6]]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "[8,10]",
+              "variables": {
+                "cur": "[8,10]",
+                "cur[0] <= back[1]?": "8 <= 6 No",
+                "merged": "[[1,6],[8,10]]"
+              },
+              "dataStructureState": "cur: [8,10] | cur[0] <= back[1]?: 8 <= 6 No | merged: [[1,6],[8,10]]",
+              "action": "8 <= 6 No",
+              "explanation": "[[1,6],[8,10]]",
+              "currentResult": "[[1,6],[8,10]]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "[15,18]",
+              "variables": {
+                "cur": "[15,18]",
+                "cur[0] <= back[1]?": "15 <= 10 No",
+                "merged": "[[1,6],[8,10],[15,18]]"
+              },
+              "dataStructureState": "cur: [15,18] | cur[0] <= back[1]?: 15 <= 10 No | merged: [[1,6],[8,10],[15,18]]",
+              "action": "15 <= 10 No",
+              "explanation": "[[1,6],[8,10],[15,18]]",
+              "currentResult": "[[1,6],[8,10],[15,18]]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1,6] [8,10] [15,18]\n[1,4]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Sort by Start + Single Linear Merge (`O(N log N)`)",
+      "time": "O(N log N)",
+      "space": "O(1) aux (O(N) output)",
+      "advantage": "Monotonic start times make overlap transitive with only the latest active interval",
+      "limitation": "Source Brute Force (`i = j`) ALSO ran in O(N log N) despite claiming O(N^2)"
+    }
+  ],
+  "keyTakeaway": "Sort by start time, compare against `merged.back()[1]`, extend with `max(merged.back()[1], cur[1])`.",
+  "patternClues": "Merge all overlapping intervals.",
+  "edgeCases": [
+    "Nested interval `[1, 4]` enclosing `[2, 3]`",
+    "Empty input"
+  ],
+  "commonMistakes": [
+    "Setting `merged.back()[1] = cur[1]` without `max()` -> breaks `{[1, 4], [2, 3]}` into `[1, 3]` instead of `[1, 4]`!"
+  ],
+  "interviewTips": [
+    "Notice this is identical to #57 (Arrays) — great cross-topic reinforcement; also note source Brute Force `i = j` actually had `O(N log N)` runtime!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Sort by Start + Extend Last End",
+    "oneLineStatement": "Given possibly unsorted `intervals[i] = [start, end]`, merge all overlapping intervals and return the consolidated non-overlapping intervals.",
+    "keyObservation": "Sort by start time, compare against `merged.back()[1]`, extend with `max(merged.back()[1], cur[1])`.",
+    "bestApproach": "Sort by Start + Single Linear Merge (`O(N log N)`)",
+    "shortAlgorithm": "Guard empty `intervals`. -> Sort ascending. -> Push first interval; for `i = 1..n-1`: if `cur[0] <= merged.back()[1]`, update `max(end)`, else push `cur`.",
+    "importantCode": "vector<vector<int>> mergeIntervals(vector<vector<int>> intervals) {\n    if (intervals.empty()) return {};\n    sort(intervals.begin(), intervals.end());\n    vector<vector<int>> merged;\n    merged.push_back(intervals[0]);\n    for (int i = 1; i < (int)intervals.size(); i++) {\n        if (intervals[i][0] <= merged.back()[1]) {\n            merged.back()[1] = max(merged.back()[1], intervals[i][1]);\n        } else {\n            merged.push_back(intervals[i]);\n        }\n    }\n    return merged;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(1) aux (O(N) output)",
+    "edgeCases": [
+      "Nested interval `[1, 4]` enclosing `[2, 3]`",
+      "Empty input"
+    ],
+    "commonMistake": "Setting `merged.back()[1] = cur[1]` without `max()` -> breaks `{[1, 4], [2, 3]}` into `[1, 3]` instead of `[1, 4]`!",
+    "oneLineTakeaway": "Sort by start ascending, merge into `merged.back()` using `max(end)`."
+  },
+  "relatedProblems": [
+    57,
+    267,
+    269
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty input guard and noted source Approach 1 with `i = j` actually ran in `O(N log N)` rather than `O(N^2)`."
+  ]
+}

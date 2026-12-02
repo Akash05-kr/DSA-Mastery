@@ -1,0 +1,516 @@
+{
+  "id": 375,
+  "sourceNo": "5",
+  "slug": "maximum-sum-of-non-adjacent-elements-dp-5",
+  "title": "Maximum sum of non-adjacent elements (DP 5)",
+  "originalTitle": "Maximum sum of non-adjacent elements (DP 5)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "House Robber / Pick-Not-Pick 1D DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Pick / Not Pick",
+    "1D DP",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1623,
+  "sourcePageEnd": 1628,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1623–1628",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an integer array `arr` of length `N`, find the **maximum possible sum** of a subsequence such that **no two chosen elements are adjacent** in the original array.",
+  "whatToCalculate": "Maximum non-adjacent subsequence sum.",
+  "inputFormat": "Integer vector `arr` of length `N`.",
+  "outputFormat": "Maximum non-adjacent subsequence sum.",
+  "constraints": [
+    "`1 <= N <= 10^5`; `0 <= arr[i] <= 10^4`."
+  ],
+  "observations": [
+    "Pick-or-skip recurrence: `dp[i] = max(arr[i] + dp[i-2], dp[i-1])`."
+  ],
+  "examples": [
+    {
+      "input": "Integer vector `arr` of length `N`.",
+      "output": "**Input**: `arr = [2, 1, 4, 9]`\n**Output**: `11` (`2 + 9 = 11`).",
+      "explanation": "**Input**: `arr = [2, 1, 4, 9]`\n**Output**: `11` (`2 + 9 = 11`)."
+    }
+  ],
+  "intuition": [
+    "At index `i`, either **pick** `arr[i]` and skip `i - 1` (jumping to `i - 2`), or **skip** `arr[i]` and take the optimal sum up to `i - 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization (Pick / Not-Pick)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recursively pick (`arr[i] + solve(i-2)`) vs not-pick (`solve(i-1)`) from `n - 1` down to `0`.",
+      "correctnessExplanation": "Avoids `2^N` subsequence branching via `dp[i]` caching.",
+      "algorithmSteps": [
+        "Base cases: `if (i < 0) return 0; if (i == 0) return arr[0];`.",
+        "If cached (`dp[i] != -1`), return `dp[i]`.",
+        "Store `max(arr[i] + solve(i - 2), solve(i - 1))`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int solve(const vector<int>& arr, int i, vector<int>& dp) {\n        if (i < 0) return 0;\n        if (i == 0) return arr[0];\n        if (dp[i] != -1) return dp[i];\n        int pick = arr[i] + solve(arr, i - 2, dp);\n        int notPick = solve(arr, i - 1, dp);\n        return dp[i] = max(pick, notPick);\n    }\n\n    int maximumNonAdjacentSum(const vector<int>& arr) {\n        int n = arr.size();\n        if (n == 0) return 0;\n        vector<int> dp(n, -1);\n        return solve(arr, n - 1, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int solve(const vector<int>& arr, int i, vector<int>& dp) {\n        if (i < 0) return 0;\n        if (i == 0) return arr[0];\n        if (dp[i] != -1) return dp[i];\n        int pick = arr[i] + solve(arr, i - 2, dp);\n        int notPick = solve(arr, i - 1, dp);\n        return dp[i] = max(pick, notPick);\n    }\n\n    int maximumNonAdjacentSum(const vector<int>& arr) {\n        int n = arr.size();\n        if (n == 0) return 0;\n        vector<int> dp(n, -1);\n        return solve(arr, n - 1, dp);\n    }\n};\n\nint main() {\n    vector<int> arr = {2, 1, 4, 9};\n    Solution obj;\n    cout << obj.maximumNonAdjacentSum(arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "11",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) + O(N) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) + O(N) stack"
+        }
+      ],
+      "complexityExplanation": "Each index computed once.",
+      "advantages": [
+        "Avoids `2^N` subsequence branching via `dp[i]` caching."
+      ],
+      "limitations": [
+        "Recursion depth is `O(N)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Pick / Not-Pick Decisions on [2,1,4,9]",
+          "headers": [
+            "Index i",
+            "arr[i]",
+            "pick",
+            "notPick",
+            "dp[i]"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "2",
+              "-",
+              "2"
+            ],
+            [
+              "1",
+              "1",
+              "1+0=1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "4",
+              "4+2=6",
+              "2",
+              "6"
+            ],
+            [
+              "3",
+              "9",
+              "9+2=11",
+              "6",
+              "11"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Index i": "0",
+                "arr[i]": "2",
+                "pick": "2",
+                "notPick": "-",
+                "dp[i]": "2"
+              },
+              "dataStructureState": "Index i: 0 | arr[i]: 2 | pick: 2 | notPick: - | dp[i]: 2",
+              "action": "-",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Index i": "1",
+                "arr[i]": "1",
+                "pick": "1+0=1",
+                "notPick": "2",
+                "dp[i]": "2"
+              },
+              "dataStructureState": "Index i: 1 | arr[i]: 1 | pick: 1+0=1 | notPick: 2 | dp[i]: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Index i": "2",
+                "arr[i]": "4",
+                "pick": "4+2=6",
+                "notPick": "2",
+                "dp[i]": "6"
+              },
+              "dataStructureState": "Index i: 2 | arr[i]: 4 | pick: 4+2=6 | notPick: 2 | dp[i]: 6",
+              "action": "2",
+              "explanation": "6",
+              "currentResult": "6"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Index i": "3",
+                "arr[i]": "9",
+                "pick": "9+2=11",
+                "notPick": "6",
+                "dp[i]": "11"
+              },
+              "dataStructureState": "Index i: 3 | arr[i]: 9 | pick: 9+2=11 | notPick: 6 | dp[i]: 11",
+              "action": "6",
+              "explanation": "11",
+              "currentResult": "11"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Build `dp[0..n-1]` iteratively from base `dp[0] = arr[0]`.",
+      "correctnessExplanation": "Eliminates recursion overhead.",
+      "algorithmSteps": [
+        "Guard `n == 0` and `n == 1`.",
+        "Set `dp[0] = arr[0]`, `dp[1] = max(arr[0], arr[1])`.",
+        "Loop `i = 2..n-1`: `dp[i] = max(arr[i] + dp[i - 2], dp[i - 1])`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int maximumNonAdjacentSum(const vector<int>& arr) {\n        int n = arr.size();\n        if (n == 0) return 0;\n        if (n == 1) return arr[0];\n        vector<int> dp(n);\n        dp[0] = arr[0];\n        dp[1] = max(arr[0], arr[1]);\n        for (int i = 2; i < n; i++) dp[i] = max(arr[i] + dp[i - 2], dp[i - 1]);\n        return dp[n - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maximumNonAdjacentSum(const vector<int>& arr) {\n        int n = arr.size();\n        if (n == 0) return 0;\n        if (n == 1) return arr[0];\n        vector<int> dp(n);\n        dp[0] = arr[0];\n        dp[1] = max(arr[0], arr[1]);\n        for (int i = 2; i < n; i++) dp[i] = max(arr[i] + dp[i - 2], dp[i - 1]);\n        return dp[n - 1];\n    }\n};\n\nint main() {\n    vector<int> arr = {2, 1, 4, 9};\n    Solution obj;\n    cout << obj.maximumNonAdjacentSum(arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "11",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Linear loop over `n` items.",
+      "advantages": [
+        "Eliminates recursion overhead."
+      ],
+      "limitations": [
+        "Maintains full array when only two priors are needed."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation dp[] for [2,1,4,9]",
+          "headers": [
+            "i",
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "rows": [
+            [
+              "dp[i]",
+              "2",
+              "2",
+              "6",
+              "11"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "dp[i]",
+              "variables": {
+                "i": "dp[i]",
+                "0": "2",
+                "1": "2",
+                "2": "6",
+                "3": "11"
+              },
+              "dataStructureState": "i: dp[i] | 0: 2 | 1: 2 | 2: 6 | 3: 11",
+              "action": "6",
+              "explanation": "11",
+              "currentResult": "11"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(1) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track `prev = dp[i-1]` and `prev2 = dp[i-2]` across a single forward pass.",
+      "correctnessExplanation": "Optimal `O(N)` time and `O(1)` auxiliary memory.",
+      "algorithmSteps": [
+        "If empty return `0`; set `prev2 = 0, prev = nums[0]`.",
+        "For `i = 1..n-1`: `cur = max(nums[i] + prev2, prev)`, shift `prev2 = prev, prev = cur`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int maxSum(const vector<int>& nums) {\n        if (nums.empty()) return 0;\n        int prev2 = 0, prev = nums[0];\n        for (int i = 1; i < (int)nums.size(); i++) {\n            int cur = max(nums[i] + prev2, prev);\n            prev2 = prev;\n            prev = cur;\n        }\n        return prev;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int maxSum(const vector<int>& nums) {\n        if (nums.empty()) return 0;\n        int prev2 = 0, prev = nums[0];\n        for (int i = 1; i < (int)nums.size(); i++) {\n            int cur = max(nums[i] + prev2, prev);\n            prev2 = prev;\n            prev = cur;\n        }\n        return prev;\n    }\n};\n\nint main() {\n    vector<int> arr = {3, 2, 5, 10, 7};\n    Solution obj;\n    cout << obj.maxSum(arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "15",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Only scalar rolling variables are allocated.",
+      "advantages": [
+        "Optimal `O(N)` time and `O(1)` auxiliary memory."
+      ],
+      "limitations": [
+        "Assumes non-negative values; if negative integers are allowed, `max(0, ...)` or empty-subsequence handling may apply depending on problem variant."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling Max Non-Adjacent Sum on [3,2,5,10,7]",
+          "headers": [
+            "i",
+            "nums[i]",
+            "include",
+            "exclude",
+            "prev"
+          ],
+          "rows": [
+            [
+              "init",
+              "3",
+              "-",
+              "-",
+              "3"
+            ],
+            [
+              "1",
+              "2",
+              "2",
+              "3",
+              "3"
+            ],
+            [
+              "2",
+              "5",
+              "8",
+              "3",
+              "8"
+            ],
+            [
+              "3",
+              "10",
+              "13",
+              "8",
+              "13"
+            ],
+            [
+              "4",
+              "7",
+              "15",
+              "13",
+              "15"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init",
+              "variables": {
+                "i": "init",
+                "nums[i]": "3",
+                "include": "-",
+                "exclude": "-",
+                "prev": "3"
+              },
+              "dataStructureState": "i: init | nums[i]: 3 | include: - | exclude: - | prev: 3",
+              "action": "-",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "nums[i]": "2",
+                "include": "2",
+                "exclude": "3",
+                "prev": "3"
+              },
+              "dataStructureState": "i: 1 | nums[i]: 2 | include: 2 | exclude: 3 | prev: 3",
+              "action": "3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "nums[i]": "5",
+                "include": "8",
+                "exclude": "3",
+                "prev": "8"
+              },
+              "dataStructureState": "i: 2 | nums[i]: 5 | include: 8 | exclude: 3 | prev: 8",
+              "action": "3",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "nums[i]": "10",
+                "include": "13",
+                "exclude": "8",
+                "prev": "13"
+              },
+              "dataStructureState": "i: 3 | nums[i]: 10 | include: 13 | exclude: 8 | prev: 13",
+              "action": "8",
+              "explanation": "13",
+              "currentResult": "13"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "nums[i]": "7",
+                "include": "15",
+                "exclude": "13",
+                "prev": "15"
+              },
+              "dataStructureState": "i: 4 | nums[i]: 7 | include: 15 | exclude: 13 | prev: 15",
+              "action": "13",
+              "explanation": "15",
+              "currentResult": "15"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "15",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization (Pick / Not-Pick)",
+      "time": "O(N)",
+      "space": "O(N) + O(N) stack",
+      "advantage": "Avoids `2^N` subsequence branching via `dp[i]` caching",
+      "limitation": "Recursion depth is `O(N)`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Eliminates recursion overhead",
+      "limitation": "Maintains full array when only two priors are needed"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(1) Space Optimization",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Optimal `O(N)` time and `O(1)` auxiliary memory",
+      "limitation": "Assumes non-negative values; if negative integers are allowed, `max(0, "
+    }
+  ],
+  "keyTakeaway": "Pick-or-skip recurrence: `dp[i] = max(arr[i] + dp[i-2], dp[i-1])`.",
+  "patternClues": "Maximum sum without adjacent elements; House Robber linear street",
+  "edgeCases": [
+    "Single element array `[x]` -> `x`"
+  ],
+  "commonMistakes": [
+    "Accessing `dp[1]` when `n == 1`",
+    "Forgetting `prev2` starts at `0`"
+  ],
+  "interviewTips": [
+    "Note that for all-non-negative numbers, `nums[i] + prev2` is safe without `max(..., 0)` checks."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Pick / Not Pick, 1D DP, Space Optimization",
+    "oneLineStatement": "Given an integer array `arr` of length `N`, find the **maximum possible sum** of a subsequence such that **no two chosen elements are adjacent** in the original array.",
+    "keyObservation": "Pick-or-skip recurrence: `dp[i] = max(arr[i] + dp[i-2], dp[i-1])`.",
+    "bestApproach": "O(1) Space Optimization",
+    "shortAlgorithm": "If empty return `0`; set `prev2 = 0, prev = nums[0]`. -> For `i = 1..n-1`: `cur = max(nums[i] + prev2, prev)`, shift `prev2 = prev, prev = cur`.",
+    "importantCode": "class Solution {\npublic:\n    int maxSum(const vector<int>& nums) {\n        if (nums.empty()) return 0;\n        int prev2 = 0, prev = nums[0];\n        for (int i = 1; i < (int)nums.size(); i++) {\n            int cur = max(nums[i] + prev2, prev);\n            prev2 = prev;\n            prev = cur;\n        }\n        return prev;\n    }\n};",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Single element array `[x]` -> `x`"
+    ],
+    "commonMistake": "Accessing `dp[1]` when `n == 1`",
+    "oneLineTakeaway": "Pick (`nums[i] + prev2`) vs exclude (`prev`) across indices in `O(1)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

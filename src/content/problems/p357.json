@@ -1,0 +1,234 @@
+{
+  "id": 357,
+  "sourceNo": "38",
+  "slug": "find-the-city-with-the-smallest-number-of-neighbours-at-a-threshold-distance-g-43",
+  "title": "Find the City With the Smallest Number of Neighbours at a Threshold Distance: G-43",
+  "originalTitle": "38. Find the City With the Smallest Number of Neighbours at a Threshold Distance: G-43",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "All-Pairs Shortest Paths (Floyd-Warshall)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Floyd-Warshall Reachable Count + Largest-ID Tie-Break"
+  ],
+  "sourcePageStart": 1533,
+  "sourcePageEnd": 1535,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1533–1535",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `n` cities (`0..n-1`), bidirectional weighted edges `[u, v, w]`, and `distanceThreshold`, return the city with the **smallest** number of reachable cities within `distanceThreshold` (breaking ties by **largest city number**).",
+  "whatToCalculate": "Winning city index `0..n-1`.",
+  "inputFormat": "`n`, `edges`, and integer `distanceThreshold`.",
+  "outputFormat": "Winning city index `0..n-1`.",
+  "constraints": [
+    "Compute all-pairs shortest distances via Floyd-Warshall (`O(N^3)`), then count `dist[city][other] <= threshold`",
+    "Use **`cnt <= bestCnt`** (inclusive!) so larger city numbers overwrite ties automatically!"
+  ],
+  "observations": [
+    "Floyd-Warshall `k-i-j` -> count `dist[city][other] <= threshold` -> `if (cnt <= bestCnt)` selects largest city ID automatically!"
+  ],
+  "examples": [
+    {
+      "input": "`n`, `edges`, and integer `distanceThreshold`.",
+      "output": "`n=4`, `edges=[[0,1,3],[1,2,1],[1,3,4],[2,3,1]]`, `threshold=4`: city `0` reaches `{0,1,2}` (`3`), city `3` reaches `{1,2,3}` (`3`), cities `1, 2` reach `4` -> tie `0` vs `3` picks **`3`**!",
+      "explanation": "`n=4`, `edges=[[0,1,3],[1,2,1],[1,3,4],[2,3,1]]`, `threshold=4`: city `0` reaches `{0,1,2}` (`3`), city `3` reaches `{1,2,3}` (`3`), cities `1, 2` reach `4` -> tie `0` vs `3` picks **`3`**!"
+    }
+  ],
+  "intuition": [
+    "With `n <= 100`, Floyd-Warshall builds the entire `n x n` all-pairs shortest-path table cleanly in under a million operations. Afterward, a simple row scan counts neighbors within `distanceThreshold`, using `<=` to keep the largest index on equal minimum counts."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Floyd-Warshall Matrix + Inclusive Tie-Break Scan (`O(V^3)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run `k-i-j` Floyd-Warshall, then scan each row counting `<= distanceThreshold` and updating `best` on `cnt <= bestCnt`.",
+      "correctnessExplanation": "All-pairs table directly exposes threshold reachability; `<=` naturally selects highest city ID on ties.",
+      "algorithmSteps": [
+        "Init `dist(n, n, 1e9)` with `dist[i][i] = 0` and symmetric `edges`.",
+        "Run `k -> i -> j` Floyd-Warshall.",
+        "Count `dist[city][other] <= distanceThreshold`; update on `cnt <= bestCnt`."
+      ],
+      "cppCode": "int findTheCity(int n, const vector<vector<int>>& edges, int distanceThreshold) {\n    const int INF = 1e9;\n    vector<vector<int>> dist(n, vector<int>(n, INF));\n    for (int i = 0; i < n; i++) dist[i][i] = 0;\n    for (const auto& e : edges) {\n        dist[e[0]][e[1]] = min(dist[e[0]][e[1]], e[2]);\n        dist[e[1]][e[0]] = min(dist[e[1]][e[0]], e[2]);\n    }\n    for (int k = 0; k < n; k++) {\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (dist[i][k] != INF && dist[k][j] != INF) {\n                    dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);\n                }\n            }\n        }\n    }\n    int bestCnt = n + 1, cityNo = -1;\n    for (int city = 0; city < n; city++) {\n        int cnt = 0;\n        for (int adjCity = 0; adjCity < n; adjCity++) {\n            if (dist[city][adjCity] <= distanceThreshold) cnt++;\n        }\n        if (cnt <= bestCnt) { // '<=' breaks ties in favor of largest city index!\n            bestCnt = cnt;\n            cityNo = city;\n        }\n    }\n    return cityNo;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint findTheCity(int n, const vector<vector<int>>& edges, int distanceThreshold) {\n    const int INF = 1e9;\n    vector<vector<int>> dist(n, vector<int>(n, INF));\n    for (int i = 0; i < n; i++) dist[i][i] = 0;\n    for (const auto& e : edges) {\n        dist[e[0]][e[1]] = min(dist[e[0]][e[1]], e[2]);\n        dist[e[1]][e[0]] = min(dist[e[1]][e[0]], e[2]);\n    }\n    for (int k = 0; k < n; k++) {\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (dist[i][k] != INF && dist[k][j] != INF) {\n                    dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);\n                }\n            }\n        }\n    }\n    int bestCnt = n + 1, cityNo = -1;\n    for (int city = 0; city < n; city++) {\n        int cnt = 0;\n        for (int adjCity = 0; adjCity < n; adjCity++) {\n            if (dist[city][adjCity] <= distanceThreshold) cnt++;\n        }\n        if (cnt <= bestCnt) { // '<=' breaks ties in favor of largest city index!\n            bestCnt = cnt;\n            cityNo = city;\n        }\n    }\n    return cityNo;\n}\n\nint main() {\n    cout << findTheCity(4, {{0,1,3},{1,2,1},{1,3,4},{2,3,1}}, 4) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V^3)",
+      "spaceComplexity": "O(V^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V^2)"
+        }
+      ],
+      "complexityExplanation": "`O(V^3)` Floyd-Warshall; running Dijkstra from each of `V` cities (`O(V * E log V)`) is faster on very sparse graphs.",
+      "advantages": [
+        "All-pairs table directly exposes threshold reachability; `<=` naturally selects highest city ID on ties."
+      ],
+      "limitations": [
+        "Guarded against `INT_MAX` overflow and multi-edges via `min()` during setup."
+      ],
+      "dryRuns": [
+        {
+          "id": "p357-d1",
+          "title": "n=4, threshold=4",
+          "headers": [
+            "City",
+            "Reachable <= 4",
+            "Count",
+            "bestCnt / cityNo"
+          ],
+          "rows": [
+            [
+              "0",
+              "{0, 1(3), 2(4)}",
+              "3",
+              "3 / 0"
+            ],
+            [
+              "1",
+              "{0(3), 1, 2(1), 3(2)}",
+              "4",
+              "3 / 0"
+            ],
+            [
+              "2",
+              "{0(4), 1(1), 2, 3(1)}",
+              "4",
+              "3 / 0"
+            ],
+            [
+              "3",
+              "{1(2), 2(1), 3}",
+              "3",
+              "3 <= 3 -> cityNo = 3!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "City": "0",
+                "Reachable <= 4": "{0, 1(3), 2(4)}",
+                "Count": "3",
+                "bestCnt / cityNo": "3 / 0"
+              },
+              "dataStructureState": "City: 0 | Reachable <= 4: {0, 1(3), 2(4)} | Count: 3 | bestCnt / cityNo: 3 / 0",
+              "action": "3",
+              "explanation": "3 / 0",
+              "currentResult": "3 / 0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "City": "1",
+                "Reachable <= 4": "{0(3), 1, 2(1), 3(2)}",
+                "Count": "4",
+                "bestCnt / cityNo": "3 / 0"
+              },
+              "dataStructureState": "City: 1 | Reachable <= 4: {0(3), 1, 2(1), 3(2)} | Count: 4 | bestCnt / cityNo: 3 / 0",
+              "action": "4",
+              "explanation": "3 / 0",
+              "currentResult": "3 / 0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "City": "2",
+                "Reachable <= 4": "{0(4), 1(1), 2, 3(1)}",
+                "Count": "4",
+                "bestCnt / cityNo": "3 / 0"
+              },
+              "dataStructureState": "City: 2 | Reachable <= 4: {0(4), 1(1), 2, 3(1)} | Count: 4 | bestCnt / cityNo: 3 / 0",
+              "action": "4",
+              "explanation": "3 / 0",
+              "currentResult": "3 / 0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "City": "3",
+                "Reachable <= 4": "{1(2), 2(1), 3}",
+                "Count": "3",
+                "bestCnt / cityNo": "3 <= 3 -> cityNo = 3!"
+              },
+              "dataStructureState": "City: 3 | Reachable <= 4: {1(2), 2(1), 3} | Count: 3 | bestCnt / cityNo: 3 <= 3 -> cityNo = 3!",
+              "action": "3",
+              "explanation": "3 <= 3 -> cityNo = 3!",
+              "currentResult": "3 <= 3 -> cityNo = 3!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Floyd-Warshall Matrix + Inclusive Tie-Break Scan (`O(V^3)`)",
+      "time": "O(V^3)",
+      "space": "O(V^2)",
+      "advantage": "All-pairs table directly exposes threshold reachability; `<=` naturally selects highest city ID on ties",
+      "limitation": "Guarded against `INT_MAX` overflow and multi-edges via `min()` during setup"
+    }
+  ],
+  "keyTakeaway": "Floyd-Warshall `k-i-j` -> count `dist[city][other] <= threshold` -> `if (cnt <= bestCnt)` selects largest city ID automatically!",
+  "patternClues": "Find city with fewest reachable neighbors within threshold distance.",
+  "edgeCases": [
+    "Multi-edges between `(u, v)` -> use `min()` when seeding initial `dist`",
+    "`k` must stay outermost"
+  ],
+  "commonMistakes": [
+    "Using strict `< bestCnt` instead of `<= bestCnt` -> picks city `0` instead of `3` on ties!",
+    "Subtracting `1` for self vs including self affects every city equally so relative count doesn't change — just be consistent and use `bestCnt = n + 1`!"
+  ],
+  "interviewTips": [
+    "Mention running `V` independent Dijkstras as a nice complexity comparison when edges `E << V^2`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Floyd-Warshall Reachable Count + Largest-ID Tie-Break",
+    "oneLineStatement": "Given `n` cities (`0..n-1`), bidirectional weighted edges `[u, v, w]`, and `distanceThreshold`, return the city with the **smallest** number of reachable cities within `distanceThreshold` (breaking ties by **largest city number**).",
+    "keyObservation": "Floyd-Warshall `k-i-j` -> count `dist[city][other] <= threshold` -> `if (cnt <= bestCnt)` selects largest city ID automatically!",
+    "bestApproach": "Floyd-Warshall Matrix + Inclusive Tie-Break Scan (`O(V^3)`)",
+    "shortAlgorithm": "Init `dist(n, n, 1e9)` with `dist[i][i] = 0` and symmetric `edges`. -> Run `k -> i -> j` Floyd-Warshall. -> Count `dist[city][other] <= distanceThreshold`; update on `cnt <= bestCnt`.",
+    "importantCode": "int findTheCity(int n, const vector<vector<int>>& edges, int distanceThreshold) {\n    const int INF = 1e9;\n    vector<vector<int>> dist(n, vector<int>(n, INF));\n    for (int i = 0; i < n; i++) dist[i][i] = 0;\n    for (const auto& e : edges) {\n        dist[e[0]][e[1]] = min(dist[e[0]][e[1]], e[2]);\n        dist[e[1]][e[0]] = min(dist[e[1]][e[0]], e[2]);\n    }\n    for (int k = 0; k < n; k++) {\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (dist[i][k] != INF && dist[k][j] != INF) {\n                    dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);\n                }\n            }\n        }\n    }\n    int bestCnt = n + 1, cityNo = -1;\n    for (int city = 0; city < n; city++) {\n        int cnt = 0;\n        for (int adjCity = 0; adjCity < n; adjCity++) {\n            if (dist[city][adjCity] <= distanceThreshold) cnt++;\n        }\n        if (cnt <= bestCnt) { // '<=' breaks ties in favor of largest city index!\n            bestCnt = cnt;\n            cityNo = city;\n        }\n    }\n    return cityNo;\n}",
+    "timeComplexity": "O(V^3)",
+    "spaceComplexity": "O(V^2)",
+    "edgeCases": [
+      "Multi-edges between `(u, v)` -> use `min()` when seeding initial `dist`",
+      "`k` must stay outermost"
+    ],
+    "commonMistake": "Using strict `< bestCnt` instead of `<= bestCnt` -> picks city `0` instead of `3` on ties!",
+    "oneLineTakeaway": "Floyd-Warshall `O(V^3)` + row threshold count with `cnt <= bestCnt` (tie breaks to highest city ID)."
+  },
+  "relatedProblems": [
+    356,
+    348
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

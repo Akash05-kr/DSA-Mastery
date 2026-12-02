@@ -1,0 +1,342 @@
+{
+  "id": 135,
+  "sourceNo": "13",
+  "slug": "length-of-loop-in-linked-list",
+  "title": "Length of Loop in Linked List",
+  "originalTitle": "13. Length of Loop in Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Cycle Detection",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Floyd's Cycle Length"
+  ],
+  "sourcePageStart": 469,
+  "sourcePageEnd": 472,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 469–472",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the number of nodes in the loop of a linked list (return `0` if there is no loop).",
+  "whatToCalculate": "Integer length of the loop (`0` if acyclic).",
+  "inputFormat": "Head pointer `head`.",
+  "outputFormat": "Integer length of the loop (`0` if acyclic).",
+  "constraints": [
+    "When `slow == fast`, both stand inside the loop; one full lap back to `slow` measures the exact cycle length"
+  ],
+  "observations": [
+    "Collide inside loop with Floyd, then hold `slow` and walk one lap with `fast` starting `len = 1`."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head`.",
+      "output": "`1 -> 2 -> 3 -> 4 -> 5 -> (3)` -> `3` (`3 -> 4 -> 5 -> 3`).",
+      "explanation": "`1 -> 2 -> 3 -> 4 -> 5 -> (3)` -> `3` (`3 -> 4 -> 5 -> 3`)."
+    }
+  ],
+  "intuition": [
+    "Once Floyd's slow and fast collide inside the cycle, keep `slow` fixed and walk `fast` step-by-step around the cycle counting nodes until `fast == slow` again."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Hash Map Step-Index Difference",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Map each `Node*` to its visit timestamp; repeat timestamp diff is cycle length.",
+      "correctnessExplanation": "`currentTimer - firstVisitTimer` equals the cycle period.",
+      "algorithmSteps": [
+        "Assign increasing `timer` to visited nodes.",
+        "On repeat, return `timer - stepMap[cur]`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint lengthOfLoopMap(Node* head) {\n    unordered_map<Node*, int> stepMap;\n    int timer = 1;\n    for (Node* cur = head; cur; cur = cur->next, timer++) {\n        if (stepMap.count(cur)) return timer - stepMap[cur];\n        stepMap[cur] = timer;\n    }\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint lengthOfLoopMap(Node* head) {\n    unordered_map<Node*, int> stepMap;\n    int timer = 1;\n    for (Node* cur = head; cur; cur = cur->next, timer++) {\n        if (stepMap.count(cur)) return timer - stepMap[cur];\n        stepMap[cur] = timer;\n    }\n    return 0;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    Node* tail = head;\n    while (tail->next) tail = tail->next;\n    tail->next = head->next->next; // 5 -> 3 creates cycle\n    cout << lengthOfLoopMap(head) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) average"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Stores visit timestamps.",
+      "advantages": [
+        "`currentTimer - firstVisitTimer` equals the cycle period."
+      ],
+      "limitations": [
+        "Uses O(N) map space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p135-a1-d1",
+          "title": "1->2->3->4->5->(3)",
+          "headers": [
+            "Node",
+            "timer",
+            "Result"
+          ],
+          "rows": [
+            [
+              "3 first",
+              "3",
+              "save"
+            ],
+            [
+              "3 again",
+              "6",
+              "6 - 3 = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3 first",
+              "variables": {
+                "Node": "3 first",
+                "timer": "3",
+                "Result": "save"
+              },
+              "dataStructureState": "Node: 3 first | timer: 3 | Result: save",
+              "action": "3",
+              "explanation": "save",
+              "currentResult": "save"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 again",
+              "variables": {
+                "Node": "3 again",
+                "timer": "6",
+                "Result": "6 - 3 = 3"
+              },
+              "dataStructureState": "Node: 3 again | timer: 6 | Result: 6 - 3 = 3",
+              "action": "6",
+              "explanation": "6 - 3 = 3",
+              "currentResult": "6 - 3 = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Floyd Collision + One Cycle Lap",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Collide via Floyd's algorithm, then circle once with `fast = fast->next` counting `len` until `fast == slow`.",
+      "correctnessExplanation": "Starting `len = 1` at `fast = slow->next` prevents the loop from terminating prematurely at step 0.",
+      "algorithmSteps": [
+        "Find collision `slow == fast`.",
+        "Set `len = 1, fast = fast->next`.",
+        "While `fast != slow`: `fast = fast->next; len++;`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint lengthOfLoop(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) {\n            int len = 1;\n            fast = fast->next;\n            while (fast != slow) {\n                fast = fast->next;\n                len++;\n            }\n            return len;\n        }\n    }\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint lengthOfLoop(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) {\n            int len = 1;\n            fast = fast->next;\n            while (fast != slow) {\n                fast = fast->next;\n                len++;\n            }\n            return len;\n        }\n    }\n    return 0;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    Node* tail = head;\n    while (tail->next) tail = tail->next;\n    tail->next = head->next->next; // 5 -> 3 creates cycle\n    cout << lengthOfLoop(head) << \"\\n\";\n    cout << lengthOfLoop(buildLL({1, 2, 3})) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Detection O(N) + single lap O(C) <= O(N).",
+      "advantages": [
+        "Starting `len = 1` at `fast = slow->next` prevents the loop from terminating prematurely at step 0."
+      ],
+      "limitations": [
+        "Clean O(1) space solution."
+      ],
+      "dryRuns": [
+        {
+          "id": "p135-a2-d1",
+          "title": "Loop 3->4->5->3",
+          "headers": [
+            "Step",
+            "slow",
+            "fast",
+            "len"
+          ],
+          "rows": [
+            [
+              "meet",
+              "4",
+              "4",
+              "1"
+            ],
+            [
+              "lap 1",
+              "4",
+              "5",
+              "1"
+            ],
+            [
+              "lap 2",
+              "4",
+              "3",
+              "2"
+            ],
+            [
+              "lap 3",
+              "4",
+              "4",
+              "3 -> return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "meet",
+              "variables": {
+                "Step": "meet",
+                "slow": "4",
+                "fast": "4",
+                "len": "1"
+              },
+              "dataStructureState": "Step: meet | slow: 4 | fast: 4 | len: 1",
+              "action": "4",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "lap 1",
+              "variables": {
+                "Step": "lap 1",
+                "slow": "4",
+                "fast": "5",
+                "len": "1"
+              },
+              "dataStructureState": "Step: lap 1 | slow: 4 | fast: 5 | len: 1",
+              "action": "5",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "lap 2",
+              "variables": {
+                "Step": "lap 2",
+                "slow": "4",
+                "fast": "3",
+                "len": "2"
+              },
+              "dataStructureState": "Step: lap 2 | slow: 4 | fast: 3 | len: 2",
+              "action": "3",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "lap 3",
+              "variables": {
+                "Step": "lap 3",
+                "slow": "4",
+                "fast": "4",
+                "len": "3 -> return 3"
+              },
+              "dataStructureState": "Step: lap 3 | slow: 4 | fast: 4 | len: 3 -> return 3",
+              "action": "4",
+              "explanation": "3 -> return 3",
+              "currentResult": "3 -> return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Hash Map Step-Index Difference",
+      "time": "O(N) average",
+      "space": "O(N)",
+      "advantage": "`currentTimer - firstVisitTimer` equals the cycle period",
+      "limitation": "Uses O(N) map space"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Floyd Collision + One Cycle Lap",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Starting `len = 1` at `fast = slow->next` prevents the loop from terminating prematurely at step 0",
+      "limitation": "Clean O(1) space solution"
+    }
+  ],
+  "keyTakeaway": "Collide inside loop with Floyd, then hold `slow` and walk one lap with `fast` starting `len = 1`.",
+  "patternClues": "Measure cycle length in linked list.",
+  "edgeCases": [
+    "No loop -> 0",
+    "Self loop -> 1"
+  ],
+  "commonMistakes": [
+    "Initializing `while (fast != slow)` without moving `fast` 1 step first (terminates immediately returning 0 or 1!)."
+  ],
+  "interviewTips": [
+    "Compare all three Floyd cycle problems (#133 exists, #134 entry, #135 length) together as one unified family."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "Floyd's Cycle Length",
+    "oneLineStatement": "Find the number of nodes in the loop of a linked list (return `0` if there is no loop).",
+    "keyObservation": "Collide inside loop with Floyd, then hold `slow` and walk one lap with `fast` starting `len = 1`.",
+    "bestApproach": "Floyd Collision + One Cycle Lap",
+    "shortAlgorithm": "Find collision `slow == fast`. -> Set `len = 1, fast = fast->next`. -> While `fast != slow`: `fast = fast->next; len++;`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint lengthOfLoop(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) {\n            int len = 1;\n            fast = fast->next;\n            while (fast != slow) {\n                fast = fast->next;\n                len++;\n            }\n            return len;\n        }\n    }\n    return 0;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "No loop -> 0",
+      "Self loop -> 1"
+    ],
+    "commonMistake": "Initializing `while (fast != slow)` without moving `fast` 1 step first (terminates immediately returning 0 or 1!).",
+    "oneLineTakeaway": "Floyd collide, then keep `slow` fixed and lap `fast` once counting `len`."
+  },
+  "relatedProblems": [
+    133,
+    134
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

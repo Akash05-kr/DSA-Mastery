@@ -1,0 +1,302 @@
+{
+  "id": 150,
+  "sourceNo": "28",
+  "slug": "flattening-a-linked-list",
+  "title": "Flattening a Linked List",
+  "originalTitle": "27. Flattening a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Hard Linked List Pointer Rewiring",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bottom-Up K-Way Merge"
+  ],
+  "sourcePageStart": 528,
+  "sourcePageEnd": 532,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 528–532",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a linked list where every node has a `next` horizontal pointer and a sorted `child` (bottom) vertical chain, flatten it into a single sorted list along the `child` pointer.",
+  "whatToCalculate": "Head of flattened vertical sorted list (linked via `child`).",
+  "inputFormat": "Head `FlatNode*` of 2D sorted sub-lists.",
+  "outputFormat": "Head of flattened vertical sorted list (linked via `child`).",
+  "constraints": [
+    "Keep flattened chain cleanly linked via `child` AND null out `next = nullptr` on merged nodes",
+    "Note: Min-heap (`priority_queue`) gives `O(N * M * log N)` whereas sequential right-to-left merge gives `O(N^2 * M)` worst case and `O(N)` stack"
+  ],
+  "observations": [
+    "Flatten `head->next` recursively, then merge sorted `child` chains using stack dummy and zero out `next` links."
+  ],
+  "examples": [
+    {
+      "input": "Head `FlatNode*` of 2D sorted sub-lists.",
+      "output": "`[5->7->8->30] -> [10->20] -> [19->22->50] -> [28->35]` -> `5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 50`.",
+      "explanation": "`[5->7->8->30] -> [10->20] -> [19->22->50] -> [28->35]` -> `5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 50`."
+    }
+  ],
+  "intuition": [
+    "Recursively flatten `head->next` so all columns to the right become one sorted `child` list, then merge `head`'s vertical chain with that flattened tail exactly like Merge Two Sorted Lists."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Collect All Values + Sort",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Push all `N * M` node values into a `vector`, sort, and construct a fresh `child`-linked chain.",
+      "correctnessExplanation": "Ignores existing sorted column structure.",
+      "algorithmSteps": [
+        "Traverse every column and child chain.",
+        "Sort values and build new vertical list."
+      ],
+      "cppCode": "struct FlatNode {\n    int data;\n    FlatNode* next;\n    FlatNode* child;\n    FlatNode(int d) : data(d), next(nullptr), child(nullptr) {}\n};\n\nvoid printFlat(FlatNode* head) {\n    for (FlatNode* t = head; t; t = t->child) {\n        cout << t->data << (t->child ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nFlatNode* buildSampleFlat() {\n    FlatNode* h = new FlatNode(5);\n    h->child = new FlatNode(7); h->child->child = new FlatNode(8); h->child->child->child = new FlatNode(30);\n    h->next = new FlatNode(10); h->next->child = new FlatNode(20);\n    h->next->next = new FlatNode(19); h->next->next->child = new FlatNode(22); h->next->next->child->child = new FlatNode(50);\n    h->next->next->next = new FlatNode(28); h->next->next->next->child = new FlatNode(35);\n    return h;\n}\n\nFlatNode* flattenBrute(FlatNode* head) {\n    vector<int> vals;\n    for (FlatNode* col = head; col; col = col->next) {\n        for (FlatNode* row = col; row; row = row->child) vals.push_back(row->data);\n    }\n    sort(vals.begin(), vals.end());\n    FlatNode dummy(0);\n    FlatNode* tail = &dummy;\n    for (int x : vals) {\n        tail->child = new FlatNode(x);\n        tail = tail->child;\n    }\n    return dummy.child;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct FlatNode {\n    int data;\n    FlatNode* next;\n    FlatNode* child;\n    FlatNode(int d) : data(d), next(nullptr), child(nullptr) {}\n};\n\nvoid printFlat(FlatNode* head) {\n    for (FlatNode* t = head; t; t = t->child) {\n        cout << t->data << (t->child ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nFlatNode* buildSampleFlat() {\n    FlatNode* h = new FlatNode(5);\n    h->child = new FlatNode(7); h->child->child = new FlatNode(8); h->child->child->child = new FlatNode(30);\n    h->next = new FlatNode(10); h->next->child = new FlatNode(20);\n    h->next->next = new FlatNode(19); h->next->next->child = new FlatNode(22); h->next->next->child->child = new FlatNode(50);\n    h->next->next->next = new FlatNode(28); h->next->next->next->child = new FlatNode(35);\n    return h;\n}\n\nFlatNode* flattenBrute(FlatNode* head) {\n    vector<int> vals;\n    for (FlatNode* col = head; col; col = col->next) {\n        for (FlatNode* row = col; row; row = row->child) vals.push_back(row->data);\n    }\n    sort(vals.begin(), vals.end());\n    FlatNode dummy(0);\n    FlatNode* tail = &dummy;\n    for (int x : vals) {\n        tail->child = new FlatNode(x);\n        tail = tail->child;\n    }\n    return dummy.child;\n}\n\nint main() {\n    printFlat(flattenBrute(buildSampleFlat()));\n    return 0;\n}",
+      "expectedOutput": "5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 50",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(K log K) where K = total nodes",
+      "spaceComplexity": "O(K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(K log K) where K = total nodes"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K)"
+        }
+      ],
+      "complexityExplanation": "Stores and sorts all elements.",
+      "advantages": [
+        "Ignores existing sorted column structure."
+      ],
+      "limitations": [
+        "Allocates K new nodes instead of reusing existing ones."
+      ],
+      "dryRuns": [
+        {
+          "id": "p150-a1-d1",
+          "title": "4 sorted columns",
+          "headers": [
+            "Stage",
+            "Count",
+            "Output"
+          ],
+          "rows": [
+            [
+              "Collect + sort",
+              "11 vals",
+              "5->7->...->50"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Collect + sort",
+              "variables": {
+                "Stage": "Collect + sort",
+                "Count": "11 vals",
+                "Output": "5->7->...->50"
+              },
+              "dataStructureState": "Stage: Collect + sort | Count: 11 vals | Output: 5->7->...->50",
+              "action": "11 vals",
+              "explanation": "5->7->...->50",
+              "currentResult": "5->7->...->50"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 50",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Recursive Merge from Right to Left",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Flatten `head->next`, then two-pointer merge `head` and the flattened right chain along `child` links.",
+      "correctnessExplanation": "Every sub-list is already sorted along `child`, so repeated 2-way merging preserves sorted order in O(1) auxiliary heap space.",
+      "algorithmSteps": [
+        "Base: `if (!head || !head->next) return head;`.",
+        "`merged = flatten(head->next)`.",
+        "Merge `head` and `merged` via `child` pointers using a stack dummy."
+      ],
+      "cppCode": "struct FlatNode {\n    int data;\n    FlatNode* next;\n    FlatNode* child;\n    FlatNode(int d) : data(d), next(nullptr), child(nullptr) {}\n};\n\nvoid printFlat(FlatNode* head) {\n    for (FlatNode* t = head; t; t = t->child) {\n        cout << t->data << (t->child ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nFlatNode* buildSampleFlat() {\n    FlatNode* h = new FlatNode(5);\n    h->child = new FlatNode(7); h->child->child = new FlatNode(8); h->child->child->child = new FlatNode(30);\n    h->next = new FlatNode(10); h->next->child = new FlatNode(20);\n    h->next->next = new FlatNode(19); h->next->next->child = new FlatNode(22); h->next->next->child->child = new FlatNode(50);\n    h->next->next->next = new FlatNode(28); h->next->next->next->child = new FlatNode(35);\n    return h;\n}\n\nFlatNode* mergeChildLists(FlatNode* a, FlatNode* b) {\n    FlatNode dummy(0);\n    FlatNode* res = &dummy;\n    while (a && b) {\n        if (a->data <= b->data) {\n            res->child = a;\n            a = a->child;\n        } else {\n            res->child = b;\n            b = b->child;\n        }\n        res = res->child;\n        res->next = nullptr;\n    }\n    res->child = a ? a : b;\n    if (dummy.child) dummy.child->next = nullptr;\n    return dummy.child;\n}\n\nFlatNode* flattenLinkedList(FlatNode* head) {\n    if (!head || !head->next) return head;\n    FlatNode* mergedTail = flattenLinkedList(head->next);\n    return mergeChildLists(head, mergedTail);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct FlatNode {\n    int data;\n    FlatNode* next;\n    FlatNode* child;\n    FlatNode(int d) : data(d), next(nullptr), child(nullptr) {}\n};\n\nvoid printFlat(FlatNode* head) {\n    for (FlatNode* t = head; t; t = t->child) {\n        cout << t->data << (t->child ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nFlatNode* buildSampleFlat() {\n    FlatNode* h = new FlatNode(5);\n    h->child = new FlatNode(7); h->child->child = new FlatNode(8); h->child->child->child = new FlatNode(30);\n    h->next = new FlatNode(10); h->next->child = new FlatNode(20);\n    h->next->next = new FlatNode(19); h->next->next->child = new FlatNode(22); h->next->next->child->child = new FlatNode(50);\n    h->next->next->next = new FlatNode(28); h->next->next->next->child = new FlatNode(35);\n    return h;\n}\n\nFlatNode* mergeChildLists(FlatNode* a, FlatNode* b) {\n    FlatNode dummy(0);\n    FlatNode* res = &dummy;\n    while (a && b) {\n        if (a->data <= b->data) {\n            res->child = a;\n            a = a->child;\n        } else {\n            res->child = b;\n            b = b->child;\n        }\n        res = res->child;\n        res->next = nullptr;\n    }\n    res->child = a ? a : b;\n    if (dummy.child) dummy.child->next = nullptr;\n    return dummy.child;\n}\n\nFlatNode* flattenLinkedList(FlatNode* head) {\n    if (!head || !head->next) return head;\n    FlatNode* mergedTail = flattenLinkedList(head->next);\n    return mergeChildLists(head, mergedTail);\n}\n\nint main() {\n    printFlat(flattenLinkedList(buildSampleFlat()));\n    return 0;\n}",
+      "expectedOutput": "5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 50",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2 * M) where N=cols, M=avg col len",
+      "spaceComplexity": "O(N) recursion stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2 * M) where N=cols, M=avg col len"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "Merges N sorted chains sequentially without auxiliary heap.",
+      "advantages": [
+        "Every sub-list is already sorted along `child`, so repeated 2-way merging preserves sorted order in O(1) auxiliary heap space."
+      ],
+      "limitations": [
+        "For huge N, min-heap improves time from O(N^2 M) to O(NM log N)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p150-a2-d1",
+          "title": "Cols [5..], [10..], [19..], [28..]",
+          "headers": [
+            "Step",
+            "Merging",
+            "Result prefix"
+          ],
+          "rows": [
+            [
+              "1",
+              "[19,22,50] + [28,35]",
+              "19->22->28->35->50"
+            ],
+            [
+              "2",
+              "[10,20] + [19..50]",
+              "10->19->20->22->..."
+            ],
+            [
+              "3",
+              "[5,7,8,30] + [10..50]",
+              "5->7->8->10->...->50"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Merging": "[19,22,50] + [28,35]",
+                "Result prefix": "19->22->28->35->50"
+              },
+              "dataStructureState": "Step: 1 | Merging: [19,22,50] + [28,35] | Result prefix: 19->22->28->35->50",
+              "action": "[19,22,50] + [28,35]",
+              "explanation": "19->22->28->35->50",
+              "currentResult": "19->22->28->35->50"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Merging": "[10,20] + [19..50]",
+                "Result prefix": "10->19->20->22->..."
+              },
+              "dataStructureState": "Step: 2 | Merging: [10,20] + [19..50] | Result prefix: 10->19->20->22->...",
+              "action": "[10,20] + [19..50]",
+              "explanation": "10->19->20->22->...",
+              "currentResult": "10->19->20->22->..."
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Merging": "[5,7,8,30] + [10..50]",
+                "Result prefix": "5->7->8->10->...->50"
+              },
+              "dataStructureState": "Step: 3 | Merging: [5,7,8,30] + [10..50] | Result prefix: 5->7->8->10->...->50",
+              "action": "[5,7,8,30] + [10..50]",
+              "explanation": "5->7->8->10->...->50",
+              "currentResult": "5->7->8->10->...->50"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 -> 7 -> 8 -> 10 -> 19 -> 20 -> 22 -> 28 -> 30 -> 35 -> 50",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Collect All Values + Sort",
+      "time": "O(K log K) where K = total nodes",
+      "space": "O(K)",
+      "advantage": "Ignores existing sorted column structure",
+      "limitation": "Allocates K new nodes instead of reusing existing ones"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Recursive Merge from Right to Left",
+      "time": "O(N^2 * M) where N=cols, M=avg col len",
+      "space": "O(N) recursion stack",
+      "advantage": "Every sub-list is already sorted along `child`, so repeated 2-way merging preserves sorted order in O(1) auxiliary heap space",
+      "limitation": "For huge N, min-heap improves time from O(N^2 M) to O(NM log N)"
+    }
+  ],
+  "keyTakeaway": "Flatten `head->next` recursively, then merge sorted `child` chains using stack dummy and zero out `next` links.",
+  "patternClues": "Flatten multi-level sorted `next`+`child` linked list.",
+  "edgeCases": [
+    "Empty list",
+    "Single column (just returns `head`)",
+    "Unbalanced column lengths"
+  ],
+  "commonMistakes": [
+    "Linking result along `next` instead of `child`!",
+    "Leaving stale `res->next` pointers non-null (can break downstream checks)."
+  ],
+  "interviewTips": [
+    "Bonus insight: mention that a Min-Heap of size N improves multi-column merge from `O(N^2 M)` to `O(NM log N)`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Bottom-Up K-Way Merge",
+    "oneLineStatement": "Given a linked list where every node has a `next` horizontal pointer and a sorted `child` (bottom) vertical chain, flatten it into a single sorted list along the `child` pointer.",
+    "keyObservation": "Flatten `head->next` recursively, then merge sorted `child` chains using stack dummy and zero out `next` links.",
+    "bestApproach": "Recursive Merge from Right to Left",
+    "shortAlgorithm": "Base: `if (!head || !head->next) return head;`. -> `merged = flatten(head->next)`. -> Merge `head` and `merged` via `child` pointers using a stack dummy.",
+    "importantCode": "struct FlatNode {\n    int data;\n    FlatNode* next;\n    FlatNode* child;\n    FlatNode(int d) : data(d), next(nullptr), child(nullptr) {}\n};\n\nvoid printFlat(FlatNode* head) {\n    for (FlatNode* t = head; t; t = t->child) {\n        cout << t->data << (t->child ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nFlatNode* buildSampleFlat() {\n    FlatNode* h = new FlatNode(5);\n    h->child = new FlatNode(7); h->child->child = new FlatNode(8); h->child->child->child = new FlatNode(30);\n    h->next = new FlatNode(10); h->next->child = new FlatNode(20);\n    h->next->next = new FlatNode(19); h->next->next->child = new FlatNode(22); h->next->next->child->child = new FlatNode(50);\n    h->next->next->next = new FlatNode(28); h->next->next->next->child = new FlatNode(35);\n    return h;\n}\n\nFlatNode* mergeChildLists(FlatNode* a, FlatNode* b) {\n    FlatNode dummy(0);\n    FlatNode* res = &dummy;\n    while (a && b) {\n        if (a->data <= b->data) {\n            res->child = a;\n            a = a->child;\n        } else {\n            res->child = b;\n            b = b->child;\n        }\n        res = res->child;\n        res->next = nullptr;\n    }\n    res->child = a ? a : b;\n    if (dummy.child) dummy.child->next = nullptr;\n    return dummy.child;\n}\n\nFlatNode* flattenLinkedList(FlatNode* head) {\n    if (!head || !head->next) return head;\n    FlatNode* mergedTail = flattenLinkedList(head->next);\n    return mergeChildLists(head, mergedTail);\n}",
+    "timeComplexity": "O(N^2 * M) where N=cols, M=avg col len",
+    "spaceComplexity": "O(N) recursion stack",
+    "edgeCases": [
+      "Empty list",
+      "Single column (just returns `head`)",
+      "Unbalanced column lengths"
+    ],
+    "commonMistake": "Linking result along `next` instead of `child`!",
+    "oneLineTakeaway": "Recurse right, then merge sorted `child` chains right-to-left."
+  },
+  "relatedProblems": [
+    140
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used stack dummy node instead of leaked `new Node(-1)` and cleared `res->next = nullptr` consistently."
+  ]
+}

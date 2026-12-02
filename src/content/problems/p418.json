@@ -1,0 +1,211 @@
+{
+  "id": 418,
+  "sourceNo": "48",
+  "slug": "matrix-chain-multiplication-tabulation-method-dp-49",
+  "title": "Matrix Chain Multiplication | Tabulation Method | (DP - 49)",
+  "originalTitle": "Matrix Chain Multiplication | Tabulation Method | (DP - 49)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Bottom-Up Interval Length Tabulation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Partition DP Tabulation",
+    "Increasing Length Sweep"
+  ],
+  "sourcePageStart": 1869,
+  "sourcePageEnd": 1870,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1869–1870",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement the **iterative Bottom-Up Tabulation** method for Matrix Chain Multiplication on dimension array `nums` of size `n` (`n - 1` matrices).",
+  "whatToCalculate": "Minimum scalar multiplications.",
+  "inputFormat": "Dimension array `nums` (`[10, 15, 20, 25]`).",
+  "outputFormat": "Minimum scalar multiplications.",
+  "constraints": [
+    "`2 <= n <= 100`; `1 <= nums[i] <= 500`."
+  ],
+  "observations": [
+    "Tabulate Partition DP by **chain length `len = 2..n - 1`** (or backward `i` & forward `j`) so subintervals finish first."
+  ],
+  "examples": [
+    {
+      "input": "Dimension array `nums` (`[10, 15, 20, 25]`).",
+      "output": "**Input**: `nums = [10, 15, 20, 25]`\n**Output**: `8000` (`(A1 x A2) x A3 = 10*15*20 + 10*20*25 = 8000`).",
+      "explanation": "**Input**: `nums = [10, 15, 20, 25]`\n**Output**: `8000` (`(A1 x A2) x A3 = 10*15*20 + 10*20*25 = 8000`)."
+    }
+  ],
+  "intuition": [
+    "In bottom-up MCM, subchain `dp[i][j]` needs smaller intervals `(i, k)` and `(k + 1, j)` already finished! Two clean ways guarantee bottom-up order: sweep **`len = 2..n-1`** (shorter chains first), or sweep **`i = n-1..1` and `j = i+1..n-1`**."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bottom-Up Length-Ordered Tabulation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Initialize `dp[i][i] = 0`, then iterate chain lengths `len = 2..n - 1`, computing `dp[i][j]` across splits `k = i..j - 1`.",
+      "correctnessExplanation": "Eliminates recursion completely while guaranteeing all smaller intervals `(i, k)` and `(k + 1, j)` are finalized first.",
+      "algorithmSteps": [
+        "Set `dp[i][i] = 0` for `i = 1..n - 1`.",
+        "Loop `len = 2..n - 1`: for each start `i = 1..n - len`, set `j = i + len - 1`.",
+        "Minimize `dp[i][k] + dp[k + 1][j] + nums[i - 1] * nums[k] * nums[j]` over `k = i..j - 1`.",
+        "Return `dp[1][n - 1]`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int matrixMultiplication(const vector<int>& nums) {\n        int n = nums.size();\n        vector<vector<int>> dp(n, vector<int>(n, INT_MAX));\n        for (int i = 1; i < n; i++) dp[i][i] = 0;\n        for (int len = 2; len < n; len++) {\n            for (int i = 1; i <= n - len; i++) {\n                int j = i + len - 1;\n                for (int k = i; k < j; k++) {\n                    int cost = dp[i][k] + dp[k + 1][j] + nums[i - 1] * nums[k] * nums[j];\n                    dp[i][j] = min(dp[i][j], cost);\n                }\n            }\n        }\n        return dp[1][n - 1];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int matrixMultiplication(const vector<int>& nums) {\n        int n = nums.size();\n        vector<vector<int>> dp(n, vector<int>(n, INT_MAX));\n        for (int i = 1; i < n; i++) dp[i][i] = 0;\n        for (int len = 2; len < n; len++) {\n            for (int i = 1; i <= n - len; i++) {\n                int j = i + len - 1;\n                for (int k = i; k < j; k++) {\n                    int cost = dp[i][k] + dp[k + 1][j] + nums[i - 1] * nums[k] * nums[j];\n                    dp[i][j] = min(dp[i][j], cost);\n                }\n            }\n        }\n        return dp[1][n - 1];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.matrixMultiplication({10, 15, 20, 25}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "8000",
+      "codeExplanation": [
+        "Remember `j = i + len - 1`: when `len = n - 1` and `i = 1`, `j = n - 1` covers all `n - 1` matrices!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Three nested loops (`len, i, k`) over `N^2` interval states.",
+      "advantages": [
+        "Eliminates recursion completely while guaranteeing all smaller intervals `(i, k)` and `(k + 1, j)` are finalized first."
+      ],
+      "limitations": [
+        "Diagonal / length traversal order is essential so `dp[k+1][j]` isn't still `INT_MAX`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Length-Ordered Tabulation on [10, 15, 20, 25]",
+          "headers": [
+            "len",
+            "Interval (i, j)",
+            "Splits Checked",
+            "dp[i][j]"
+          ],
+          "rows": [
+            [
+              "1",
+              "(1,1),(2,2),(3,3)",
+              "base",
+              "0"
+            ],
+            [
+              "2",
+              "(1,2), (2,3)",
+              "k=1 / k=2",
+              "3000, 7500"
+            ],
+            [
+              "3",
+              "(1,3)",
+              "k=1 (11250), k=2 (8000)",
+              "8000"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "len": "1",
+                "Interval (i, j)": "(1,1),(2,2),(3,3)",
+                "Splits Checked": "base",
+                "dp[i][j]": "0"
+              },
+              "dataStructureState": "len: 1 | Interval (i, j): (1,1),(2,2),(3,3) | Splits Checked: base | dp[i][j]: 0",
+              "action": "base",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "len": "2",
+                "Interval (i, j)": "(1,2), (2,3)",
+                "Splits Checked": "k=1 / k=2",
+                "dp[i][j]": "3000, 7500"
+              },
+              "dataStructureState": "len: 2 | Interval (i, j): (1,2), (2,3) | Splits Checked: k=1 / k=2 | dp[i][j]: 3000, 7500",
+              "action": "k=1 / k=2",
+              "explanation": "3000, 7500",
+              "currentResult": "3000, 7500"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "len": "3",
+                "Interval (i, j)": "(1,3)",
+                "Splits Checked": "k=1 (11250), k=2 (8000)",
+                "dp[i][j]": "8000"
+              },
+              "dataStructureState": "len: 3 | Interval (i, j): (1,3) | Splits Checked: k=1 (11250), k=2 (8000) | dp[i][j]: 8000",
+              "action": "k=1 (11250), k=2 (8000)",
+              "explanation": "8000",
+              "currentResult": "8000"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Up Length-Ordered Tabulation",
+      "time": "O(N^3)",
+      "space": "O(N^2)",
+      "advantage": "Eliminates recursion completely while guaranteeing all smaller intervals `(i, k)` and `(k + 1, j)` are finalized first",
+      "limitation": "Diagonal / length traversal order is essential so `dp[k+1][j]` isn't still `INT_MAX`"
+    }
+  ],
+  "keyTakeaway": "Tabulate Partition DP by **chain length `len = 2..n - 1`** (or backward `i` & forward `j`) so subintervals finish first.",
+  "patternClues": "Bottom-up MCM tabulation; Diagonal / chain-length DP fill",
+  "edgeCases": [
+    "`nums = [4, 2, 3]` (`n = 3`) -> `len = 2` computes `dp[1][2] = 24`"
+  ],
+  "commonMistakes": [
+    "Looping `i` and `j` both ascending (`dp[k+1][j]` hasn't been computed yet!)"
+  ],
+  "interviewTips": [
+    "Either loop `len = 2..n-1` (`i` forward) OR loop `i = n-1..1` (`j = i+1..n-1`)—both compute shorter intervals before longer ones!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Partition DP Tabulation, Increasing Length Sweep",
+    "oneLineStatement": "Implement the **iterative Bottom-Up Tabulation** method for Matrix Chain Multiplication on dimension array `nums` of size `n` (`n - 1` matrices).",
+    "keyObservation": "Tabulate Partition DP by **chain length `len = 2..n - 1`** (or backward `i` & forward `j`) so subintervals finish first.",
+    "bestApproach": "Bottom-Up Length-Ordered Tabulation",
+    "shortAlgorithm": "Set `dp[i][i] = 0` for `i = 1..n - 1`. -> Loop `len = 2..n - 1`: for each start `i = 1..n - len`, set `j = i + len - 1`. -> Minimize `dp[i][k] + dp[k + 1][j] + nums[i - 1] * nums[k] * nums[j]` over `k = i..j - 1`. -> Return `dp[1][n - 1]`.",
+    "importantCode": "class Solution {\npublic:\n    int matrixMultiplication(const vector<int>& nums) {\n        int n = nums.size();\n        vector<vector<int>> dp(n, vector<int>(n, INT_MAX));\n        for (int i = 1; i < n; i++) dp[i][i] = 0;\n        for (int len = 2; len < n; len++) {\n            for (int i = 1; i <= n - len; i++) {\n                int j = i + len - 1;\n                for (int k = i; k < j; k++) {\n                    int cost = dp[i][k] + dp[k + 1][j] + nums[i - 1] * nums[k] * nums[j];\n                    dp[i][j] = min(dp[i][j], cost);\n                }\n            }\n        }\n        return dp[1][n - 1];\n    }\n};",
+    "timeComplexity": "O(N^3)",
+    "spaceComplexity": "O(N^2)",
+    "edgeCases": [
+      "`nums = [4, 2, 3]` (`n = 3`) -> `len = 2` computes `dp[1][2] = 24`"
+    ],
+    "commonMistake": "Looping `i` and `j` both ascending (`dp[k+1][j]` hasn't been computed yet!)",
+    "oneLineTakeaway": "Iterate `len = 2..n-1`, compute `dp[i][i+len-1]` over splits `k`, and return `dp[1][n-1]`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,294 @@
+{
+  "id": 38,
+  "sourceNo": "11",
+  "slug": "count-maximum-consecutive-ones-in-the-array",
+  "title": "Count Maximum Consecutive One's in the Array",
+  "originalTitle": "11. Count Maximum Consecutive One's in the array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Running counter with reset + running maximum"
+  ],
+  "sourcePageStart": 69,
+  "sourcePageEnd": 70,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 69–70; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a binary array (only 0s and 1s), return the length of the longest run of consecutive 1s.",
+  "whatToCalculate": "length of the longest block of consecutive 1s",
+  "inputFormat": "binary array",
+  "outputFormat": "length of the longest block of consecutive 1s",
+  "constraints": [
+    "A run is broken by every 0; the count restarts after it.",
+    "The answer is 0 for an empty array or one with no 1s.",
+    "The best run might be the last one, so update the maximum after **every** element, not only when a 0 is met."
+  ],
+  "observations": [
+    "Counter that grows on 1 and resets on 0; maximum updated after every step."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 1, 0, 1, 1, 1]` -> **3** (the last three 1s).",
+      "explanation": "`[1, 1, 0, 1, 1, 1]` -> **3** (the last three 1s)."
+    }
+  ],
+  "intuition": [
+    "Walk once with a counter `cnt` of the current run: a 1 extends it, a 0 resets it. Keep the largest `cnt` ever seen.",
+    "Pattern: \"longest streak\" = running counter + running maximum. It is the same shape as Kadane and the sliding-window problems."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Single pass with a counter",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Count the current run of 1s; reset on 0; track the maximum.",
+      "correctnessExplanation": "Invariant: after element i, `cnt` is the length of the run of 1s ending at i, and `maxi` is the best run seen in nums[0..i].",
+      "algorithmSteps": [
+        "Set `cnt = 0`, `maxi = 0`.",
+        "For each element: if it is 1 then `cnt++`, else `cnt = 0`.",
+        "Update `maxi = max(maxi, cnt)`; return `maxi`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint findMaxConsecutiveOnes(const vector<int>& nums) {\n    int cnt = 0, maxi = 0;\n    for (int x : nums) {\n        if (x == 1) cnt++;  // the current run grows\n        else        cnt = 0;  // a 0 breaks the run\n        maxi = max(maxi, cnt);  // update after every element so a final run is not missed\n    }\n    return maxi;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint findMaxConsecutiveOnes(const vector<int>& nums) {\n    int cnt = 0, maxi = 0;\n    for (int x : nums) {\n        if (x == 1) cnt++;  // the current run grows\n        else        cnt = 0;  // a 0 breaks the run\n        maxi = max(maxi, cnt);  // update after every element so a final run is not missed\n    }\n    return maxi;\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 1, 0, 1, 1, 1}, {}, {0, 0}, {1, 1, 1}, {1, 0, 1}, {0, 1, 1, 0, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << findMaxConsecutiveOnes(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 1, 0, 1, 1, 1] -> 3\n[] -> 0\n[0, 0] -> 0\n[1, 1, 1] -> 3\n[1, 0, 1] -> 1\n[0, 1, 1, 0, 1] -> 2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One loop over N elements, two integer variables. Best, average and worst case are the same.",
+      "advantages": [
+        "Invariant: after element i, `cnt` is the length of the run of 1s ending at i, and `maxi` is the best run seen in nums[0..i]."
+      ],
+      "limitations": [
+        "None; the problem has no asymptotically better solution."
+      ],
+      "dryRuns": [
+        {
+          "id": "p38-a1-dry1",
+          "title": "nums = [1, 1, 0, 1, 1, 1]",
+          "headers": [
+            "i",
+            "nums[i]",
+            "Action",
+            "cnt",
+            "maxi"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "cnt++",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "cnt++",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "0",
+              "reset cnt = 0",
+              "0",
+              "2"
+            ],
+            [
+              "3",
+              "1",
+              "cnt++",
+              "1",
+              "2"
+            ],
+            [
+              "4",
+              "1",
+              "cnt++",
+              "2",
+              "2"
+            ],
+            [
+              "5",
+              "1",
+              "cnt++",
+              "3",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "nums[i]": "1",
+                "Action": "cnt++",
+                "cnt": "1",
+                "maxi": "1"
+              },
+              "dataStructureState": "i: 0 | nums[i]: 1 | Action: cnt++ | cnt: 1 | maxi: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "nums[i]": "1",
+                "Action": "cnt++",
+                "cnt": "2",
+                "maxi": "2"
+              },
+              "dataStructureState": "i: 1 | nums[i]: 1 | Action: cnt++ | cnt: 2 | maxi: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "nums[i]": "0",
+                "Action": "reset cnt = 0",
+                "cnt": "0",
+                "maxi": "2"
+              },
+              "dataStructureState": "i: 2 | nums[i]: 0 | Action: reset cnt = 0 | cnt: 0 | maxi: 2",
+              "action": "0",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "nums[i]": "1",
+                "Action": "cnt++",
+                "cnt": "1",
+                "maxi": "2"
+              },
+              "dataStructureState": "i: 3 | nums[i]: 1 | Action: cnt++ | cnt: 1 | maxi: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "nums[i]": "1",
+                "Action": "cnt++",
+                "cnt": "2",
+                "maxi": "2"
+              },
+              "dataStructureState": "i: 4 | nums[i]: 1 | Action: cnt++ | cnt: 2 | maxi: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "nums[i]": "1",
+                "Action": "cnt++",
+                "cnt": "3",
+                "maxi": "3"
+              },
+              "dataStructureState": "i: 5 | nums[i]: 1 | Action: cnt++ | cnt: 3 | maxi: 3",
+              "action": "3",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-38-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 1, 0, 1, 1, 1] -> 3\n[] -> 0\n[0, 0] -> 0\n[1, 1, 1] -> 3\n[1, 0, 1] -> 1\n[0, 1, 1, 0, 1] -> 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Single pass with a counter",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: after element i, `cnt` is the length of the run of 1s ending at i, and `maxi` is the best run seen in nums[0..i]",
+      "limitation": "None; the problem has no asymptotically better solution"
+    }
+  ],
+  "keyTakeaway": "Counter that grows on 1 and resets on 0; maximum updated after every step.",
+  "patternClues": "\"Longest run / streak / consecutive\" in a binary or boolean array.",
+  "edgeCases": [
+    "empty array",
+    "all zeros",
+    "all ones",
+    "run at the very end"
+  ],
+  "commonMistakes": [
+    "Updating the maximum only when a 0 appears (misses a trailing run).",
+    "Forgetting to reset the counter."
+  ],
+  "interviewTips": [
+    "Name the two variables: current run and best run. Mention O(1) space."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Running counter with reset + running maximum",
+    "oneLineStatement": "Given a binary array (only 0s and 1s), return the length of the longest run of consecutive 1s.",
+    "keyObservation": "Counter that grows on 1 and resets on 0; maximum updated after every step.",
+    "bestApproach": "Single pass with a counter",
+    "shortAlgorithm": "Set `cnt = 0`, `maxi = 0`. -> For each element: if it is 1 then `cnt++`, else `cnt = 0`. -> Update `maxi = max(maxi, cnt)`; return `maxi`.",
+    "importantCode": "int findMaxConsecutiveOnes(const vector<int>& nums) {\n    int cnt = 0, maxi = 0;\n    for (int x : nums) {\n        cnt = (x == 1) ? cnt + 1 : 0;\n        maxi = max(maxi, cnt);\n    }\n    return maxi;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "all zeros",
+      "all ones",
+      "run at the very end"
+    ],
+    "commonMistake": "Updating the maximum only when a 0 appears (misses a trailing run).",
+    "oneLineTakeaway": "cnt = (x == 1) ? cnt + 1 : 0; maxi = max(maxi, cnt)."
+  },
+  "relatedProblems": [
+    37
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "No logic errors found. The source loop compares `int i` with `nums.size()` (signed/unsigned warning); a range-for loop is used instead. Hinglish intuition translated."
+  ]
+}

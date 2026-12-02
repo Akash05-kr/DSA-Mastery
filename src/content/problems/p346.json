@@ -1,0 +1,215 @@
+{
+  "id": 346,
+  "sourceNo": "27",
+  "slug": "shortest-path-in-directed-acyclic-graph-dag-using-topological-sort-g-27",
+  "title": "Shortest Path in Directed Acyclic Graph (DAG) using Topological Sort : G-27",
+  "originalTitle": "27. Shortest Path in Directed Acyclic Graph (DAG) using Topological Sort : G-27",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Shortest Path Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Topological-Order One-Pass DAG Relaxation"
+  ],
+  "sourcePageStart": 1487,
+  "sourcePageEnd": 1493,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1487–1493",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a weighted **Directed Acyclic Graph (DAG)** with `N` vertices (`0..N-1`) and `M` directed weighted edges `(u, v, w)`, find shortest distances from source `0` to all vertices (`-1` if unreachable). Works even with **negative** edge weights!",
+  "whatToCalculate": "Shortest distances vector (`-1` if unreachable).",
+  "inputFormat": "`N`, weighted edge list `edges`, and source `src`.",
+  "outputFormat": "Shortest distances vector (`-1` if unreachable).",
+  "constraints": [
+    "In a DAG, Topological Order processes every incoming predecessor `u` BEFORE `v` — so relaxing edges in topo order takes **strictly linear `O(N + M)` time** (faster than Dijkstra!) AND handles **negative weights** cleanly!",
+    "Guard `if (dist[node] != INF)` before relaxing so unreachable nodes ahead of `src` in topo order don't overflow/poison `dist[v]`!"
+  ],
+  "observations": [
+    "DAG shortest path = Topo Sort + relax once in topo order (`O(V+E)`, no PQ!) — just remember `if (dist[u] != INF)` before relaxing!"
+  ],
+  "examples": [
+    {
+      "input": "`N`, weighted edge list `edges`, and source `src`.",
+      "output": "N=6 -> `0 2 3 6 1 5`; N=7 -> `0 7 3 6 2 3 5`.",
+      "explanation": "N=6 -> `0 2 3 6 1 5`; N=7 -> `0 7 3 6 2 3 5`."
+    }
+  ],
+  "intuition": [
+    "Because a DAG has no cycles, ordering vertices topologically lets each node receive its FINAL shortest distance BEFORE relaxing its outgoing edges — no priority queue needed (`O(N + M)` instead of `O((N+M) log N)`), and negative edge weights work naturally because no negative cycle exists!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Topological Sort + Single-Pass Relaxation (`O(N + M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute DFS topological stack, set `dist[src] = 0`, pop nodes in topo order relaxing `dist[u] + wt < dist[v]` when reachable.",
+      "correctnessExplanation": "Every predecessor `u` of `v` precedes `v` in topological order, so single-pass relaxation settles optimal shortest paths.",
+      "algorithmSteps": [
+        "Build weighted directed `adj(N)`.",
+        "Run DFS topo sort pushing onto stack `st`.",
+        "Set `dist(N, INF)`, `dist[src] = 0`.",
+        "Pop `node`: if `dist[node] != INF`, relax all `(v, wt)` edges; replace `INF` with `-1`."
+      ],
+      "cppCode": "void topoSort(int node, const vector<vector<pair<int, int>>>& adj, vector<int>& vis, stack<int>& st) {\n    vis[node] = 1;\n    for (auto [v, wt] : adj[node]) {\n        if (!vis[v]) topoSort(v, adj, vis, st);\n    }\n    st.push(node);\n}\n\nvector<int> shortestPathDAG(int N, const vector<vector<int>>& edges, int src = 0) {\n    vector<vector<pair<int, int>>> adj(N);\n    for (const auto& e : edges) adj[e[0]].push_back({e[1], e[2]});\n    vector<int> vis(N, 0);\n    stack<int> st;\n    for (int i = 0; i < N; i++) {\n        if (!vis[i]) topoSort(i, adj, vis, st);\n    }\n    const int INF = 1e9;\n    vector<int> dist(N, INF);\n    dist[src] = 0;\n    while (!st.empty()) {\n        int node = st.top();\n        st.pop();\n        if (dist[node] != INF) {\n            for (auto [v, wt] : adj[node]) {\n                if (dist[node] + wt < dist[v]) dist[v] = dist[node] + wt;\n            }\n        }\n    }\n    for (int i = 0; i < N; i++) {\n        if (dist[i] == INF) dist[i] = -1;\n    }\n    return dist;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid topoSort(int node, const vector<vector<pair<int, int>>>& adj, vector<int>& vis, stack<int>& st) {\n    vis[node] = 1;\n    for (auto [v, wt] : adj[node]) {\n        if (!vis[v]) topoSort(v, adj, vis, st);\n    }\n    st.push(node);\n}\n\nvector<int> shortestPathDAG(int N, const vector<vector<int>>& edges, int src = 0) {\n    vector<vector<pair<int, int>>> adj(N);\n    for (const auto& e : edges) adj[e[0]].push_back({e[1], e[2]});\n    vector<int> vis(N, 0);\n    stack<int> st;\n    for (int i = 0; i < N; i++) {\n        if (!vis[i]) topoSort(i, adj, vis, st);\n    }\n    const int INF = 1e9;\n    vector<int> dist(N, INF);\n    dist[src] = 0;\n    while (!st.empty()) {\n        int node = st.top();\n        st.pop();\n        if (dist[node] != INF) {\n            for (auto [v, wt] : adj[node]) {\n                if (dist[node] + wt < dist[v]) dist[v] = dist[node] + wt;\n            }\n        }\n    }\n    for (int i = 0; i < N; i++) {\n        if (dist[i] == INF) dist[i] = -1;\n    }\n    return dist;\n}\n\nint main() {\n    auto a1 = shortestPathDAG(6, {{0,1,2},{0,4,1},{4,5,4},{4,2,2},{1,2,3},{2,3,6},{5,3,1}});\n    for (size_t i = 0; i < a1.size(); i++) cout << (i ? \" \" : \"\") << a1[i];\n    cout << \"\\n\";\n    auto a2 = shortestPathDAG(7, {{0,4,2},{0,5,3},{5,4,1},{4,6,3},{4,2,1},{6,1,2},{2,3,3},{1,3,1}});\n    for (size_t i = 0; i < a2.size(); i++) cout << (i ? \" \" : \"\") << a2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 2 3 6 1 5\n0 7 3 6 2 3 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(N + M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + M)"
+        }
+      ],
+      "complexityExplanation": "Linear topological sort + single pass edge relaxation (no heap needed!).",
+      "advantages": [
+        "Every predecessor `u` of `v` precedes `v` in topological order, so single-pass relaxation settles optimal shortest paths."
+      ],
+      "limitations": [
+        "Even faster than Dijkstra on weighted DAGs AND tolerates negative edge weights (`-w`) since cycles don't exist."
+      ],
+      "dryRuns": [
+        {
+          "id": "p346-d1",
+          "title": "N=6, src=0",
+          "headers": [
+            "Popped Topo Node",
+            "dist[node]",
+            "Relaxed Edges"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "1->2, 4->1"
+            ],
+            [
+              "4",
+              "1",
+              "5->5, 2->3"
+            ],
+            [
+              "1 -> 2 -> 5 -> 3",
+              "2, 3, 5, 6",
+              "3->6 (via 5->3)! => [0,2,3,6,1,5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Popped Topo Node": "0",
+                "dist[node]": "0",
+                "Relaxed Edges": "1->2, 4->1"
+              },
+              "dataStructureState": "Popped Topo Node: 0 | dist[node]: 0 | Relaxed Edges: 1->2, 4->1",
+              "action": "0",
+              "explanation": "1->2, 4->1",
+              "currentResult": "1->2, 4->1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "Popped Topo Node": "4",
+                "dist[node]": "1",
+                "Relaxed Edges": "5->5, 2->3"
+              },
+              "dataStructureState": "Popped Topo Node: 4 | dist[node]: 1 | Relaxed Edges: 5->5, 2->3",
+              "action": "1",
+              "explanation": "5->5, 2->3",
+              "currentResult": "5->5, 2->3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1 -> 2 -> 5 -> 3",
+              "variables": {
+                "Popped Topo Node": "1 -> 2 -> 5 -> 3",
+                "dist[node]": "2, 3, 5, 6",
+                "Relaxed Edges": "3->6 (via 5->3)! => [0,2,3,6,1,5]"
+              },
+              "dataStructureState": "Popped Topo Node: 1 -> 2 -> 5 -> 3 | dist[node]: 2, 3, 5, 6 | Relaxed Edges: 3->6 (via 5->3)! => [0,2,3,6,1,5]",
+              "action": "2, 3, 5, 6",
+              "explanation": "3->6 (via 5->3)! => [0,2,3,6,1,5]",
+              "currentResult": "3->6 (via 5->3)! => [0,2,3,6,1,5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 2 3 6 1 5\n0 7 3 6 2 3 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Topological Sort + Single-Pass Relaxation (`O(N + M)`)",
+      "time": "O(N + M)",
+      "space": "O(N + M)",
+      "advantage": "Every predecessor `u` of `v` precedes `v` in topological order, so single-pass relaxation settles optimal shortest paths",
+      "limitation": "Even faster than Dijkstra on weighted DAGs AND tolerates negative edge weights (`-w`) since cycles don't exist"
+    }
+  ],
+  "keyTakeaway": "DAG shortest path = Topo Sort + relax once in topo order (`O(V+E)`, no PQ!) — just remember `if (dist[u] != INF)` before relaxing!",
+  "patternClues": "Single-source shortest path in weighted DAG (or negative edges in acyclic graph).",
+  "edgeCases": [
+    "Nodes ahead of `src` in topo order remain `INF -> -1`",
+    "Negative weights allowed cleanly in DAGs"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (dist[node] != INF)` — unreachable nodes appearing BEFORE `src` in topo order would relax `INF + (-w)` < `INF` on negative edges!",
+    "Running Dijkstra on DAG with negative weights (breaks!) instead of Topo-Sort + Relax."
+  ],
+  "interviewTips": [
+    "Always point out WHY Topo Sort beats Dijkstra here: BOTH faster (`O(V+E)` vs `O(E log V)`) AND supports negative edges in DAGs!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Topological-Order One-Pass DAG Relaxation",
+    "oneLineStatement": "Given a weighted **Directed Acyclic Graph (DAG)** with `N` vertices (`0..N-1`) and `M` directed weighted edges `(u, v, w)`, find shortest distances from source `0` to all vertices (`-1` if unreachable). Works even with **negative** edge weights!",
+    "keyObservation": "DAG shortest path = Topo Sort + relax once in topo order (`O(V+E)`, no PQ!) — just remember `if (dist[u] != INF)` before relaxing!",
+    "bestApproach": "Topological Sort + Single-Pass Relaxation (`O(N + M)`)",
+    "shortAlgorithm": "Build weighted directed `adj(N)`. -> Run DFS topo sort pushing onto stack `st`. -> Set `dist(N, INF)`, `dist[src] = 0`. -> Pop `node`: if `dist[node] != INF`, relax all `(v, wt)` edges; replace `INF` with `-1`.",
+    "importantCode": "void topoSort(int node, const vector<vector<pair<int, int>>>& adj, vector<int>& vis, stack<int>& st) {\n    vis[node] = 1;\n    for (auto [v, wt] : adj[node]) {\n        if (!vis[v]) topoSort(v, adj, vis, st);\n    }\n    st.push(node);\n}\n\nvector<int> shortestPathDAG(int N, const vector<vector<int>>& edges, int src = 0) {\n    vector<vector<pair<int, int>>> adj(N);\n    for (const auto& e : edges) adj[e[0]].push_back({e[1], e[2]});\n    vector<int> vis(N, 0);\n    stack<int> st;\n    for (int i = 0; i < N; i++) {\n        if (!vis[i]) topoSort(i, adj, vis, st);\n    }\n    const int INF = 1e9;\n    vector<int> dist(N, INF);\n    dist[src] = 0;\n    while (!st.empty()) {\n        int node = st.top();\n        st.pop();\n        if (dist[node] != INF) {\n            for (auto [v, wt] : adj[node]) {\n                if (dist[node] + wt < dist[v]) dist[v] = dist[node] + wt;\n            }\n        }\n    }\n    for (int i = 0; i < N; i++) {\n        if (dist[i] == INF) dist[i] = -1;\n    }\n    return dist;\n}",
+    "timeComplexity": "O(N + M)",
+    "spaceComplexity": "O(N + M)",
+    "edgeCases": [
+      "Nodes ahead of `src` in topo order remain `INF -> -1`",
+      "Negative weights allowed cleanly in DAGs"
+    ],
+    "commonMistake": "Forgetting `if (dist[node] != INF)` — unreachable nodes appearing BEFORE `src` in topo order would relax `INF + (-w)` < `INF` on negative edges!",
+    "oneLineTakeaway": "Topo-sort DAG + single-pass relax reachable nodes in `O(V + E)` (works with negative weights too!)."
+  },
+  "relatedProblems": [
+    339,
+    345,
+    348
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `vector<pair<int,int>> adj[N]` and verified both PDF examples cleanly."
+  ]
+}

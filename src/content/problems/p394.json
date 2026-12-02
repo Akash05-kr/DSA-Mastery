@@ -1,0 +1,437 @@
+{
+  "id": 394,
+  "sourceNo": "24",
+  "slug": "rod-cutting-problem-dp-24",
+  "title": "Rod Cutting Problem (DP - 24)",
+  "originalTitle": "Rod Cutting Problem (DP - 24)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Unbounded Knapsack Isomorphism",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Rod Cutting",
+    "Unbounded Knapsack",
+    "1D Space Optimization"
+  ],
+  "sourcePageStart": 1749,
+  "sourcePageEnd": 1755,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1749–1755",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a rod of length `N` and price array `price[]` where `price[i]` is the revenue of a piece of length `i + 1`, find the **maximum revenue** obtained by cutting up the rod and selling pieces.",
+  "whatToCalculate": "Maximum total selling value.",
+  "inputFormat": "Vector `price` of length `N`.",
+  "outputFormat": "Maximum total selling value.",
+  "constraints": [
+    "`1 <= N <= 1000`; `1 <= price[i] <= 10^5`."
+  ],
+  "observations": [
+    "Rod Cutting is identical to Unbounded Knapsack with `wt[i] = i + 1`, `val[i] = price[i]`, capacity `N`."
+  ],
+  "examples": [
+    {
+      "input": "Vector `price` of length `N`.",
+      "output": "**Input**: `price = [1, 5, 8, 9, 10, 17, 17, 20], N = 8`\n**Output**: `22` (`2 + 6` -> `5 + 17 = 22`).",
+      "explanation": "**Input**: `price = [1, 5, 8, 9, 10, 17, 17, 20], N = 8`\n**Output**: `22` (`2 + 6` -> `5 + 17 = 22`)."
+    }
+  ],
+  "intuition": [
+    "A rod piece of length `ind + 1` acts like an unbounded item of weight `rodLength = ind + 1` and value `price[ind]`, filling total rod capacity `N`. At base `ind == 0`, only length-1 pieces remain (`length * price[0]`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse on `(ind, remLen)` choosing skip (`ind - 1, remLen`) vs reuse cut `ind + 1` (`ind, remLen - (ind + 1)`).",
+      "correctnessExplanation": "True recursive memoization matching the recurrence `f(ind, len)` directly.",
+      "algorithmSteps": [
+        "Base case: `if (ind == 0) return len * price[0];`.",
+        "Memo lookup `dp[ind][len]`.",
+        "Maximize `f(ind - 1, len)` vs `price[ind] + f(ind, len - (ind + 1))`."
+      ],
+      "cppCode": "class Solution {\n    int solve(int ind, int len, const vector<int>& price, vector<vector<int>>& dp) {\n        if (ind == 0) return len * price[0];\n        if (dp[ind][len] != -1) return dp[ind][len];\n        int notTake = solve(ind - 1, len, price, dp);\n        int take = (ind + 1 <= len) ? price[ind] + solve(ind, len - (ind + 1), price, dp) : INT_MIN;\n        return dp[ind][len] = max(notTake, take);\n    }\npublic:\n    int rodCutting(const vector<int>& price, int n) {\n        vector<vector<int>> dp(n, vector<int>(n + 1, -1));\n        return solve(n - 1, n, price, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    int solve(int ind, int len, const vector<int>& price, vector<vector<int>>& dp) {\n        if (ind == 0) return len * price[0];\n        if (dp[ind][len] != -1) return dp[ind][len];\n        int notTake = solve(ind - 1, len, price, dp);\n        int take = (ind + 1 <= len) ? price[ind] + solve(ind, len - (ind + 1), price, dp) : INT_MIN;\n        return dp[ind][len] = max(notTake, take);\n    }\npublic:\n    int rodCutting(const vector<int>& price, int n) {\n        vector<vector<int>> dp(n, vector<int>(n + 1, -1));\n        return solve(n - 1, n, price, dp);\n    }\n};\n\nint main() {\n    vector<int> price = {1, 5, 8, 9, 10, 17, 17, 20};\n    Solution obj;\n    cout << obj.rodCutting(price, price.size()) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "22",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2) + stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) + stack"
+        }
+      ],
+      "complexityExplanation": "`N * (N + 1)` states each evaluated once.",
+      "advantages": [
+        "True recursive memoization matching the recurrence `f(ind, len)` directly."
+      ],
+      "limitations": [
+        "Uses `O(N^2)` table and recursion stack."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Rod Cutting Memoization (N = 8)",
+          "headers": [
+            "ind (len)",
+            "price",
+            "Best for len=6",
+            "Best for len=8"
+          ],
+          "rows": [
+            [
+              "0 (len 1)",
+              "1",
+              "6",
+              "8"
+            ],
+            [
+              "1 (len 2)",
+              "5",
+              "15",
+              "20"
+            ],
+            [
+              "5 (len 6)",
+              "17",
+              "17",
+              "22"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (len 1)",
+              "variables": {
+                "ind (len)": "0 (len 1)",
+                "price": "1",
+                "Best for len=6": "6",
+                "Best for len=8": "8"
+              },
+              "dataStructureState": "ind (len): 0 (len 1) | price: 1 | Best for len=6: 6 | Best for len=8: 8",
+              "action": "6",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (len 2)",
+              "variables": {
+                "ind (len)": "1 (len 2)",
+                "price": "5",
+                "Best for len=6": "15",
+                "Best for len=8": "20"
+              },
+              "dataStructureState": "ind (len): 1 (len 2) | price: 5 | Best for len=6: 15 | Best for len=8: 20",
+              "action": "15",
+              "explanation": "20",
+              "currentResult": "20"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5 (len 6)",
+              "variables": {
+                "ind (len)": "5 (len 6)",
+                "price": "17",
+                "Best for len=6": "17",
+                "Best for len=8": "22"
+              },
+              "dataStructureState": "ind (len): 5 (len 6) | price: 17 | Best for len=6: 17 | Best for len=8: 22",
+              "action": "17",
+              "explanation": "22",
+              "currentResult": "22"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "22",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Initialize row `0` as `length * price[0]`, then fill `dp[ind][length]` iteratively.",
+      "correctnessExplanation": "Removes recursion overhead.",
+      "algorithmSteps": [
+        "Set `dp[0][length] = length * price[0]`.",
+        "Loop `ind = 1..n-1, length = 1..n` minimizing across skip vs cut."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int rodCutting(const vector<int>& price, int n) {\n        vector<vector<int>> dp(n, vector<int>(n + 1, 0));\n        for (int len = 0; len <= n; len++) dp[0][len] = len * price[0];\n        for (int ind = 1; ind < n; ind++) {\n            int rodLen = ind + 1;\n            for (int len = 1; len <= n; len++) {\n                int notTaken = dp[ind - 1][len];\n                int taken = (rodLen <= len) ? price[ind] + dp[ind][len - rodLen] : INT_MIN;\n                dp[ind][len] = max(notTaken, taken);\n            }\n        }\n        return dp[n - 1][n];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int rodCutting(const vector<int>& price, int n) {\n        vector<vector<int>> dp(n, vector<int>(n + 1, 0));\n        for (int len = 0; len <= n; len++) dp[0][len] = len * price[0];\n        for (int ind = 1; ind < n; ind++) {\n            int rodLen = ind + 1;\n            for (int len = 1; len <= n; len++) {\n                int notTaken = dp[ind - 1][len];\n                int taken = (rodLen <= len) ? price[ind] + dp[ind][len - rodLen] : INT_MIN;\n                dp[ind][len] = max(notTaken, taken);\n            }\n        }\n        return dp[n - 1][n];\n    }\n};\n\nint main() {\n    vector<int> price = {2, 4, 6, 8};\n    Solution sol;\n    cout << sol.rodCutting(price, price.size()) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "8",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2)"
+        }
+      ],
+      "complexityExplanation": "Quadratic loop over pieces and rod lengths.",
+      "advantages": [
+        "Removes recursion overhead."
+      ],
+      "limitations": [
+        "Retains full 2D matrix."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation on [2,4,6,8]",
+          "headers": [
+            "ind",
+            "dp[ind][0..4]"
+          ],
+          "rows": [
+            [
+              "0",
+              "[0,2,4,6,8]"
+            ],
+            [
+              "3",
+              "[0,2,4,6,8]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "ind": "0",
+                "dp[ind][0..4]": "[0,2,4,6,8]"
+              },
+              "dataStructureState": "ind: 0 | dp[ind][0..4]: [0,2,4,6,8]",
+              "action": "0",
+              "explanation": "[0,2,4,6,8]",
+              "currentResult": "[0,2,4,6,8]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "ind": "3",
+                "dp[ind][0..4]": "[0,2,4,6,8]"
+              },
+              "dataStructureState": "ind: 3 | dp[ind][0..4]: [0,2,4,6,8]",
+              "action": "3",
+              "explanation": "[0,2,4,6,8]",
+              "currentResult": "[0,2,4,6,8]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "1D Forward Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain a single 1D `prev[0..n]` array updated left-to-right for each cut size `rodLen = ind + 1`.",
+      "correctnessExplanation": "Optimal `O(N)` auxiliary memory.",
+      "algorithmSteps": [
+        "Initialize `prev[len] = price[0] * len`.",
+        "For `ind = 1..n-1`: update `prev[len] = max(prev[len], price[ind] + prev[len - (ind + 1)])` forward `len = ind + 1..n`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int rodCutting(const vector<int>& price, int n) {\n        vector<int> prev(n + 1, 0);\n        for (int len = 0; len <= n; len++) prev[len] = price[0] * len;\n        for (int ind = 1; ind < n; ind++) {\n            int rodLen = ind + 1;\n            for (int len = rodLen; len <= n; len++) {\n                prev[len] = max(prev[len], price[ind] + prev[len - rodLen]);\n            }\n        }\n        return prev[n];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int rodCutting(const vector<int>& price, int n) {\n        vector<int> prev(n + 1, 0);\n        for (int len = 0; len <= n; len++) prev[len] = price[0] * len;\n        for (int ind = 1; ind < n; ind++) {\n            int rodLen = ind + 1;\n            for (int len = rodLen; len <= n; len++) {\n                prev[len] = max(prev[len], price[ind] + prev[len - rodLen]);\n            }\n        }\n        return prev[n];\n    }\n};\n\nint main() {\n    vector<int> price = {1, 5, 8, 9, 10, 17, 17, 20};\n    Solution sol;\n    cout << sol.rodCutting(price, price.size()) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "22",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Single vector updated in-place from left to right.",
+      "advantages": [
+        "Optimal `O(N)` auxiliary memory."
+      ],
+      "limitations": [
+        "Assumes 1-based piece length `i + 1` maps to `price[i]`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "1D Rolling Rod Revenue",
+          "headers": [
+            "Piece len",
+            "prev[6]",
+            "prev[8]"
+          ],
+          "rows": [
+            [
+              "1",
+              "6",
+              "8"
+            ],
+            [
+              "2",
+              "15",
+              "20"
+            ],
+            [
+              "6",
+              "17",
+              "22"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Piece len": "1",
+                "prev[6]": "6",
+                "prev[8]": "8"
+              },
+              "dataStructureState": "Piece len: 1 | prev[6]: 6 | prev[8]: 8",
+              "action": "6",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Piece len": "2",
+                "prev[6]": "15",
+                "prev[8]": "20"
+              },
+              "dataStructureState": "Piece len: 2 | prev[6]: 15 | prev[8]: 20",
+              "action": "15",
+              "explanation": "20",
+              "currentResult": "20"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "Piece len": "6",
+                "prev[6]": "17",
+                "prev[8]": "22"
+              },
+              "dataStructureState": "Piece len: 6 | prev[6]: 17 | prev[8]: 22",
+              "action": "17",
+              "explanation": "22",
+              "currentResult": "22"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "22",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(N^2)",
+      "space": "O(N^2) + stack",
+      "advantage": "True recursive memoization matching the recurrence `f(ind, len)` directly",
+      "limitation": "Uses `O(N^2)` table and recursion stack"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Removes recursion overhead",
+      "limitation": "Retains full 2D matrix"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "1D Forward Space Optimization",
+      "time": "O(N^2)",
+      "space": "O(N)",
+      "advantage": "Optimal `O(N)` auxiliary memory",
+      "limitation": "Assumes 1-based piece length `i + 1` maps to `price[i]`"
+    }
+  ],
+  "keyTakeaway": "Rod Cutting is identical to Unbounded Knapsack with `wt[i] = i + 1`, `val[i] = price[i]`, capacity `N`.",
+  "patternClues": "Cut rod of length N into pieces maximizing price; Pieces of same length reusable",
+  "edgeCases": [
+    "`price` sorted/constant proportional to length -> all cuts tie"
+  ],
+  "commonMistakes": [
+    "Off-by-one `rodLength = ind` instead of `ind + 1`",
+    "Mislabeling Tabulation code as Memoization"
+  ],
+  "interviewTips": [
+    "Recognize `wt[i] = i + 1` immediately and write 1D forward DP in 8 lines."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Rod Cutting, Unbounded Knapsack, 1D Space Optimization",
+    "oneLineStatement": "Given a rod of length `N` and price array `price[]` where `price[i]` is the revenue of a piece of length `i + 1`, find the **maximum revenue** obtained by cutting up the rod and selling pieces.",
+    "keyObservation": "Rod Cutting is identical to Unbounded Knapsack with `wt[i] = i + 1`, `val[i] = price[i]`, capacity `N`.",
+    "bestApproach": "1D Forward Space Optimization",
+    "shortAlgorithm": "Initialize `prev[len] = price[0] * len`. -> For `ind = 1..n-1`: update `prev[len] = max(prev[len], price[ind] + prev[len - (ind + 1)])` forward `len = ind + 1..n`.",
+    "importantCode": "class Solution {\npublic:\n    int rodCutting(const vector<int>& price, int n) {\n        vector<int> prev(n + 1, 0);\n        for (int len = 0; len <= n; len++) prev[len] = price[0] * len;\n        for (int ind = 1; ind < n; ind++) {\n            int rodLen = ind + 1;\n            for (int len = rodLen; len <= n; len++) {\n                prev[len] = max(prev[len], price[ind] + prev[len - rodLen]);\n            }\n        }\n        return prev[n];\n    }\n};",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "`price` sorted/constant proportional to length -> all cuts tie"
+    ],
+    "commonMistake": "Off-by-one `rodLength = ind` instead of `ind + 1`",
+    "oneLineTakeaway": "Solve as Unbounded Knapsack (`wt[i]=i+1`, `val[i]=price[i]`, `W=N`) in `O(N^2)` time, `O(N)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF 'Approach 1: Memoization' prose described recursive `f(ind, len)` but pasted iterative Tabulation code instead. Implemented true recursive Top-Down Memoization in Approach 1 here."
+  ]
+}

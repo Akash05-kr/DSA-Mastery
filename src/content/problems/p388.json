@@ -1,0 +1,217 @@
+{
+  "id": 388,
+  "sourceNo": "18",
+  "slug": "count-partitions-with-given-difference-dp-18",
+  "title": "Count Partitions with Given Difference (DP-18)",
+  "originalTitle": "Count Partitions with Given Difference (DP-18)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Subset Count Algebra Reduction",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Count Subsets Reduction",
+    "Parity & Bounds Pruning",
+    "1D DP"
+  ],
+  "sourcePageStart": 1709,
+  "sourcePageEnd": 1712,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1709–1712",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array `arr` of `N` integers and non-negative difference `D`, count the number of partitions into two subsets `S1` and `S2` such that `sum(S1) - sum(S2) == D` (`S1 >= S2`).",
+  "whatToCalculate": "Number of valid partitions.",
+  "inputFormat": "Vector `arr` and difference `D`.",
+  "outputFormat": "Number of valid partitions.",
+  "constraints": [
+    "`1 <= N <= 10^3`; `0 <= arr[i], D <= 10^3`."
+  ],
+  "observations": [
+    "Transform `S1 - S2 = D` and `S1 + S2 = totalSum` into Count Subsets summing to `(totalSum + D) / 2` (equivalently `(totalSum - D) / 2`)."
+  ],
+  "examples": [
+    {
+      "input": "Vector `arr` and difference `D`.",
+      "output": "**Input**: `arr = [1, 1, 2, 3], D = 1`\n**Output**: `3` (`{1,1,2}`, first `{1,3}`, second `{1,3}`).",
+      "explanation": "**Input**: `arr = [1, 1, 2, 3], D = 1`\n**Output**: `3` (`{1,1,2}`, first `{1,3}`, second `{1,3}`)."
+    }
+  ],
+  "intuition": [
+    "Algebraically, `S1 + S2 = totalSum` and `S1 - S2 = D`. Adding gives `S1 = (totalSum + D) / 2` (or subtracting gives `S2 = (totalSum - D) / 2`). Whenever `totalSum + D` is even and `D <= totalSum`, the problem equals **Count Subsets with Sum `target`** (DP-17)!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Algebraic Reduction + Zero-Safe 1D DP",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Prune if `D > totalSum` or `(totalSum + D) % 2 != 0`, otherwise count subsets summing to `(totalSum + D) / 2`.",
+      "correctnessExplanation": "Linear auxiliary space `O(target)` and zero recursion stack.",
+      "algorithmSteps": [
+        "Compute `totalSum`.",
+        "If `d < 0` or `d > totalSum` or `(totalSum + d) % 2 != 0`, return `0`.",
+        "Let `target = (totalSum + d) / 2`; initialize `dp[0] = 1` and `dp[arr[0]] += 1` (if `<= target`).",
+        "Sweep `i = 1..n-1` computing `curr[sum] = dp[sum] + dp[sum - arr[i]]` across `sum = 0..target`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int countPartitions(const vector<int>& arr, int d) {\n        int totalSum = accumulate(arr.begin(), arr.end(), 0);\n        if (d < 0 || d > totalSum || (totalSum + d) % 2 != 0) return 0;\n        int target = (totalSum + d) / 2;\n        int n = arr.size();\n        vector<int> dp(target + 1, 0);\n        dp[0] = 1;\n        if (arr[0] <= target) dp[arr[0]] += 1;\n        for (int i = 1; i < n; i++) {\n            vector<int> curr(target + 1, 0);\n            for (int sum = 0; sum <= target; sum++) {\n                int notTake = dp[sum];\n                int take = (arr[i] <= sum) ? dp[sum - arr[i]] : 0;\n                curr[sum] = take + notTake;\n            }\n            dp = curr;\n        }\n        return dp[target];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countPartitions(const vector<int>& arr, int d) {\n        int totalSum = accumulate(arr.begin(), arr.end(), 0);\n        if (d < 0 || d > totalSum || (totalSum + d) % 2 != 0) return 0;\n        int target = (totalSum + d) / 2;\n        int n = arr.size();\n        vector<int> dp(target + 1, 0);\n        dp[0] = 1;\n        if (arr[0] <= target) dp[arr[0]] += 1;\n        for (int i = 1; i < n; i++) {\n            vector<int> curr(target + 1, 0);\n            for (int sum = 0; sum <= target; sum++) {\n                int notTake = dp[sum];\n                int take = (arr[i] <= sum) ? dp[sum - arr[i]] : 0;\n                curr[sum] = take + notTake;\n            }\n            dp = curr;\n        }\n        return dp[target];\n    }\n};\n\nint main() {\n    Solution sol;\n    vector<int> arr = {1, 1, 2, 3};\n    cout << sol.countPartitions(arr, 1) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [
+        "Note PDF wrote `curr[0] = 1;` explicitly before `sum = 0`, which was immediately overwritten cleanly by `sum = 0` loop (`dp[0] + take` handles `arr[i] == 0` doubling too!)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * K) where K = (totalSum + D) / 2",
+      "spaceComplexity": "O(K)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * K) where K = (totalSum + D) / 2"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K)"
+        }
+      ],
+      "complexityExplanation": "Each item computes `target + 1` states using previous row `dp`.",
+      "advantages": [
+        "Linear auxiliary space `O(target)` and zero recursion stack."
+      ],
+      "limitations": [
+        "Use `modulo 10^9 + 7` for larger array sizes (`N > 30`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Partition Count for [1,1,2,3], D=1 -> target=4",
+          "headers": [
+            "i (val)",
+            "dp[0..4]"
+          ],
+          "rows": [
+            [
+              "0 (1)",
+              "[1, 1, 0, 0, 0]"
+            ],
+            [
+              "1 (1)",
+              "[1, 2, 1, 0, 0]"
+            ],
+            [
+              "2 (2)",
+              "[1, 2, 2, 2, 1]"
+            ],
+            [
+              "3 (3)",
+              "[1, 2, 2, 3, 3] -> 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (1)",
+              "variables": {
+                "i (val)": "0 (1)",
+                "dp[0..4]": "[1, 1, 0, 0, 0]"
+              },
+              "dataStructureState": "i (val): 0 (1) | dp[0..4]: [1, 1, 0, 0, 0]",
+              "action": "0 (1)",
+              "explanation": "[1, 1, 0, 0, 0]",
+              "currentResult": "[1, 1, 0, 0, 0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (1)",
+              "variables": {
+                "i (val)": "1 (1)",
+                "dp[0..4]": "[1, 2, 1, 0, 0]"
+              },
+              "dataStructureState": "i (val): 1 (1) | dp[0..4]: [1, 2, 1, 0, 0]",
+              "action": "1 (1)",
+              "explanation": "[1, 2, 1, 0, 0]",
+              "currentResult": "[1, 2, 1, 0, 0]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (2)",
+              "variables": {
+                "i (val)": "2 (2)",
+                "dp[0..4]": "[1, 2, 2, 2, 1]"
+              },
+              "dataStructureState": "i (val): 2 (2) | dp[0..4]: [1, 2, 2, 2, 1]",
+              "action": "2 (2)",
+              "explanation": "[1, 2, 2, 2, 1]",
+              "currentResult": "[1, 2, 2, 2, 1]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3 (3)",
+              "variables": {
+                "i (val)": "3 (3)",
+                "dp[0..4]": "[1, 2, 2, 3, 3] -> 3"
+              },
+              "dataStructureState": "i (val): 3 (3) | dp[0..4]: [1, 2, 2, 3, 3] -> 3",
+              "action": "3 (3)",
+              "explanation": "[1, 2, 2, 3, 3] -> 3",
+              "currentResult": "[1, 2, 2, 3, 3] -> 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Algebraic Reduction + Zero-Safe 1D DP",
+      "time": "O(N * K) where K = (totalSum + D) / 2",
+      "space": "O(K)",
+      "advantage": "Linear auxiliary space `O(target)` and zero recursion stack",
+      "limitation": "Use `modulo 10^9 + 7` for larger array sizes (`N > 30`)"
+    }
+  ],
+  "keyTakeaway": "Transform `S1 - S2 = D` and `S1 + S2 = totalSum` into Count Subsets summing to `(totalSum + D) / 2` (equivalently `(totalSum - D) / 2`).",
+  "patternClues": "Two subset difference `S1 - S2 == D`; Derived from Count Subsets DP-17",
+  "edgeCases": [
+    "`D > totalSum -> 0`",
+    "Arrays containing `0`s handled cleanly by looping `sum = 0..target`"
+  ],
+  "commonMistakes": [
+    "Missing odd sum check `(totalSum + d) % 2 != 0`",
+    "Setting `curr[0] = 1` unconditionally while skipping `sum = 0` when `arr` has zeros"
+  ],
+  "interviewTips": [
+    "Notice counting `S2 = (totalSum - D) / 2` runs faster because the DP table width is smaller!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Count Subsets Reduction, Parity & Bounds Pruning, 1D DP",
+    "oneLineStatement": "Given an array `arr` of `N` integers and non-negative difference `D`, count the number of partitions into two subsets `S1` and `S2` such that `sum(S1) - sum(S2) == D` (`S1 >= S2`).",
+    "keyObservation": "Transform `S1 - S2 = D` and `S1 + S2 = totalSum` into Count Subsets summing to `(totalSum + D) / 2` (equivalently `(totalSum - D) / 2`).",
+    "bestApproach": "Algebraic Reduction + Zero-Safe 1D DP",
+    "shortAlgorithm": "Compute `totalSum`. -> If `d < 0` or `d > totalSum` or `(totalSum + d) % 2 != 0`, return `0`. -> Let `target = (totalSum + d) / 2`; initialize `dp[0] = 1` and `dp[arr[0]] += 1` (if `<= target`). -> Sweep `i = 1..n-1` computing `curr[sum] = dp[sum] + dp[sum - arr[i]]` across `sum = 0..target`.",
+    "importantCode": "class Solution {\npublic:\n    int countPartitions(const vector<int>& arr, int d) {\n        int totalSum = accumulate(arr.begin(), arr.end(), 0);\n        if (d < 0 || d > totalSum || (totalSum + d) % 2 != 0) return 0;\n        int target = (totalSum + d) / 2;\n        int n = arr.size();\n        vector<int> dp(target + 1, 0);\n        dp[0] = 1;\n        if (arr[0] <= target) dp[arr[0]] += 1;\n        for (int i = 1; i < n; i++) {\n            vector<int> curr(target + 1, 0);\n            for (int sum = 0; sum <= target; sum++) {\n                int notTake = dp[sum];\n                int take = (arr[i] <= sum) ? dp[sum - arr[i]] : 0;\n                curr[sum] = take + notTake;\n            }\n            dp = curr;\n        }\n        return dp[target];\n    }\n};",
+    "timeComplexity": "O(N * K) where K = (totalSum + D) / 2",
+    "spaceComplexity": "O(K)",
+    "edgeCases": [
+      "`D > totalSum -> 0`",
+      "Arrays containing `0`s handled cleanly by looping `sum = 0..target`"
+    ],
+    "commonMistake": "Missing odd sum check `(totalSum + d) % 2 != 0`",
+    "oneLineTakeaway": "Prune invalid parity/bounds, then count subsets summing to `(totalSum + D) / 2` in `O(K)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

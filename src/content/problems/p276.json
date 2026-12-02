@@ -1,0 +1,278 @@
+{
+  "id": 276,
+  "sourceNo": "7",
+  "slug": "post-order-traversal-of-binary-tree-using-1-stack",
+  "title": "Post-order Traversal of Binary Tree using 1 Stack",
+  "originalTitle": "7. Post-order Traversal of Binary Tree using 1 Stack",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Single-Stack `lastVisited` Backtracking"
+  ],
+  "sourcePageStart": 1137,
+  "sourcePageEnd": 1140,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1137–1140",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Perform **Postorder Traversal** (`Left -> Right -> Root`) iteratively using **only ONE stack** and no recursion.",
+  "whatToCalculate": "Postorder traversal vector.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Postorder traversal vector.",
+  "constraints": [
+    "Only one stack allowed (`O(H)` space)",
+    "Never print a parent until its right child is either null or already visited (`lastVisited == topNode->right`)"
+  ],
+  "observations": [
+    "Plunge left; on peek `topNode`, go right ONLY if `topNode->right && lastVisited != topNode->right` — else visit, update `lastVisited`, and pop!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "Tree `1 -> (2 -> (4, 5), 3)` -> `4 5 2 3 1`.",
+      "explanation": "Tree `1 -> (2 -> (4, 5), 3)` -> `4 5 2 3 1`."
+    }
+  ],
+  "intuition": [
+    "Going down left is identical to iterative Inorder. The catch on returning to `topNode` is distinguishing *returning from left child* (must go right next!) from *returning from right child* (ready to process `topNode`!).",
+    "One pointer `lastVisited` resolves the ambiguity: if `topNode->right != nullptr && lastVisited != topNode->right`, descend `curr = topNode->right`; otherwise record `topNode`, update `lastVisited = topNode`, and pop!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Single Stack + `lastVisited` Tracker",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Plunge left while `curr != nullptr`; on `nullptr`, peek `st.top()`: go right if unvisited right child exists, else visit, set `lastVisited`, and pop.",
+      "correctnessExplanation": "`lastVisited` remembers whether the top node's right subtree just finished returning.",
+      "algorithmSteps": [
+        "Init `curr = root`, `lastVisited = nullptr`.",
+        "If `curr`: push & go `curr->left`.",
+        "Else peek `topNode`: if `topNode->right && lastVisited != topNode->right`, set `curr = topNode->right`; else emit, set `lastVisited = topNode`, pop."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> postOrderOneStack(Node* root) {\n    vector<int> result;\n    stack<Node*> st;\n    Node* curr = root;\n    Node* lastVisited = nullptr;\n    while (curr != nullptr || !st.empty()) {\n        if (curr != nullptr) {\n            st.push(curr);\n            curr = curr->left;\n        } else {\n            Node* topNode = st.top();\n            if (topNode->right != nullptr && lastVisited != topNode->right) {\n                curr = topNode->right;\n            } else {\n                result.push_back(topNode->data);\n                lastVisited = topNode;\n                st.pop();\n            }\n        }\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> postOrderOneStack(Node* root) {\n    vector<int> result;\n    stack<Node*> st;\n    Node* curr = root;\n    Node* lastVisited = nullptr;\n    while (curr != nullptr || !st.empty()) {\n        if (curr != nullptr) {\n            st.push(curr);\n            curr = curr->left;\n        } else {\n            Node* topNode = st.top();\n            if (topNode->right != nullptr && lastVisited != topNode->right) {\n                curr = topNode->right;\n            } else {\n                result.push_back(topNode->data);\n                lastVisited = topNode;\n                st.pop();\n            }\n        }\n    }\n    return result;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    auto res = postOrderOneStack(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 5 2 3 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Each node pushed once, peeked at most twice, popped once; stack holds only current root-to-node path `O(H)`!",
+      "advantages": [
+        "`lastVisited` remembers whether the top node's right subtree just finished returning."
+      ],
+      "limitations": [
+        "Careful with `lastVisited` vs `right` pointer check."
+      ],
+      "dryRuns": [
+        {
+          "id": "p276-d1",
+          "title": "[1, 2, 3, 4, 5]",
+          "headers": [
+            "curr",
+            "Stack",
+            "lastVisited",
+            "Output"
+          ],
+          "rows": [
+            [
+              "1->2->4",
+              "[1,2,4]",
+              "null",
+              "[]"
+            ],
+            [
+              "null (peek 4)",
+              "[1,2]",
+              "4",
+              "[4]"
+            ],
+            [
+              "null (peek 2->go 5)",
+              "[1,2,5]",
+              "4",
+              "[4]"
+            ],
+            [
+              "null (peek 5)",
+              "[1,2]",
+              "5",
+              "[4,5]"
+            ],
+            [
+              "null (peek 2: last==right!)",
+              "[1]",
+              "2",
+              "[4,5,2]"
+            ],
+            [
+              "go 3 -> visit 3 -> visit 1",
+              "[]",
+              "1",
+              "[4,5,2,3,1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1->2->4",
+              "variables": {
+                "curr": "1->2->4",
+                "Stack": "[1,2,4]",
+                "lastVisited": "null",
+                "Output": "[]"
+              },
+              "dataStructureState": "curr: 1->2->4 | Stack: [1,2,4] | lastVisited: null | Output: []",
+              "action": "null",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "null (peek 4)",
+              "variables": {
+                "curr": "null (peek 4)",
+                "Stack": "[1,2]",
+                "lastVisited": "4",
+                "Output": "[4]"
+              },
+              "dataStructureState": "curr: null (peek 4) | Stack: [1,2] | lastVisited: 4 | Output: [4]",
+              "action": "4",
+              "explanation": "[4]",
+              "currentResult": "[4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "null (peek 2->go 5)",
+              "variables": {
+                "curr": "null (peek 2->go 5)",
+                "Stack": "[1,2,5]",
+                "lastVisited": "4",
+                "Output": "[4]"
+              },
+              "dataStructureState": "curr: null (peek 2->go 5) | Stack: [1,2,5] | lastVisited: 4 | Output: [4]",
+              "action": "4",
+              "explanation": "[4]",
+              "currentResult": "[4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "null (peek 5)",
+              "variables": {
+                "curr": "null (peek 5)",
+                "Stack": "[1,2]",
+                "lastVisited": "5",
+                "Output": "[4,5]"
+              },
+              "dataStructureState": "curr: null (peek 5) | Stack: [1,2] | lastVisited: 5 | Output: [4,5]",
+              "action": "5",
+              "explanation": "[4,5]",
+              "currentResult": "[4,5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "null (peek 2: last==right!)",
+              "variables": {
+                "curr": "null (peek 2: last==right!)",
+                "Stack": "[1]",
+                "lastVisited": "2",
+                "Output": "[4,5,2]"
+              },
+              "dataStructureState": "curr: null (peek 2: last==right!) | Stack: [1] | lastVisited: 2 | Output: [4,5,2]",
+              "action": "2",
+              "explanation": "[4,5,2]",
+              "currentResult": "[4,5,2]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "go 3 -> visit 3 -> visit 1",
+              "variables": {
+                "curr": "go 3 -> visit 3 -> visit 1",
+                "Stack": "[]",
+                "lastVisited": "1",
+                "Output": "[4,5,2,3,1]"
+              },
+              "dataStructureState": "curr: go 3 -> visit 3 -> visit 1 | Stack: [] | lastVisited: 1 | Output: [4,5,2,3,1]",
+              "action": "1",
+              "explanation": "[4,5,2,3,1]",
+              "currentResult": "[4,5,2,3,1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 5 2 3 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Single Stack + `lastVisited` Tracker",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "`lastVisited` remembers whether the top node's right subtree just finished returning",
+      "limitation": "Careful with `lastVisited` vs `right` pointer check"
+    }
+  ],
+  "keyTakeaway": "Plunge left; on peek `topNode`, go right ONLY if `topNode->right && lastVisited != topNode->right` — else visit, update `lastVisited`, and pop!",
+  "patternClues": "Iterative Postorder with O(H) single-stack space.",
+  "edgeCases": [
+    "Right-skewed tree with no left children"
+  ],
+  "commonMistakes": [
+    "Setting `curr = topNode->right` without resetting `curr = nullptr` when visiting `topNode` (already null here, keep it untouched!).",
+    "Updating `lastVisited` before descending right instead of on pop."
+  ],
+  "interviewTips": [
+    "Always explain `lastVisited` concisely: it answers 'Did I just come back from `topNode->right`?'"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Single-Stack `lastVisited` Backtracking",
+    "oneLineStatement": "Perform **Postorder Traversal** (`Left -> Right -> Root`) iteratively using **only ONE stack** and no recursion.",
+    "keyObservation": "Plunge left; on peek `topNode`, go right ONLY if `topNode->right && lastVisited != topNode->right` — else visit, update `lastVisited`, and pop!",
+    "bestApproach": "Single Stack + `lastVisited` Tracker",
+    "shortAlgorithm": "Init `curr = root`, `lastVisited = nullptr`. -> If `curr`: push & go `curr->left`. -> Else peek `topNode`: if `topNode->right && lastVisited != topNode->right`, set `curr = topNode->right`; else emit, set `lastVisited = topNode`, pop.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> postOrderOneStack(Node* root) {\n    vector<int> result;\n    stack<Node*> st;\n    Node* curr = root;\n    Node* lastVisited = nullptr;\n    while (curr != nullptr || !st.empty()) {\n        if (curr != nullptr) {\n            st.push(curr);\n            curr = curr->left;\n        } else {\n            Node* topNode = st.top();\n            if (topNode->right != nullptr && lastVisited != topNode->right) {\n                curr = topNode->right;\n            } else {\n                result.push_back(topNode->data);\n                lastVisited = topNode;\n                st.pop();\n            }\n        }\n    }\n    return result;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Right-skewed tree with no left children"
+    ],
+    "commonMistake": "Setting `curr = topNode->right` without resetting `curr = nullptr` when visiting `topNode` (already null here, keep it untouched!).",
+    "oneLineTakeaway": "1 stack + `lastVisited`: plunge left, go right if unvisited, else visit `topNode`, set `lastVisited`, and pop."
+  },
+  "relatedProblems": [
+    272,
+    275,
+    277
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

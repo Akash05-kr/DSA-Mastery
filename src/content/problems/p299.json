@@ -1,0 +1,176 @@
+{
+  "id": 299,
+  "sourceNo": "30",
+  "slug": "construct-binary-tree-from-inorder-and-postorder-traversal",
+  "title": "Construct Binary Tree from Inorder and Postorder Traversal",
+  "originalTitle": "29. Construct Binary Tree from Inorder and Postorder Traversal",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree Construction & Serialization",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Postorder Tail-Root + Hashmap Split"
+  ],
+  "sourcePageStart": 1248,
+  "sourcePageEnd": 1251,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1248–1251",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given unique integer arrays `inorder` and `postorder` of a Binary Tree, reconstruct and return its root.",
+  "whatToCalculate": "Reconstructed Binary Tree root.",
+  "inputFormat": "`inorder` and `postorder` arrays.",
+  "outputFormat": "Reconstructed Binary Tree root.",
+  "constraints": [
+    "Last element `postorder[postEnd]` is ALWAYS the root",
+    "Right subtree occupies `[postStart + leftSize .. postEnd - 1]` right before `postEnd`"
+  ],
+  "observations": [
+    "Root = `postorder[postEnd]`, `leftSize = inMap[val] - inStart`: left takes `[postStart .. postStart + leftSize - 1]`, right takes `[postStart + leftSize .. postEnd - 1]`!"
+  ],
+  "examples": [
+    {
+      "input": "`inorder` and `postorder` arrays.",
+      "output": "`in = [40, 20, 50, 10, 60, 30]`, `post = [40, 50, 20, 60, 30, 10]` -> root `10`, left size `3` (`40, 50, 20`), right (`60, 30`).",
+      "explanation": "`in = [40, 20, 50, 10, 60, 30]`, `post = [40, 50, 20, 60, 30, 10]` -> root `10`, left size `3` (`40, 50, 20`), right (`60, 30`)."
+    }
+  ],
+  "intuition": [
+    "Exact mirror of #298: instead of pulling root from the **front** of `preorder`, pull it from the **back** (`postorder[postEnd]`) of `postorder`!",
+    "`leftSize = inRoot - inStart` slices left into `post[postStart .. postStart + leftSize - 1]` and right into `post[postStart + leftSize .. postEnd - 1]` cleanly."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Index-Bounded Divide & Conquer from Postorder Tail (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Root = `postorder[postEnd]`; split `leftSize` elements at start of `post` range for left child and remainder before `postEnd` for right.",
+      "correctnessExplanation": "Every node created once in `O(1)` via hashmap lookup and index bounds.",
+      "algorithmSteps": [
+        "Hash `inorder[i] -> i`.",
+        "Create `root = postorder[postEnd]`.",
+        "`leftSize = inMap[root->val] - inStart`.",
+        "Recurse left (`postStart .. postStart + leftSize - 1`) & right (`postStart + leftSize .. postEnd - 1`)."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* build(const vector<int>& inorder, int inStart, int inEnd,\n                const vector<int>& postorder, int postStart, int postEnd,\n                unordered_map<int, int>& inMap) {\n    if (inStart > inEnd || postStart > postEnd) return nullptr;\n    TreeNode* root = new TreeNode(postorder[postEnd]);\n    int inRoot = inMap[root->val];\n    int leftSize = inRoot - inStart;\n    root->left = build(inorder, inStart, inRoot - 1,\n                       postorder, postStart, postStart + leftSize - 1, inMap);\n    root->right = build(inorder, inRoot + 1, inEnd,\n                        postorder, postStart + leftSize, postEnd - 1, inMap);\n    return root;\n}\n\nTreeNode* buildTree(const vector<int>& inorder, const vector<int>& postorder) {\n    unordered_map<int, int> inMap;\n    for (int i = 0; i < (int)inorder.size(); i++) inMap[inorder[i]] = i;\n    return build(inorder, 0, (int)inorder.size() - 1,\n                 postorder, 0, (int)postorder.size() - 1, inMap);\n}\n\nvoid printInorder(const TreeNode* r) { if (!r) return; printInorder(r->left); cout << r->val << \" \"; printInorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* build(const vector<int>& inorder, int inStart, int inEnd,\n                const vector<int>& postorder, int postStart, int postEnd,\n                unordered_map<int, int>& inMap) {\n    if (inStart > inEnd || postStart > postEnd) return nullptr;\n    TreeNode* root = new TreeNode(postorder[postEnd]);\n    int inRoot = inMap[root->val];\n    int leftSize = inRoot - inStart;\n    root->left = build(inorder, inStart, inRoot - 1,\n                       postorder, postStart, postStart + leftSize - 1, inMap);\n    root->right = build(inorder, inRoot + 1, inEnd,\n                        postorder, postStart + leftSize, postEnd - 1, inMap);\n    return root;\n}\n\nTreeNode* buildTree(const vector<int>& inorder, const vector<int>& postorder) {\n    unordered_map<int, int> inMap;\n    for (int i = 0; i < (int)inorder.size(); i++) inMap[inorder[i]] = i;\n    return build(inorder, 0, (int)inorder.size() - 1,\n                 postorder, 0, (int)postorder.size() - 1, inMap);\n}\n\nvoid printInorder(const TreeNode* r) { if (!r) return; printInorder(r->left); cout << r->val << \" \"; printInorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }\n\nint main() {\n    TreeNode* root = buildTree({40, 20, 50, 10, 60, 30}, {40, 50, 20, 60, 30, 10});\n    printInorder(root);\n    cout << \"\\n\";\n    deleteTree(root);\n    return 0;\n}",
+      "expectedOutput": "40 20 50 10 60 30",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Hashmap gives O(1) root splits per node.",
+      "advantages": [
+        "Every node created once in `O(1)` via hashmap lookup and index bounds."
+      ],
+      "limitations": [
+        "Unique node values required for `inMap`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p299-d1",
+          "title": "in=[40,20,50,10,60,30], post=[40,50,20,60,30,10]",
+          "headers": [
+            "Root (postEnd)",
+            "leftSize",
+            "Left Post / Right Post"
+          ],
+          "rows": [
+            [
+              "10 (post[5])",
+              "3 - 0 = 3",
+              "post[0..2] (40,50,20) / post[3..4] (60,30)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10 (post[5])",
+              "variables": {
+                "Root (postEnd)": "10 (post[5])",
+                "leftSize": "3 - 0 = 3",
+                "Left Post / Right Post": "post[0..2] (40,50,20) / post[3..4] (60,30)"
+              },
+              "dataStructureState": "Root (postEnd): 10 (post[5]) | leftSize: 3 - 0 = 3 | Left Post / Right Post: post[0..2] (40,50,20) / post[3..4] (60,30)",
+              "action": "3 - 0 = 3",
+              "explanation": "post[0..2] (40,50,20) / post[3..4] (60,30)",
+              "currentResult": "post[0..2] (40,50,20) / post[3..4] (60,30)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "40 20 50 10 60 30",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Index-Bounded Divide & Conquer from Postorder Tail (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Every node created once in `O(1)` via hashmap lookup and index bounds",
+      "limitation": "Unique node values required for `inMap`"
+    }
+  ],
+  "keyTakeaway": "Root = `postorder[postEnd]`, `leftSize = inMap[val] - inStart`: left takes `[postStart .. postStart + leftSize - 1]`, right takes `[postStart + leftSize .. postEnd - 1]`!",
+  "patternClues": "Build Binary Tree from Inorder + Postorder.",
+  "edgeCases": [
+    "Empty input -> `nullptr`"
+  ],
+  "commonMistakes": [
+    "Including `postEnd` in the right subtree range (infinite recursion on root!) — always end right subtree at `postEnd - 1`!"
+  ],
+  "interviewTips": [
+    "Put #298 and #299 index formulas side-by-side to never flip `leftSize - 1`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "Postorder Tail-Root + Hashmap Split",
+    "oneLineStatement": "Given unique integer arrays `inorder` and `postorder` of a Binary Tree, reconstruct and return its root.",
+    "keyObservation": "Root = `postorder[postEnd]`, `leftSize = inMap[val] - inStart`: left takes `[postStart .. postStart + leftSize - 1]`, right takes `[postStart + leftSize .. postEnd - 1]`!",
+    "bestApproach": "Index-Bounded Divide & Conquer from Postorder Tail (`O(N)`)",
+    "shortAlgorithm": "Hash `inorder[i] -> i`. -> Create `root = postorder[postEnd]`. -> `leftSize = inMap[root->val] - inStart`. -> Recurse left (`postStart .. postStart + leftSize - 1`) & right (`postStart + leftSize .. postEnd - 1`).",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* build(const vector<int>& inorder, int inStart, int inEnd,\n                const vector<int>& postorder, int postStart, int postEnd,\n                unordered_map<int, int>& inMap) {\n    if (inStart > inEnd || postStart > postEnd) return nullptr;\n    TreeNode* root = new TreeNode(postorder[postEnd]);\n    int inRoot = inMap[root->val];\n    int leftSize = inRoot - inStart;\n    root->left = build(inorder, inStart, inRoot - 1,\n                       postorder, postStart, postStart + leftSize - 1, inMap);\n    root->right = build(inorder, inRoot + 1, inEnd,\n                        postorder, postStart + leftSize, postEnd - 1, inMap);\n    return root;\n}\n\nTreeNode* buildTree(const vector<int>& inorder, const vector<int>& postorder) {\n    unordered_map<int, int> inMap;\n    for (int i = 0; i < (int)inorder.size(); i++) inMap[inorder[i]] = i;\n    return build(inorder, 0, (int)inorder.size() - 1,\n                 postorder, 0, (int)postorder.size() - 1, inMap);\n}\n\nvoid printInorder(const TreeNode* r) { if (!r) return; printInorder(r->left); cout << r->val << \" \"; printInorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty input -> `nullptr`"
+    ],
+    "commonMistake": "Including `postEnd` in the right subtree range (infinite recursion on root!) — always end right subtree at `postEnd - 1`!",
+    "oneLineTakeaway": "Root = `postorder[postEnd]`, left takes `leftSize` prefix of postorder, right takes remaining `[..postEnd-1]` in `O(N)`."
+  },
+  "relatedProblems": [
+    297,
+    298
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded `map` to `unordered_map` for true `O(N)` time and added `deleteTree` cleanup."
+  ]
+}

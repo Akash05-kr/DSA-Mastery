@@ -1,0 +1,516 @@
+{
+  "id": 49,
+  "sourceNo": "23",
+  "slug": "leaders-in-an-array",
+  "title": "Leaders in an Array",
+  "originalTitle": "23. Leaders in an Array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Right-to-left scan with a running maximum"
+  ],
+  "sourcePageStart": 117,
+  "sourcePageEnd": 119,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 117–119; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "An element is a **leader** if it is strictly greater than every element to its right. Return all leaders in left-to-right order.",
+  "whatToCalculate": "all leaders, left to right",
+  "inputFormat": "array of N integers",
+  "outputFormat": "all leaders, left to right",
+  "constraints": [
+    "The last element is always a leader (nothing is to its right).",
+    "\"Strictly greater\": with `[5, 5, 5]` only the last 5 is a leader.",
+    "The source declares `int arr[n] = {...}` with a runtime `n` (a variable-length array with an initializer, not valid standard C++); a `vector` is used here."
+  ],
+  "observations": [
+    "Scan from the right with the running maximum; an element above it is a leader."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[10, 22, 12, 3, 0, 6]` -> `[22, 12, 6]`.",
+      "explanation": "`[10, 22, 12, 3, 0, 6]` -> `[22, 12, 6]`."
+    }
+  ],
+  "intuition": [
+    "Brute force checks every element against everything on its right: O(N^2).",
+    "Scan from the **right** keeping the maximum seen so far: an element is a leader exactly when it exceeds that maximum. The leaders come out in right-to-left order, so reverse the result at the end.",
+    "Same shape as \"running best\", just walking backwards."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Compare with everything to the right",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each element check whether any later element is greater.",
+      "correctnessExplanation": "For each element check whether any later element is greater.",
+      "algorithmSteps": [
+        "For each `i`: `leader = true`.",
+        "For `j > i`: if `a[j] >= a[i]`, `leader = false`, stop (strictly greater is required).",
+        "If `leader`, append `a[i]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> leadersBrute(const vector<int>& a) {\n    vector<int> result;\n    int n = (int)a.size();\n    for (int i = 0; i < n; i++) {\n        bool leader = true;\n        for (int j = i + 1; j < n; j++)\n            // something to the right is bigger OR EQUAL: not strictly greater than all\n            if (a[j] >= a[i]) { leader = false; break; }\n        if (leader) result.push_back(a[i]);\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> leadersBrute(const vector<int>& a) {\n    vector<int> result;\n    int n = (int)a.size();\n    for (int i = 0; i < n; i++) {\n        bool leader = true;\n        for (int j = i + 1; j < n; j++)\n            // something to the right is bigger OR EQUAL: not strictly greater than all\n            if (a[j] >= a[i]) { leader = false; break; }\n        if (leader) result.push_back(a[i]);\n    }\n    return result;\n}\n\nint main() {\n    vector<vector<int>> tests = {{10, 22, 12, 3, 0, 6}, {16, 17, 4, 3, 5, 2}, {1, 2, 3, 4}, {4, 3, 2, 1}, {5, 5, 5}, {}, {7}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << show(leadersBrute(a)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[10, 22, 12, 3, 0, 6] -> [22, 12, 6]\n[16, 17, 4, 3, 5, 2] -> [17, 5, 2]\n[1, 2, 3, 4] -> [4]\n[4, 3, 2, 1] -> [4, 3, 2, 1]\n[5, 5, 5] -> [5]\n[] -> []\n[7] -> [7]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1) beyond the output",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) beyond the answer (up to O(N) for the answer itself)"
+        }
+      ],
+      "complexityExplanation": "Up to N(N-1)/2 comparisons (for example a strictly decreasing array makes every element scan to the end).",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p49-a1-dry1",
+          "title": "a = [10, 22, 12, 3, 0, 6]",
+          "headers": [
+            "i",
+            "a[i]",
+            "Elements to the right",
+            "Verdict"
+          ],
+          "rows": [
+            [
+              "0",
+              "10",
+              "right of it: [22, 12, 3, 0, 6]",
+              "a[1] = 22 >= 10: not a leader"
+            ],
+            [
+              "1",
+              "22",
+              "right of it: [12, 3, 0, 6]",
+              "everything to the right is smaller: leader"
+            ],
+            [
+              "2",
+              "12",
+              "right of it: [3, 0, 6]",
+              "everything to the right is smaller: leader"
+            ],
+            [
+              "3",
+              "3",
+              "right of it: [0, 6]",
+              "a[5] = 6 >= 3: not a leader"
+            ],
+            [
+              "4",
+              "0",
+              "right of it: [6]",
+              "a[5] = 6 >= 0: not a leader"
+            ],
+            [
+              "5",
+              "6",
+              "right of it: []",
+              "everything to the right is smaller: leader"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "10",
+                "Elements to the right": "right of it: [22, 12, 3, 0, 6]",
+                "Verdict": "a[1] = 22 >= 10: not a leader"
+              },
+              "dataStructureState": "i: 0 | a[i]: 10 | Elements to the right: right of it: [22, 12, 3, 0, 6] | Verdict: a[1] = 22 >= 10: not a leader",
+              "action": "right of it: [22, 12, 3, 0, 6]",
+              "explanation": "a[1] = 22 >= 10: not a leader",
+              "currentResult": "a[1] = 22 >= 10: not a leader"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "22",
+                "Elements to the right": "right of it: [12, 3, 0, 6]",
+                "Verdict": "everything to the right is smaller: leader"
+              },
+              "dataStructureState": "i: 1 | a[i]: 22 | Elements to the right: right of it: [12, 3, 0, 6] | Verdict: everything to the right is smaller: leader",
+              "action": "right of it: [12, 3, 0, 6]",
+              "explanation": "everything to the right is smaller: leader",
+              "currentResult": "everything to the right is smaller: leader"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "12",
+                "Elements to the right": "right of it: [3, 0, 6]",
+                "Verdict": "everything to the right is smaller: leader"
+              },
+              "dataStructureState": "i: 2 | a[i]: 12 | Elements to the right: right of it: [3, 0, 6] | Verdict: everything to the right is smaller: leader",
+              "action": "right of it: [3, 0, 6]",
+              "explanation": "everything to the right is smaller: leader",
+              "currentResult": "everything to the right is smaller: leader"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "3",
+                "Elements to the right": "right of it: [0, 6]",
+                "Verdict": "a[5] = 6 >= 3: not a leader"
+              },
+              "dataStructureState": "i: 3 | a[i]: 3 | Elements to the right: right of it: [0, 6] | Verdict: a[5] = 6 >= 3: not a leader",
+              "action": "right of it: [0, 6]",
+              "explanation": "a[5] = 6 >= 3: not a leader",
+              "currentResult": "a[5] = 6 >= 3: not a leader"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "0",
+                "Elements to the right": "right of it: [6]",
+                "Verdict": "a[5] = 6 >= 0: not a leader"
+              },
+              "dataStructureState": "i: 4 | a[i]: 0 | Elements to the right: right of it: [6] | Verdict: a[5] = 6 >= 0: not a leader",
+              "action": "right of it: [6]",
+              "explanation": "a[5] = 6 >= 0: not a leader",
+              "currentResult": "a[5] = 6 >= 0: not a leader"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "a[i]": "6",
+                "Elements to the right": "right of it: []",
+                "Verdict": "everything to the right is smaller: leader"
+              },
+              "dataStructureState": "i: 5 | a[i]: 6 | Elements to the right: right of it: [] | Verdict: everything to the right is smaller: leader",
+              "action": "right of it: []",
+              "explanation": "everything to the right is smaller: leader",
+              "currentResult": "everything to the right is smaller: leader"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-49-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[10, 22, 12, 3, 0, 6] -> [22, 12, 6]\n[16, 17, 4, 3, 5, 2] -> [17, 5, 2]\n[1, 2, 3, 4] -> [4]\n[4, 3, 2, 1] -> [4, 3, 2, 1]\n[5, 5, 5] -> [5]\n[] -> []\n[7] -> [7]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Scan from the right with a running maximum",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Walk from the end keeping the maximum so far; every element above it is a leader.",
+      "correctnessExplanation": "maxSoFar is the maximum of everything to the right of the current index, so a[i] > maxSoFar is exactly the leader condition.",
+      "algorithmSteps": [
+        "If the array is empty, return empty. Start with `maxSoFar = a.back()` as the first leader.",
+        "For `i = n-2` down to 0: if `a[i] > maxSoFar`, record it and update `maxSoFar`.",
+        "Reverse the collected leaders."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> leaders(const vector<int>& a) {\n    vector<int> result;\n    if (a.empty()) return result;  // the source reads arr[n-1] even when n = 0\n    int maxSoFar = a.back();  // the last element is always a leader\n    result.push_back(maxSoFar);\n    for (int i = (int)a.size() - 2; i >= 0; i--) {\n        if (a[i] > maxSoFar) {  // strictly greater than everything to its right\n            result.push_back(a[i]);\n            maxSoFar = a[i];\n        }\n    }\n    reverse(result.begin(), result.end());  // collected right to left, report left to right\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> leaders(const vector<int>& a) {\n    vector<int> result;\n    if (a.empty()) return result;  // the source reads arr[n-1] even when n = 0\n    int maxSoFar = a.back();  // the last element is always a leader\n    result.push_back(maxSoFar);\n    for (int i = (int)a.size() - 2; i >= 0; i--) {\n        if (a[i] > maxSoFar) {  // strictly greater than everything to its right\n            result.push_back(a[i]);\n            maxSoFar = a[i];\n        }\n    }\n    reverse(result.begin(), result.end());  // collected right to left, report left to right\n    return result;\n}\n\nint main() {\n    vector<vector<int>> tests = {{10, 22, 12, 3, 0, 6}, {16, 17, 4, 3, 5, 2}, {1, 2, 3, 4}, {4, 3, 2, 1}, {5, 5, 5}, {}, {7}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << show(leaders(a)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[10, 22, 12, 3, 0, 6] -> [22, 12, 6]\n[16, 17, 4, 3, 5, 2] -> [17, 5, 2]\n[1, 2, 3, 4] -> [4]\n[4, 3, 2, 1] -> [4, 3, 2, 1]\n[5, 5, 5] -> [5]\n[] -> []\n[7] -> [7]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) beyond the output",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) beyond the output; the output is O(N) in the worst case"
+        }
+      ],
+      "complexityExplanation": "One right-to-left pass with a constant amount of work per element.",
+      "advantages": [
+        "maxSoFar is the maximum of everything to the right of the current index, so a[i] > maxSoFar is exactly the leader condition."
+      ],
+      "limitations": [
+        "The answer list can hold up to N elements (a decreasing array: every element is a leader)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p49-a2-dry1",
+          "title": "a = [10, 22, 12, 3, 0, 6]",
+          "headers": [
+            "i",
+            "a[i]",
+            "Test",
+            "maxSoFar",
+            "leaders collected"
+          ],
+          "rows": [
+            [
+              "5",
+              "6",
+              "last element is always a leader",
+              "6",
+              "[6]"
+            ],
+            [
+              "4",
+              "0",
+              "0 > 6 ? no",
+              "6",
+              "[6]"
+            ],
+            [
+              "3",
+              "3",
+              "3 > 6 ? no",
+              "6",
+              "[6]"
+            ],
+            [
+              "2",
+              "12",
+              "12 > 6: leader",
+              "12",
+              "[6, 12]"
+            ],
+            [
+              "1",
+              "22",
+              "22 > 12: leader",
+              "22",
+              "[6, 12, 22]"
+            ],
+            [
+              "0",
+              "10",
+              "10 > 22 ? no",
+              "22",
+              "[6, 12, 22]"
+            ],
+            [
+              "end",
+              "-",
+              "reverse the collected list",
+              "-",
+              "[22, 12, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "a[i]": "6",
+                "Test": "last element is always a leader",
+                "maxSoFar": "6",
+                "leaders collected": "[6]"
+              },
+              "dataStructureState": "i: 5 | a[i]: 6 | Test: last element is always a leader | maxSoFar: 6 | leaders collected: [6]",
+              "action": "6",
+              "explanation": "[6]",
+              "currentResult": "[6]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "0",
+                "Test": "0 > 6 ? no",
+                "maxSoFar": "6",
+                "leaders collected": "[6]"
+              },
+              "dataStructureState": "i: 4 | a[i]: 0 | Test: 0 > 6 ? no | maxSoFar: 6 | leaders collected: [6]",
+              "action": "6",
+              "explanation": "[6]",
+              "currentResult": "[6]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "3",
+                "Test": "3 > 6 ? no",
+                "maxSoFar": "6",
+                "leaders collected": "[6]"
+              },
+              "dataStructureState": "i: 3 | a[i]: 3 | Test: 3 > 6 ? no | maxSoFar: 6 | leaders collected: [6]",
+              "action": "6",
+              "explanation": "[6]",
+              "currentResult": "[6]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "12",
+                "Test": "12 > 6: leader",
+                "maxSoFar": "12",
+                "leaders collected": "[6, 12]"
+              },
+              "dataStructureState": "i: 2 | a[i]: 12 | Test: 12 > 6: leader | maxSoFar: 12 | leaders collected: [6, 12]",
+              "action": "12",
+              "explanation": "[6, 12]",
+              "currentResult": "[6, 12]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "22",
+                "Test": "22 > 12: leader",
+                "maxSoFar": "22",
+                "leaders collected": "[6, 12, 22]"
+              },
+              "dataStructureState": "i: 1 | a[i]: 22 | Test: 22 > 12: leader | maxSoFar: 22 | leaders collected: [6, 12, 22]",
+              "action": "22",
+              "explanation": "[6, 12, 22]",
+              "currentResult": "[6, 12, 22]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "10",
+                "Test": "10 > 22 ? no",
+                "maxSoFar": "22",
+                "leaders collected": "[6, 12, 22]"
+              },
+              "dataStructureState": "i: 0 | a[i]: 10 | Test: 10 > 22 ? no | maxSoFar: 22 | leaders collected: [6, 12, 22]",
+              "action": "22",
+              "explanation": "[6, 12, 22]",
+              "currentResult": "[6, 12, 22]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "a[i]": "-",
+                "Test": "reverse the collected list",
+                "maxSoFar": "-",
+                "leaders collected": "[22, 12, 6]"
+              },
+              "dataStructureState": "i: end | a[i]: - | Test: reverse the collected list | maxSoFar: - | leaders collected: [22, 12, 6]",
+              "action": "-",
+              "explanation": "[22, 12, 6]",
+              "currentResult": "[22, 12, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-49-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[10, 22, 12, 3, 0, 6] -> [22, 12, 6]\n[16, 17, 4, 3, 5, 2] -> [17, 5, 2]\n[1, 2, 3, 4] -> [4]\n[4, 3, 2, 1] -> [4, 3, 2, 1]\n[5, 5, 5] -> [5]\n[] -> []\n[7] -> [7]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Compare with everything to the right",
+      "time": "O(N^2)",
+      "space": "O(1) beyond the output",
+      "advantage": "For each element check whether any later element is greater",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Scan from the right with a running maximum",
+      "time": "O(N)",
+      "space": "O(1) beyond the output",
+      "advantage": "maxSoFar is the maximum of everything to the right of the current index, so a[i] > maxSoFar is exactly the leader condition",
+      "limitation": "The answer list can hold up to N elements (a decreasing array: every element is a leader)"
+    }
+  ],
+  "keyTakeaway": "Scan from the right with the running maximum; an element above it is a leader.",
+  "patternClues": "\"Leaders / superior elements / greater than everything on its right\".",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "strictly decreasing array (all leaders)",
+    "duplicates of the maximum"
+  ],
+  "commonMistakes": [
+    "Scanning left to right (needs O(N^2)).",
+    "Mixing strict and non-strict comparisons between approaches (the source's brute force and optimal versions disagree on equal elements).",
+    "Forgetting to reverse the result.",
+    "Reading `a[n-1]` of an empty array."
+  ],
+  "interviewTips": [
+    "Say \"from the right, a leader is anything above the running maximum\"."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Right-to-left scan with a running maximum",
+    "oneLineStatement": "An element is a **leader** if it is strictly greater than every element to its right. Return all leaders in left-to-right order.",
+    "keyObservation": "Scan from the right with the running maximum; an element above it is a leader.",
+    "bestApproach": "Scan from the right with a running maximum",
+    "shortAlgorithm": "If the array is empty, return empty. Start with `maxSoFar = a.back()` as the first leader. -> For `i = n-2` down to 0: if `a[i] > maxSoFar`, record it and update `maxSoFar`. -> Reverse the collected leaders.",
+    "importantCode": "vector<int> leaders(const vector<int>& a) {\n    vector<int> result;\n    if (a.empty()) return result;\n    int maxSoFar = a.back();\n    result.push_back(maxSoFar);\n    for (int i = (int)a.size() - 2; i >= 0; i--)\n        if (a[i] > maxSoFar) { result.push_back(a[i]); maxSoFar = a[i]; }\n    reverse(result.begin(), result.end());\n    return result;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) beyond the output",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "strictly decreasing array (all leaders)",
+      "duplicates of the maximum"
+    ],
+    "commonMistake": "Scanning left to right (needs O(N^2)).",
+    "oneLineTakeaway": "max from the right; push if a[i] > max; reverse."
+  },
+  "relatedProblems": [
+    48
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested (by re-running the source's comparison):** the source's two approaches disagree on duplicates. Its brute force marks an element as a non-leader only if `arr[j] > arr[i]`, so for `[5, 5, 5]` it returns `[5, 5, 5]`; its optimal version tests `arr[i] > max` and returns `[5]`. The problem statement says \"strictly greater than all elements to its right\", so the brute force is changed to `>=` here and both approaches now return `[5]`.",
+    "Source uses `int arr[n] = {...}` with a runtime `n` (not standard C++) and reads `arr[n-1]` when `n = 0`. Replaced with `vector` and an empty guard.",
+    "Source states space O(N) \"with no extra space being used\": the O(N) is only for the answer list; auxiliary space is O(1).",
+    "Source names a variable `max`, shadowing `std::max`."
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "id": 271,
+  "sourceNo": "2",
+  "slug": "binary-tree-representation-in-c",
+  "title": "Binary Tree Representation in C++",
+  "originalTitle": "2. Binary Tree Representation in C++",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Fundamentals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Pointer-Based Node Representation"
+  ],
+  "sourcePageStart": 1115,
+  "sourcePageEnd": 1117,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1115–1117",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Represent a Binary Tree in C++ using a `Node` struct/class storing an integer value and `left`/`right` child pointers, constructing the tree `1 -> (left: 2, right: 3 -> (left: 5))`.",
+  "whatToCalculate": "Linked tree root (verified via preorder traversal `1 2 3 5`).",
+  "inputFormat": "Hardcoded nodes to link into a tree.",
+  "outputFormat": "Linked tree root (verified via preorder traversal `1 2 3 5`).",
+  "constraints": [
+    "Initialize `left` and `right` pointers to `nullptr` inside the constructor",
+    "Avoid memory leaks in heap-allocated trees by freeing nodes on teardown"
+  ],
+  "observations": [
+    "Define `Node(int val)` initializing `left = right = nullptr`, link children via pointers, and clean up postorder."
+  ],
+  "examples": [
+    {
+      "input": "Hardcoded nodes to link into a tree.",
+      "output": "`1` with left `2`, right `3`, and `3`'s left child `5` -> Preorder: `1 2 3 5`.",
+      "explanation": "`1` with left `2`, right `3`, and `3`'s left child `5` -> Preorder: `1 2 3 5`."
+    }
+  ],
+  "intuition": [
+    "Each `Node` object holds `data`, `Node* left`, and `Node* right`. Leaf nodes simply leave both child pointers as `nullptr`.",
+    "Dynamic `new Node(val)` creation lets trees grow arbitrarily without resizing arrays; always pair `new` with postorder cleanup in C++ ownership code."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Pointer Node Constructor + Tree Wiring",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Define `Node(int val)` with `left = right = nullptr` and connect children via pointers.",
+      "correctnessExplanation": "Direct dynamic tree representation mirroring hierarchical parent-to-child links.",
+      "algorithmSteps": [
+        "Define `Node` containing `data`, `left`, and `right` initialized to `nullptr`.",
+        "Allocate `root = new Node(1)` and assign `root->left`, `root->right`, `root->right->left`.",
+        "Traverse to verify wiring and postorder-free nodes."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(int val) : data(val) {}\n};\n\nvoid deleteTree(Node* root) {\n    if (!root) return;\n    deleteTree(root->left);\n    deleteTree(root->right);\n    delete root;\n}\n\nvoid printPreorder(const Node* root) {\n    if (!root) return;\n    cout << root->data << \" \";\n    printPreorder(root->left);\n    printPreorder(root->right);\n}\n\nNode* createBinaryTree() {\n    Node* root = new Node(1);\n    root->left = new Node(2);\n    root->right = new Node(3);\n    root->right->left = new Node(5);\n    return root;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(int val) : data(val) {}\n};\n\nvoid deleteTree(Node* root) {\n    if (!root) return;\n    deleteTree(root->left);\n    deleteTree(root->right);\n    delete root;\n}\n\nvoid printPreorder(const Node* root) {\n    if (!root) return;\n    cout << root->data << \" \";\n    printPreorder(root->left);\n    printPreorder(root->right);\n}\n\nNode* createBinaryTree() {\n    Node* root = new Node(1);\n    root->left = new Node(2);\n    root->right = new Node(3);\n    root->right->left = new Node(5);\n    return root;\n}\n\nint main() {\n    Node* root = createBinaryTree();\n    printPreorder(root);\n    cout << \"\\n\";\n    deleteTree(root);\n    return 0;\n}",
+      "expectedOutput": "1 2 3 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Allocating and linking N nodes takes linear time and memory.",
+      "advantages": [
+        "Direct dynamic tree representation mirroring hierarchical parent-to-child links."
+      ],
+      "limitations": [
+        "Pointer allocation has pointer overhead vs array-based heap representation when tree is dense/complete."
+      ],
+      "dryRuns": [
+        {
+          "id": "p271-d1",
+          "title": "Building Tree 1->(2, 3->5)",
+          "headers": [
+            "Step",
+            "Action",
+            "Node Links"
+          ],
+          "rows": [
+            [
+              "1",
+              "root = new Node(1)",
+              "1 -> (null, null)"
+            ],
+            [
+              "2",
+              "root->left = new Node(2); root->right = new Node(3)",
+              "1 -> (2, 3)"
+            ],
+            [
+              "3",
+              "root->right->left = new Node(5)",
+              "3 -> (5, null); Preorder: 1 2 3 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Action": "root = new Node(1)",
+                "Node Links": "1 -> (null, null)"
+              },
+              "dataStructureState": "Step: 1 | Action: root = new Node(1) | Node Links: 1 -> (null, null)",
+              "action": "root = new Node(1)",
+              "explanation": "1 -> (null, null)",
+              "currentResult": "1 -> (null, null)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Action": "root->left = new Node(2); root->right = new Node(3)",
+                "Node Links": "1 -> (2, 3)"
+              },
+              "dataStructureState": "Step: 2 | Action: root->left = new Node(2); root->right = new Node(3) | Node Links: 1 -> (2, 3)",
+              "action": "root->left = new Node(2); root->right = new Node(3)",
+              "explanation": "1 -> (2, 3)",
+              "currentResult": "1 -> (2, 3)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Action": "root->right->left = new Node(5)",
+                "Node Links": "3 -> (5, null); Preorder: 1 2 3 5"
+              },
+              "dataStructureState": "Step: 3 | Action: root->right->left = new Node(5) | Node Links: 3 -> (5, null); Preorder: 1 2 3 5",
+              "action": "root->right->left = new Node(5)",
+              "explanation": "3 -> (5, null); Preorder: 1 2 3 5",
+              "currentResult": "3 -> (5, null); Preorder: 1 2 3 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Pointer Node Constructor + Tree Wiring",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Direct dynamic tree representation mirroring hierarchical parent-to-child links",
+      "limitation": "Pointer allocation has pointer overhead vs array-based heap representation when tree is dense/complete"
+    }
+  ],
+  "keyTakeaway": "Define `Node(int val)` initializing `left = right = nullptr`, link children via pointers, and clean up postorder.",
+  "patternClues": "Constructing a pointer-based Binary Tree in C++.",
+  "edgeCases": [
+    "Null root check before dereferencing `root->left` or `root->data`"
+  ],
+  "commonMistakes": [
+    "Leaving `left` and `right` uninitialized (garbage pointers) instead of defaulting to `nullptr`!",
+    "Forgetting postorder `delete` when allocating nodes with `new`."
+  ],
+  "interviewTips": [
+    "Always point out `nullptr` initialization in the constructor and `unique_ptr` / postorder deletion in modern C++."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Pointer-Based Node Representation",
+    "oneLineStatement": "Represent a Binary Tree in C++ using a `Node` struct/class storing an integer value and `left`/`right` child pointers, constructing the tree `1 -> (left: 2, right: 3 -> (left: 5))`.",
+    "keyObservation": "Define `Node(int val)` initializing `left = right = nullptr`, link children via pointers, and clean up postorder.",
+    "bestApproach": "Pointer Node Constructor + Tree Wiring",
+    "shortAlgorithm": "Define `Node` containing `data`, `left`, and `right` initialized to `nullptr`. -> Allocate `root = new Node(1)` and assign `root->left`, `root->right`, `root->right->left`. -> Traverse to verify wiring and postorder-free nodes.",
+    "importantCode": "struct Node {\n    int data;\n    Node* left = nullptr;\n    Node* right = nullptr;\n    Node(int val) : data(val) {}\n};\n\nvoid deleteTree(Node* root) {\n    if (!root) return;\n    deleteTree(root->left);\n    deleteTree(root->right);\n    delete root;\n}\n\nvoid printPreorder(const Node* root) {\n    if (!root) return;\n    cout << root->data << \" \";\n    printPreorder(root->left);\n    printPreorder(root->right);\n}\n\nNode* createBinaryTree() {\n    Node* root = new Node(1);\n    root->left = new Node(2);\n    root->right = new Node(3);\n    root->right->left = new Node(5);\n    return root;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Null root check before dereferencing `root->left` or `root->data`"
+    ],
+    "commonMistake": "Leaving `left` and `right` uninitialized (garbage pointers) instead of defaulting to `nullptr`!",
+    "oneLineTakeaway": "`Node` struct with `data`, `left=nullptr`, `right=nullptr`; postorder delete prevents leaks."
+  },
+  "relatedProblems": [
+    270,
+    272
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `printPreorder` verification output (`1 2 3 5`) and `deleteTree` cleanup so `main()` verifies the constructed tree without leaks."
+  ]
+}

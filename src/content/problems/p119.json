@@ -1,0 +1,218 @@
+{
+  "id": 119,
+  "sourceNo": "21",
+  "slug": "kmp-algorithm-or-lps-array",
+  "title": "KMP Algorithm or LPS Array",
+  "originalTitle": "21. KMP Algorithm or LPS Array",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Pattern Searching",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "KMP / LPS Array"
+  ],
+  "sourcePageStart": 404,
+  "sourcePageEnd": 409,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 404–409",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all 0-based starting indices where `pattern` occurs in `text` in `O(N + M)` worst-case time and `O(M)` extra space using Knuth-Morris-Pratt.",
+  "whatToCalculate": "Ascending list of 0-based match indices.",
+  "inputFormat": "Strings `text` and `pattern`.",
+  "outputFormat": "Ascending list of 0-based match indices.",
+  "constraints": [
+    "`lps[i]` = length of longest proper prefix of `pattern[0..i]` that is also a suffix",
+    "Text pointer `i` never moves backward"
+  ],
+  "observations": [
+    "Precompute `lps` on `pattern` so mismatches fall back to `j = lps[j - 1]` without rewinding `i`."
+  ],
+  "examples": [
+    {
+      "input": "Strings `text` and `pattern`.",
+      "output": "`text = \"abracadabra\", pattern = \"abra\"` -> `[0, 7]`.",
+      "explanation": "`text = \"abracadabra\", pattern = \"abra\"` -> `[0, 7]`."
+    }
+  ],
+  "intuition": [
+    "When a mismatch happens at `pattern[j]`, `lps[j - 1]` tells us the longest prefix of `pattern` already matched at the end of `text[..i-1]`, so we shift `j` without ever rewinding `i`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "KMP with LPS Prefix Function",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Precompute `lps` of length M, then scan `text` jumping `j = lps[j - 1]` on mismatches.",
+      "correctnessExplanation": "Because `i` never decrements and `j` decreases bounded by increases, total steps <= 2N.",
+      "algorithmSteps": [
+        "Build `lps` for `pattern`.",
+        "Scan `text` with `i`, `pattern` with `j`.",
+        "On `j == m`, record `i - j` and set `j = lps[j - 1]`."
+      ],
+      "cppCode": "vector<int> computeLPS(const string& pattern) {\n    int m = (int)pattern.size();\n    vector<int> lps(m, 0);\n    int len = 0, i = 1;\n    while (i < m) {\n        if (pattern[i] == pattern[len]) {\n            lps[i++] = ++len;\n        } else if (len != 0) {\n            len = lps[len - 1];\n        } else {\n            lps[i++] = 0;\n        }\n    }\n    return lps;\n}\n\nvector<int> KMP(const string& text, const string& pattern) {\n    vector<int> res;\n    if (pattern.empty() || pattern.size() > text.size()) return res;\n    vector<int> lps = computeLPS(pattern);\n    int i = 0, j = 0, n = (int)text.size(), m = (int)pattern.size();\n    while (i < n) {\n        if (text[i] == pattern[j]) { i++; j++; }\n        if (j == m) {\n            res.push_back(i - j);\n            j = lps[j - 1];\n        } else if (i < n && text[i] != pattern[j]) {\n            if (j != 0) j = lps[j - 1];\n            else i++;\n        }\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> computeLPS(const string& pattern) {\n    int m = (int)pattern.size();\n    vector<int> lps(m, 0);\n    int len = 0, i = 1;\n    while (i < m) {\n        if (pattern[i] == pattern[len]) {\n            lps[i++] = ++len;\n        } else if (len != 0) {\n            len = lps[len - 1];\n        } else {\n            lps[i++] = 0;\n        }\n    }\n    return lps;\n}\n\nvector<int> KMP(const string& text, const string& pattern) {\n    vector<int> res;\n    if (pattern.empty() || pattern.size() > text.size()) return res;\n    vector<int> lps = computeLPS(pattern);\n    int i = 0, j = 0, n = (int)text.size(), m = (int)pattern.size();\n    while (i < n) {\n        if (text[i] == pattern[j]) { i++; j++; }\n        if (j == m) {\n            res.push_back(i - j);\n            j = lps[j - 1];\n        } else if (i < n && text[i] != pattern[j]) {\n            if (j != 0) j = lps[j - 1];\n            else i++;\n        }\n    }\n    return res;\n}\n\nint main() {\n    auto r1 = KMP(\"abracadabra\", \"abra\");\n    for (size_t i = 0; i < r1.size(); i++) cout << (i ? \" \" : \"\") << r1[i];\n    cout << \"\\n\";\n    auto r2 = KMP(\"aaaaa\", \"aa\");\n    for (size_t i = 0; i < r2.size(); i++) cout << (i ? \" \" : \"\") << r2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 7\n0 1 2 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "LPS takes O(M), search takes O(N); only LPS array of size M stored.",
+      "advantages": [
+        "Because `i` never decrements and `j` decreases bounded by increases, total steps <= 2N."
+      ],
+      "limitations": [
+        "Requires O(M) preprocessing space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p119-d1",
+          "title": "pat=\"abra\", lps=[0,0,0,1]",
+          "headers": [
+            "i",
+            "j",
+            "text[i] vs pat[j]",
+            "Action"
+          ],
+          "rows": [
+            [
+              "0..3",
+              "0..3",
+              "match",
+              "j==4 -> push 0, j=lps[3]=1"
+            ],
+            [
+              "4",
+              "1",
+              "'c' != 'b'",
+              "j = lps[0] = 0"
+            ],
+            [
+              "7..10",
+              "0..3",
+              "match",
+              "j==4 -> push 7, j=lps[3]=1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0..3",
+              "variables": {
+                "i": "0..3",
+                "j": "0..3",
+                "text[i] vs pat[j]": "match",
+                "Action": "j==4 -> push 0, j=lps[3]=1"
+              },
+              "dataStructureState": "i: 0..3 | j: 0..3 | text[i] vs pat[j]: match | Action: j==4 -> push 0, j=lps[3]=1",
+              "action": "match",
+              "explanation": "j==4 -> push 0, j=lps[3]=1",
+              "currentResult": "j==4 -> push 0, j=lps[3]=1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "j": "1",
+                "text[i] vs pat[j]": "'c' != 'b'",
+                "Action": "j = lps[0] = 0"
+              },
+              "dataStructureState": "i: 4 | j: 1 | text[i] vs pat[j]: 'c' != 'b' | Action: j = lps[0] = 0",
+              "action": "'c' != 'b'",
+              "explanation": "j = lps[0] = 0",
+              "currentResult": "j = lps[0] = 0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "7..10",
+              "variables": {
+                "i": "7..10",
+                "j": "0..3",
+                "text[i] vs pat[j]": "match",
+                "Action": "j==4 -> push 7, j=lps[3]=1"
+              },
+              "dataStructureState": "i: 7..10 | j: 0..3 | text[i] vs pat[j]: match | Action: j==4 -> push 7, j=lps[3]=1",
+              "action": "match",
+              "explanation": "j==4 -> push 7, j=lps[3]=1",
+              "currentResult": "j==4 -> push 7, j=lps[3]=1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 7\n0 1 2 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "KMP with LPS Prefix Function",
+      "time": "O(N + M)",
+      "space": "O(M)",
+      "advantage": "Because `i` never decrements and `j` decreases bounded by increases, total steps <= 2N",
+      "limitation": "Requires O(M) preprocessing space"
+    }
+  ],
+  "keyTakeaway": "Precompute `lps` on `pattern` so mismatches fall back to `j = lps[j - 1]` without rewinding `i`.",
+  "patternClues": "Guaranteed O(N + M) pattern matching / LPS / longest happy prefix.",
+  "edgeCases": [
+    "Overlapping matches",
+    "Empty pattern",
+    "No match"
+  ],
+  "commonMistakes": [
+    "Forgetting `j = lps[j - 1]` after finding a full match (misses overlapping matches like `\"aa\"` in `\"aaaaa\"`).",
+    "Empty pattern guard."
+  ],
+  "interviewTips": [
+    "Compare KMP (O(M) space) vs Z-function (O(N+M) space) vs Rabin-Karp (O(N*M) worst-case)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "KMP / LPS Array",
+    "oneLineStatement": "Find all 0-based starting indices where `pattern` occurs in `text` in `O(N + M)` worst-case time and `O(M)` extra space using Knuth-Morris-Pratt.",
+    "keyObservation": "Precompute `lps` on `pattern` so mismatches fall back to `j = lps[j - 1]` without rewinding `i`.",
+    "bestApproach": "KMP with LPS Prefix Function",
+    "shortAlgorithm": "Build `lps` for `pattern`. -> Scan `text` with `i`, `pattern` with `j`. -> On `j == m`, record `i - j` and set `j = lps[j - 1]`.",
+    "importantCode": "vector<int> computeLPS(const string& pattern) {\n    int m = (int)pattern.size();\n    vector<int> lps(m, 0);\n    int len = 0, i = 1;\n    while (i < m) {\n        if (pattern[i] == pattern[len]) {\n            lps[i++] = ++len;\n        } else if (len != 0) {\n            len = lps[len - 1];\n        } else {\n            lps[i++] = 0;\n        }\n    }\n    return lps;\n}\n\nvector<int> KMP(const string& text, const string& pattern) {\n    vector<int> res;\n    if (pattern.empty() || pattern.size() > text.size()) return res;\n    vector<int> lps = computeLPS(pattern);\n    int i = 0, j = 0, n = (int)text.size(), m = (int)pattern.size();\n    while (i < n) {\n        if (text[i] == pattern[j]) { i++; j++; }\n        if (j == m) {\n            res.push_back(i - j);\n            j = lps[j - 1];\n        } else if (i < n && text[i] != pattern[j]) {\n            if (j != 0) j = lps[j - 1];\n            else i++;\n        }\n    }\n    return res;\n}",
+    "timeComplexity": "O(N + M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "Overlapping matches",
+      "Empty pattern",
+      "No match"
+    ],
+    "commonMistake": "Forgetting `j = lps[j - 1]` after finding a full match (misses overlapping matches like `\"aa\"` in `\"aaaaa\"`).",
+    "oneLineTakeaway": "LPS fallback keeps `i` monotonic: O(N + M) worst-case time, O(M) space."
+  },
+  "relatedProblems": [
+    118,
+    121
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty-pattern guard and explicit `int` casts for sizes."
+  ]
+}

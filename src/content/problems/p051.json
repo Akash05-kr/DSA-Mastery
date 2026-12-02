@@ -1,0 +1,700 @@
+{
+  "id": 51,
+  "sourceNo": "25",
+  "slug": "set-matrix-zero",
+  "title": "Set Matrix Zeroes",
+  "originalTitle": "25. Set Matrix Zero",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Use the matrix's own first row and column as marker arrays"
+  ],
+  "sourcePageStart": 124,
+  "sourcePageEnd": 130,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 124–130; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "If a cell of an `n x m` matrix is 0, set its entire row and its entire column to 0. Do it in place.",
+  "whatToCalculate": "the same matrix with all rows and columns containing an original 0 set to 0",
+  "inputFormat": "n x m integer matrix",
+  "outputFormat": "the same matrix with all rows and columns containing an original 0 set to 0",
+  "constraints": [
+    "The decision must be based on the **original** zeros: zeros you create while working must not trigger more zeroing.",
+    "Using a marker value such as -1 only works if the matrix cannot contain that value.",
+    "The shared top-left cell `matrix[0][0]` is both the marker for row 0 and for column 0, so the O(1)-space method needs one extra variable (`col0`)."
+  ],
+  "observations": [
+    "Use the first row and column as marker arrays (plus `col0`); process the inside first, the first row/column last."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[[1,1,1],[1,0,1],[1,1,1]]` -> `[[1,0,1],[0,0,0],[1,0,1]]`.",
+      "explanation": "`[[1,1,1],[1,0,1],[1,1,1]]` -> `[[1,0,1],[0,0,0],[1,0,1]]`."
+    }
+  ],
+  "intuition": [
+    "Sentinel approach: for each zero, overwrite the other cells of its row/column with a special value, then convert all sentinels to 0. It works only if the sentinel never occurs in the input and can cost O(Z x (N+M)) for Z zeros.",
+    "Safe approach: two helper arrays `row[n]`, `col[m]` mark which rows/columns contain a zero; a second pass zeroes the marked rows and columns: O(NM) time, O(N + M) space.",
+    "Optimal: reuse the **first row and first column of the matrix itself** as the helper arrays. Process the inside first and the first row/column last, with `col0` remembering whether column 0 has a zero."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "In-place marking with a sentinel (-1)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For every zero, replace the non-zero cells of its row and column by -1; finally turn all -1 into 0.",
+      "correctnessExplanation": "For every zero, replace the non-zero cells of its row and column by -1; finally turn all -1 into 0.",
+      "algorithmSteps": [
+        "For each cell equal to 0: mark all non-zero cells of its row and column as -1.",
+        "Replace every -1 by 0."
+      ],
+      "cppCode": "string show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvoid setZeroesSentinel(vector<vector<int>>& m) {  // WRONG if the matrix may already contain -1\n    int n = (int)m.size();\n    if (n == 0) return;\n    int cols = (int)m[0].size();\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == 0) {\n                // mark the row\n                for (int jj = 0; jj < cols; jj++) if (m[i][jj] != 0) m[i][jj] = -1;\n                // mark the column\n                for (int ii = 0; ii < n; ii++)    if (m[ii][j] != 0) m[ii][j] = -1;\n            }\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == -1) m[i][j] = 0;  // the sentinel becomes 0\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvoid setZeroesSentinel(vector<vector<int>>& m) {  // WRONG if the matrix may already contain -1\n    int n = (int)m.size();\n    if (n == 0) return;\n    int cols = (int)m[0].size();\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == 0) {\n                // mark the row\n                for (int jj = 0; jj < cols; jj++) if (m[i][jj] != 0) m[i][jj] = -1;\n                // mark the column\n                for (int ii = 0; ii < n; ii++)    if (m[ii][j] != 0) m[ii][j] = -1;\n            }\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == -1) m[i][j] = 0;  // the sentinel becomes 0\n}\n\nint main() {\n    vector<vector<vector<int>>> tests = {{{{1, 1, 1}, {1, 0, 1}, {1, 1, 1}}, {{0, 1, 2, 0}, {3, 4, 5, 2}, {1, 3, 1, 5}}, {{1, 2}, {3, 4}}, {{0}}, {{1, 0, 3}},\n        {{1}, {0}, {3}}, {{0, 2}, {3, 4}}, {}, {{1, 2, 3}, {4, 5, 6}}}};\n    for (auto m : tests) {\n        string before = show(m);\n        setZeroesSentinel(m);\n        cout << before << \" -> \" << show(m) << \"\\n\";\n    }\n    vector<vector<int>> clash = {{1, -1}, {0, 1}};  // a genuine -1 in the input\n    string before = show(clash);\n    setZeroesSentinel(clash);\n    cout << \"sentinel clash demo: \" << before << \" -> \" << show(clash) << \"   (WRONG, the true answer is [0, -1] | [0, 0])\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1] -> [1, 0, 1] | [0, 0, 0] | [1, 0, 1]\n[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5] -> [0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]\n[1, 2] | [3, 4] -> [1, 2] | [3, 4]\n[0] -> [0]\n[1, 0, 3] -> [0, 0, 0]\n[1] | [0] | [3] -> [0] | [0] | [0]\n[0, 2] | [3, 4] -> [0, 0] | [0, 4]\n(empty) -> (empty)\n[1, 2, 3] | [4, 5, 6] -> [1, 2, 3] | [4, 5, 6]\nsentinel clash demo: [1, -1] | [0, 1] -> [0, 0] | [0, 0]   (WRONG, the true answer is [0, -1] | [0, 0])",
+      "codeExplanation": [
+        "`if (m[i][j] != 0) m[i][j] = -1;` leaves original zeros alone, so later cells still see them as zeros.",
+        "**Tested:** on `[[1,-1],[0,1]]` the genuine -1 is turned into 0 although its row and column contain no zero."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O((N x M) x (N + M))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(Z x (N + M)) <= O(N x M x (N + M))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Every zero cell triggers an O(N + M) marking pass; with Z zeros that is O(Z x (N + M)), up to O(NM x (N + M)), plus one O(NM) pass at the end.",
+      "advantages": [],
+      "limitations": [
+        "Unsafe when -1 is a legal value; slow when the matrix has many zeros."
+      ],
+      "dryRuns": [
+        {
+          "id": "p51-a1-dry1",
+          "title": "matrix = [[1,1,1],[1,0,1],[1,1,1]]",
+          "headers": [
+            "Step",
+            "Matrix"
+          ],
+          "rows": [
+            [
+              "start",
+              "[1, 1, 1] | [1, 0, 1] | [1, 1, 1]"
+            ],
+            [
+              "zero at (1,1): mark row 1 and column 1 with -1",
+              "[1, -1, 1] | [-1, 0, -1] | [1, -1, 1]"
+            ],
+            [
+              "turn every -1 into 0",
+              "[1, 0, 1] | [0, 0, 0] | [1, 0, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "Step": "start",
+                "Matrix": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1]"
+              },
+              "dataStructureState": "Step: start | Matrix: [1, 1, 1] | [1, 0, 1] | [1, 1, 1]",
+              "action": "start",
+              "explanation": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1]",
+              "currentResult": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "zero at (1,1): mark row 1 and column 1 with -1",
+              "variables": {
+                "Step": "zero at (1,1): mark row 1 and column 1 with -1",
+                "Matrix": "[1, -1, 1] | [-1, 0, -1] | [1, -1, 1]"
+              },
+              "dataStructureState": "Step: zero at (1,1): mark row 1 and column 1 with -1 | Matrix: [1, -1, 1] | [-1, 0, -1] | [1, -1, 1]",
+              "action": "zero at (1,1): mark row 1 and column 1 with -1",
+              "explanation": "[1, -1, 1] | [-1, 0, -1] | [1, -1, 1]",
+              "currentResult": "[1, -1, 1] | [-1, 0, -1] | [1, -1, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "turn every -1 into 0",
+              "variables": {
+                "Step": "turn every -1 into 0",
+                "Matrix": "[1, 0, 1] | [0, 0, 0] | [1, 0, 1]"
+              },
+              "dataStructureState": "Step: turn every -1 into 0 | Matrix: [1, 0, 1] | [0, 0, 0] | [1, 0, 1]",
+              "action": "turn every -1 into 0",
+              "explanation": "[1, 0, 1] | [0, 0, 0] | [1, 0, 1]",
+              "currentResult": "[1, 0, 1] | [0, 0, 0] | [1, 0, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-51-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1] -> [1, 0, 1] | [0, 0, 0] | [1, 0, 1]\n[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5] -> [0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]\n[1, 2] | [3, 4] -> [1, 2] | [3, 4]\n[0] -> [0]\n[1, 0, 3] -> [0, 0, 0]\n[1] | [0] | [3] -> [0] | [0] | [0]\n[0, 2] | [3, 4] -> [0, 0] | [0, 4]\n(empty) -> (empty)\n[1, 2, 3] | [4, 5, 6] -> [1, 2, 3] | [4, 5, 6]\nsentinel clash demo: [1, -1] | [0, 1] -> [0, 0] | [0, 0]   (WRONG, the true answer is [0, -1] | [0, 0])",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Row and column marker arrays",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "One pass records which rows and columns contain a zero; a second pass zeroes them.",
+      "correctnessExplanation": "One pass records which rows and columns contain a zero; a second pass zeroes them.",
+      "algorithmSteps": [
+        "Create `row[n]`, `col[m]` filled with 0.",
+        "For every zero at `(i, j)`: `row[i] = 1`, `col[j] = 1`.",
+        "For every cell: if `row[i]` or `col[j]`, set it to 0."
+      ],
+      "cppCode": "string show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvoid setZeroesMarkers(vector<vector<int>>& m) {\n    int n = (int)m.size();\n    if (n == 0) return;\n    int cols = (int)m[0].size();\n    vector<int> row(n, 0), col(cols, 0);  // vectors replace the non-standard VLAs of the source\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == 0) { row[i] = 1; col[j] = 1; }  // remember the ORIGINAL zeros\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (row[i] || col[j]) m[i][j] = 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvoid setZeroesMarkers(vector<vector<int>>& m) {\n    int n = (int)m.size();\n    if (n == 0) return;\n    int cols = (int)m[0].size();\n    vector<int> row(n, 0), col(cols, 0);  // vectors replace the non-standard VLAs of the source\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == 0) { row[i] = 1; col[j] = 1; }  // remember the ORIGINAL zeros\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (row[i] || col[j]) m[i][j] = 0;\n}\n\nint main() {\n    vector<vector<vector<int>>> tests = {{{{1, 1, 1}, {1, 0, 1}, {1, 1, 1}}, {{0, 1, 2, 0}, {3, 4, 5, 2}, {1, 3, 1, 5}}, {{1, 2}, {3, 4}}, {{0}}, {{1, 0, 3}},\n        {{1}, {0}, {3}}, {{0, 2}, {3, 4}}, {}, {{1, 2, 3}, {4, 5, 6}}, {{1, -1}, {0, 1}}}};\n    for (auto m : tests) {\n        string before = show(m);\n        setZeroesMarkers(m);\n        cout << before << \" -> \" << show(m) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1] -> [1, 0, 1] | [0, 0, 0] | [1, 0, 1]\n[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5] -> [0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]\n[1, 2] | [3, 4] -> [1, 2] | [3, 4]\n[0] -> [0]\n[1, 0, 3] -> [0, 0, 0]\n[1] | [0] | [3] -> [0] | [0] | [0]\n[0, 2] | [3, 4] -> [0, 0] | [0, 4]\n(empty) -> (empty)\n[1, 2, 3] | [4, 5, 6] -> [1, 2, 3] | [4, 5, 6]\n[1, -1] | [0, 1] -> [0, -1] | [0, 0]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N x M)",
+      "spaceComplexity": "O(N + M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N x M)  (2NM)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + M)"
+        }
+      ],
+      "complexityExplanation": "Two full passes over the N x M cells; the marker arrays hold N + M flags.",
+      "advantages": [],
+      "limitations": [
+        "Uses O(N + M) extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p51-a2-dry1",
+          "title": "matrix = [[0,1,2,0],[3,4,5,2],[1,3,1,5]]",
+          "headers": [
+            "Step",
+            "row",
+            "col",
+            "Matrix"
+          ],
+          "rows": [
+            [
+              "zero at (0,0)",
+              "row = [1, 0, 0]",
+              "col = [1, 0, 0, 0]",
+              "-"
+            ],
+            [
+              "zero at (0,3)",
+              "row = [1, 0, 0]",
+              "col = [1, 0, 0, 1]",
+              "-"
+            ],
+            [
+              "second pass: zero every cell with row[i] or col[j]",
+              "row = [1, 0, 0]",
+              "col = [1, 0, 0, 1]",
+              "[0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "zero at (0,0)",
+              "variables": {
+                "Step": "zero at (0,0)",
+                "row": "row = [1, 0, 0]",
+                "col": "col = [1, 0, 0, 0]",
+                "Matrix": "-"
+              },
+              "dataStructureState": "Step: zero at (0,0) | row: row = [1, 0, 0] | col: col = [1, 0, 0, 0] | Matrix: -",
+              "action": "col = [1, 0, 0, 0]",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "zero at (0,3)",
+              "variables": {
+                "Step": "zero at (0,3)",
+                "row": "row = [1, 0, 0]",
+                "col": "col = [1, 0, 0, 1]",
+                "Matrix": "-"
+              },
+              "dataStructureState": "Step: zero at (0,3) | row: row = [1, 0, 0] | col: col = [1, 0, 0, 1] | Matrix: -",
+              "action": "col = [1, 0, 0, 1]",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "second pass: zero every cell with row[i] or col[j]",
+              "variables": {
+                "Step": "second pass: zero every cell with row[i] or col[j]",
+                "row": "row = [1, 0, 0]",
+                "col": "col = [1, 0, 0, 1]",
+                "Matrix": "[0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]"
+              },
+              "dataStructureState": "Step: second pass: zero every cell with row[i] or col[j] | row: row = [1, 0, 0] | col: col = [1, 0, 0, 1] | Matrix: [0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]",
+              "action": "col = [1, 0, 0, 1]",
+              "explanation": "[0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]",
+              "currentResult": "[0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-51-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1] -> [1, 0, 1] | [0, 0, 0] | [1, 0, 1]\n[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5] -> [0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]\n[1, 2] | [3, 4] -> [1, 2] | [3, 4]\n[0] -> [0]\n[1, 0, 3] -> [0, 0, 0]\n[1] | [0] | [3] -> [0] | [0] | [0]\n[0, 2] | [3, 4] -> [0, 0] | [0, 4]\n(empty) -> (empty)\n[1, 2, 3] | [4, 5, 6] -> [1, 2, 3] | [4, 5, 6]\n[1, -1] | [0, 1] -> [0, -1] | [0, 0]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "First row and column as markers",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Use `m[i][0]` as the marker of row `i` and `m[0][j]` as the marker of column `j`; keep one extra variable `col0` for column 0.",
+      "correctnessExplanation": "The first row and column are used as the marker arrays, so they must be processed last; `m[0][0]` is shared, which is why column 0 needs its own flag.",
+      "algorithmSteps": [
+        "Scan all cells: for a zero at `(i, j)`: `m[i][0] = 0`; if `j != 0` then `m[0][j] = 0` else `col0 = 0`.",
+        "For `i, j >= 1`: if `m[i][0] == 0` or `m[0][j] == 0`, set `m[i][j] = 0`.",
+        "If `m[0][0] == 0`, zero the first row. If `col0 == 0`, zero the first column."
+      ],
+      "cppCode": "string show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvoid setZeroes(vector<vector<int>>& m) {\n    int n = (int)m.size();\n    if (n == 0) return;\n    int cols = (int)m[0].size();\n    int col0 = 1;  // 0 means \"column 0 must be zeroed\" (m[0][0] cannot say it alone)\n    for (int i = 0; i < n; i++)  // step 1: record zeros in the first row / column\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == 0) {\n                m[i][0] = 0;  // mark row i\n                if (j != 0) m[0][j] = 0;  // mark column j\n                else col0 = 0;  // column 0 has a zero\n            }\n    for (int i = 1; i < n; i++)  // step 2: zero the inner cells from the markers\n        for (int j = 1; j < cols; j++)\n            if (m[i][0] == 0 || m[0][j] == 0) m[i][j] = 0;\n    if (m[0][0] == 0)  // step 3: the first row / column LAST\n        for (int j = 0; j < cols; j++) m[0][j] = 0;\n    if (col0 == 0)\n        for (int i = 0; i < n; i++) m[i][0] = 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<vector<int>>& m) {\n    if (m.empty()) return \"(empty)\";\n    string s;\n    for (size_t i = 0; i < m.size(); i++) {\n        s += (i ? \" | \" : \"\") + string(\"[\");\n        for (size_t j = 0; j < m[i].size(); j++) s += (j ? \", \" : \"\") + to_string(m[i][j]);\n        s += \"]\";\n    }\n    return s;\n}\n\nvoid setZeroes(vector<vector<int>>& m) {\n    int n = (int)m.size();\n    if (n == 0) return;\n    int cols = (int)m[0].size();\n    int col0 = 1;  // 0 means \"column 0 must be zeroed\" (m[0][0] cannot say it alone)\n    for (int i = 0; i < n; i++)  // step 1: record zeros in the first row / column\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == 0) {\n                m[i][0] = 0;  // mark row i\n                if (j != 0) m[0][j] = 0;  // mark column j\n                else col0 = 0;  // column 0 has a zero\n            }\n    for (int i = 1; i < n; i++)  // step 2: zero the inner cells from the markers\n        for (int j = 1; j < cols; j++)\n            if (m[i][0] == 0 || m[0][j] == 0) m[i][j] = 0;\n    if (m[0][0] == 0)  // step 3: the first row / column LAST\n        for (int j = 0; j < cols; j++) m[0][j] = 0;\n    if (col0 == 0)\n        for (int i = 0; i < n; i++) m[i][0] = 0;\n}\n\nint main() {\n    vector<vector<vector<int>>> tests = {{{{1, 1, 1}, {1, 0, 1}, {1, 1, 1}}, {{0, 1, 2, 0}, {3, 4, 5, 2}, {1, 3, 1, 5}}, {{1, 2}, {3, 4}}, {{0}}, {{1, 0, 3}},\n        {{1}, {0}, {3}}, {{0, 2}, {3, 4}}, {}, {{1, 2, 3}, {4, 5, 6}}, {{1, -1}, {0, 1}}}};\n    for (auto m : tests) {\n        string before = show(m);\n        setZeroes(m);\n        cout << before << \" -> \" << show(m) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1] -> [1, 0, 1] | [0, 0, 0] | [1, 0, 1]\n[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5] -> [0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]\n[1, 2] | [3, 4] -> [1, 2] | [3, 4]\n[0] -> [0]\n[1, 0, 3] -> [0, 0, 0]\n[1] | [0] | [3] -> [0] | [0] | [0]\n[0, 2] | [3, 4] -> [0, 0] | [0, 4]\n(empty) -> (empty)\n[1, 2, 3] | [4, 5, 6] -> [1, 2, 3] | [4, 5, 6]\n[1, -1] | [0, 1] -> [0, -1] | [0, 0]",
+      "codeExplanation": [
+        "Step 3 uses `m[0][0] == 0` for the first row and `col0` for the first column. `m[0][0]` becomes 0 either because row 0 contains a zero or because the cell itself is 0; in both cases row 0 must be zeroed."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N x M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N x M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Step 1 and step 2 each scan the matrix once and step 3 touches only the first row and column: about 2NM + N + M operations, with just the variable `col0` as extra memory.",
+      "advantages": [
+        "The first row and column are used as the marker arrays, so they must be processed last; `m[0][0]` is shared, which is why column 0 needs its own flag."
+      ],
+      "limitations": [
+        "Harder to reason about; the order of the three steps matters."
+      ],
+      "dryRuns": [
+        {
+          "id": "p51-a3-dry1",
+          "title": "matrix = [[0,1,2,0],[3,4,5,2],[1,3,1,5]]",
+          "headers": [
+            "Step",
+            "State",
+            "Matrix"
+          ],
+          "rows": [
+            [
+              "start",
+              "col0 = 1",
+              "[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]"
+            ],
+            [
+              "step 1: mark first row / first column",
+              "col0 = 0",
+              "[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]"
+            ],
+            [
+              "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+              "col0 = 0",
+              "[0, 1, 2, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]"
+            ],
+            [
+              "step 3a: if m[0][0] == 0, zero the first row",
+              "col0 = 0",
+              "[0, 0, 0, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]"
+            ],
+            [
+              "step 3b: if col0 == 0, zero the first column",
+              "col0 = 0",
+              "[0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "Step": "start",
+                "State": "col0 = 1",
+                "Matrix": "[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]"
+              },
+              "dataStructureState": "Step: start | State: col0 = 1 | Matrix: [0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]",
+              "action": "col0 = 1",
+              "explanation": "[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]",
+              "currentResult": "[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "step 1: mark first row / first column",
+              "variables": {
+                "Step": "step 1: mark first row / first column",
+                "State": "col0 = 0",
+                "Matrix": "[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]"
+              },
+              "dataStructureState": "Step: step 1: mark first row / first column | State: col0 = 0 | Matrix: [0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]",
+              "action": "col0 = 0",
+              "explanation": "[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]",
+              "currentResult": "[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+              "variables": {
+                "Step": "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+                "State": "col0 = 0",
+                "Matrix": "[0, 1, 2, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]"
+              },
+              "dataStructureState": "Step: step 2: zero inner cells (1..n-1, 1..m-1) using the markers | State: col0 = 0 | Matrix: [0, 1, 2, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]",
+              "action": "col0 = 0",
+              "explanation": "[0, 1, 2, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]",
+              "currentResult": "[0, 1, 2, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "step 3a: if m[0][0] == 0, zero the first row",
+              "variables": {
+                "Step": "step 3a: if m[0][0] == 0, zero the first row",
+                "State": "col0 = 0",
+                "Matrix": "[0, 0, 0, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]"
+              },
+              "dataStructureState": "Step: step 3a: if m[0][0] == 0, zero the first row | State: col0 = 0 | Matrix: [0, 0, 0, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]",
+              "action": "col0 = 0",
+              "explanation": "[0, 0, 0, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]",
+              "currentResult": "[0, 0, 0, 0] | [3, 4, 5, 0] | [1, 3, 1, 0]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "step 3b: if col0 == 0, zero the first column",
+              "variables": {
+                "Step": "step 3b: if col0 == 0, zero the first column",
+                "State": "col0 = 0",
+                "Matrix": "[0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]"
+              },
+              "dataStructureState": "Step: step 3b: if col0 == 0, zero the first column | State: col0 = 0 | Matrix: [0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]",
+              "action": "col0 = 0",
+              "explanation": "[0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]",
+              "currentResult": "[0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]"
+            }
+          ]
+        },
+        {
+          "id": "p51-a3-dry2-1",
+          "title": "First row and first column contain zeros ([[0,2],[3,4]], [[1,0,3]])",
+          "headers": [
+            "Step",
+            "State",
+            "Matrix"
+          ],
+          "rows": [
+            [
+              "start",
+              "col0 = 1",
+              "[0, 2] | [3, 4]"
+            ],
+            [
+              "step 1: mark first row / first column",
+              "col0 = 0",
+              "[0, 2] | [3, 4]"
+            ],
+            [
+              "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+              "col0 = 0",
+              "[0, 2] | [3, 4]"
+            ],
+            [
+              "step 3a: if m[0][0] == 0, zero the first row",
+              "col0 = 0",
+              "[0, 0] | [3, 4]"
+            ],
+            [
+              "step 3b: if col0 == 0, zero the first column",
+              "col0 = 0",
+              "[0, 0] | [0, 4]"
+            ],
+            [
+              "start",
+              "col0 = 1",
+              "[1, 0, 3]"
+            ],
+            [
+              "step 1: mark first row / first column",
+              "col0 = 1",
+              "[0, 0, 3]"
+            ],
+            [
+              "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+              "col0 = 1",
+              "[0, 0, 3]"
+            ],
+            [
+              "step 3a: if m[0][0] == 0, zero the first row",
+              "col0 = 1",
+              "[0, 0, 0]"
+            ],
+            [
+              "step 3b: if col0 == 0, zero the first column",
+              "col0 = 1",
+              "[0, 0, 0]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "start",
+              "variables": {
+                "Step": "start",
+                "State": "col0 = 1",
+                "Matrix": "[0, 2] | [3, 4]"
+              },
+              "dataStructureState": "Step: start | State: col0 = 1 | Matrix: [0, 2] | [3, 4]",
+              "action": "col0 = 1",
+              "explanation": "[0, 2] | [3, 4]",
+              "currentResult": "[0, 2] | [3, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "step 1: mark first row / first column",
+              "variables": {
+                "Step": "step 1: mark first row / first column",
+                "State": "col0 = 0",
+                "Matrix": "[0, 2] | [3, 4]"
+              },
+              "dataStructureState": "Step: step 1: mark first row / first column | State: col0 = 0 | Matrix: [0, 2] | [3, 4]",
+              "action": "col0 = 0",
+              "explanation": "[0, 2] | [3, 4]",
+              "currentResult": "[0, 2] | [3, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+              "variables": {
+                "Step": "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+                "State": "col0 = 0",
+                "Matrix": "[0, 2] | [3, 4]"
+              },
+              "dataStructureState": "Step: step 2: zero inner cells (1..n-1, 1..m-1) using the markers | State: col0 = 0 | Matrix: [0, 2] | [3, 4]",
+              "action": "col0 = 0",
+              "explanation": "[0, 2] | [3, 4]",
+              "currentResult": "[0, 2] | [3, 4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "step 3a: if m[0][0] == 0, zero the first row",
+              "variables": {
+                "Step": "step 3a: if m[0][0] == 0, zero the first row",
+                "State": "col0 = 0",
+                "Matrix": "[0, 0] | [3, 4]"
+              },
+              "dataStructureState": "Step: step 3a: if m[0][0] == 0, zero the first row | State: col0 = 0 | Matrix: [0, 0] | [3, 4]",
+              "action": "col0 = 0",
+              "explanation": "[0, 0] | [3, 4]",
+              "currentResult": "[0, 0] | [3, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "step 3b: if col0 == 0, zero the first column",
+              "variables": {
+                "Step": "step 3b: if col0 == 0, zero the first column",
+                "State": "col0 = 0",
+                "Matrix": "[0, 0] | [0, 4]"
+              },
+              "dataStructureState": "Step: step 3b: if col0 == 0, zero the first column | State: col0 = 0 | Matrix: [0, 0] | [0, 4]",
+              "action": "col0 = 0",
+              "explanation": "[0, 0] | [0, 4]",
+              "currentResult": "[0, 0] | [0, 4]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "start",
+              "variables": {
+                "Step": "start",
+                "State": "col0 = 1",
+                "Matrix": "[1, 0, 3]"
+              },
+              "dataStructureState": "Step: start | State: col0 = 1 | Matrix: [1, 0, 3]",
+              "action": "col0 = 1",
+              "explanation": "[1, 0, 3]",
+              "currentResult": "[1, 0, 3]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "step 1: mark first row / first column",
+              "variables": {
+                "Step": "step 1: mark first row / first column",
+                "State": "col0 = 1",
+                "Matrix": "[0, 0, 3]"
+              },
+              "dataStructureState": "Step: step 1: mark first row / first column | State: col0 = 1 | Matrix: [0, 0, 3]",
+              "action": "col0 = 1",
+              "explanation": "[0, 0, 3]",
+              "currentResult": "[0, 0, 3]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+              "variables": {
+                "Step": "step 2: zero inner cells (1..n-1, 1..m-1) using the markers",
+                "State": "col0 = 1",
+                "Matrix": "[0, 0, 3]"
+              },
+              "dataStructureState": "Step: step 2: zero inner cells (1..n-1, 1..m-1) using the markers | State: col0 = 1 | Matrix: [0, 0, 3]",
+              "action": "col0 = 1",
+              "explanation": "[0, 0, 3]",
+              "currentResult": "[0, 0, 3]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "step 3a: if m[0][0] == 0, zero the first row",
+              "variables": {
+                "Step": "step 3a: if m[0][0] == 0, zero the first row",
+                "State": "col0 = 1",
+                "Matrix": "[0, 0, 0]"
+              },
+              "dataStructureState": "Step: step 3a: if m[0][0] == 0, zero the first row | State: col0 = 1 | Matrix: [0, 0, 0]",
+              "action": "col0 = 1",
+              "explanation": "[0, 0, 0]",
+              "currentResult": "[0, 0, 0]"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "step 3b: if col0 == 0, zero the first column",
+              "variables": {
+                "Step": "step 3b: if col0 == 0, zero the first column",
+                "State": "col0 = 1",
+                "Matrix": "[0, 0, 0]"
+              },
+              "dataStructureState": "Step: step 3b: if col0 == 0, zero the first column | State: col0 = 1 | Matrix: [0, 0, 0]",
+              "action": "col0 = 1",
+              "explanation": "[0, 0, 0]",
+              "currentResult": "[0, 0, 0]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-51-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 1, 1] | [1, 0, 1] | [1, 1, 1] -> [1, 0, 1] | [0, 0, 0] | [1, 0, 1]\n[0, 1, 2, 0] | [3, 4, 5, 2] | [1, 3, 1, 5] -> [0, 0, 0, 0] | [0, 4, 5, 0] | [0, 3, 1, 0]\n[1, 2] | [3, 4] -> [1, 2] | [3, 4]\n[0] -> [0]\n[1, 0, 3] -> [0, 0, 0]\n[1] | [0] | [3] -> [0] | [0] | [0]\n[0, 2] | [3, 4] -> [0, 0] | [0, 4]\n(empty) -> (empty)\n[1, 2, 3] | [4, 5, 6] -> [1, 2, 3] | [4, 5, 6]\n[1, -1] | [0, 1] -> [0, -1] | [0, 0]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "In-place marking with a sentinel (-1)",
+      "time": "O((N x M) x (N + M))",
+      "space": "O(1)",
+      "advantage": "For every zero, replace the non-zero cells of its row and column by -1; finally turn all -1 into 0",
+      "limitation": "Unsafe when -1 is a legal value; slow when the matrix has many zeros"
+    },
+    {
+      "approach": "Better",
+      "technique": "Row and column marker arrays",
+      "time": "O(N x M)",
+      "space": "O(N + M)",
+      "advantage": "One pass records which rows and columns contain a zero; a second pass zeroes them",
+      "limitation": "Uses O(N + M) extra memory"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "First row and column as markers",
+      "time": "O(N x M)",
+      "space": "O(1)",
+      "advantage": "The first row and column are used as the marker arrays, so they must be processed last; `m[0][0]` is shared, which is why column 0 needs its own flag",
+      "limitation": "Harder to reason about; the order of the three steps matters"
+    }
+  ],
+  "keyTakeaway": "Use the first row and column as marker arrays (plus `col0`); process the inside first, the first row/column last.",
+  "patternClues": "\"If a cell is 0, zero its row and column\", in-place matrix marking.",
+  "edgeCases": [
+    "empty matrix",
+    "zero in the first row / first column",
+    "1 x N or N x 1 matrices",
+    "no zeros",
+    "negative values (-1)"
+  ],
+  "commonMistakes": [
+    "Zeroing while scanning (new zeros trigger more zeroing).",
+    "A sentinel that can appear in the data.",
+    "Processing the first row/column before the inner cells.",
+    "Forgetting `col0`."
+  ],
+  "interviewTips": [
+    "Walk from the O(N+M) marker arrays to \"reuse the first row and column\" and explain why they are processed last."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Use the matrix's own first row and column as marker arrays",
+    "oneLineStatement": "If a cell of an `n x m` matrix is 0, set its entire row and its entire column to 0. Do it in place.",
+    "keyObservation": "Use the first row and column as marker arrays (plus `col0`); process the inside first, the first row/column last.",
+    "bestApproach": "First row and column as markers",
+    "shortAlgorithm": "Scan all cells: for a zero at `(i, j)`: `m[i][0] = 0`; if `j != 0` then `m[0][j] = 0` else `col0 = 0`. -> For `i, j >= 1`: if `m[i][0] == 0` or `m[0][j] == 0`, set `m[i][j] = 0`. -> If `m[0][0] == 0`, zero the first row. If `col0 == 0`, zero the first column.",
+    "importantCode": "void setZeroes(vector<vector<int>>& m) {\n    int n = (int)m.size(); if (n == 0) return;\n    int cols = (int)m[0].size(), col0 = 1;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < cols; j++)\n            if (m[i][j] == 0) { m[i][0] = 0; if (j) m[0][j] = 0; else col0 = 0; }\n    for (int i = 1; i < n; i++)\n        for (int j = 1; j < cols; j++)\n            if (m[i][0] == 0 || m[0][j] == 0) m[i][j] = 0;\n    if (m[0][0] == 0) for (int j = 0; j < cols; j++) m[0][j] = 0;\n    if (col0 == 0)    for (int i = 0; i < n; i++)    m[i][0] = 0;\n}",
+    "timeComplexity": "O(N x M)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty matrix",
+      "zero in the first row / first column",
+      "1 x N or N x 1 matrices",
+      "no zeros"
+    ],
+    "commonMistake": "Zeroing while scanning (new zeros trigger more zeroing).",
+    "oneLineTakeaway": "Mark in m[i][0], m[0][j] (col0 for column 0); fill the inside; zero row 0 / column 0 last."
+  },
+  "relatedProblems": [
+    50
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the -1 sentinel approach corrupts data when the matrix contains -1: `[[1,-1],[0,1]]` becomes `[[0,0],[0,0]]` instead of `[[0,-1],[0,0]]`. The source itself warns about the risk but its code has no guard.",
+    "The source marker-array approach declares `int row[n] = {0};` with a runtime `n` (variable-length array with an initializer, not standard C++); `vector` is used here.",
+    "The source's `main` prints `cout << \"n\"` (the letter n) where a newline is intended (visible in its printed code); the matrix is printed on one line here.",
+    "None of the three source functions guards an empty matrix (`matrix[0].size()` in `main`)."
+  ]
+}

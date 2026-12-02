@@ -1,0 +1,194 @@
+{
+  "id": 329,
+  "sourceNo": "10",
+  "slug": "detect-cycle-in-an-undirected-graph-using-bfs",
+  "title": "Detect Cycle in an Undirected Graph (using BFS)",
+  "originalTitle": "10. Detect Cycle in an Undirected Graph (using BFS)",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Cycle Detection",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Undirected Parent-Tracked BFS"
+  ],
+  "sourcePageStart": 1402,
+  "sourcePageEnd": 1404,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1402–1404",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Detect whether an undirected graph with `V` vertices contains any cycle using **Breadth First Search (BFS)**.",
+  "whatToCalculate": "`true` if cycle exists, `false` otherwise.",
+  "inputFormat": "Vertex count `V` and adjacency list `adj`.",
+  "outputFormat": "`true` if cycle exists, `false` otherwise.",
+  "constraints": [
+    "Store `{node, parent}` inside BFS queue — seeing an already-visited neighbor ONLY proves a cycle when `adjacentNode != parent`!",
+    "Loop over all `0..V-1` unvisited components"
+  ],
+  "observations": [
+    "Push `{node, parent}` in queue: a visited neighbor means CYCLE **iff** `nbr != parent` (and wrap components in `0..V-1` loop)!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and adjacency list `adj`.",
+      "output": "Chain `1-2-3 -> false`; triangle `1-2-3-1 -> true`.",
+      "explanation": "Chain `1-2-3 -> false`; triangle `1-2-3-1 -> true`."
+    }
+  ],
+  "intuition": [
+    "In an undirected graph every edge `(u, v)` appears in BOTH `adj[u]` and `adj[v]`, so stepping from `parent` to `node` trivially leaves `parent` already visited! Pushing `{node, parent}` distinguishes harmless back-edges to `parent` from true cross-edges (`adjacentNode != parent`) forming a cycle."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Multi-Component `{node, parent}` Queue BFS (`O(V + 2E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run BFS per unvisited component tracking `{node, parent}`; return `true` if any visited neighbor is NOT `parent`.",
+      "correctnessExplanation": "If two distinct BFS paths converge on a vertex `v` (`adjacentNode != parent`), their union forms a cycle.",
+      "algorithmSteps": [
+        "Loop `i = 0..V-1`: if `!vis[i]`, push `{i, -1}` and set `vis[i] = 1`.",
+        "Pop `{node, parent}`: for `nbr` in `adj[node]`: if unvisited mark+push `{nbr, node}`; else if `nbr != parent` return `true`."
+      ],
+      "cppCode": "bool detect(int src, const vector<vector<int>>& adj, vector<int>& vis) {\n    vis[src] = 1;\n    queue<pair<int, int>> q;\n    q.push({src, -1});\n    while (!q.empty()) {\n        auto [node, parent] = q.front();\n        q.pop();\n        for (int adjacentNode : adj[node]) {\n            if (!vis[adjacentNode]) {\n                vis[adjacentNode] = 1;\n                q.push({adjacentNode, node});\n            } else if (adjacentNode != parent) {\n                return true;\n            }\n        }\n    }\n    return false;\n}\n\nbool isCycleBFS(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!vis[i] && detect(i, adj, vis)) return true;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool detect(int src, const vector<vector<int>>& adj, vector<int>& vis) {\n    vis[src] = 1;\n    queue<pair<int, int>> q;\n    q.push({src, -1});\n    while (!q.empty()) {\n        auto [node, parent] = q.front();\n        q.pop();\n        for (int adjacentNode : adj[node]) {\n            if (!vis[adjacentNode]) {\n                vis[adjacentNode] = 1;\n                q.push({adjacentNode, node});\n            } else if (adjacentNode != parent) {\n                return true;\n            }\n        }\n    }\n    return false;\n}\n\nbool isCycleBFS(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!vis[i] && detect(i, adj, vis)) return true;\n    }\n    return false;\n}\n\nint main() {\n    vector<vector<int>> treeAdj = {{}, {2}, {1, 3}, {2}};\n    vector<vector<int>> cycAdj = {{}, {2, 3}, {1, 3}, {1, 2}};\n    cout << boolalpha << isCycleBFS(4, treeAdj) << \" \" << isCycleBFS(4, cycAdj) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "false true",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(V + 2E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + 2E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Visits every vertex and edge at most once across components.",
+      "advantages": [
+        "If two distinct BFS paths converge on a vertex `v` (`adjacentNode != parent`), their union forms a cycle."
+      ],
+      "limitations": [
+        "Handles disconnected components cleanly (fixed VLA `int vis[V]`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p329-d1",
+          "title": "Triangle 1-2-3-1 from src=1",
+          "headers": [
+            "Pop (node, parent)",
+            "Neighbor check",
+            "Outcome"
+          ],
+          "rows": [
+            [
+              "(1, -1)",
+              "2, 3 unvisited",
+              "push (2,1), (3,1)"
+            ],
+            [
+              "(2, 1)",
+              "1==parent (ok); 3 visited & 3 != 1!",
+              "CYCLE DETECTED -> true!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, -1)",
+              "variables": {
+                "Pop (node, parent)": "(1, -1)",
+                "Neighbor check": "2, 3 unvisited",
+                "Outcome": "push (2,1), (3,1)"
+              },
+              "dataStructureState": "Pop (node, parent): (1, -1) | Neighbor check: 2, 3 unvisited | Outcome: push (2,1), (3,1)",
+              "action": "2, 3 unvisited",
+              "explanation": "push (2,1), (3,1)",
+              "currentResult": "push (2,1), (3,1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(2, 1)",
+              "variables": {
+                "Pop (node, parent)": "(2, 1)",
+                "Neighbor check": "1==parent (ok); 3 visited & 3 != 1!",
+                "Outcome": "CYCLE DETECTED -> true!"
+              },
+              "dataStructureState": "Pop (node, parent): (2, 1) | Neighbor check: 1==parent (ok); 3 visited & 3 != 1! | Outcome: CYCLE DETECTED -> true!",
+              "action": "1==parent (ok); 3 visited & 3 != 1!",
+              "explanation": "CYCLE DETECTED -> true!",
+              "currentResult": "CYCLE DETECTED -> true!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "false true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Multi-Component `{node, parent}` Queue BFS (`O(V + 2E)`)",
+      "time": "O(V + 2E)",
+      "space": "O(V)",
+      "advantage": "If two distinct BFS paths converge on a vertex `v` (`adjacentNode != parent`), their union forms a cycle",
+      "limitation": "Handles disconnected components cleanly (fixed VLA `int vis[V]`)"
+    }
+  ],
+  "keyTakeaway": "Push `{node, parent}` in queue: a visited neighbor means CYCLE **iff** `nbr != parent` (and wrap components in `0..V-1` loop)!",
+  "patternClues": "Undirected graph cycle check using BFS.",
+  "edgeCases": [
+    "Tree with no cycles -> `false`",
+    "Cycle hiding in component #2 while component #1 is a tree"
+  ],
+  "commonMistakes": [
+    "Returning `true` for ANY visited neighbor without `adjacentNode != parent` — immediately flags the parent edge `node -> parent` as a false cycle!"
+  ],
+  "interviewTips": [
+    "Contrast undirected cycle check (`nbr != parent` sufficient!) vs directed graph (#338/#341 needing `pathVis` / Kahn's!) clearly."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Undirected Parent-Tracked BFS",
+    "oneLineStatement": "Detect whether an undirected graph with `V` vertices contains any cycle using **Breadth First Search (BFS)**.",
+    "keyObservation": "Push `{node, parent}` in queue: a visited neighbor means CYCLE **iff** `nbr != parent` (and wrap components in `0..V-1` loop)!",
+    "bestApproach": "Multi-Component `{node, parent}` Queue BFS (`O(V + 2E)`)",
+    "shortAlgorithm": "Loop `i = 0..V-1`: if `!vis[i]`, push `{i, -1}` and set `vis[i] = 1`. -> Pop `{node, parent}`: for `nbr` in `adj[node]`: if unvisited mark+push `{nbr, node}`; else if `nbr != parent` return `true`.",
+    "importantCode": "bool detect(int src, const vector<vector<int>>& adj, vector<int>& vis) {\n    vis[src] = 1;\n    queue<pair<int, int>> q;\n    q.push({src, -1});\n    while (!q.empty()) {\n        auto [node, parent] = q.front();\n        q.pop();\n        for (int adjacentNode : adj[node]) {\n            if (!vis[adjacentNode]) {\n                vis[adjacentNode] = 1;\n                q.push({adjacentNode, node});\n            } else if (adjacentNode != parent) {\n                return true;\n            }\n        }\n    }\n    return false;\n}\n\nbool isCycleBFS(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0);\n    for (int i = 0; i < V; i++) {\n        if (!vis[i] && detect(i, adj, vis)) return true;\n    }\n    return false;\n}",
+    "timeComplexity": "O(V + 2E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "Tree with no cycles -> `false`",
+      "Cycle hiding in component #2 while component #1 is a tree"
+    ],
+    "commonMistake": "Returning `true` for ANY visited neighbor without `adjacentNode != parent` — immediately flags the parent edge `node -> parent` as a false cycle!",
+    "oneLineTakeaway": "Queue `{node, parent}` over all components: visited neighbor `!= parent` proves cycle in `O(V + 2E)`."
+  },
+  "relatedProblems": [
+    330,
+    338,
+    341
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `int vis[V] = {0}` with `std::vector<int>` and tested both acyclic and cyclic cases."
+  ]
+}

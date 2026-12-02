@@ -1,0 +1,216 @@
+{
+  "id": 152,
+  "sourceNo": "1",
+  "slug": "recursive-implementation-of-atoi",
+  "title": "Recursive Implementation of atoi()",
+  "originalTitle": "1. Recursive Implementation of atoi()",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Recursive Fundamentals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Tail Recursion + State Carry"
+  ],
+  "sourcePageStart": 540,
+  "sourcePageEnd": 541,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 540–541",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert a string `s` (leading spaces, optional `+`/`-`, digits, trailing characters) into a 32-bit signed integer clamped to `[INT_MIN, INT_MAX]` using recursion.",
+  "whatToCalculate": "Clamped 32-bit signed integer.",
+  "inputFormat": "String `s`.",
+  "outputFormat": "Clamped 32-bit signed integer.",
+  "constraints": [
+    "Clamp early BEFORE `long long num` can overflow on strings with >18 digits",
+    "Cast `s[idx]` to `unsigned char` before calling `std::isdigit`"
+  ],
+  "observations": [
+    "Parse leading spaces and sign, accumulate `num * 10 + d` recursively, and clamp immediately on 32-bit overflow."
+  ],
+  "examples": [
+    {
+      "input": "String `s`.",
+      "output": "`\" -12345\"` -> `-12345`; `\"4193 with words\"` -> `4193`; `\"-91283472332\"` -> `-2147483648`.",
+      "explanation": "`\" -12345\"` -> `-12345`; `\"4193 with words\"` -> `4193`; `\"-91283472332\"` -> `-2147483648`."
+    }
+  ],
+  "intuition": [
+    "Iteratively strip leading whitespace and optional sign, then recurse index-by-index carrying `(num, sign)` until hitting end-of-string or non-digit, returning early if clamped to `INT_MIN`/`INT_MAX`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive Digit Accumulator with Overflow Clamp",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Skip spaces/sign once, then recurse with `num = num * 10 + digit` checking 32-bit bounds at each step.",
+      "correctnessExplanation": "Clamping as soon as `sign * num` reaches `INT_MIN` or `INT_MAX` guarantees `num` never overflows `long long`.",
+      "algorithmSteps": [
+        "Advance `i` past leading `' '`.",
+        "Parse optional `'+'`/`'-'` sign.",
+        "Recurse `solveAtoi(s, i, 0, sign)` stopping on non-digit or bound breach."
+      ],
+      "cppCode": "int solveAtoi(const string& s, int idx, long long num, int sign) {\n    if (idx >= (int)s.size() || !isdigit((unsigned char)s[idx])) {\n        return (int)(sign * num);\n    }\n    num = num * 10 + (s[idx] - '0');\n    long long signedVal = sign * num;\n    if (signedVal <= INT_MIN) return INT_MIN;\n    if (signedVal >= INT_MAX) return INT_MAX;\n    return solveAtoi(s, idx + 1, num, sign);\n}\n\nint myAtoi(const string& s) {\n    int n = (int)s.size(), i = 0;\n    while (i < n && s[i] == ' ') i++;\n    int sign = 1;\n    if (i < n && (s[i] == '+' || s[i] == '-')) {\n        if (s[i] == '-') sign = -1;\n        i++;\n    }\n    return solveAtoi(s, i, 0, sign);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint solveAtoi(const string& s, int idx, long long num, int sign) {\n    if (idx >= (int)s.size() || !isdigit((unsigned char)s[idx])) {\n        return (int)(sign * num);\n    }\n    num = num * 10 + (s[idx] - '0');\n    long long signedVal = sign * num;\n    if (signedVal <= INT_MIN) return INT_MIN;\n    if (signedVal >= INT_MAX) return INT_MAX;\n    return solveAtoi(s, idx + 1, num, sign);\n}\n\nint myAtoi(const string& s) {\n    int n = (int)s.size(), i = 0;\n    while (i < n && s[i] == ' ') i++;\n    int sign = 1;\n    if (i < n && (s[i] == '+' || s[i] == '-')) {\n        if (s[i] == '-') sign = -1;\n        i++;\n    }\n    return solveAtoi(s, i, 0, sign);\n}\n\nint main() {\n    cout << myAtoi(\" -12345\") << \"\\n\";\n    cout << myAtoi(\"4193 with words\") << \"\\n\";\n    cout << myAtoi(\"-91283472332\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "-12345\n4193\n-2147483648",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) recursion stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "Each character processed once.",
+      "advantages": [
+        "Clamping as soon as `sign * num` reaches `INT_MIN` or `INT_MAX` guarantees `num` never overflows `long long`."
+      ],
+      "limitations": [
+        "Uses O(N) stack depth vs O(1) iterative loop."
+      ],
+      "dryRuns": [
+        {
+          "id": "p152-d1",
+          "title": "s = \" -12345\"",
+          "headers": [
+            "idx",
+            "char",
+            "num",
+            "signedVal"
+          ],
+          "rows": [
+            [
+              "2",
+              "'1'",
+              "1",
+              "-1"
+            ],
+            [
+              "3",
+              "'2'",
+              "12",
+              "-12"
+            ],
+            [
+              "6",
+              "'5'",
+              "12345",
+              "-12345"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "idx": "2",
+                "char": "'1'",
+                "num": "1",
+                "signedVal": "-1"
+              },
+              "dataStructureState": "idx: 2 | char: '1' | num: 1 | signedVal: -1",
+              "action": "1",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "idx": "3",
+                "char": "'2'",
+                "num": "12",
+                "signedVal": "-12"
+              },
+              "dataStructureState": "idx: 3 | char: '2' | num: 12 | signedVal: -12",
+              "action": "12",
+              "explanation": "-12",
+              "currentResult": "-12"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "idx": "6",
+                "char": "'5'",
+                "num": "12345",
+                "signedVal": "-12345"
+              },
+              "dataStructureState": "idx: 6 | char: '5' | num: 12345 | signedVal: -12345",
+              "action": "12345",
+              "explanation": "-12345",
+              "currentResult": "-12345"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "-12345\n4193\n-2147483648",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Recursive Digit Accumulator with Overflow Clamp",
+      "time": "O(N)",
+      "space": "O(N) recursion stack",
+      "advantage": "Clamping as soon as `sign * num` reaches `INT_MIN` or `INT_MAX` guarantees `num` never overflows `long long`",
+      "limitation": "Uses O(N) stack depth vs O(1) iterative loop"
+    }
+  ],
+  "keyTakeaway": "Parse leading spaces and sign, accumulate `num * 10 + d` recursively, and clamp immediately on 32-bit overflow.",
+  "patternClues": "Recursive string-to-integer (`atoi`) conversion.",
+  "edgeCases": [
+    "All spaces / empty string -> 0",
+    "\"+0 123\" -> 0",
+    "Overflow positive & negative"
+  ],
+  "commonMistakes": [
+    "Passing `char` directly into `isdigit(char)` (UB on negative `char` values) or multiplying >18 digits without early clamp."
+  ],
+  "interviewTips": [
+    "Mention why early clamping stops at ~10 digits and prevents even `long long` overflow."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Tail Recursion + State Carry",
+    "oneLineStatement": "Convert a string `s` (leading spaces, optional `+`/`-`, digits, trailing characters) into a 32-bit signed integer clamped to `[INT_MIN, INT_MAX]` using recursion.",
+    "keyObservation": "Parse leading spaces and sign, accumulate `num * 10 + d` recursively, and clamp immediately on 32-bit overflow.",
+    "bestApproach": "Recursive Digit Accumulator with Overflow Clamp",
+    "shortAlgorithm": "Advance `i` past leading `' '`. -> Parse optional `'+'`/`'-'` sign. -> Recurse `solveAtoi(s, i, 0, sign)` stopping on non-digit or bound breach.",
+    "importantCode": "int solveAtoi(const string& s, int idx, long long num, int sign) {\n    if (idx >= (int)s.size() || !isdigit((unsigned char)s[idx])) {\n        return (int)(sign * num);\n    }\n    num = num * 10 + (s[idx] - '0');\n    long long signedVal = sign * num;\n    if (signedVal <= INT_MIN) return INT_MIN;\n    if (signedVal >= INT_MAX) return INT_MAX;\n    return solveAtoi(s, idx + 1, num, sign);\n}\n\nint myAtoi(const string& s) {\n    int n = (int)s.size(), i = 0;\n    while (i < n && s[i] == ' ') i++;\n    int sign = 1;\n    if (i < n && (s[i] == '+' || s[i] == '-')) {\n        if (s[i] == '-') sign = -1;\n        i++;\n    }\n    return solveAtoi(s, i, 0, sign);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N) recursion stack",
+    "edgeCases": [
+      "All spaces / empty string -> 0",
+      "\"+0 123\" -> 0",
+      "Overflow positive & negative"
+    ],
+    "commonMistake": "Passing `char` directly into `isdigit(char)` (UB on negative `char` values) or multiplying >18 digits without early clamp.",
+    "oneLineTakeaway": "Skip spaces/sign -> recursive digit accumulation + early 32-bit clamp."
+  },
+  "relatedProblems": [
+    153
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cast `(unsigned char)s[idx]` for `isdigit` and used `<climits>` `INT_MIN`/`INT_MAX` cleanly."
+  ]
+}

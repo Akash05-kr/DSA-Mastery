@@ -1,0 +1,455 @@
+{
+  "id": 132,
+  "sourceNo": "10",
+  "slug": "reverse-a-linked-list",
+  "title": "Reverse a Linked List",
+  "originalTitle": "10. Reverse a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Reversal Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Three-Pointer Reversal",
+    "Recursion"
+  ],
+  "sourcePageStart": 456,
+  "sourcePageEnd": 460,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 456–460",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Reverse a singly linked list and return its new head.",
+  "whatToCalculate": "New head pointer of reversed list.",
+  "inputFormat": "Head pointer `head` of singly linked list.",
+  "outputFormat": "New head pointer of reversed list.",
+  "constraints": [
+    "Iterative uses O(1) space; recursive uses O(N) call stack",
+    "Save `nxt = cur->next` before flipping `cur->next = prev`"
+  ],
+  "observations": [
+    "Iterative 3-pointer (`prev, cur, nxt`) reverses links in O(N) time and O(1) space."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` of singly linked list.",
+      "output": "`1 -> 2 -> 3 -> 4 -> 5` -> `5 -> 4 -> 3 -> 2 -> 1`.",
+      "explanation": "`1 -> 2 -> 3 -> 4 -> 5` -> `5 -> 4 -> 3 -> 2 -> 1`."
+    }
+  ],
+  "intuition": [
+    "Flipping pointers in-place requires three pointers: `prev` (already reversed), `cur` (current node), and `nxt` (remaining list).",
+    "Recursively, reverse `head->next` first to get `newHead`, then bend the tail of that sub-list back with `head->next->next = head; head->next = nullptr`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Stack Value Replacement",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Push all node data onto a stack and rewrite in reverse.",
+      "correctnessExplanation": "Reverses data sequence without changing links.",
+      "algorithmSteps": [
+        "Push data on stack.",
+        "Overwrite data by popping."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseListStack(Node* head) {\n    stack<int> st;\n    for (Node* t = head; t; t = t->next) st.push(t->data);\n    for (Node* t = head; t; t = t->next) { t->data = st.top(); st.pop(); }\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseListStack(Node* head) {\n    stack<int> st;\n    for (Node* t = head; t; t = t->next) st.push(t->data);\n    for (Node* t = head; t; t = t->next) { t->data = st.top(); st.pop(); }\n    return head;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    printLL(reverseListStack(head));\n    return 0;\n}",
+      "expectedOutput": "5 -> 4 -> 3 -> 2 -> 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two passes + stack.",
+      "advantages": [
+        "Reverses data sequence without changing links."
+      ],
+      "limitations": [
+        "Does not rewire node pointers."
+      ],
+      "dryRuns": [
+        {
+          "id": "p132-a1-d1",
+          "title": "1 -> 2 -> 3",
+          "headers": [
+            "Pass",
+            "Stack",
+            "List"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1,2,3]",
+              "1->2->3"
+            ],
+            [
+              "2",
+              "[]",
+              "3->2->1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "Stack": "[1,2,3]",
+                "List": "1->2->3"
+              },
+              "dataStructureState": "Pass: 1 | Stack: [1,2,3] | List: 1->2->3",
+              "action": "[1,2,3]",
+              "explanation": "1->2->3",
+              "currentResult": "1->2->3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Pass": "2",
+                "Stack": "[]",
+                "List": "3->2->1"
+              },
+              "dataStructureState": "Pass: 2 | Stack: [] | List: 3->2->1",
+              "action": "[]",
+              "explanation": "3->2->1",
+              "currentResult": "3->2->1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 -> 4 -> 3 -> 2 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Recursive Link Reversal",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Recursively reverse `head->next`, then set `head->next->next = head` and `head->next = nullptr`.",
+      "correctnessExplanation": "Subproblem `head->next` becomes the new tail after reversal, so pointing it back to `head` extends the reversed list.",
+      "algorithmSteps": [
+        "Base: `if (!head || !head->next) return head;`.",
+        "`newHead = reverse(head->next)`.",
+        "`head->next->next = head; head->next = nullptr; return newHead;`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseListRecursive(Node* head) {\n    if (!head || !head->next) return head;\n    Node* newHead = reverseListRecursive(head->next);\n    head->next->next = head;\n    head->next = nullptr;\n    return newHead;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseListRecursive(Node* head) {\n    if (!head || !head->next) return head;\n    Node* newHead = reverseListRecursive(head->next);\n    head->next->next = head;\n    head->next = nullptr;\n    return newHead;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    printLL(reverseListRecursive(head));\n    return 0;\n}",
+      "expectedOutput": "5 -> 4 -> 3 -> 2 -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) recursion stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "Visits each node once.",
+      "advantages": [
+        "Subproblem `head->next` becomes the new tail after reversal, so pointing it back to `head` extends the reversed list."
+      ],
+      "limitations": [
+        "Risk of stack overflow for N >= 10^5."
+      ],
+      "dryRuns": [
+        {
+          "id": "p132-a2-d1",
+          "title": "1 -> 2 -> 3",
+          "headers": [
+            "Call",
+            "newHead",
+            "Rewire"
+          ],
+          "rows": [
+            [
+              "reverse(3)",
+              "3",
+              "base case returns 3"
+            ],
+            [
+              "reverse(2)",
+              "3",
+              "3->next = 2; 2->next = null"
+            ],
+            [
+              "reverse(1)",
+              "3",
+              "2->next = 1; 1->next = null"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "reverse(3)",
+              "variables": {
+                "Call": "reverse(3)",
+                "newHead": "3",
+                "Rewire": "base case returns 3"
+              },
+              "dataStructureState": "Call: reverse(3) | newHead: 3 | Rewire: base case returns 3",
+              "action": "3",
+              "explanation": "base case returns 3",
+              "currentResult": "base case returns 3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "reverse(2)",
+              "variables": {
+                "Call": "reverse(2)",
+                "newHead": "3",
+                "Rewire": "3->next = 2; 2->next = null"
+              },
+              "dataStructureState": "Call: reverse(2) | newHead: 3 | Rewire: 3->next = 2; 2->next = null",
+              "action": "3",
+              "explanation": "3->next = 2; 2->next = null",
+              "currentResult": "3->next = 2; 2->next = null"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "reverse(1)",
+              "variables": {
+                "Call": "reverse(1)",
+                "newHead": "3",
+                "Rewire": "2->next = 1; 1->next = null"
+              },
+              "dataStructureState": "Call: reverse(1) | newHead: 3 | Rewire: 2->next = 1; 1->next = null",
+              "action": "3",
+              "explanation": "2->next = 1; 1->next = null",
+              "currentResult": "2->next = 1; 1->next = null"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 -> 4 -> 3 -> 2 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Iterative 3-Pointer Reversal",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Track `prev`, `cur`, `nxt` to flip `cur->next = prev` step by step.",
+      "correctnessExplanation": "Every node's `next` link is reversed in one forward pass; `prev` becomes the new head when `cur == nullptr`.",
+      "algorithmSteps": [
+        "`prev = nullptr, cur = head`.",
+        "While `cur`: save `nxt = cur->next`, set `cur->next = prev`, advance `prev = cur, cur = nxt`.",
+        "Return `prev`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseListIterative(Node* head) {\n    Node* prev = nullptr;\n    Node* cur = head;\n    while (cur != nullptr) {\n        Node* nxt = cur->next;\n        cur->next = prev;\n        prev = cur;\n        cur = nxt;\n    }\n    return prev;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseListIterative(Node* head) {\n    Node* prev = nullptr;\n    Node* cur = head;\n    while (cur != nullptr) {\n        Node* nxt = cur->next;\n        cur->next = prev;\n        prev = cur;\n        cur = nxt;\n    }\n    return prev;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    printLL(reverseListIterative(head));\n    return 0;\n}",
+      "expectedOutput": "5 -> 4 -> 3 -> 2 -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single pass with three pointer variables.",
+      "advantages": [
+        "Every node's `next` link is reversed in one forward pass; `prev` becomes the new head when `cur == nullptr`."
+      ],
+      "limitations": [
+        "Canonical interview solution — learn cold."
+      ],
+      "dryRuns": [
+        {
+          "id": "p132-a3-d1",
+          "title": "1 -> 2 -> 3",
+          "headers": [
+            "cur",
+            "nxt",
+            "prev after step",
+            "Reversed prefix"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "1",
+              "1 -> null"
+            ],
+            [
+              "2",
+              "3",
+              "2",
+              "2 -> 1 -> null"
+            ],
+            [
+              "3",
+              "null",
+              "3",
+              "3 -> 2 -> 1 -> null"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "cur": "1",
+                "nxt": "2",
+                "prev after step": "1",
+                "Reversed prefix": "1 -> null"
+              },
+              "dataStructureState": "cur: 1 | nxt: 2 | prev after step: 1 | Reversed prefix: 1 -> null",
+              "action": "1",
+              "explanation": "1 -> null",
+              "currentResult": "1 -> null"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "cur": "2",
+                "nxt": "3",
+                "prev after step": "2",
+                "Reversed prefix": "2 -> 1 -> null"
+              },
+              "dataStructureState": "cur: 2 | nxt: 3 | prev after step: 2 | Reversed prefix: 2 -> 1 -> null",
+              "action": "2",
+              "explanation": "2 -> 1 -> null",
+              "currentResult": "2 -> 1 -> null"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "cur": "3",
+                "nxt": "null",
+                "prev after step": "3",
+                "Reversed prefix": "3 -> 2 -> 1 -> null"
+              },
+              "dataStructureState": "cur: 3 | nxt: null | prev after step: 3 | Reversed prefix: 3 -> 2 -> 1 -> null",
+              "action": "3",
+              "explanation": "3 -> 2 -> 1 -> null",
+              "currentResult": "3 -> 2 -> 1 -> null"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5 -> 4 -> 3 -> 2 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Stack Value Replacement",
+      "time": "O(2N) = O(N)",
+      "space": "O(N)",
+      "advantage": "Reverses data sequence without changing links",
+      "limitation": "Does not rewire node pointers"
+    },
+    {
+      "approach": "Better",
+      "technique": "Recursive Link Reversal",
+      "time": "O(N)",
+      "space": "O(N) recursion stack",
+      "advantage": "Subproblem `head->next` becomes the new tail after reversal, so pointing it back to `head` extends the reversed list",
+      "limitation": "Risk of stack overflow for N >= 10^5"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Iterative 3-Pointer Reversal",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Every node's `next` link is reversed in one forward pass; `prev` becomes the new head when `cur == nullptr`",
+      "limitation": "Canonical interview solution — learn cold"
+    }
+  ],
+  "keyTakeaway": "Iterative 3-pointer (`prev, cur, nxt`) reverses links in O(N) time and O(1) space.",
+  "patternClues": "Reverse singly linked list (also core helper for Palindrome, Add 1, K-Group).",
+  "edgeCases": [
+    "Empty list",
+    "Single node",
+    "2 nodes"
+  ],
+  "commonMistakes": [
+    "Forgetting `nxt = cur->next` before `cur->next = prev`.",
+    "Leaving cycle on old head in recursion (`head->next = nullptr`)."
+  ],
+  "interviewTips": [
+    "Both iterative and recursive are heavily tested; always present iterative as O(1)-space optimal."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Three-Pointer Reversal, Recursion",
+    "oneLineStatement": "Reverse a singly linked list and return its new head.",
+    "keyObservation": "Iterative 3-pointer (`prev, cur, nxt`) reverses links in O(N) time and O(1) space.",
+    "bestApproach": "Iterative 3-Pointer Reversal",
+    "shortAlgorithm": "`prev = nullptr, cur = head`. -> While `cur`: save `nxt = cur->next`, set `cur->next = prev`, advance `prev = cur, cur = nxt`. -> Return `prev`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* reverseListIterative(Node* head) {\n    Node* prev = nullptr;\n    Node* cur = head;\n    while (cur != nullptr) {\n        Node* nxt = cur->next;\n        cur->next = prev;\n        prev = cur;\n        cur = nxt;\n    }\n    return prev;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty list",
+      "Single node",
+      "2 nodes"
+    ],
+    "commonMistake": "Forgetting `nxt = cur->next` before `cur->next = prev`.",
+    "oneLineTakeaway": "Three-pointer iterative reversal (`prev, cur, nxt`) flips all links in O(1) space."
+  },
+  "relatedProblems": [
+    130,
+    136,
+    143,
+    148
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

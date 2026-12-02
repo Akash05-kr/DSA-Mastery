@@ -1,0 +1,352 @@
+{
+  "id": 186,
+  "sourceNo": "10",
+  "slug": "find-the-number-that-appears-odd-number-of-times",
+  "title": "Find the number that appears odd number of times",
+  "originalTitle": "10. Find the number that appears odd number of times",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "XOR Cancellation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "XOR Pair Cancellation (`a ^ a = 0`)"
+  ],
+  "sourcePageStart": 677,
+  "sourcePageEnd": 679,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 677–679",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "In an array where every element appears twice except one element appearing once (or an odd number of times), find that unique element in `O(N)` time and `O(1)` space.",
+  "whatToCalculate": "The single unmatched element.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "The single unmatched element.",
+  "constraints": [
+    "XOR is commutative & associative (`a ^ b ^ a = (a ^ a) ^ b = 0 ^ b = b`)",
+    "Order of duplicates does NOT matter!"
+  ],
+  "observations": [
+    "XOR every element (`a ^ a = 0, a ^ 0 = a`) to isolate the lone odd-count integer in O(N), O(1)."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "`[1, 2, 2, 4, 3, 1, 4]` -> `3`; `[5]` -> `5`.",
+      "explanation": "`[1, 2, 2, 4, 3, 1, 4]` -> `3`; `[5]` -> `5`."
+    }
+  ],
+  "intuition": [
+    "Every pair of identical numbers XORs to `0`, and `0 ^ unique = unique`, leaving only the odd-frequency number in one `O(N)` sweep with zero extra space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Hash Map Frequency Count",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Tally frequencies in `unordered_map<int, int>` and return element with count 1.",
+      "correctnessExplanation": "Works for arbitrary non-pair frequencies.",
+      "algorithmSteps": [
+        "Increment `freq[x]`.",
+        "Scan map for `cnt == 1`."
+      ],
+      "cppCode": "int singleNumberMap(const vector<int>& nums) {\n    unordered_map<int, int> freq;\n    for (int x : nums) freq[x]++;\n    for (auto [val, cnt] : freq) if (cnt == 1) return val;\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint singleNumberMap(const vector<int>& nums) {\n    unordered_map<int, int> freq;\n    for (int x : nums) freq[x]++;\n    for (auto [val, cnt] : freq) if (cnt == 1) return val;\n    return -1;\n}\n\nint main() {\n    cout << singleNumberMap({1, 2, 2, 4, 3, 1, 4}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) average"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Hash table takes O(N) extra memory.",
+      "advantages": [
+        "Works for arbitrary non-pair frequencies."
+      ],
+      "limitations": [
+        "Violates O(1) space constraint."
+      ],
+      "dryRuns": [
+        {
+          "id": "p186-a1-d1",
+          "title": "[1,2,2,4,3,1,4]",
+          "headers": [
+            "Map counts",
+            "Unique"
+          ],
+          "rows": [
+            [
+              "1:2, 2:2, 4:2, 3:1",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1:2, 2:2, 4:2, 3:1",
+              "variables": {
+                "Map counts": "1:2, 2:2, 4:2, 3:1",
+                "Unique": "3"
+              },
+              "dataStructureState": "Map counts: 1:2, 2:2, 4:2, 3:1 | Unique: 3",
+              "action": "1:2, 2:2, 4:2, 3:1",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Cumulative XOR Accumulator",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Initialize `x = 0` and XOR every element of `nums`.",
+      "correctnessExplanation": "All even-count pairs cancel to 0 regardless of positions.",
+      "algorithmSteps": [
+        "`x = 0`.",
+        "For each `v`: `x ^= v`.",
+        "Return `x`."
+      ],
+      "cppCode": "int singleNumberXOR(const vector<int>& nums) {\n    int x = 0;\n    for (int v : nums) x ^= v;\n    return x;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint singleNumberXOR(const vector<int>& nums) {\n    int x = 0;\n    for (int v : nums) x ^= v;\n    return x;\n}\n\nint main() {\n    cout << singleNumberXOR({1, 2, 2, 4, 3, 1, 4}) << \"\\n\";\n    cout << singleNumberXOR({5}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single linear scan, one integer variable.",
+      "advantages": [
+        "All even-count pairs cancel to 0 regardless of positions."
+      ],
+      "limitations": [
+        "Only handles 1 odd-occurring element (for 2 unique elements see #189; for 3x repeats count bits mod 3)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p186-a2-d1",
+          "title": "[1, 2, 2, 4, 3, 1, 4]",
+          "headers": [
+            "Element",
+            "x after XOR"
+          ],
+          "rows": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "2",
+              "1^2 = 3"
+            ],
+            [
+              "2",
+              "3^2 = 1"
+            ],
+            [
+              "4",
+              "1^4 = 5"
+            ],
+            [
+              "3",
+              "5^3 = 6"
+            ],
+            [
+              "1",
+              "6^1 = 7"
+            ],
+            [
+              "4",
+              "7^4 = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Element": "1",
+                "x after XOR": "1"
+              },
+              "dataStructureState": "Element: 1 | x after XOR: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Element": "2",
+                "x after XOR": "1^2 = 3"
+              },
+              "dataStructureState": "Element: 2 | x after XOR: 1^2 = 3",
+              "action": "2",
+              "explanation": "1^2 = 3",
+              "currentResult": "1^2 = 3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Element": "2",
+                "x after XOR": "3^2 = 1"
+              },
+              "dataStructureState": "Element: 2 | x after XOR: 3^2 = 1",
+              "action": "2",
+              "explanation": "3^2 = 1",
+              "currentResult": "3^2 = 1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Element": "4",
+                "x after XOR": "1^4 = 5"
+              },
+              "dataStructureState": "Element: 4 | x after XOR: 1^4 = 5",
+              "action": "4",
+              "explanation": "1^4 = 5",
+              "currentResult": "1^4 = 5"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "Element": "3",
+                "x after XOR": "5^3 = 6"
+              },
+              "dataStructureState": "Element: 3 | x after XOR: 5^3 = 6",
+              "action": "3",
+              "explanation": "5^3 = 6",
+              "currentResult": "5^3 = 6"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "1",
+              "variables": {
+                "Element": "1",
+                "x after XOR": "6^1 = 7"
+              },
+              "dataStructureState": "Element: 1 | x after XOR: 6^1 = 7",
+              "action": "1",
+              "explanation": "6^1 = 7",
+              "currentResult": "6^1 = 7"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "4",
+              "variables": {
+                "Element": "4",
+                "x after XOR": "7^4 = 3"
+              },
+              "dataStructureState": "Element: 4 | x after XOR: 7^4 = 3",
+              "action": "4",
+              "explanation": "7^4 = 3",
+              "currentResult": "7^4 = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Hash Map Frequency Count",
+      "time": "O(N) average",
+      "space": "O(N)",
+      "advantage": "Works for arbitrary non-pair frequencies",
+      "limitation": "Violates O(1) space constraint"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Cumulative XOR Accumulator",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "All even-count pairs cancel to 0 regardless of positions",
+      "limitation": "Only handles 1 odd-occurring element (for 2 unique elements see #189; for 3x repeats count bits mod 3)"
+    }
+  ],
+  "keyTakeaway": "XOR every element (`a ^ a = 0, a ^ 0 = a`) to isolate the lone odd-count integer in O(N), O(1).",
+  "patternClues": "Single unique element among duplicates.",
+  "edgeCases": [
+    "Single element `[5]`",
+    "Negative numbers"
+  ],
+  "commonMistakes": [
+    "Forgetting this fails if elements appear 3 times (for Single Number II mod 3 bit-counting is needed)."
+  ],
+  "interviewTips": [
+    "Mention the full trilogy: 1 unique (`^`), 2 uniques (`rightmost set bit` #189), 3x duplicates (sum bits `% 3`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "XOR Pair Cancellation (`a ^ a = 0`)",
+    "oneLineStatement": "In an array where every element appears twice except one element appearing once (or an odd number of times), find that unique element in `O(N)` time and `O(1)` space.",
+    "keyObservation": "XOR every element (`a ^ a = 0, a ^ 0 = a`) to isolate the lone odd-count integer in O(N), O(1).",
+    "bestApproach": "Cumulative XOR Accumulator",
+    "shortAlgorithm": "`x = 0`. -> For each `v`: `x ^= v`. -> Return `x`.",
+    "importantCode": "int singleNumberXOR(const vector<int>& nums) {\n    int x = 0;\n    for (int v : nums) x ^= v;\n    return x;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Single element `[5]`",
+      "Negative numbers"
+    ],
+    "commonMistake": "Forgetting this fails if elements appear 3 times (for Single Number II mod 3 bit-counting is needed).",
+    "oneLineTakeaway": "XOR all array elements together in O(N) time, O(1) space."
+  },
+  "relatedProblems": [
+    183,
+    189
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

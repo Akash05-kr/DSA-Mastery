@@ -1,0 +1,741 @@
+{
+  "id": 37,
+  "sourceNo": "10",
+  "slug": "find-the-missing-number-in-an-array",
+  "title": "Find the Missing Number in an Array",
+  "originalTitle": "10. Find the missing number in an array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sum / XOR cancellation on a known range"
+  ],
+  "sourcePageStart": 65,
+  "sourcePageEnd": 68,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 65–68; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "An array of size `N - 1` holds distinct numbers taken from `1..N`, so exactly one number is missing. Find it.",
+  "whatToCalculate": "the missing number",
+  "inputFormat": "N and an array of N-1 distinct integers from 1..N",
+  "outputFormat": "the missing number",
+  "constraints": [
+    "Exactly one number is missing and there are no duplicates (that is what makes the sum and XOR tricks valid).",
+    "N(N+1)/2 for N = 100000 is 5,000,050,000, which does **not** fit in `int`; the source uses `int` for the sum. Even the intermediate product N x (N+1) overflows `int` for N > 46,340.",
+    "The source declares `int hash[N + 1] = {0};`, a variable-length array (not standard C++); replaced with a `vector`."
+  ],
+  "observations": [
+    "XOR (or sum) of the full range cancels against the array and leaves the missing number."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`N = 5`, `[1, 2, 4, 5]` -> **3**.",
+      "explanation": "`N = 5`, `[1, 2, 4, 5]` -> **3**."
+    }
+  ],
+  "intuition": [
+    "Brute force checks, for each candidate 1..N, whether it occurs in the array (a linear search per candidate): O(N^2).",
+    "Hashing: mark which numbers occur in a frequency array, then find the one unmarked: O(N) time, O(N) space.",
+    "Sum: 1+2+...+N is known, so the missing number is `N(N+1)/2 - (sum of the array)`: O(1) space, but the sum can overflow without `long long`.",
+    "XOR: `a ^ a = 0` and `a ^ 0 = a`. XOR all numbers 1..N and all array elements: everything cancels except the missing number. No overflow is possible: O(N) time, O(1) space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear search for every candidate",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each `i` from 1 to N, search the array for `i`; the first one not found is the answer.",
+      "correctnessExplanation": "For each `i` from 1 to N, search the array for `i`; the first one not found is the answer.",
+      "algorithmSteps": [
+        "For `i = 1` to `N`: search the array for `i`.",
+        "If not found, return `i`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint missingBrute(const vector<int>& a, int N) {\n    for (int i = 1; i <= N; i++) {\n        bool found = false;\n        for (int x : a)\n            if (x == i) { found = true; break; }  // linear search for i\n        if (!found) return i;\n    }\n    return -1;  // not reached for valid input\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint missingBrute(const vector<int>& a, int N) {\n    for (int i = 1; i <= N; i++) {\n        bool found = false;\n        for (int x : a)\n            if (x == i) { found = true; break; }  // linear search for i\n        if (!found) return i;\n    }\n    return -1;  // not reached for valid input\n}\n\nint main() {\n    vector<pair<int, vector<int>>> tests = {{5, {1, 2, 4, 5}}, {1, {}}, {2, {2}}, {2, {1}},\n        {10, {1, 2, 3, 4, 5, 6, 7, 8, 9}}, {10, {2, 3, 4, 5, 6, 7, 8, 9, 10}}, {6, {3, 1, 6, 5, 2}}};\n    for (const auto& [N, a] : tests)\n        cout << \"N = \" << N << \", \" << show(a) << \" -> \" << missingBrute(a, N) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "N = 5, [1, 2, 4, 5] -> 3\nN = 1, [] -> 1\nN = 2, [2] -> 1\nN = 2, [1] -> 2\nN = 10, [1, 2, 3, 4, 5, 6, 7, 8, 9] -> 10\nN = 10, [2, 3, 4, 5, 6, 7, 8, 9, 10] -> 1\nN = 6, [3, 1, 6, 5, 2] -> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "In the worst case (the missing number is N) the outer loop runs N times and each inner search scans N-1 elements.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic: far too slow for N around 10^5 or more."
+      ],
+      "dryRuns": [
+        {
+          "id": "p37-a1-dry1",
+          "title": "N = 5, a = [1, 2, 4, 5]",
+          "headers": [
+            "i",
+            "Search",
+            "Result",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1",
+              "scan [1, 2, 4, 5]",
+              "1 found",
+              "continue"
+            ],
+            [
+              "2",
+              "scan [1, 2, 4, 5]",
+              "2 found",
+              "continue"
+            ],
+            [
+              "3",
+              "scan [1, 2, 4, 5]",
+              "3 NOT found",
+              "return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Search": "scan [1, 2, 4, 5]",
+                "Result": "1 found",
+                "Action": "continue"
+              },
+              "dataStructureState": "i: 1 | Search: scan [1, 2, 4, 5] | Result: 1 found | Action: continue",
+              "action": "1 found",
+              "explanation": "continue",
+              "currentResult": "continue"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Search": "scan [1, 2, 4, 5]",
+                "Result": "2 found",
+                "Action": "continue"
+              },
+              "dataStructureState": "i: 2 | Search: scan [1, 2, 4, 5] | Result: 2 found | Action: continue",
+              "action": "2 found",
+              "explanation": "continue",
+              "currentResult": "continue"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Search": "scan [1, 2, 4, 5]",
+                "Result": "3 NOT found",
+                "Action": "return 3"
+              },
+              "dataStructureState": "i: 3 | Search: scan [1, 2, 4, 5] | Result: 3 NOT found | Action: return 3",
+              "action": "3 NOT found",
+              "explanation": "return 3",
+              "currentResult": "return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-37-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "N = 5, [1, 2, 4, 5] -> 3\nN = 1, [] -> 1\nN = 2, [2] -> 1\nN = 2, [1] -> 2\nN = 10, [1, 2, 3, 4, 5, 6, 7, 8, 9] -> 10\nN = 10, [2, 3, 4, 5, 6, 7, 8, 9, 10] -> 1\nN = 6, [3, 1, 6, 5, 2] -> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Frequency (hash) array",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Count which values occur in an array of size N+1, then report the first value 1..N with count 0.",
+      "correctnessExplanation": "Count which values occur in an array of size N+1, then report the first value 1..N with count 0.",
+      "algorithmSteps": [
+        "Create `seen[0..N]` filled with 0.",
+        "For every array element `x`: `seen[x]++`.",
+        "For `i = 1` to `N`: if `seen[i] == 0`, return `i`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint missingHash(const vector<int>& a, int N) {\n    vector<int> seen(N + 1, 0);  // a vector replaces the non-standard VLA in the source\n    for (int x : a) seen[x]++;  // mark every number that occurs\n    for (int i = 1; i <= N; i++)\n        if (seen[i] == 0) return i;  // the unmarked one is missing\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint missingHash(const vector<int>& a, int N) {\n    vector<int> seen(N + 1, 0);  // a vector replaces the non-standard VLA in the source\n    for (int x : a) seen[x]++;  // mark every number that occurs\n    for (int i = 1; i <= N; i++)\n        if (seen[i] == 0) return i;  // the unmarked one is missing\n    return -1;\n}\n\nint main() {\n    vector<pair<int, vector<int>>> tests = {{5, {1, 2, 4, 5}}, {1, {}}, {2, {2}}, {2, {1}},\n        {10, {1, 2, 3, 4, 5, 6, 7, 8, 9}}, {10, {2, 3, 4, 5, 6, 7, 8, 9, 10}}, {6, {3, 1, 6, 5, 2}}};\n    for (const auto& [N, a] : tests)\n        cout << \"N = \" << N << \", \" << show(a) << \" -> \" << missingHash(a, N) << \"\\n\";\n    int N = 100000;  // large input: the sum formula needs long long here\n    vector<int> big;\n    for (int i = 1; i <= N; i++) if (i != 777) big.push_back(i);\n    cout << \"N = 100000, missing 777 -> \" << missingHash(big, N) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "N = 5, [1, 2, 4, 5] -> 3\nN = 1, [] -> 1\nN = 2, [2] -> 1\nN = 2, [1] -> 2\nN = 10, [1, 2, 3, 4, 5, 6, 7, 8, 9] -> 10\nN = 10, [2, 3, 4, 5, 6, 7, 8, 9, 10] -> 1\nN = 6, [3, 1, 6, 5, 2] -> 4\nN = 100000, missing 777 -> 777",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One pass to count (N-1 steps) and one pass to scan 1..N (N steps): about 2N operations. The `seen` array has N+1 entries.",
+      "advantages": [],
+      "limitations": [
+        "Extra O(N) memory for something solvable with O(1)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p37-a2-dry1",
+          "title": "N = 5, a = [1, 2, 4, 5]",
+          "headers": [
+            "Step",
+            "Action",
+            "seen[1..N] after"
+          ],
+          "rows": [
+            [
+              "count 1",
+              "seen[1] = 1",
+              "1:1 2:0 3:0 4:0 5:0"
+            ],
+            [
+              "count 2",
+              "seen[2] = 1",
+              "1:1 2:1 3:0 4:0 5:0"
+            ],
+            [
+              "count 4",
+              "seen[4] = 1",
+              "1:1 2:1 3:0 4:1 5:0"
+            ],
+            [
+              "count 5",
+              "seen[5] = 1",
+              "1:1 2:1 3:0 4:1 5:1"
+            ],
+            [
+              "check 1",
+              "seen[1] = 1",
+              "present"
+            ],
+            [
+              "check 2",
+              "seen[2] = 1",
+              "present"
+            ],
+            [
+              "check 3",
+              "seen[3] == 0",
+              "return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "count 1",
+              "variables": {
+                "Step": "count 1",
+                "Action": "seen[1] = 1",
+                "seen[1..N] after": "1:1 2:0 3:0 4:0 5:0"
+              },
+              "dataStructureState": "Step: count 1 | Action: seen[1] = 1 | seen[1..N] after: 1:1 2:0 3:0 4:0 5:0",
+              "action": "seen[1] = 1",
+              "explanation": "1:1 2:0 3:0 4:0 5:0",
+              "currentResult": "1:1 2:0 3:0 4:0 5:0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "count 2",
+              "variables": {
+                "Step": "count 2",
+                "Action": "seen[2] = 1",
+                "seen[1..N] after": "1:1 2:1 3:0 4:0 5:0"
+              },
+              "dataStructureState": "Step: count 2 | Action: seen[2] = 1 | seen[1..N] after: 1:1 2:1 3:0 4:0 5:0",
+              "action": "seen[2] = 1",
+              "explanation": "1:1 2:1 3:0 4:0 5:0",
+              "currentResult": "1:1 2:1 3:0 4:0 5:0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "count 4",
+              "variables": {
+                "Step": "count 4",
+                "Action": "seen[4] = 1",
+                "seen[1..N] after": "1:1 2:1 3:0 4:1 5:0"
+              },
+              "dataStructureState": "Step: count 4 | Action: seen[4] = 1 | seen[1..N] after: 1:1 2:1 3:0 4:1 5:0",
+              "action": "seen[4] = 1",
+              "explanation": "1:1 2:1 3:0 4:1 5:0",
+              "currentResult": "1:1 2:1 3:0 4:1 5:0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "count 5",
+              "variables": {
+                "Step": "count 5",
+                "Action": "seen[5] = 1",
+                "seen[1..N] after": "1:1 2:1 3:0 4:1 5:1"
+              },
+              "dataStructureState": "Step: count 5 | Action: seen[5] = 1 | seen[1..N] after: 1:1 2:1 3:0 4:1 5:1",
+              "action": "seen[5] = 1",
+              "explanation": "1:1 2:1 3:0 4:1 5:1",
+              "currentResult": "1:1 2:1 3:0 4:1 5:1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "check 1",
+              "variables": {
+                "Step": "check 1",
+                "Action": "seen[1] = 1",
+                "seen[1..N] after": "present"
+              },
+              "dataStructureState": "Step: check 1 | Action: seen[1] = 1 | seen[1..N] after: present",
+              "action": "seen[1] = 1",
+              "explanation": "present",
+              "currentResult": "present"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "check 2",
+              "variables": {
+                "Step": "check 2",
+                "Action": "seen[2] = 1",
+                "seen[1..N] after": "present"
+              },
+              "dataStructureState": "Step: check 2 | Action: seen[2] = 1 | seen[1..N] after: present",
+              "action": "seen[2] = 1",
+              "explanation": "present",
+              "currentResult": "present"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "check 3",
+              "variables": {
+                "Step": "check 3",
+                "Action": "seen[3] == 0",
+                "seen[1..N] after": "return 3"
+              },
+              "dataStructureState": "Step: check 3 | Action: seen[3] == 0 | seen[1..N] after: return 3",
+              "action": "seen[3] == 0",
+              "explanation": "return 3",
+              "currentResult": "return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-37-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "N = 5, [1, 2, 4, 5] -> 3\nN = 1, [] -> 1\nN = 2, [2] -> 1\nN = 2, [1] -> 2\nN = 10, [1, 2, 3, 4, 5, 6, 7, 8, 9] -> 10\nN = 10, [2, 3, 4, 5, 6, 7, 8, 9, 10] -> 1\nN = 6, [3, 1, 6, 5, 2] -> 4\nN = 100000, missing 777 -> 777",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Sum formula",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Expected sum 1+...+N minus the actual array sum equals the missing number.",
+      "correctnessExplanation": "The numbers 1..N add up to N(N+1)/2; removing one number leaves a total smaller by exactly that number.",
+      "algorithmSteps": [
+        "Compute `expected = N(N+1)/2` in `long long`.",
+        "Compute `actual` = sum of the array.",
+        "Return `expected - actual`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint missingSum(const vector<int>& a, int N) {\n    // cast BEFORE multiplying: N*(N+1) overflows int for N > 46340\n    long long expected = (long long)N * (N + 1) / 2;\n    long long actual = 0;\n    for (int x : a) actual += x;\n    return (int)(expected - actual);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint missingSum(const vector<int>& a, int N) {\n    // cast BEFORE multiplying: N*(N+1) overflows int for N > 46340\n    long long expected = (long long)N * (N + 1) / 2;\n    long long actual = 0;\n    for (int x : a) actual += x;\n    return (int)(expected - actual);\n}\n\nint main() {\n    vector<pair<int, vector<int>>> tests = {{5, {1, 2, 4, 5}}, {1, {}}, {2, {2}}, {2, {1}},\n        {10, {1, 2, 3, 4, 5, 6, 7, 8, 9}}, {10, {2, 3, 4, 5, 6, 7, 8, 9, 10}}, {6, {3, 1, 6, 5, 2}}};\n    for (const auto& [N, a] : tests)\n        cout << \"N = \" << N << \", \" << show(a) << \" -> \" << missingSum(a, N) << \"\\n\";\n    int N = 100000;  // large input: the sum formula needs long long here\n    vector<int> big;\n    for (int i = 1; i <= N; i++) if (i != 777) big.push_back(i);\n    cout << \"N = 100000, missing 777 -> \" << missingSum(big, N) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "N = 5, [1, 2, 4, 5] -> 3\nN = 1, [] -> 1\nN = 2, [2] -> 1\nN = 2, [1] -> 2\nN = 10, [1, 2, 3, 4, 5, 6, 7, 8, 9] -> 10\nN = 10, [2, 3, 4, 5, 6, 7, 8, 9, 10] -> 1\nN = 6, [3, 1, 6, 5, 2] -> 4\nN = 100000, missing 777 -> 777",
+      "codeExplanation": [
+        "`(long long)N * (N + 1)` widens before multiplying. Writing `(long long)(N * (N + 1))` would overflow first."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass over the array to add its elements; the formula is O(1).",
+      "advantages": [
+        "The numbers 1..N add up to N(N+1)/2; removing one number leaves a total smaller by exactly that number."
+      ],
+      "limitations": [
+        "Needs a 64-bit sum for large N (the source's `int` version overflows: tested with N = 100000)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p37-a3-dry1",
+          "title": "N = 5, a = [1, 2, 4, 5]",
+          "headers": [
+            "Step",
+            "Computation"
+          ],
+          "rows": [
+            [
+              "1",
+              "expected = 5 * 6 / 2 = 15"
+            ],
+            [
+              "2",
+              "actual = 1 + 2 + 4 + 5 = 12"
+            ],
+            [
+              "3",
+              "missing = 15 - 12 = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Computation": "expected = 5 * 6 / 2 = 15"
+              },
+              "dataStructureState": "Step: 1 | Computation: expected = 5 * 6 / 2 = 15",
+              "action": "1",
+              "explanation": "expected = 5 * 6 / 2 = 15",
+              "currentResult": "expected = 5 * 6 / 2 = 15"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Computation": "actual = 1 + 2 + 4 + 5 = 12"
+              },
+              "dataStructureState": "Step: 2 | Computation: actual = 1 + 2 + 4 + 5 = 12",
+              "action": "2",
+              "explanation": "actual = 1 + 2 + 4 + 5 = 12",
+              "currentResult": "actual = 1 + 2 + 4 + 5 = 12"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Computation": "missing = 15 - 12 = 3"
+              },
+              "dataStructureState": "Step: 3 | Computation: missing = 15 - 12 = 3",
+              "action": "3",
+              "explanation": "missing = 15 - 12 = 3",
+              "currentResult": "missing = 15 - 12 = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-37-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "N = 5, [1, 2, 4, 5] -> 3\nN = 1, [] -> 1\nN = 2, [2] -> 1\nN = 2, [1] -> 2\nN = 10, [1, 2, 3, 4, 5, 6, 7, 8, 9] -> 10\nN = 10, [2, 3, 4, 5, 6, 7, 8, 9, 10] -> 1\nN = 6, [3, 1, 6, 5, 2] -> 4\nN = 100000, missing 777 -> 777",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a4",
+      "name": "XOR of 1..N and of the array",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "XOR all numbers 1..N and all array elements; pairs cancel and only the missing number remains.",
+      "correctnessExplanation": "x ^ x = 0 and XOR is commutative and associative, so XOR-ing the multiset {1..N} with the multiset of present numbers cancels every present number twice, leaving the missing number once.",
+      "algorithmSteps": [
+        "Set `x1 = 0` (XOR of 1..N) and `x2 = 0` (XOR of the array).",
+        "For each index `i`: `x2 ^= a[i]`, `x1 ^= (i + 1)`.",
+        "Finally `x1 ^= N`; return `x1 ^ x2`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint missingXor(const vector<int>& a, int N) {\n    int x1 = 0, x2 = 0;\n    for (int i = 0; i < (int)a.size(); i++) {\n        x2 ^= a[i];  // XOR of the array elements\n        x1 ^= (i + 1);  // XOR of 1..N-1\n    }\n    x1 ^= N;  // finish with N: x1 is now XOR of 1..N\n    return x1 ^ x2;  // every present number cancels, the missing one remains\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint missingXor(const vector<int>& a, int N) {\n    int x1 = 0, x2 = 0;\n    for (int i = 0; i < (int)a.size(); i++) {\n        x2 ^= a[i];  // XOR of the array elements\n        x1 ^= (i + 1);  // XOR of 1..N-1\n    }\n    x1 ^= N;  // finish with N: x1 is now XOR of 1..N\n    return x1 ^ x2;  // every present number cancels, the missing one remains\n}\n\nint main() {\n    vector<pair<int, vector<int>>> tests = {{5, {1, 2, 4, 5}}, {1, {}}, {2, {2}}, {2, {1}},\n        {10, {1, 2, 3, 4, 5, 6, 7, 8, 9}}, {10, {2, 3, 4, 5, 6, 7, 8, 9, 10}}, {6, {3, 1, 6, 5, 2}}};\n    for (const auto& [N, a] : tests)\n        cout << \"N = \" << N << \", \" << show(a) << \" -> \" << missingXor(a, N) << \"\\n\";\n    int N = 100000;  // large input: the sum formula needs long long here\n    vector<int> big;\n    for (int i = 1; i <= N; i++) if (i != 777) big.push_back(i);\n    cout << \"N = 100000, missing 777 -> \" << missingXor(big, N) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "N = 5, [1, 2, 4, 5] -> 3\nN = 1, [] -> 1\nN = 2, [2] -> 1\nN = 2, [1] -> 2\nN = 10, [1, 2, 3, 4, 5, 6, 7, 8, 9] -> 10\nN = 10, [2, 3, 4, 5, 6, 7, 8, 9, 10] -> 1\nN = 6, [3, 1, 6, 5, 2] -> 4\nN = 100000, missing 777 -> 777",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "A single loop of N-1 iterations with O(1) work per step, three integer variables. XOR never overflows.",
+      "advantages": [
+        "x ^ x = 0 and XOR is commutative and associative, so XOR-ing the multiset {1..N} with the multiset of present numbers cancels every present number twice, leaving the missing number once."
+      ],
+      "limitations": [
+        "Relies on the \"exactly one missing, all distinct\" guarantee (as do the sum and hash methods)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p37-a4-dry1",
+          "title": "N = 5, a = [1, 2, 4, 5]",
+          "headers": [
+            "i",
+            "a[i]",
+            "x2 = XOR of array so far",
+            "i + 1",
+            "x1 = XOR of 1..i+1 so far"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1 (001)",
+              "1",
+              "1 (001)"
+            ],
+            [
+              "1",
+              "2",
+              "3 (011)",
+              "2",
+              "3 (011)"
+            ],
+            [
+              "2",
+              "4",
+              "7 (111)",
+              "3",
+              "0 (000)"
+            ],
+            [
+              "3",
+              "5",
+              "2 (010)",
+              "4",
+              "4 (100)"
+            ],
+            [
+              "end",
+              "x1 ^= N = 5",
+              "2 (010)",
+              "-",
+              "1 (001)"
+            ],
+            [
+              "result",
+              "x1 ^ x2 = 3",
+              "",
+              "",
+              ""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "a[i]": "1",
+                "x2 = XOR of array so far": "1 (001)",
+                "i + 1": "1",
+                "x1 = XOR of 1..i+1 so far": "1 (001)"
+              },
+              "dataStructureState": "i: 0 | a[i]: 1 | x2 = XOR of array so far: 1 (001) | i + 1: 1 | x1 = XOR of 1..i+1 so far: 1 (001)",
+              "action": "1",
+              "explanation": "1 (001)",
+              "currentResult": "1 (001)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "2",
+                "x2 = XOR of array so far": "3 (011)",
+                "i + 1": "2",
+                "x1 = XOR of 1..i+1 so far": "3 (011)"
+              },
+              "dataStructureState": "i: 1 | a[i]: 2 | x2 = XOR of array so far: 3 (011) | i + 1: 2 | x1 = XOR of 1..i+1 so far: 3 (011)",
+              "action": "2",
+              "explanation": "3 (011)",
+              "currentResult": "3 (011)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "4",
+                "x2 = XOR of array so far": "7 (111)",
+                "i + 1": "3",
+                "x1 = XOR of 1..i+1 so far": "0 (000)"
+              },
+              "dataStructureState": "i: 2 | a[i]: 4 | x2 = XOR of array so far: 7 (111) | i + 1: 3 | x1 = XOR of 1..i+1 so far: 0 (000)",
+              "action": "3",
+              "explanation": "0 (000)",
+              "currentResult": "0 (000)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "5",
+                "x2 = XOR of array so far": "2 (010)",
+                "i + 1": "4",
+                "x1 = XOR of 1..i+1 so far": "4 (100)"
+              },
+              "dataStructureState": "i: 3 | a[i]: 5 | x2 = XOR of array so far: 2 (010) | i + 1: 4 | x1 = XOR of 1..i+1 so far: 4 (100)",
+              "action": "4",
+              "explanation": "4 (100)",
+              "currentResult": "4 (100)"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "a[i]": "x1 ^= N = 5",
+                "x2 = XOR of array so far": "2 (010)",
+                "i + 1": "-",
+                "x1 = XOR of 1..i+1 so far": "1 (001)"
+              },
+              "dataStructureState": "i: end | a[i]: x1 ^= N = 5 | x2 = XOR of array so far: 2 (010) | i + 1: - | x1 = XOR of 1..i+1 so far: 1 (001)",
+              "action": "-",
+              "explanation": "1 (001)",
+              "currentResult": "1 (001)"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "result",
+              "variables": {
+                "i": "result",
+                "a[i]": "x1 ^ x2 = 3",
+                "x2 = XOR of array so far": "",
+                "i + 1": "",
+                "x1 = XOR of 1..i+1 so far": ""
+              },
+              "dataStructureState": "i: result | a[i]: x1 ^ x2 = 3 | x2 = XOR of array so far:  | i + 1:  | x1 = XOR of 1..i+1 so far: ",
+              "action": "",
+              "explanation": "",
+              "currentResult": ""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-37-4-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "N = 5, [1, 2, 4, 5] -> 3\nN = 1, [] -> 1\nN = 2, [2] -> 1\nN = 2, [1] -> 2\nN = 10, [1, 2, 3, 4, 5, 6, 7, 8, 9] -> 10\nN = 10, [2, 3, 4, 5, 6, 7, 8, 9, 10] -> 1\nN = 6, [3, 1, 6, 5, 2] -> 4\nN = 100000, missing 777 -> 777",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Linear search for every candidate",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "For each `i` from 1 to N, search the array for `i`; the first one not found is the answer",
+      "limitation": "Quadratic: far too slow for N around 10^5 or more"
+    },
+    {
+      "approach": "Better",
+      "technique": "Frequency (hash) array",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Count which values occur in an array of size N+1, then report the first value 1..N with count 0",
+      "limitation": "Extra O(N) memory for something solvable with O(1)"
+    },
+    {
+      "approach": "Better",
+      "technique": "Sum formula",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "The numbers 1..N add up to N(N+1)/2; removing one number leaves a total smaller by exactly that number",
+      "limitation": "Needs a 64-bit sum for large N (the source's `int` version overflows: tested with N = 100000)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "XOR of 1..N and of the array",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "x ^ x = 0 and XOR is commutative and associative, so XOR-ing the multiset {1..N} with the multiset of present numbers cancels every present number twice, leaving the missing number once",
+      "limitation": "Relies on the \"exactly one missing, all distinct\" guarantee (as do the sum and hash methods)"
+    }
+  ],
+  "keyTakeaway": "XOR (or sum) of the full range cancels against the array and leaves the missing number.",
+  "patternClues": "\"One number missing from 1..N\", \"find the odd one out\", sum/XOR cancellation tricks.",
+  "edgeCases": [
+    "N = 1 (empty array)",
+    "missing number is 1 or N",
+    "N large (overflow)"
+  ],
+  "commonMistakes": [
+    "`int` overflow in N(N+1)/2 (use `long long` and cast before multiplying).",
+    "Using the formulas when duplicates or several missing numbers are possible.",
+    "Variable-length arrays for the hash table."
+  ],
+  "interviewTips": [
+    "List brute -> hash -> sum -> XOR. Say why XOR is safe (no overflow) and what guarantee all of them need."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sum / XOR cancellation on a known range",
+    "oneLineStatement": "An array of size `N - 1` holds distinct numbers taken from `1..N`, so exactly one number is missing. Find it.",
+    "keyObservation": "XOR (or sum) of the full range cancels against the array and leaves the missing number.",
+    "bestApproach": "XOR of 1..N and of the array",
+    "shortAlgorithm": "Set `x1 = 0` (XOR of 1..N) and `x2 = 0` (XOR of the array). -> For each index `i`: `x2 ^= a[i]`, `x1 ^= (i + 1)`. -> Finally `x1 ^= N`; return `x1 ^ x2`.",
+    "importantCode": "int missingXor(const vector<int>& a, int N) {\n    int x1 = 0, x2 = 0;\n    for (int i = 0; i < (int)a.size(); i++) { x2 ^= a[i]; x1 ^= (i + 1); }\n    x1 ^= N;\n    return x1 ^ x2;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "N = 1 (empty array)",
+      "missing number is 1 or N",
+      "N large (overflow)"
+    ],
+    "commonMistake": "`int` overflow in N(N+1)/2 (use `long long` and cast before multiplying).",
+    "oneLineTakeaway": "Missing = XOR(1..N) ^ XOR(array), or N(N+1)/2 - sum with long long."
+  },
+  "relatedProblems": [
+    36
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source sum version computes `int sum = (N * (N + 1)) / 2;` which overflows for `N = 100000` (UndefinedBehaviorSanitizer: signed integer overflow `100000 * 100001`). Using `long long` and widening before the multiplication fixes it.",
+    "The source hash version declares `int hash[N + 1] = {0};` (variable-length array, not standard C++); replaced with `vector<int>`.",
+    "Source loops `for (j = 0; j < N - 1; j++)` rely on the array size being exactly N-1; the handbook iterates over the actual vector."
+  ]
+}

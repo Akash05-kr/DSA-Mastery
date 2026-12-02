@@ -1,0 +1,500 @@
+{
+  "id": 68,
+  "sourceNo": "2",
+  "slug": "implement-lower-bound",
+  "title": "Implement Lower Bound",
+  "originalTitle": "2. Implement Lower Bound",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 1: Basics, Bounds, Rotated Arrays",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary search for the first index where a monotone predicate becomes true"
+  ],
+  "sourcePageStart": 201,
+  "sourcePageEnd": 203,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 201–203; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "The **lower bound** of `x` in a sorted array is the smallest index `i` with `arr[i] >= x`; if no such index exists it is `n` (the array size).",
+  "whatToCalculate": "first index whose element is >= x, or n",
+  "inputFormat": "sorted array (duplicates allowed), value x",
+  "outputFormat": "first index whose element is >= x, or n",
+  "constraints": [
+    "The answer is a **position** in `[0, n]`, not an element. `n` means \"x is larger than everything\".",
+    "With duplicates it is the index of the **first** copy of `x` (if `x` is present).",
+    "This is exactly `std::lower_bound`."
+  ],
+  "observations": [
+    "First index with arr[i] >= x: record mid on success and keep searching left; default n."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 2, 2, 3]`, x = 2 -> **1**.   `[3, 5, 8, 15, 19]`, x = 9 -> **3** (15 is the first element >= 9).",
+      "explanation": "`[1, 2, 2, 3]`, x = 2 -> **1**.   `[3, 5, 8, 15, 19]`, x = 9 -> **3** (15 is the first element >= 9)."
+    }
+  ],
+  "intuition": [
+    "Linear scan: the first `i` with `arr[i] >= x`, else `n`: O(N).",
+    "The predicate `arr[i] >= x` is **monotone** on a sorted array (false, false, ..., true, true, ...). Binary search finds the boundary: when `arr[mid] >= x`, `mid` is a candidate (remember it) and a smaller candidate may exist on the left; otherwise move right.",
+    "Remembering the best candidate in `ans` (initialised to `n`) is the template for every \"first index where condition holds\" search."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Return the first index with `arr[i] >= x`, else `n`.",
+      "correctnessExplanation": "Return the first index with `arr[i] >= x`, else `n`.",
+      "algorithmSteps": [
+        "For `i = 0 .. n-1`: if `arr[i] >= x`, return `i`.",
+        "Return `n`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint lowerBoundLinear(const vector<int>& arr, int x) {\n    int n = (int)arr.size();\n    for (int i = 0; i < n; i++)\n        if (arr[i] >= x) return i;\n    return n;  // every element is smaller than x\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint lowerBoundLinear(const vector<int>& arr, int x) {\n    int n = (int)arr.size();\n    for (int i = 0; i < n; i++)\n        if (arr[i] >= x) return i;\n    return n;  // every element is smaller than x\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{1, 2, 2, 3}, 2}, {{3, 5, 8, 15, 19}, 9}, {{}, 5}, {{1, 2, 3}, 0}, {{1, 2, 3}, 4},\n                                            {{2, 2, 2}, 2}, {{1, 3, 5}, 5}, {{1, 2, 2, 2, 3}, 2}};\n    for (const auto& [a, x] : tests) cout << show(a) << \", x = \" << x << \" -> \" << lowerBoundLinear(a, x) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 2, 3], x = 2 -> 1\n[3, 5, 8, 15, 19], x = 9 -> 3\n[], x = 5 -> 0\n[1, 2, 3], x = 0 -> 0\n[1, 2, 3], x = 4 -> 3\n[2, 2, 2], x = 2 -> 0\n[1, 3, 5], x = 5 -> 2\n[1, 2, 2, 2, 3], x = 2 -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Worst case (all elements smaller than x) tests every element.",
+      "advantages": [],
+      "limitations": [
+        "Linear."
+      ],
+      "dryRuns": [
+        {
+          "id": "p68-a1-dry1",
+          "title": "a = [3, 5, 8, 15, 19], x = 9",
+          "headers": [
+            "i",
+            "arr[i]",
+            "Test"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "3 >= 9? no"
+            ],
+            [
+              "1",
+              "5",
+              "5 >= 9? no"
+            ],
+            [
+              "2",
+              "8",
+              "8 >= 9? no"
+            ],
+            [
+              "3",
+              "15",
+              "15 >= 9: return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "arr[i]": "3",
+                "Test": "3 >= 9? no"
+              },
+              "dataStructureState": "i: 0 | arr[i]: 3 | Test: 3 >= 9? no",
+              "action": "3",
+              "explanation": "3 >= 9? no",
+              "currentResult": "3 >= 9? no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "5",
+                "Test": "5 >= 9? no"
+              },
+              "dataStructureState": "i: 1 | arr[i]: 5 | Test: 5 >= 9? no",
+              "action": "5",
+              "explanation": "5 >= 9? no",
+              "currentResult": "5 >= 9? no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "arr[i]": "8",
+                "Test": "8 >= 9? no"
+              },
+              "dataStructureState": "i: 2 | arr[i]: 8 | Test: 8 >= 9? no",
+              "action": "8",
+              "explanation": "8 >= 9? no",
+              "currentResult": "8 >= 9? no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "arr[i]": "15",
+                "Test": "15 >= 9: return 3"
+              },
+              "dataStructureState": "i: 3 | arr[i]: 15 | Test: 15 >= 9: return 3",
+              "action": "15",
+              "explanation": "15 >= 9: return 3",
+              "currentResult": "15 >= 9: return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-68-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 2, 3], x = 2 -> 1\n[3, 5, 8, 15, 19], x = 9 -> 3\n[], x = 5 -> 0\n[1, 2, 3], x = 0 -> 0\n[1, 2, 3], x = 4 -> 3\n[2, 2, 2], x = 2 -> 0\n[1, 3, 5], x = 5 -> 2\n[1, 2, 2, 2, 3], x = 2 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search with a remembered candidate",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "If `arr[mid] >= x` record `mid` and search left; otherwise search right.",
+      "correctnessExplanation": "Invariant: all indices left of `low` hold values < x and `ans` (or n) is the smallest index known to hold a value >= x. When the loop ends the two meet, so `ans` is the first index with arr[i] >= x.",
+      "algorithmSteps": [
+        "`low = 0`, `high = n - 1`, `ans = n`.",
+        "While `low <= high`: `mid = low + (high - low) / 2`.",
+        "If `arr[mid] >= x`: `ans = mid`, `high = mid - 1`; else `low = mid + 1`.",
+        "Return `ans`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint lowerBound(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1;\n    int ans = (int)arr.size();  // default: x is larger than every element\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] >= x) {\n            ans = mid;  // mid is a valid answer ...\n            high = mid - 1;  // ... but an earlier one may exist\n        } else {\n            low = mid + 1;  // arr[mid] < x: the answer is further right\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint lowerBound(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1;\n    int ans = (int)arr.size();  // default: x is larger than every element\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] >= x) {\n            ans = mid;  // mid is a valid answer ...\n            high = mid - 1;  // ... but an earlier one may exist\n        } else {\n            low = mid + 1;  // arr[mid] < x: the answer is further right\n        }\n    }\n    return ans;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{1, 2, 2, 3}, 2}, {{3, 5, 8, 15, 19}, 9}, {{}, 5}, {{1, 2, 3}, 0}, {{1, 2, 3}, 4},\n                                            {{2, 2, 2}, 2}, {{1, 3, 5}, 5}, {{1, 2, 2, 2, 3}, 2}};\n    for (const auto& [a, x] : tests) cout << show(a) << \", x = \" << x << \" -> \" << lowerBound(a, x) << \"\\n\";\n    mt19937 rng(5);  // randomised cross-check against std::lower_bound (duplicates allowed)\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        vector<int> a(rng() % 12);\n        for (int& v : a) v = (int)(rng() % 10);\n        sort(a.begin(), a.end());\n        int x = (int)(rng() % 12) - 1;\n        if (lowerBound(a, x) != (int)(lower_bound(a.begin(), a.end(), x) - a.begin())) ok = false;\n    }\n    cout << \"random cross-check vs std::lower_bound (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 2, 3], x = 2 -> 1\n[3, 5, 8, 15, 19], x = 9 -> 3\n[], x = 5 -> 0\n[1, 2, 3], x = 0 -> 0\n[1, 2, 3], x = 4 -> 3\n[2, 2, 2], x = 2 -> 0\n[1, 3, 5], x = 5 -> 2\n[1, 2, 2, 2, 3], x = 2 -> 1\nrandom cross-check vs std::lower_bound (3000 arrays): all agree",
+      "codeExplanation": [
+        "`ans` starts at `n`, so \"x larger than everything\" needs no special case (the loop never assigns it)."
+      ],
+      "stlUsed": [
+        "`lower_bound(first, last, x)` returns an iterator; `it - first` is the index."
+      ],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The range halves every iteration (at most floor(log2 N) + 1 iterations, constant work each). Only low, high, mid and ans are stored.",
+      "advantages": [
+        "Invariant: all indices left of `low` hold values < x and `ans` (or n) is the smallest index known to hold a value >= x. When the loop ends the two meet, so `ans` is the first index with arr[i] >= x."
+      ],
+      "limitations": [
+        "None; needs a sorted array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p68-a2-dry1",
+          "title": "a = [3, 5, 8, 15, 19], x = 9",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "arr[mid]",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "2",
+              "8",
+              "8 >= 9? no: low = 3",
+              "5"
+            ],
+            [
+              "3",
+              "4",
+              "3",
+              "15",
+              "15 >= 9: ans = 3, high = 2",
+              "3"
+            ],
+            [
+              "3",
+              "2",
+              "-",
+              "-",
+              "low > high: return 3",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "4",
+                "mid": "2",
+                "arr[mid]": "8",
+                "Decision": "8 >= 9? no: low = 3",
+                "ans": "5"
+              },
+              "dataStructureState": "low: 0 | high: 4 | mid: 2 | arr[mid]: 8 | Decision: 8 >= 9? no: low = 3 | ans: 5",
+              "action": "8 >= 9? no: low = 3",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "4",
+                "mid": "3",
+                "arr[mid]": "15",
+                "Decision": "15 >= 9: ans = 3, high = 2",
+                "ans": "3"
+              },
+              "dataStructureState": "low: 3 | high: 4 | mid: 3 | arr[mid]: 15 | Decision: 15 >= 9: ans = 3, high = 2 | ans: 3",
+              "action": "15 >= 9: ans = 3, high = 2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "2",
+                "mid": "-",
+                "arr[mid]": "-",
+                "Decision": "low > high: return 3",
+                "ans": "3"
+              },
+              "dataStructureState": "low: 3 | high: 2 | mid: - | arr[mid]: - | Decision: low > high: return 3 | ans: 3",
+              "action": "low > high: return 3",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        },
+        {
+          "id": "p68-a2-dry2-1",
+          "title": "Duplicates: a = [1, 2, 2, 2, 3], x = 2 (the first 2 is found)",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "arr[mid]",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "2",
+              "2",
+              "2 >= 2: ans = 2, high = 1",
+              "2"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "1",
+              "1 >= 2? no: low = 1",
+              "2"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "2",
+              "2 >= 2: ans = 1, high = 0",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "-",
+              "-",
+              "low > high: return 1",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "4",
+                "mid": "2",
+                "arr[mid]": "2",
+                "Decision": "2 >= 2: ans = 2, high = 1",
+                "ans": "2"
+              },
+              "dataStructureState": "low: 0 | high: 4 | mid: 2 | arr[mid]: 2 | Decision: 2 >= 2: ans = 2, high = 1 | ans: 2",
+              "action": "2 >= 2: ans = 2, high = 1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "1",
+                "mid": "0",
+                "arr[mid]": "1",
+                "Decision": "1 >= 2? no: low = 1",
+                "ans": "2"
+              },
+              "dataStructureState": "low: 0 | high: 1 | mid: 0 | arr[mid]: 1 | Decision: 1 >= 2? no: low = 1 | ans: 2",
+              "action": "1 >= 2? no: low = 1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "1",
+                "mid": "1",
+                "arr[mid]": "2",
+                "Decision": "2 >= 2: ans = 1, high = 0",
+                "ans": "1"
+              },
+              "dataStructureState": "low: 1 | high: 1 | mid: 1 | arr[mid]: 2 | Decision: 2 >= 2: ans = 1, high = 0 | ans: 1",
+              "action": "2 >= 2: ans = 1, high = 0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "0",
+                "mid": "-",
+                "arr[mid]": "-",
+                "Decision": "low > high: return 1",
+                "ans": "1"
+              },
+              "dataStructureState": "low: 1 | high: 0 | mid: - | arr[mid]: - | Decision: low > high: return 1 | ans: 1",
+              "action": "low > high: return 1",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-68-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 2, 3], x = 2 -> 1\n[3, 5, 8, 15, 19], x = 9 -> 3\n[], x = 5 -> 0\n[1, 2, 3], x = 0 -> 0\n[1, 2, 3], x = 4 -> 3\n[2, 2, 2], x = 2 -> 0\n[1, 3, 5], x = 5 -> 2\n[1, 2, 2, 2, 3], x = 2 -> 1\nrandom cross-check vs std::lower_bound (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Linear scan",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Return the first index with `arr[i] >= x`, else `n`",
+      "limitation": "Linear"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search with a remembered candidate",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "Invariant: all indices left of `low` hold values < x and `ans` (or n) is the smallest index known to hold a value >= x",
+      "limitation": "None; needs a sorted array"
+    }
+  ],
+  "keyTakeaway": "First index with arr[i] >= x: record mid on success and keep searching left; default n.",
+  "patternClues": "\"First element not less than x\", \"insertion point\", \"count of elements < x\" (= lower bound).",
+  "edgeCases": [
+    "empty array (0)",
+    "x larger than all (n)",
+    "x smaller than all (0)",
+    "many duplicates"
+  ],
+  "commonMistakes": [
+    "Forgetting `ans = n` default.",
+    "Returning `low` vs `ans` inconsistently (both work if done carefully).",
+    "Mixing up lower bound (>=) and upper bound (>)."
+  ],
+  "interviewTips": [
+    "Say \"the predicate arr[i] >= x is monotone, so I binary search for its first true\"."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`lower_bound(first, last, x)` returns an iterator; `it - first` is the index."
+  ],
+  "quickRevision": {
+    "pattern": "Binary search for the first index where a monotone predicate becomes true",
+    "oneLineStatement": "The **lower bound** of `x` in a sorted array is the smallest index `i` with `arr[i] >= x`; if no such index exists it is `n` (the array size).",
+    "keyObservation": "First index with arr[i] >= x: record mid on success and keep searching left; default n.",
+    "bestApproach": "Binary search with a remembered candidate",
+    "shortAlgorithm": "`low = 0`, `high = n - 1`, `ans = n`. -> While `low <= high`: `mid = low + (high - low) / 2`. -> If `arr[mid] >= x`: `ans = mid`, `high = mid - 1`; else `low = mid + 1`. -> Return `ans`.",
+    "importantCode": "int lowerBound(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, ans = (int)arr.size();\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] >= x) { ans = mid; high = mid - 1; }\n        else low = mid + 1;\n    }\n    return ans;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array (0)",
+      "x larger than all (n)",
+      "x smaller than all (0)",
+      "many duplicates"
+    ],
+    "commonMistake": "Forgetting `ans = n` default.",
+    "oneLineTakeaway": "if (arr[mid] >= x) { ans = mid; high = mid - 1; } else low = mid + 1;"
+  },
+  "relatedProblems": [
+    67
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source takes a separate `n` parameter in addition to the vector; `arr.size()` is used here (an inconsistent `n` would read out of bounds). Hinglish text translated; its algorithm is correct."
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "id": 218,
+  "sourceNo": "24",
+  "slug": "remove-k-digits-heading-mangled-in-source-unnumbered-24",
+  "title": "Remove K Digits (heading mangled in source; unnumbered #24)",
+  "originalTitle": "Remove K Digits (heading mangled in source; unnumbered #24)",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Monotonic Stack Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Monotonic Increasing Digit Stack"
+  ],
+  "sourcePageStart": 809,
+  "sourcePageEnd": 810,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 809–810",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given non-negative integer string `num` and integer `k`, remove `k` digits so the remaining number is the smallest possible (no leading zeros; return `\"0\"` if empty).",
+  "whatToCalculate": "Smallest resulting integer string.",
+  "inputFormat": "Digit string `num` and integer `k`.",
+  "outputFormat": "Smallest resulting integer string.",
+  "constraints": [
+    "Always keep digits as small as possible near the MOST SIGNIFICANT left end: pop `st.back() > digit` while `k > 0`!",
+    "Avoid leading zeros (`if (!st.empty() || digit != '0')`), flush leftover `k` from the right tail, and return `\"0\"` if empty"
+  ],
+  "observations": [
+    "Pop `st.back() > digit` while `k > 0`; skip leading zeros; pop remaining `k` from tail; return `\"0\"` if empty."
+  ],
+  "examples": [
+    {
+      "input": "Digit string `num` and integer `k`.",
+      "output": "`\"541892\", k=2 -> \"1892\"`; `\"1002991\", k=3 -> \"21\"`; `\"10\", k=2 -> \"0\"`.",
+      "explanation": "`\"541892\", k=2 -> \"1892\"`; `\"1002991\", k=3 -> \"21\"`; `\"10\", k=2 -> \"0\"`."
+    }
+  ],
+  "intuition": [
+    "Because earlier digits have 10x greater place value than later ones, greedily popping any larger left digit (`st.back() > digit`) whenever a smaller digit arrives makes the prefix minimal. Leftover `k` pops the largest digits at the right end."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Greedy Monotonic Increasing Stack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain a non-decreasing stack of digits removing up to `k` peaks from the left, then trim excess `k` from the tail and strip leading zeros.",
+      "correctnessExplanation": "Left-to-right greedy peak removal minimizes the highest place values lexicographically.",
+      "algorithmSteps": [
+        "Iterate `digit`: pop while `!st.empty() && k > 0 && st.back() > digit`.",
+        "Push `digit` unless leading zero (`st.empty() && digit == '0'`).",
+        "If `k > 0`, pop remaining `k` chars from back.",
+        "Return `st.empty() ? \"0\" : st`."
+      ],
+      "cppCode": "string removeKdigits(const string& num, int k) {\n    string st; // Using string directly as monotonic non-decreasing stack\n    for (char digit : num) {\n        while (!st.empty() && k > 0 && st.back() > digit) {\n            st.pop_back();\n            k--;\n        }\n        if (!st.empty() || digit != '0') st.push_back(digit);\n    }\n    while (!st.empty() && k > 0) {\n        st.pop_back();\n        k--;\n    }\n    return st.empty() ? \"0\" : st;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring removeKdigits(const string& num, int k) {\n    string st; // Using string directly as monotonic non-decreasing stack\n    for (char digit : num) {\n        while (!st.empty() && k > 0 && st.back() > digit) {\n            st.pop_back();\n            k--;\n        }\n        if (!st.empty() || digit != '0') st.push_back(digit);\n    }\n    while (!st.empty() && k > 0) {\n        st.pop_back();\n        k--;\n    }\n    return st.empty() ? \"0\" : st;\n}\n\nint main() {\n    cout << removeKdigits(\"541892\", 2) << \"\\n\";\n    cout << removeKdigits(\"1002991\", 3) << \"\\n\";\n    cout << removeKdigits(\"10\", 2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1892\n21\n0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each digit pushed and popped at most once.",
+      "advantages": [
+        "Left-to-right greedy peak removal minimizes the highest place values lexicographically."
+      ],
+      "limitations": [
+        "Using `string` directly as stack avoids building/reversing an explicit `std::stack`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p218-d1",
+          "title": "num=\"541892\", k=2",
+          "headers": [
+            "digit",
+            "k rem",
+            "st after"
+          ],
+          "rows": [
+            [
+              "5",
+              "2",
+              "\"5\""
+            ],
+            [
+              "4",
+              "1",
+              "pop 5 -> \"4\""
+            ],
+            [
+              "1",
+              "0",
+              "pop 4 -> \"1\""
+            ],
+            [
+              "8,9,2",
+              "0",
+              "\"1892\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "digit": "5",
+                "k rem": "2",
+                "st after": "\"5\""
+              },
+              "dataStructureState": "digit: 5 | k rem: 2 | st after: \"5\"",
+              "action": "2",
+              "explanation": "\"5\"",
+              "currentResult": "\"5\""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "digit": "4",
+                "k rem": "1",
+                "st after": "pop 5 -> \"4\""
+              },
+              "dataStructureState": "digit: 4 | k rem: 1 | st after: pop 5 -> \"4\"",
+              "action": "1",
+              "explanation": "pop 5 -> \"4\"",
+              "currentResult": "pop 5 -> \"4\""
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "digit": "1",
+                "k rem": "0",
+                "st after": "pop 4 -> \"1\""
+              },
+              "dataStructureState": "digit: 1 | k rem: 0 | st after: pop 4 -> \"1\"",
+              "action": "0",
+              "explanation": "pop 4 -> \"1\"",
+              "currentResult": "pop 4 -> \"1\""
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "8,9,2",
+              "variables": {
+                "digit": "8,9,2",
+                "k rem": "0",
+                "st after": "\"1892\""
+              },
+              "dataStructureState": "digit: 8,9,2 | k rem: 0 | st after: \"1892\"",
+              "action": "0",
+              "explanation": "\"1892\"",
+              "currentResult": "\"1892\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1892\n21\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Greedy Monotonic Increasing Stack",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Left-to-right greedy peak removal minimizes the highest place values lexicographically",
+      "limitation": "Using `string` directly as stack avoids building/reversing an explicit `std::stack`"
+    }
+  ],
+  "keyTakeaway": "Pop `st.back() > digit` while `k > 0`; skip leading zeros; pop remaining `k` from tail; return `\"0\"` if empty.",
+  "patternClues": "Remove K digits to minimize integer value.",
+  "edgeCases": [
+    "k >= len -> \"0\"",
+    "Already ascending \"1234\", k=2 -> \"12\"",
+    "Leading zeros \"10200\", k=1 -> \"200\""
+  ],
+  "commonMistakes": [
+    "Forgetting leftover `k` on ascending inputs like `\"12345\", k = 2` (must pop `'5', '4'` from back!).",
+    "Returning empty string `\"\"` instead of `\"0\"` when all digits are removed or only zeros remain."
+  ],
+  "interviewTips": [
+    "Notice using `string st;` directly eliminates both `reverse()` and `std::stack` copying!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Monotonic Increasing Digit Stack",
+    "oneLineStatement": "Given non-negative integer string `num` and integer `k`, remove `k` digits so the remaining number is the smallest possible (no leading zeros; return `\"0\"` if empty).",
+    "keyObservation": "Pop `st.back() > digit` while `k > 0`; skip leading zeros; pop remaining `k` from tail; return `\"0\"` if empty.",
+    "bestApproach": "Greedy Monotonic Increasing Stack",
+    "shortAlgorithm": "Iterate `digit`: pop while `!st.empty() && k > 0 && st.back() > digit`. -> Push `digit` unless leading zero (`st.empty() && digit == '0'`). -> If `k > 0`, pop remaining `k` chars from back. -> Return `st.empty() ? \"0\" : st`.",
+    "importantCode": "string removeKdigits(const string& num, int k) {\n    string st; // Using string directly as monotonic non-decreasing stack\n    for (char digit : num) {\n        while (!st.empty() && k > 0 && st.back() > digit) {\n            st.pop_back();\n            k--;\n        }\n        if (!st.empty() || digit != '0') st.push_back(digit);\n    }\n    while (!st.empty() && k > 0) {\n        st.pop_back();\n        k--;\n    }\n    return st.empty() ? \"0\" : st;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "k >= len -> \"0\"",
+      "Already ascending \"1234\", k=2 -> \"12\"",
+      "Leading zeros \"10200\", k=1 -> \"200\""
+    ],
+    "commonMistake": "Forgetting leftover `k` on ascending inputs like `\"12345\", k = 2` (must pop `'5', '4'` from back!).",
+    "oneLineTakeaway": "Monotonic non-decreasing string-stack pops `> digit`, trims tail `k`, strips leading `'0'`."
+  },
+  "relatedProblems": [
+    211
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Streamlined with `string` as direct stack + inline leading-zero suppression (note PDF #218 had mangled unnumbered heading)."
+  ],
+  "flag": "SOURCE ANOMALY: heading mangled/unnumbered (#24); Hinglish text"
+}

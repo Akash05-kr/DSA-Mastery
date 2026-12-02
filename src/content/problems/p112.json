@@ -1,0 +1,211 @@
+{
+  "id": 112,
+  "sourceNo": "14",
+  "slug": "sum-of-beauty-of-all-substrings",
+  "title": "Sum of Beauty of All Substrings",
+  "originalTitle": "14. Sum of Beauty of All Substrings",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Substring Frequency Enumeration",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Incremental Frequency Enumeration"
+  ],
+  "sourcePageStart": 383,
+  "sourcePageEnd": 386,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 383–386",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Beauty of a string is `(max frequency - min non-zero frequency)`. Return the sum of beauties of all substrings of lowercase string `s`.",
+  "whatToCalculate": "Integer sum of substring beauties.",
+  "inputFormat": "Lowercase string `s`.",
+  "outputFormat": "Integer sum of substring beauties.",
+  "constraints": [
+    "Ignore characters with 0 frequency when computing `mini`",
+    "Alphabet size 26 makes inner scan O(1)"
+  ],
+  "observations": [
+    "Grow `[i..j]` incrementally with a 26-entry array; ignore 0 counts in `mini`."
+  ],
+  "examples": [
+    {
+      "input": "Lowercase string `s`.",
+      "output": "`\"xyx\"` -> `1`, `\"aabcbaa\"` -> `17`.",
+      "explanation": "`\"xyx\"` -> `1`, `\"aabcbaa\"` -> `17`."
+    }
+  ],
+  "intuition": [
+    "Fix start index `i` and grow end index `j` incrementally, keeping a 26-letter frequency array so each substring's beauty is computed in 26 steps."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Incremental 26-Bucket Substring Scan",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Fix start `i`, extend `j`, maintain `freq[26]`, add `max - min_nonzero`.",
+      "correctnessExplanation": "Reusing `freq` as `j` grows avoids recounting substrings from scratch.",
+      "algorithmSteps": [
+        "For `i = 0..n-1`: zero `freq[26]`.",
+        "For `j = i..n-1`: increment `freq[s[j]-'a']`, scan 26 slots for `maxi` and `mini > 0`, add `maxi - mini`."
+      ],
+      "cppCode": "int beautySum(const string& s) {\n    int n = (int)s.size(), ans = 0;\n    for (int i = 0; i < n; i++) {\n        int freq[26] = {0};\n        for (int j = i; j < n; j++) {\n            freq[s[j] - 'a']++;\n            int maxi = 0, mini = INT_MAX;\n            for (int k = 0; k < 26; k++) {\n                if (freq[k] > 0) {\n                    maxi = max(maxi, freq[k]);\n                    mini = min(mini, freq[k]);\n                }\n            }\n            ans += (maxi - mini);\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint beautySum(const string& s) {\n    int n = (int)s.size(), ans = 0;\n    for (int i = 0; i < n; i++) {\n        int freq[26] = {0};\n        for (int j = i; j < n; j++) {\n            freq[s[j] - 'a']++;\n            int maxi = 0, mini = INT_MAX;\n            for (int k = 0; k < 26; k++) {\n                if (freq[k] > 0) {\n                    maxi = max(maxi, freq[k]);\n                    mini = min(mini, freq[k]);\n                }\n            }\n            ans += (maxi - mini);\n        }\n    }\n    return ans;\n}\n\nint main() {\n    cout << beautySum(\"xyx\") << \"\\n\";\n    cout << beautySum(\"aabcbaa\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n17",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(26 * N^2) = O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(26 * N^2) = O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Nested loops over substrings with constant 26-letter scan.",
+      "advantages": [
+        "Reusing `freq` as `j` grows avoids recounting substrings from scratch."
+      ],
+      "limitations": [
+        "N <= 500-1000 typically."
+      ],
+      "dryRuns": [
+        {
+          "id": "p112-d1",
+          "title": "s = \"xyx\"",
+          "headers": [
+            "Substring",
+            "freq",
+            "maxi - mini",
+            "Running Sum"
+          ],
+          "rows": [
+            [
+              "\"x\", \"y\", \"x\"",
+              "single char",
+              "0",
+              "0"
+            ],
+            [
+              "\"xy\", \"yx\"",
+              "1, 1",
+              "0",
+              "0"
+            ],
+            [
+              "\"xyx\"",
+              "x:2, y:1",
+              "2 - 1 = 1",
+              "1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "\"x\", \"y\", \"x\"",
+              "variables": {
+                "Substring": "\"x\", \"y\", \"x\"",
+                "freq": "single char",
+                "maxi - mini": "0",
+                "Running Sum": "0"
+              },
+              "dataStructureState": "Substring: \"x\", \"y\", \"x\" | freq: single char | maxi - mini: 0 | Running Sum: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "\"xy\", \"yx\"",
+              "variables": {
+                "Substring": "\"xy\", \"yx\"",
+                "freq": "1, 1",
+                "maxi - mini": "0",
+                "Running Sum": "0"
+              },
+              "dataStructureState": "Substring: \"xy\", \"yx\" | freq: 1, 1 | maxi - mini: 0 | Running Sum: 0",
+              "action": "0",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "\"xyx\"",
+              "variables": {
+                "Substring": "\"xyx\"",
+                "freq": "x:2, y:1",
+                "maxi - mini": "2 - 1 = 1",
+                "Running Sum": "1"
+              },
+              "dataStructureState": "Substring: \"xyx\" | freq: x:2, y:1 | maxi - mini: 2 - 1 = 1 | Running Sum: 1",
+              "action": "2 - 1 = 1",
+              "explanation": "1",
+              "currentResult": "1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n17",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Incremental 26-Bucket Substring Scan",
+      "time": "O(26 * N^2) = O(N^2)",
+      "space": "O(1)",
+      "advantage": "Reusing `freq` as `j` grows avoids recounting substrings from scratch",
+      "limitation": "N <= 500-1000 typically"
+    }
+  ],
+  "keyTakeaway": "Grow `[i..j]` incrementally with a 26-entry array; ignore 0 counts in `mini`.",
+  "patternClues": "Sum of frequency property over all substrings.",
+  "edgeCases": [
+    "Length 1 string -> 0",
+    "All identical chars -> 0"
+  ],
+  "commonMistakes": [
+    "Including 0-frequency characters in `mini` (always gives 0!)."
+  ],
+  "interviewTips": [
+    "Mention why O(26 * N^2) is acceptable for N <= 500."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Incremental Frequency Enumeration",
+    "oneLineStatement": "Beauty of a string is `(max frequency - min non-zero frequency)`. Return the sum of beauties of all substrings of lowercase string `s`.",
+    "keyObservation": "Grow `[i..j]` incrementally with a 26-entry array; ignore 0 counts in `mini`.",
+    "bestApproach": "Incremental 26-Bucket Substring Scan",
+    "shortAlgorithm": "For `i = 0..n-1`: zero `freq[26]`. -> For `j = i..n-1`: increment `freq[s[j]-'a']`, scan 26 slots for `maxi` and `mini > 0`, add `maxi - mini`.",
+    "importantCode": "int beautySum(const string& s) {\n    int n = (int)s.size(), ans = 0;\n    for (int i = 0; i < n; i++) {\n        int freq[26] = {0};\n        for (int j = i; j < n; j++) {\n            freq[s[j] - 'a']++;\n            int maxi = 0, mini = INT_MAX;\n            for (int k = 0; k < 26; k++) {\n                if (freq[k] > 0) {\n                    maxi = max(maxi, freq[k]);\n                    mini = min(mini, freq[k]);\n                }\n            }\n            ans += (maxi - mini);\n        }\n    }\n    return ans;\n}",
+    "timeComplexity": "O(26 * N^2) = O(N^2)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Length 1 string -> 0",
+      "All identical chars -> 0"
+    ],
+    "commonMistake": "Including 0-frequency characters in `mini` (always gives 0!).",
+    "oneLineTakeaway": "Incremental freq[26] over `[i..j]`; add (max - min nonzero)."
+  },
+  "relatedProblems": [
+    106
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

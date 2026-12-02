@@ -1,0 +1,296 @@
+{
+  "id": 360,
+  "sourceNo": "41",
+  "slug": "disjoint-set-union-by-rank-union-by-size-path-compression-g-46",
+  "title": "Disjoint Set | Union by Rank | Union by Size | Path Compression: G-46",
+  "originalTitle": "41. Disjoint Set | Union by Rank | Union by Size | Path Compression: G-46",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Disjoint Set Union (DSU)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Union by Rank + Path Compression",
+    "Union by Size + Path Compression"
+  ],
+  "sourcePageStart": 1544,
+  "sourcePageEnd": 1553,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1544–1553",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement a **Disjoint Set (Union-Find)** data structure supporting near-`O(1)` (`O(alpha(N))`) dynamic connectivity queries (`findUPar`) and component merges (`unionByRank` and `unionBySize`) with **Path Compression**.",
+  "whatToCalculate": "Connectivity answers (`Same` / `Not same`).",
+  "inputFormat": "Sequence of `Union(u, v)` and `findUPar(u) == findUPar(v)` queries.",
+  "outputFormat": "Connectivity answers (`Same` / `Not same`).",
+  "constraints": [
+    "Always compare ULTIMATE parents `findUPar(u) == findUPar(v)`, never `parent[u] == parent[v]`!",
+    "**Union by Size** is generally preferred over Rank because `size[root]` stays meaningful (exact component node count!) even after path compression"
+  ],
+  "observations": [
+    "Memorize **Union by Size + Path Compression**: `return parent[u] = findUPar(parent[u]);` and `size[larger] += size[smaller]` in `O(alpha(N))`!"
+  ],
+  "examples": [
+    {
+      "input": "Sequence of `Union(u, v)` and `findUPar(u) == findUPar(v)` queries.",
+      "output": "Unions `(1,2),(2,3)` and `(4,5),(6,7),(5,6)`: `3 & 7` initially `Not same`; after `union(3,7)` -> `Same` (`size = 7`).",
+      "explanation": "Unions `(1,2),(2,3)` and `(4,5),(6,7),(5,6)`: `3 & 7` initially `Not same`; after `union(3,7)` -> `Same` (`size = 7`)."
+    }
+  ],
+  "intuition": [
+    "Path compression flattens every `findUPar(node)` lookup path directly under its ultimate root (`return parent[node] = findUPar(parent[node]);`).",
+    "Pairing Path Compression with **Union by Rank** (attach shallower tree under deeper) OR **Union by Size** (attach smaller component under larger and sum sizes) bounds amortized cost per operation to inverse Ackermann `O(alpha(N)) <= 4`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Union by Rank + Path Compression (`O(alpha(N))`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Attach smaller `rank` root under larger `rank` root (increment `rank` ONLY on equal ranks); compress paths during `findUPar`.",
+      "correctnessExplanation": "Balances tree depth BEFORE compression; compression flattens lookups dynamically.",
+      "algorithmSteps": [
+        "Init `parent[i] = i`, `rank[i] = 0`.",
+        "`findUPar`: recursively assign `parent[node] = findUPar(parent[node])`.",
+        "`unionByRank`: compare `rank[pu]` vs `rank[pv]`, increment only on tie."
+      ],
+      "cppCode": "class DisjointSetRank {\n    vector<int> rank, parent;\npublic:\n    DisjointSetRank(int n) {\n        rank.resize(n + 1, 0);\n        parent.resize(n + 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionByRank(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (rank[pu] < rank[pv]) parent[pu] = pv;\n        else if (rank[pv] < rank[pu]) parent[pv] = pu;\n        else { parent[pv] = pu; rank[pu]++; }\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass DisjointSetRank {\n    vector<int> rank, parent;\npublic:\n    DisjointSetRank(int n) {\n        rank.resize(n + 1, 0);\n        parent.resize(n + 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionByRank(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (rank[pu] < rank[pv]) parent[pu] = pv;\n        else if (rank[pv] < rank[pu]) parent[pv] = pu;\n        else { parent[pv] = pu; rank[pu]++; }\n    }\n};\n\nint main() {\n    DisjointSetRank ds(7);\n    ds.unionByRank(1, 2); ds.unionByRank(2, 3);\n    ds.unionByRank(4, 5); ds.unionByRank(6, 7); ds.unionByRank(5, 6);\n    cout << (ds.findUPar(3) == ds.findUPar(7) ? \"Same\" : \"Not same\") << \"\\n\";\n    ds.unionByRank(3, 7);\n    cout << (ds.findUPar(3) == ds.findUPar(7) ? \"Same\" : \"Not same\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "Not same\nSame",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(alpha(N)) amortized",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(alpha(N)) amortized"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Inverse Ackermann constant for all practical `N <= 10^18`.",
+      "advantages": [
+        "Balances tree depth BEFORE compression; compression flattens lookups dynamically."
+      ],
+      "limitations": [
+        "`rank` becomes an upper bound (not true height) after path compression."
+      ],
+      "dryRuns": [
+        {
+          "id": "p360-a1-d1",
+          "title": "n=7 Unions",
+          "headers": [
+            "Action",
+            "Components"
+          ],
+          "rows": [
+            [
+              "(1,2),(2,3); (4,5),(6,7),(5,6)",
+              "{1,2,3} & {4,5,6,7} -> Not same"
+            ],
+            [
+              "union(3, 7)",
+              "attach 1 under 4 (rank[1]<rank[4]) -> Same!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1,2),(2,3); (4,5),(6,7),(5,6)",
+              "variables": {
+                "Action": "(1,2),(2,3); (4,5),(6,7),(5,6)",
+                "Components": "{1,2,3} & {4,5,6,7} -> Not same"
+              },
+              "dataStructureState": "Action: (1,2),(2,3); (4,5),(6,7),(5,6) | Components: {1,2,3} & {4,5,6,7} -> Not same",
+              "action": "(1,2),(2,3); (4,5),(6,7),(5,6)",
+              "explanation": "{1,2,3} & {4,5,6,7} -> Not same",
+              "currentResult": "{1,2,3} & {4,5,6,7} -> Not same"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "union(3, 7)",
+              "variables": {
+                "Action": "union(3, 7)",
+                "Components": "attach 1 under 4 (rank[1]<rank[4]) -> Same!"
+              },
+              "dataStructureState": "Action: union(3, 7) | Components: attach 1 under 4 (rank[1]<rank[4]) -> Same!",
+              "action": "union(3, 7)",
+              "explanation": "attach 1 under 4 (rank[1]<rank[4]) -> Same!",
+              "currentResult": "attach 1 under 4 (rank[1]<rank[4]) -> Same!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "Not same\nSame",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Union by Size + Path Compression (`O(alpha(N))`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Attach smaller `size` root under larger `size` root and add `size[larger] += size[smaller]`.",
+      "correctnessExplanation": "Equally `O(alpha(N))` fast AND maintains exact `size[root]` component sizes for problems like Large Island (#366)!",
+      "algorithmSteps": [
+        "Init `parent[i] = i`, `size[i] = 1`.",
+        "`unionBySize`: attach smaller `size` root under larger and accumulate `size`."
+      ],
+      "cppCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};\nint main() {\n    DisjointSet ds(7);\n    ds.unionBySize(1, 2); ds.unionBySize(2, 3);\n    ds.unionBySize(4, 5); ds.unionBySize(6, 7); ds.unionBySize(5, 6);\n    cout << (ds.findUPar(3) == ds.findUPar(7) ? \"Same\" : \"Not same\") << \"\\n\";\n    ds.unionBySize(3, 7);\n    cout << (ds.findUPar(3) == ds.findUPar(7) ? \"Same\" : \"Not same\") << \" size=\" << ds.compSize(3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "Not same\nSame size=7",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(alpha(N)) amortized",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(alpha(N)) amortized"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Exact node count stored cleanly at ultimate parent.",
+      "advantages": [
+        "Equally `O(alpha(N))` fast AND maintains exact `size[root]` component sizes for problems like Large Island (#366)!"
+      ],
+      "limitations": [
+        "Slightly cleaner than Rank in almost all DSU graph problems."
+      ],
+      "dryRuns": [
+        {
+          "id": "p360-a2-d1",
+          "title": "Union by Size",
+          "headers": [
+            "Operation",
+            "size[root]",
+            "Same?"
+          ],
+          "rows": [
+            [
+              "Before (3,7)",
+              "size[1]=3, size[4]=4",
+              "Not same"
+            ],
+            [
+              "unionBySize(3, 7)",
+              "parent[1]=4, size[4]=7",
+              "Same (size=7)!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Before (3,7)",
+              "variables": {
+                "Operation": "Before (3,7)",
+                "size[root]": "size[1]=3, size[4]=4",
+                "Same?": "Not same"
+              },
+              "dataStructureState": "Operation: Before (3,7) | size[root]: size[1]=3, size[4]=4 | Same?: Not same",
+              "action": "size[1]=3, size[4]=4",
+              "explanation": "Not same",
+              "currentResult": "Not same"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "unionBySize(3, 7)",
+              "variables": {
+                "Operation": "unionBySize(3, 7)",
+                "size[root]": "parent[1]=4, size[4]=7",
+                "Same?": "Same (size=7)!"
+              },
+              "dataStructureState": "Operation: unionBySize(3, 7) | size[root]: parent[1]=4, size[4]=7 | Same?: Same (size=7)!",
+              "action": "parent[1]=4, size[4]=7",
+              "explanation": "Same (size=7)!",
+              "currentResult": "Same (size=7)!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "Not same\nSame size=7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Union by Rank + Path Compression (`O(alpha(N))`)",
+      "time": "O(alpha(N)) amortized",
+      "space": "O(N)",
+      "advantage": "Balances tree depth BEFORE compression; compression flattens lookups dynamically",
+      "limitation": "`rank` becomes an upper bound (not true height) after path compression"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Union by Size + Path Compression (`O(alpha(N))`)",
+      "time": "O(alpha(N)) amortized",
+      "space": "O(N)",
+      "advantage": "Equally `O(alpha(N))` fast AND maintains exact `size[root]` component sizes for problems like Large Island (#366)!",
+      "limitation": "Slightly cleaner than Rank in almost all DSU graph problems"
+    }
+  ],
+  "keyTakeaway": "Memorize **Union by Size + Path Compression**: `return parent[u] = findUPar(parent[u]);` and `size[larger] += size[smaller]` in `O(alpha(N))`!",
+  "patternClues": "Dynamic graph connectivity / incremental component merges.",
+  "edgeCases": [
+    "Self-union `union(u, u)` guarded cleanly by `if (pu == pv) return;`",
+    "Size `(n + 1)` handles both 0-based and 1-based vertices safely!"
+  ],
+  "commonMistakes": [
+    "Checking `parent[u] == parent[v]` instead of `findUPar(u) == findUPar(v)` — immediate parents lag behind path updates!",
+    "Attaching by `rank`/`size` of `u, v` directly instead of their ultimate parents `pu, pv`!"
+  ],
+  "interviewTips": [
+    "Always implement the 20-line `DisjointSet` (`unionBySize` + `findUPar`) cleanly — it unlocks #361 through #366 directly!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Union by Rank + Path Compression, Union by Size + Path Compression",
+    "oneLineStatement": "Implement a **Disjoint Set (Union-Find)** data structure supporting near-`O(1)` (`O(alpha(N))`) dynamic connectivity queries (`findUPar`) and component merges (`unionByRank` and `unionBySize`) with **Path Compression**.",
+    "keyObservation": "Memorize **Union by Size + Path Compression**: `return parent[u] = findUPar(parent[u]);` and `size[larger] += size[smaller]` in `O(alpha(N))`!",
+    "bestApproach": "Union by Size + Path Compression (`O(alpha(N))`)",
+    "shortAlgorithm": "Init `parent[i] = i`, `size[i] = 1`. -> `unionBySize`: attach smaller `size` root under larger and accumulate `size`.",
+    "importantCode": "class DisjointSet {\n    vector<int> parent, size;\npublic:\n    DisjointSet(int n) {\n        parent.resize(n + 1);\n        size.resize(n + 1, 1);\n        for (int i = 0; i <= n; i++) parent[i] = i;\n    }\n    int findUPar(int node) {\n        if (node == parent[node]) return node;\n        return parent[node] = findUPar(parent[node]);\n    }\n    void unionBySize(int u, int v) {\n        int pu = findUPar(u), pv = findUPar(v);\n        if (pu == pv) return;\n        if (size[pu] < size[pv]) {\n            parent[pu] = pv;\n            size[pv] += size[pu];\n        } else {\n            parent[pv] = pu;\n            size[pu] += size[pv];\n        }\n    }\n    int compSize(int u) { return size[findUPar(u)]; }\n};",
+    "timeComplexity": "O(alpha(N)) amortized",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Self-union `union(u, u)` guarded cleanly by `if (pu == pv) return;`",
+      "Size `(n + 1)` handles both 0-based and 1-based vertices safely!"
+    ],
+    "commonMistake": "Checking `parent[u] == parent[v]` instead of `findUPar(u) == findUPar(v)` — immediate parents lag behind path updates!",
+    "oneLineTakeaway": "Path-compressed `findUPar` + `unionBySize` answers dynamic graph connectivity & component sizes in `O(alpha(N))`."
+  },
+  "relatedProblems": [
+    361,
+    362,
+    363,
+    364,
+    365,
+    366
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,191 @@
+{
+  "id": 337,
+  "sourceNo": "18",
+  "slug": "bipartite-graph-dfs-implementation",
+  "title": "Bipartite Graph | DFS Implementation",
+  "originalTitle": "18. Bipartite Graph | DFS Implementation",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Cycle Detection & Coloring",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two-Color DFS Odd-Cycle Check"
+  ],
+  "sourcePageStart": 1436,
+  "sourcePageEnd": 1441,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1436–1441",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Check whether an undirected graph is **bipartite** (vertices can be partitioned into 2 sets / colored with 2 colors `{0, 1}` such that no edge joins same-colored endpoints).",
+  "whatToCalculate": "`true` if bipartite, `false` otherwise.",
+  "inputFormat": "Vertex count `V` and undirected adjacency list `adj`.",
+  "outputFormat": "`true` if bipartite, `false` otherwise.",
+  "constraints": [
+    "A graph is bipartite IF AND ONLY IF it contains **no odd-length cycle**",
+    "Maintain `color(V, -1)` and run 2-coloring DFS (`1 - col`) across ALL components"
+  ],
+  "observations": [
+    "A graph is bipartite <=> ZERO odd-length cycles! Run 2-color DFS (`color[V] = -1`, flip `1 - col`) across all uncolored vertices."
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and undirected adjacency list `adj`.",
+      "output": "Odd cycle `(0,2,3)` -> `false`; even 4-cycle `(0,1,3,2)` -> `true`.",
+      "explanation": "Odd cycle `(0,2,3)` -> `false`; even 4-cycle `(0,1,3,2)` -> `true`."
+    }
+  ],
+  "intuition": [
+    "Assigning color `0` to the start vertex forces every neighbor to take color `1`, their neighbors `0`, etc. If any visited neighbor already carries the SAME color `col`, an odd-length cycle exists and bipartite 2-coloring is impossible!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Multi-Component 2-Coloring DFS (`O(V + 2E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Initialize `color(V, -1)`; DFS each uncolored vertex with `0`, flipping `1 - col` across edges and returning `false` on any same-color collision.",
+      "correctnessExplanation": "Even cycles alternate cleanly `0-1-0-1`, while any odd cycle forces an adjacent `(col, col)` conflict.",
+      "algorithmSteps": [
+        "Create `vector<int> color(V, -1)`.",
+        "Loop `i = 0..V-1`: if `color[i] == -1`, run `dfs(i, 0, color, adj)`.",
+        "Inside `dfs`: color node, recurse `1 - col` on uncolored neighbors, reject `color[nbr] == col`."
+      ],
+      "cppCode": "bool dfs(int node, int col, vector<int>& color, const vector<vector<int>>& adj) {\n    color[node] = col;\n    for (int it : adj[node]) {\n        if (color[it] == -1) {\n            if (!dfs(it, 1 - col, color, adj)) return false;\n        } else if (color[it] == col) {\n            return false;\n        }\n    }\n    return true;\n}\n\nbool isBipartite(int V, const vector<vector<int>>& adj) {\n    vector<int> color(V, -1);\n    for (int i = 0; i < V; i++) {\n        if (color[i] == -1 && !dfs(i, 0, color, adj)) return false;\n    }\n    return true;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool dfs(int node, int col, vector<int>& color, const vector<vector<int>>& adj) {\n    color[node] = col;\n    for (int it : adj[node]) {\n        if (color[it] == -1) {\n            if (!dfs(it, 1 - col, color, adj)) return false;\n        } else if (color[it] == col) {\n            return false;\n        }\n    }\n    return true;\n}\n\nbool isBipartite(int V, const vector<vector<int>>& adj) {\n    vector<int> color(V, -1);\n    for (int i = 0; i < V; i++) {\n        if (color[i] == -1 && !dfs(i, 0, color, adj)) return false;\n    }\n    return true;\n}\n\nint main() {\n    vector<vector<int>> nonBip = {{2, 3}, {3}, {0, 3}, {0, 2, 1}}; // odd cycle 0-2-3-0\n    vector<vector<int>> bip = {{1, 2}, {0, 3}, {0, 3}, {1, 2}};   // 4-cycle 0-1-3-2-0\n    cout << boolalpha << isBipartite(4, nonBip) << \" \" << isBipartite(4, bip) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "false true",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + 2E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + 2E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Every vertex colored once; BFS level-parity coloring works identically iteratively.",
+      "advantages": [
+        "Even cycles alternate cleanly `0-1-0-1`, while any odd cycle forces an adjacent `(col, col)` conflict."
+      ],
+      "limitations": [
+        "Disconnected components are checked independently (a graph is bipartite iff ALL its components are bipartite)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p337-d1",
+          "title": "Triangle 0-2-3-0",
+          "headers": [
+            "Call (node, col)",
+            "Neighbor Check",
+            "Result"
+          ],
+          "rows": [
+            [
+              "(0, 0) -> (2, 1)",
+              "2 uncolored -> 1",
+              "color=[0,-1,1,-1]"
+            ],
+            [
+              "(3, 0)",
+              "from 2: color[3]=0; checks edge (3,0): BOTH color 0!",
+              "CONFLICT -> false!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0, 0) -> (2, 1)",
+              "variables": {
+                "Call (node, col)": "(0, 0) -> (2, 1)",
+                "Neighbor Check": "2 uncolored -> 1",
+                "Result": "color=[0,-1,1,-1]"
+              },
+              "dataStructureState": "Call (node, col): (0, 0) -> (2, 1) | Neighbor Check: 2 uncolored -> 1 | Result: color=[0,-1,1,-1]",
+              "action": "2 uncolored -> 1",
+              "explanation": "color=[0,-1,1,-1]",
+              "currentResult": "color=[0,-1,1,-1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(3, 0)",
+              "variables": {
+                "Call (node, col)": "(3, 0)",
+                "Neighbor Check": "from 2: color[3]=0; checks edge (3,0): BOTH color 0!",
+                "Result": "CONFLICT -> false!"
+              },
+              "dataStructureState": "Call (node, col): (3, 0) | Neighbor Check: from 2: color[3]=0; checks edge (3,0): BOTH color 0! | Result: CONFLICT -> false!",
+              "action": "from 2: color[3]=0; checks edge (3,0): BOTH color 0!",
+              "explanation": "CONFLICT -> false!",
+              "currentResult": "CONFLICT -> false!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "false true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Multi-Component 2-Coloring DFS (`O(V + 2E)`)",
+      "time": "O(V + 2E)",
+      "space": "O(V)",
+      "advantage": "Even cycles alternate cleanly `0-1-0-1`, while any odd cycle forces an adjacent `(col, col)` conflict",
+      "limitation": "Disconnected components are checked independently (a graph is bipartite iff ALL its components are bipartite)"
+    }
+  ],
+  "keyTakeaway": "A graph is bipartite <=> ZERO odd-length cycles! Run 2-color DFS (`color[V] = -1`, flip `1 - col`) across all uncolored vertices.",
+  "patternClues": "Check bipartite / 2-colorability / no odd cycles in graph.",
+  "edgeCases": [
+    "Acyclic trees and linear chains are ALWAYS bipartite (`0-1-0-1...`)",
+    "Isolated node (no edges) -> trivially bipartite (`true`)"
+  ],
+  "commonMistakes": [
+    "Forgetting the `for (i = 0..V-1)` component loop (misses odd cycles in disconnected components).",
+    "Using VLA `int color[V];` instead of `vector<int> color(V, -1)`."
+  ],
+  "interviewTips": [
+    "BFS coloring works identically (`q.push(nbr)` with `color[nbr] = 1 - color[node]`) and avoids recursion depth issues."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Two-Color DFS Odd-Cycle Check",
+    "oneLineStatement": "Check whether an undirected graph is **bipartite** (vertices can be partitioned into 2 sets / colored with 2 colors `{0, 1}` such that no edge joins same-colored endpoints).",
+    "keyObservation": "A graph is bipartite <=> ZERO odd-length cycles! Run 2-color DFS (`color[V] = -1`, flip `1 - col`) across all uncolored vertices.",
+    "bestApproach": "Multi-Component 2-Coloring DFS (`O(V + 2E)`)",
+    "shortAlgorithm": "Create `vector<int> color(V, -1)`. -> Loop `i = 0..V-1`: if `color[i] == -1`, run `dfs(i, 0, color, adj)`. -> Inside `dfs`: color node, recurse `1 - col` on uncolored neighbors, reject `color[nbr] == col`.",
+    "importantCode": "bool dfs(int node, int col, vector<int>& color, const vector<vector<int>>& adj) {\n    color[node] = col;\n    for (int it : adj[node]) {\n        if (color[it] == -1) {\n            if (!dfs(it, 1 - col, color, adj)) return false;\n        } else if (color[it] == col) {\n            return false;\n        }\n    }\n    return true;\n}\n\nbool isBipartite(int V, const vector<vector<int>>& adj) {\n    vector<int> color(V, -1);\n    for (int i = 0; i < V; i++) {\n        if (color[i] == -1 && !dfs(i, 0, color, adj)) return false;\n    }\n    return true;\n}",
+    "timeComplexity": "O(V + 2E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "Acyclic trees and linear chains are ALWAYS bipartite (`0-1-0-1...`)",
+      "Isolated node (no edges) -> trivially bipartite (`true`)"
+    ],
+    "commonMistake": "Forgetting the `for (i = 0..V-1)` component loop (misses odd cycles in disconnected components).",
+    "oneLineTakeaway": "2-color DFS (`color=-1`, flip `1-col`) across components detects odd cycles in `O(V + 2E)`."
+  },
+  "relatedProblems": [
+    329,
+    330
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `int color[V]` with `vector<int>` and tested both bipartite & odd-cycle graphs."
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "id": 243,
+  "sourceNo": "6",
+  "slug": "sort-k-sorted-array",
+  "title": "Sort K Sorted Array",
+  "originalTitle": "6. Sort K Sorted Array",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Sliding-Window Min-Heap",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "K-Window Min-Heap Sort"
+  ],
+  "sourcePageStart": 966,
+  "sourcePageEnd": 969,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 966–969",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort an array `arr` of size `N` where every element is at most `k` positions away from its sorted index, in `O(N log k)` time.",
+  "whatToCalculate": "Completely sorted array.",
+  "inputFormat": "Nearly-sorted array `arr` and integer `k`.",
+  "outputFormat": "Completely sorted array.",
+  "constraints": [
+    "Because any element at target index `t` lies in `[0 .. min(n-1, t + k)]`, pushing elements and keeping a Min-Heap of size `k + 1` guarantees the next minimum sits at `minHeap.top()`!"
+  ],
+  "observations": [
+    "Maintain a Min-Heap of size `k + 1` (`if (pq.size() > k) pop to output`), then drain -> `O(N log k)`."
+  ],
+  "examples": [
+    {
+      "input": "Nearly-sorted array `arr` and integer `k`.",
+      "output": "`[6, 5, 3, 2, 8, 10, 9], k=3 -> 2 3 5 6 8 9 10`.",
+      "explanation": "`[6, 5, 3, 2, 8, 10, 9], k=3 -> 2 3 5 6 8 9 10`."
+    }
+  ],
+  "intuition": [
+    "Maintain a sliding Min-Heap of capacity `k + 1`. Once the heap exceeds `k` items (i.e., holds `k + 1`), pop the minimum into the result before sliding right, then drain the remaining `<= k` items at the end."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Standard Full Sort (`O(N log N)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Ignore the `k`-sorted guarantee and call `std::sort`.",
+      "correctnessExplanation": "Works on arbitrary unsorted arrays.",
+      "algorithmSteps": [
+        "Call `sort(arr.begin(), arr.end())`."
+      ],
+      "cppCode": "vector<int> sortKSortedBrute(vector<int> arr) {\n    sort(arr.begin(), arr.end());\n    return arr;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> sortKSortedBrute(vector<int> arr) {\n    sort(arr.begin(), arr.end());\n    return arr;\n}\n\nint main() {\n    auto r = sortKSortedBrute({6, 5, 3, 2, 8, 10, 9});\n    for (size_t i = 0; i < r.size(); i++) cout << (i ? \" \" : \"\") << r[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2 3 5 6 8 9 10",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(1) in-place",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) in-place"
+        }
+      ],
+      "complexityExplanation": "Ignores `k`-proximity property.",
+      "advantages": [
+        "Works on arbitrary unsorted arrays."
+      ],
+      "limitations": [
+        "Slower than `O(N log k)` when `k << N`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p243-a1-d1",
+          "title": "k=3",
+          "headers": [
+            "std::sort"
+          ],
+          "rows": [
+            [
+              "O(N log N)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "O(N log N)",
+              "variables": {
+                "std::sort": "O(N log N)"
+              },
+              "dataStructureState": "std::sort: O(N log N)",
+              "action": "O(N log N)",
+              "explanation": "O(N log N)",
+              "currentResult": "O(N log N)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 3 5 6 8 9 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Min-Heap Window of Size `k + 1` (`O(N log k)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Stream elements through a Min-Heap popping minimum whenever size exceeds `k`, then drain.",
+      "correctnessExplanation": "The element belonging at output index `0` MUST lie among the first `k + 1` inputs (indices `0..k`), and inductively for every subsequent position.",
+      "algorithmSteps": [
+        "Loop `i = 0..n-1`: `minHeap.push(arr[i])`; if `(int)minHeap.size() > k`, emit `top()` and pop.",
+        "Drain remaining heap elements."
+      ],
+      "cppCode": "vector<int> sortNearlySorted(const vector<int>& arr, int k) {\n    int n = (int)arr.size();\n    priority_queue<int, vector<int>, greater<int>> minHeap;\n    vector<int> res;\n    res.reserve(n);\n    for (int i = 0; i < n; i++) {\n        minHeap.push(arr[i]);\n        if ((int)minHeap.size() > k) {\n            res.push_back(minHeap.top());\n            minHeap.pop();\n        }\n    }\n    while (!minHeap.empty()) {\n        res.push_back(minHeap.top());\n        minHeap.pop();\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> sortNearlySorted(const vector<int>& arr, int k) {\n    int n = (int)arr.size();\n    priority_queue<int, vector<int>, greater<int>> minHeap;\n    vector<int> res;\n    res.reserve(n);\n    for (int i = 0; i < n; i++) {\n        minHeap.push(arr[i]);\n        if ((int)minHeap.size() > k) {\n            res.push_back(minHeap.top());\n            minHeap.pop();\n        }\n    }\n    while (!minHeap.empty()) {\n        res.push_back(minHeap.top());\n        minHeap.pop();\n    }\n    return res;\n}\n\nint main() {\n    auto r1 = sortNearlySorted({6, 5, 3, 2, 8, 10, 9}, 3);\n    for (size_t i = 0; i < r1.size(); i++) cout << (i ? \" \" : \"\") << r1[i];\n    cout << \"\\n\";\n    auto r2 = sortNearlySorted({1, 4, 5, 2, 3, 6, 7, 8, 9, 10}, 2);\n    for (size_t i = 0; i < r2.size(); i++) cout << (i ? \" \" : \"\") << r2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2 3 5 6 8 9 10\n1 2 3 4 5 6 7 8 9 10",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N log k)",
+      "spaceComplexity": "O(k + 1) = O(k)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log k)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(k + 1) = O(k)"
+        }
+      ],
+      "complexityExplanation": "Every push/pop runs on heap of size <= `k + 1`.",
+      "advantages": [
+        "The element belonging at output index `0` MUST lie among the first `k + 1` inputs (indices `0..k`), and inductively for every subsequent position."
+      ],
+      "limitations": [
+        "Beats `O(N log N)` whenever `k << N`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p243-a2-d1",
+          "title": "[6,5,3,2,8,10,9], k=3",
+          "headers": [
+            "Pushed i",
+            "Heap (size > 3?)",
+            "Emitted"
+          ],
+          "rows": [
+            [
+              "0..2 (6,5,3)",
+              "[3,5,6] (sz 3)",
+              "-"
+            ],
+            [
+              "3 (2)",
+              "[2,3,5,6] -> pop!",
+              "2"
+            ],
+            [
+              "4 (8)",
+              "[3,5,6,8] -> pop!",
+              "3"
+            ],
+            [
+              "drain",
+              "5,6,8,9,10",
+              "2 3 5 6 8 9 10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0..2 (6,5,3)",
+              "variables": {
+                "Pushed i": "0..2 (6,5,3)",
+                "Heap (size > 3?)": "[3,5,6] (sz 3)",
+                "Emitted": "-"
+              },
+              "dataStructureState": "Pushed i: 0..2 (6,5,3) | Heap (size > 3?): [3,5,6] (sz 3) | Emitted: -",
+              "action": "[3,5,6] (sz 3)",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3 (2)",
+              "variables": {
+                "Pushed i": "3 (2)",
+                "Heap (size > 3?)": "[2,3,5,6] -> pop!",
+                "Emitted": "2"
+              },
+              "dataStructureState": "Pushed i: 3 (2) | Heap (size > 3?): [2,3,5,6] -> pop! | Emitted: 2",
+              "action": "[2,3,5,6] -> pop!",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4 (8)",
+              "variables": {
+                "Pushed i": "4 (8)",
+                "Heap (size > 3?)": "[3,5,6,8] -> pop!",
+                "Emitted": "3"
+              },
+              "dataStructureState": "Pushed i: 4 (8) | Heap (size > 3?): [3,5,6,8] -> pop! | Emitted: 3",
+              "action": "[3,5,6,8] -> pop!",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "drain",
+              "variables": {
+                "Pushed i": "drain",
+                "Heap (size > 3?)": "5,6,8,9,10",
+                "Emitted": "2 3 5 6 8 9 10"
+              },
+              "dataStructureState": "Pushed i: drain | Heap (size > 3?): 5,6,8,9,10 | Emitted: 2 3 5 6 8 9 10",
+              "action": "5,6,8,9,10",
+              "explanation": "2 3 5 6 8 9 10",
+              "currentResult": "2 3 5 6 8 9 10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 3 5 6 8 9 10\n1 2 3 4 5 6 7 8 9 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Standard Full Sort (`O(N log N)`)",
+      "time": "O(N log N)",
+      "space": "O(1) in-place",
+      "advantage": "Works on arbitrary unsorted arrays",
+      "limitation": "Slower than `O(N log k)` when `k << N`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Min-Heap Window of Size `k + 1` (`O(N log k)`)",
+      "time": "O(N log k)",
+      "space": "O(k + 1) = O(k)",
+      "advantage": "The element belonging at output index `0` MUST lie among the first `k + 1` inputs (indices `0",
+      "limitation": "Beats `O(N log N)` whenever `k << N`"
+    }
+  ],
+  "keyTakeaway": "Maintain a Min-Heap of size `k + 1` (`if (pq.size() > k) pop to output`), then drain -> `O(N log k)`.",
+  "patternClues": "Sort a K-sorted (nearly sorted) array faster than N log N.",
+  "edgeCases": [
+    "k == 0 (already sorted)",
+    "k >= n -> handles gracefully without bounds bugs"
+  ],
+  "commonMistakes": [
+    "Capping heap size at `k` instead of `k + 1` (`size > k` means we pop at `k + 1`! An element displaced by `k` slots spans `[0..k]` = `k + 1` items!)."
+  ],
+  "interviewTips": [
+    "Notice checking `if (pq.size() > k)` inside ONE unified loop eliminates separate `[0..k]` and `[k+1..n-1]` loops AND handles `k >= n` automatically!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue",
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "K-Window Min-Heap Sort",
+    "oneLineStatement": "Sort an array `arr` of size `N` where every element is at most `k` positions away from its sorted index, in `O(N log k)` time.",
+    "keyObservation": "Maintain a Min-Heap of size `k + 1` (`if (pq.size() > k) pop to output`), then drain -> `O(N log k)`.",
+    "bestApproach": "Min-Heap Window of Size `k + 1` (`O(N log k)`)",
+    "shortAlgorithm": "Loop `i = 0..n-1`: `minHeap.push(arr[i])`; if `(int)minHeap.size() > k`, emit `top()` and pop. -> Drain remaining heap elements.",
+    "importantCode": "vector<int> sortNearlySorted(const vector<int>& arr, int k) {\n    int n = (int)arr.size();\n    priority_queue<int, vector<int>, greater<int>> minHeap;\n    vector<int> res;\n    res.reserve(n);\n    for (int i = 0; i < n; i++) {\n        minHeap.push(arr[i]);\n        if ((int)minHeap.size() > k) {\n            res.push_back(minHeap.top());\n            minHeap.pop();\n        }\n    }\n    while (!minHeap.empty()) {\n        res.push_back(minHeap.top());\n        minHeap.pop();\n    }\n    return res;\n}",
+    "timeComplexity": "O(N log k)",
+    "spaceComplexity": "O(k + 1) = O(k)",
+    "edgeCases": [
+      "k == 0 (already sorted)",
+      "k >= n -> handles gracefully without bounds bugs"
+    ],
+    "commonMistake": "Capping heap size at `k` instead of `k + 1` (`size > k` means we pop at `k + 1`! An element displaced by `k` slots spans `[0..k]` = `k + 1` items!).",
+    "oneLineTakeaway": "Unified Min-Heap push + pop when `size > k` + final drain in O(N log k)."
+  },
+  "relatedProblems": [
+    242
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Unified two loops into a single `if (pq.size() > k)` pass and removed trailing spaces cleanly."
+  ]
+}

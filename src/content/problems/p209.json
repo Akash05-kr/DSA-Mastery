@@ -1,0 +1,245 @@
+{
+  "id": 209,
+  "sourceNo": "15",
+  "slug": "next-greater-element-using-stack",
+  "title": "Next Greater Element Using Stack",
+  "originalTitle": "15. Next Greater Element Using Stack",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Monotonic Stack",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Monotonic Decreasing Stack (Right-to-Left)"
+  ],
+  "sourcePageStart": 761,
+  "sourcePageEnd": 763,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 761–763",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "For every element in `nums`, find the Next Greater Element (nearest element to its right that is strictly greater, or `-1` if none exists).",
+  "whatToCalculate": "Array of next greater elements.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "Array of next greater elements.",
+  "constraints": [
+    "Scan right-to-left keeping a strictly decreasing stack (top is nearest candidate)",
+    "Use `st.top() <= nums[i]` so equal elements do NOT count as *strictly* greater!"
+  ],
+  "observations": [
+    "Scan R->L, pop `<= cur` (decreasing stack invariant), read `st.top()`, push `cur` -> O(N)."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "`[1, 3, 2, 4]` -> `3 4 4 -1`; `[6, 8, 0, 1, 3]` -> `8 -1 1 3 -1`.",
+      "explanation": "`[1, 3, 2, 4]` -> `3 4 4 -1`; `[6, 8, 0, 1, 3]` -> `8 -1 1 3 -1`."
+    }
+  ],
+  "intuition": [
+    "Traverse right-to-left. Any element on the stack `<= nums[i]` is useless for all elements further left (since `nums[i]` is both larger and closer!), so pop it. The surviving stack top is the exact Next Greater Element."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Monotonic Decreasing Stack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Scan `i = n-1` down to `0`, pop `<= nums[i]`, record `st.top()` (or `-1`), push `nums[i]`.",
+      "correctnessExplanation": "Amortized O(N): each element enters and leaves the stack at most once.",
+      "algorithmSteps": [
+        "Init `res(n, -1)`.",
+        "For `i = n - 1` down to `0`: pop while `st.top() <= nums[i]`, read `st.top()`, push `nums[i]`."
+      ],
+      "cppCode": "vector<int> nextGreaterElement(const vector<int>& nums) {\n    int n = (int)nums.size();\n    vector<int> res(n, -1);\n    stack<int> st; // Monotonic strictly decreasing stack (from bottom to top)\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && st.top() <= nums[i]) st.pop();\n        if (!st.empty()) res[i] = st.top();\n        st.push(nums[i]);\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> nextGreaterElement(const vector<int>& nums) {\n    int n = (int)nums.size();\n    vector<int> res(n, -1);\n    stack<int> st; // Monotonic strictly decreasing stack (from bottom to top)\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && st.top() <= nums[i]) st.pop();\n        if (!st.empty()) res[i] = st.top();\n        st.push(nums[i]);\n    }\n    return res;\n}\n\nint main() {\n    for (int x : nextGreaterElement({1, 3, 2, 4})) cout << x << \" \";\n    cout << \"\\n\";\n    for (int x : nextGreaterElement({6, 8, 0, 1, 3})) cout << x << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3 4 4 -1 \n8 -1 1 3 -1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Total pushes = N, total pops <= N.",
+      "advantages": [
+        "Amortized O(N): each element enters and leaves the stack at most once."
+      ],
+      "limitations": [
+        "For circular arrays use #210 (`2n - 1` double index)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p209-d1",
+          "title": "[1, 3, 2, 4]",
+          "headers": [
+            "i",
+            "nums[i]",
+            "Popped",
+            "Stack After",
+            "res[i]"
+          ],
+          "rows": [
+            [
+              "3",
+              "4",
+              "-",
+              "[4]",
+              "-1"
+            ],
+            [
+              "2",
+              "2",
+              "-",
+              "[4, 2]",
+              "4"
+            ],
+            [
+              "1",
+              "3",
+              "2",
+              "[4, 3]",
+              "4"
+            ],
+            [
+              "0",
+              "1",
+              "-",
+              "[4, 3, 1]",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "nums[i]": "4",
+                "Popped": "-",
+                "Stack After": "[4]",
+                "res[i]": "-1"
+              },
+              "dataStructureState": "i: 3 | nums[i]: 4 | Popped: - | Stack After: [4] | res[i]: -1",
+              "action": "[4]",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "nums[i]": "2",
+                "Popped": "-",
+                "Stack After": "[4, 2]",
+                "res[i]": "4"
+              },
+              "dataStructureState": "i: 2 | nums[i]: 2 | Popped: - | Stack After: [4, 2] | res[i]: 4",
+              "action": "[4, 2]",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "nums[i]": "3",
+                "Popped": "2",
+                "Stack After": "[4, 3]",
+                "res[i]": "4"
+              },
+              "dataStructureState": "i: 1 | nums[i]: 3 | Popped: 2 | Stack After: [4, 3] | res[i]: 4",
+              "action": "[4, 3]",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "nums[i]": "1",
+                "Popped": "-",
+                "Stack After": "[4, 3, 1]",
+                "res[i]": "3"
+              },
+              "dataStructureState": "i: 0 | nums[i]: 1 | Popped: - | Stack After: [4, 3, 1] | res[i]: 3",
+              "action": "[4, 3, 1]",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3 4 4 -1 \n8 -1 1 3 -1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Monotonic Decreasing Stack",
+      "time": "O(2N) = O(N)",
+      "space": "O(N)",
+      "advantage": "Amortized O(N): each element enters and leaves the stack at most once",
+      "limitation": "For circular arrays use #210 (`2n - 1` double index)"
+    }
+  ],
+  "keyTakeaway": "Scan R->L, pop `<= cur` (decreasing stack invariant), read `st.top()`, push `cur` -> O(N).",
+  "patternClues": "First element strictly greater to the right.",
+  "edgeCases": [
+    "Duplicates (`[2, 2] -> [-1, -1]`)",
+    "Strictly decreasing array -> all `-1`"
+  ],
+  "commonMistakes": [
+    "Using `<` instead of `<=` when popping (counts equal values as greater!)."
+  ],
+  "interviewTips": [
+    "Always explain why nested `while` inside `for` still runs in `O(2N) = O(N)` total time (amortized push/pop count)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Monotonic Decreasing Stack (Right-to-Left)",
+    "oneLineStatement": "For every element in `nums`, find the Next Greater Element (nearest element to its right that is strictly greater, or `-1` if none exists).",
+    "keyObservation": "Scan R->L, pop `<= cur` (decreasing stack invariant), read `st.top()`, push `cur` -> O(N).",
+    "bestApproach": "Monotonic Decreasing Stack",
+    "shortAlgorithm": "Init `res(n, -1)`. -> For `i = n - 1` down to `0`: pop while `st.top() <= nums[i]`, read `st.top()`, push `nums[i]`.",
+    "importantCode": "vector<int> nextGreaterElement(const vector<int>& nums) {\n    int n = (int)nums.size();\n    vector<int> res(n, -1);\n    stack<int> st; // Monotonic strictly decreasing stack (from bottom to top)\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && st.top() <= nums[i]) st.pop();\n        if (!st.empty()) res[i] = st.top();\n        st.push(nums[i]);\n    }\n    return res;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Duplicates (`[2, 2] -> [-1, -1]`)",
+      "Strictly decreasing array -> all `-1`"
+    ],
+    "commonMistake": "Using `<` instead of `<=` when popping (counts equal values as greater!).",
+    "oneLineTakeaway": "Right-to-left monotonic decreasing stack pops `<= cur` in O(N)."
+  },
+  "relatedProblems": [
+    210,
+    211
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

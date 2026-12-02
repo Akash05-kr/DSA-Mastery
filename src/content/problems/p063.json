@@ -1,0 +1,796 @@
+{
+  "id": 63,
+  "sourceNo": "37",
+  "slug": "find-the-repeating-and-missing-numbers",
+  "title": "Find the Repeating and Missing Numbers",
+  "originalTitle": "37. Find the repeating and missing numbers",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 4: k-Sum, Prefix Maps, Intervals, Inversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two equations (sum, sum of squares) or XOR with a splitting bit"
+  ],
+  "sourcePageStart": 173,
+  "sourcePageEnd": 184,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 173–184; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "An array of size `n` contains numbers from `1..n`, but one number appears **twice** and one number is **missing**. Find both.",
+  "whatToCalculate": "the repeating number and the missing number",
+  "inputFormat": "array of size n with values in 1..n, exactly one value repeated twice and one missing",
+  "outputFormat": "the repeating number and the missing number",
+  "constraints": [
+    "Exactly one value repeats (twice) and exactly one value is absent; all values are in `1..n`.",
+    "Sum and sum-of-squares formulas need `long long` and are exact only while `n(n+1)(2n+1)` fits in 64 bits: n up to 1,664,510.",
+    "The XOR method is the one that scales without any overflow concern."
+  ],
+  "observations": [
+    "R - M from the sums, R^2 - M^2 from the squares; or XOR and split by a differing bit."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[3, 1, 2, 5, 4, 6, 7, 5]` (n = 8) -> repeating **5**, missing **8**.",
+      "explanation": "`[3, 1, 2, 5, 4, 6, 7, 5]` (n = 8) -> repeating **5**, missing **8**."
+    }
+  ],
+  "intuition": [
+    "Brute force: for every value `1..n` count its occurrences in the array: O(N^2).",
+    "Frequency array: count occurrences, then the value with count 2 is the repeating one and with count 0 the missing one: O(N) time and space.",
+    "Math: with R repeating and M missing, `sum(array) - n(n+1)/2 = R - M` and `sumSquares(array) - n(n+1)(2n+1)/6 = R^2 - M^2 = (R - M)(R + M)`. Dividing gives `R + M`, so both follow.",
+    "XOR: XOR the array with `1..n`; everything cancels except `R ^ M`. Pick any bit where R and M differ (the lowest set bit of `R ^ M`), split all values (array and 1..n) by that bit and XOR each group: the two groups give R and M. A final count tells which is which."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Count every value 1..n with a nested loop",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each `i` in `1..n` count its occurrences: 2 means repeating, 0 means missing.",
+      "correctnessExplanation": "For each `i` in `1..n` count its occurrences: 2 means repeating, 0 means missing.",
+      "algorithmSteps": [
+        "For `i = 1..n`: `cnt` = occurrences of `i` in the array.",
+        "If `cnt == 2`, repeating = `i`; if `cnt == 0`, missing = `i`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> repMissBrute(const vector<int>& a) {\n    int n = (int)a.size(), repeating = -1, missing = -1;\n    for (int i = 1; i <= n; i++) {\n        int cnt = 0;\n        for (int x : a) if (x == i) cnt++;  // occurrences of i\n        if (cnt == 2) repeating = i;\n        else if (cnt == 0) missing = i;\n        if (repeating != -1 && missing != -1) break;\n    }\n    return {repeating, missing};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> repMissBrute(const vector<int>& a) {\n    int n = (int)a.size(), repeating = -1, missing = -1;\n    for (int i = 1; i <= n; i++) {\n        int cnt = 0;\n        for (int x : a) if (x == i) cnt++;  // occurrences of i\n        if (cnt == 2) repeating = i;\n        else if (cnt == 0) missing = i;\n        if (repeating != -1 && missing != -1) break;\n    }\n    return {repeating, missing};\n}\n\nint main() {\n    vector<vector<int>> tests = {{3, 1, 2, 5, 4, 6, 7, 5}, {1, 1}, {2, 2}, {1, 2, 2, 4}, {4, 3, 6, 2, 1, 1}, {5, 3, 1, 4, 4}, {2, 3, 3, 1}};\n    for (const auto& a : tests) {\n        auto [rep, miss] = repMissBrute(a);\n        cout << show(a) << \" -> repeating \" << rep << \", missing \" << miss << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[3, 1, 2, 5, 4, 6, 7, 5] -> repeating 5, missing 8\n[1, 1] -> repeating 1, missing 2\n[2, 2] -> repeating 2, missing 1\n[1, 2, 2, 4] -> repeating 2, missing 3\n[4, 3, 6, 2, 1, 1] -> repeating 1, missing 5\n[5, 3, 1, 4, 4] -> repeating 4, missing 2\n[2, 3, 3, 1] -> repeating 3, missing 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N values, each counted with a scan of N elements.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p63-a1-dry1",
+          "title": "a = [3, 1, 2, 5, 4, 6, 7, 5]",
+          "headers": [
+            "i",
+            "count of i",
+            "State"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "repeating = -1, missing = -1"
+            ],
+            [
+              "2",
+              "1",
+              "repeating = -1, missing = -1"
+            ],
+            [
+              "3",
+              "1",
+              "repeating = -1, missing = -1"
+            ],
+            [
+              "4",
+              "1",
+              "repeating = -1, missing = -1"
+            ],
+            [
+              "5",
+              "2",
+              "repeating = 5, missing = -1"
+            ],
+            [
+              "6",
+              "1",
+              "repeating = 5, missing = -1"
+            ],
+            [
+              "7",
+              "1",
+              "repeating = 5, missing = -1"
+            ],
+            [
+              "8",
+              "0",
+              "repeating = 5, missing = 8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "count of i": "1",
+                "State": "repeating = -1, missing = -1"
+              },
+              "dataStructureState": "i: 1 | count of i: 1 | State: repeating = -1, missing = -1",
+              "action": "1",
+              "explanation": "repeating = -1, missing = -1",
+              "currentResult": "repeating = -1, missing = -1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "count of i": "1",
+                "State": "repeating = -1, missing = -1"
+              },
+              "dataStructureState": "i: 2 | count of i: 1 | State: repeating = -1, missing = -1",
+              "action": "1",
+              "explanation": "repeating = -1, missing = -1",
+              "currentResult": "repeating = -1, missing = -1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "count of i": "1",
+                "State": "repeating = -1, missing = -1"
+              },
+              "dataStructureState": "i: 3 | count of i: 1 | State: repeating = -1, missing = -1",
+              "action": "1",
+              "explanation": "repeating = -1, missing = -1",
+              "currentResult": "repeating = -1, missing = -1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "count of i": "1",
+                "State": "repeating = -1, missing = -1"
+              },
+              "dataStructureState": "i: 4 | count of i: 1 | State: repeating = -1, missing = -1",
+              "action": "1",
+              "explanation": "repeating = -1, missing = -1",
+              "currentResult": "repeating = -1, missing = -1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "count of i": "2",
+                "State": "repeating = 5, missing = -1"
+              },
+              "dataStructureState": "i: 5 | count of i: 2 | State: repeating = 5, missing = -1",
+              "action": "2",
+              "explanation": "repeating = 5, missing = -1",
+              "currentResult": "repeating = 5, missing = -1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "count of i": "1",
+                "State": "repeating = 5, missing = -1"
+              },
+              "dataStructureState": "i: 6 | count of i: 1 | State: repeating = 5, missing = -1",
+              "action": "1",
+              "explanation": "repeating = 5, missing = -1",
+              "currentResult": "repeating = 5, missing = -1"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "i": "7",
+                "count of i": "1",
+                "State": "repeating = 5, missing = -1"
+              },
+              "dataStructureState": "i: 7 | count of i: 1 | State: repeating = 5, missing = -1",
+              "action": "1",
+              "explanation": "repeating = 5, missing = -1",
+              "currentResult": "repeating = 5, missing = -1"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "i": "8",
+                "count of i": "0",
+                "State": "repeating = 5, missing = 8"
+              },
+              "dataStructureState": "i: 8 | count of i: 0 | State: repeating = 5, missing = 8",
+              "action": "0",
+              "explanation": "repeating = 5, missing = 8",
+              "currentResult": "repeating = 5, missing = 8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-63-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 1, 2, 5, 4, 6, 7, 5] -> repeating 5, missing 8\n[1, 1] -> repeating 1, missing 2\n[2, 2] -> repeating 2, missing 1\n[1, 2, 2, 4] -> repeating 2, missing 3\n[4, 3, 6, 2, 1, 1] -> repeating 1, missing 5\n[5, 3, 1, 4, 4] -> repeating 4, missing 2\n[2, 3, 3, 1] -> repeating 3, missing 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Frequency array",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Count occurrences in `freq[1..n]`, then read off the value with count 2 and the value with count 0.",
+      "correctnessExplanation": "Count occurrences in `freq[1..n]`, then read off the value with count 2 and the value with count 0.",
+      "algorithmSteps": [
+        "Create `freq[0..n]` = 0 and count every element.",
+        "For `i = 1..n`: `freq[i] == 2` is the repeating number; `freq[i] == 0` is the missing number."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> repMissFreq(const vector<int>& a) {\n    int n = (int)a.size(), repeating = -1, missing = -1;\n    vector<int> freq(n + 1, 0);  // a vector replaces the source's VLA with initializer\n    for (int x : a) freq[x]++;\n    for (int i = 1; i <= n; i++) {\n        if (freq[i] == 2) repeating = i;\n        else if (freq[i] == 0) missing = i;\n    }\n    return {repeating, missing};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> repMissFreq(const vector<int>& a) {\n    int n = (int)a.size(), repeating = -1, missing = -1;\n    vector<int> freq(n + 1, 0);  // a vector replaces the source's VLA with initializer\n    for (int x : a) freq[x]++;\n    for (int i = 1; i <= n; i++) {\n        if (freq[i] == 2) repeating = i;\n        else if (freq[i] == 0) missing = i;\n    }\n    return {repeating, missing};\n}\n\nint main() {\n    vector<vector<int>> tests = {{3, 1, 2, 5, 4, 6, 7, 5}, {1, 1}, {2, 2}, {1, 2, 2, 4}, {4, 3, 6, 2, 1, 1}, {5, 3, 1, 4, 4}, {2, 3, 3, 1}};\n    for (const auto& a : tests) {\n        auto [rep, miss] = repMissFreq(a);\n        cout << show(a) << \" -> repeating \" << rep << \", missing \" << miss << \"\\n\";\n    }\n    int n = 1000000;  // large input: 777 appears twice, 500000 is missing\n    vector<int> big(n);\n    for (int i = 0; i < n; i++) big[i] = i + 1;\n    big[500000 - 1] = 777;\n    auto [rep, miss] = repMissFreq(big);\n    cout << \"n = 1000000 (777 repeated, 500000 missing) -> repeating \" << rep << \", missing \" << miss << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 1, 2, 5, 4, 6, 7, 5] -> repeating 5, missing 8\n[1, 1] -> repeating 1, missing 2\n[2, 2] -> repeating 2, missing 1\n[1, 2, 2, 4] -> repeating 2, missing 3\n[4, 3, 6, 2, 1, 1] -> repeating 1, missing 5\n[5, 3, 1, 4, 4] -> repeating 4, missing 2\n[2, 3, 3, 1] -> repeating 3, missing 4\nn = 1000000 (777 repeated, 500000 missing) -> repeating 777, missing 500000",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)  (about 2N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two passes of at most N steps; the frequency array has n + 1 entries.",
+      "advantages": [],
+      "limitations": [
+        "Extra O(N) memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p63-a2-dry1",
+          "title": "a = [3, 1, 2, 5, 4, 6, 7, 5]",
+          "headers": [
+            "Step",
+            "freq[1..n] (value:count)",
+            "Result"
+          ],
+          "rows": [
+            [
+              "count",
+              "1:1 2:1 3:1 4:1 5:2 6:1 7:1 8:0",
+              "-"
+            ],
+            [
+              "check 5",
+              "freq = 2",
+              "5 is the repeating number"
+            ],
+            [
+              "check 8",
+              "freq = 0",
+              "8 is the missing number"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "count",
+              "variables": {
+                "Step": "count",
+                "freq[1..n] (value:count)": "1:1 2:1 3:1 4:1 5:2 6:1 7:1 8:0",
+                "Result": "-"
+              },
+              "dataStructureState": "Step: count | freq[1..n] (value:count): 1:1 2:1 3:1 4:1 5:2 6:1 7:1 8:0 | Result: -",
+              "action": "1:1 2:1 3:1 4:1 5:2 6:1 7:1 8:0",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "check 5",
+              "variables": {
+                "Step": "check 5",
+                "freq[1..n] (value:count)": "freq = 2",
+                "Result": "5 is the repeating number"
+              },
+              "dataStructureState": "Step: check 5 | freq[1..n] (value:count): freq = 2 | Result: 5 is the repeating number",
+              "action": "freq = 2",
+              "explanation": "5 is the repeating number",
+              "currentResult": "5 is the repeating number"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "check 8",
+              "variables": {
+                "Step": "check 8",
+                "freq[1..n] (value:count)": "freq = 0",
+                "Result": "8 is the missing number"
+              },
+              "dataStructureState": "Step: check 8 | freq[1..n] (value:count): freq = 0 | Result: 8 is the missing number",
+              "action": "freq = 0",
+              "explanation": "8 is the missing number",
+              "currentResult": "8 is the missing number"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-63-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 1, 2, 5, 4, 6, 7, 5] -> repeating 5, missing 8\n[1, 1] -> repeating 1, missing 2\n[2, 2] -> repeating 2, missing 1\n[1, 2, 2, 4] -> repeating 2, missing 3\n[4, 3, 6, 2, 1, 1] -> repeating 1, missing 5\n[5, 3, 1, 4, 4] -> repeating 4, missing 2\n[2, 3, 3, 1] -> repeating 3, missing 4\nn = 1000000 (777 repeated, 500000 missing) -> repeating 777, missing 500000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Sum and sum of squares (two equations)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "From `S - SN = R - M` and `S2 - S2N = R^2 - M^2` derive `R + M`, then `R` and `M`.",
+      "correctnessExplanation": "Subtracting the expected sums cancels every value except the repeated one (counted twice instead of once) and the missing one (absent): sum difference = R - M, squares difference = R^2 - M^2.",
+      "algorithmSteps": [
+        "`SN = n(n+1)/2`, `S2N = n(n+1)(2n+1)/6`; `S`, `S2` = sum and sum of squares of the array (all in `long long`).",
+        "`val1 = S - SN` (= R - M); `val2 = (S2 - S2N) / val1` (= R + M).",
+        "`R = (val1 + val2) / 2`, `M = R - val1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// exact while n*(n+1)*(2n+1) fits in 64 bits (n <= about 1.66 million)\npair<int, int> repMissMath(const vector<int>& a) {\n    long long n = (long long)a.size();\n    long long SN  = n * (n + 1) / 2;  // 1 + 2 + ... + n\n    long long S2N = n * (n + 1) * (2 * n + 1) / 6;  // 1^2 + 2^2 + ... + n^2\n    long long S = 0, S2 = 0;\n    for (int x : a) { S += x; S2 += (long long)x * x; }\n    long long val1 = S - SN;  // R - M\n    // (R^2 - M^2) / (R - M) = R + M   (val1 != 0 for valid input)\n    long long val2 = (S2 - S2N) / val1;\n    long long repeating = (val1 + val2) / 2;\n    long long missing = repeating - val1;\n    return {(int)repeating, (int)missing};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// exact while n*(n+1)*(2n+1) fits in 64 bits (n <= about 1.66 million)\npair<int, int> repMissMath(const vector<int>& a) {\n    long long n = (long long)a.size();\n    long long SN  = n * (n + 1) / 2;  // 1 + 2 + ... + n\n    long long S2N = n * (n + 1) * (2 * n + 1) / 6;  // 1^2 + 2^2 + ... + n^2\n    long long S = 0, S2 = 0;\n    for (int x : a) { S += x; S2 += (long long)x * x; }\n    long long val1 = S - SN;  // R - M\n    // (R^2 - M^2) / (R - M) = R + M   (val1 != 0 for valid input)\n    long long val2 = (S2 - S2N) / val1;\n    long long repeating = (val1 + val2) / 2;\n    long long missing = repeating - val1;\n    return {(int)repeating, (int)missing};\n}\n\nint main() {\n    vector<vector<int>> tests = {{3, 1, 2, 5, 4, 6, 7, 5}, {1, 1}, {2, 2}, {1, 2, 2, 4}, {4, 3, 6, 2, 1, 1}, {5, 3, 1, 4, 4}, {2, 3, 3, 1}};\n    for (const auto& a : tests) {\n        auto [rep, miss] = repMissMath(a);\n        cout << show(a) << \" -> repeating \" << rep << \", missing \" << miss << \"\\n\";\n    }\n    int n = 1000000;  // large input: 777 appears twice, 500000 is missing\n    vector<int> big(n);\n    for (int i = 0; i < n; i++) big[i] = i + 1;\n    big[500000 - 1] = 777;\n    auto [rep, miss] = repMissMath(big);\n    cout << \"n = 1000000 (777 repeated, 500000 missing) -> repeating \" << rep << \", missing \" << miss << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 1, 2, 5, 4, 6, 7, 5] -> repeating 5, missing 8\n[1, 1] -> repeating 1, missing 2\n[2, 2] -> repeating 2, missing 1\n[1, 2, 2, 4] -> repeating 2, missing 3\n[4, 3, 6, 2, 1, 1] -> repeating 1, missing 5\n[5, 3, 1, 4, 4] -> repeating 4, missing 2\n[2, 3, 3, 1] -> repeating 3, missing 4\nn = 1000000 (777 repeated, 500000 missing) -> repeating 777, missing 500000",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass to compute both sums; the formulas are O(1).",
+      "advantages": [
+        "Subtracting the expected sums cancels every value except the repeated one (counted twice instead of once) and the missing one (absent): sum difference = R - M, squares difference = R^2 - M^2."
+      ],
+      "limitations": [
+        "Overflow for large n (the sum of squares grows like n^3); division by `val1` assumes valid input."
+      ],
+      "dryRuns": [
+        {
+          "id": "p63-a3-dry1",
+          "title": "a = [3, 1, 2, 5, 4, 6, 7, 5]",
+          "headers": [
+            "Quantity",
+            "Value"
+          ],
+          "rows": [
+            [
+              "S = sum of array",
+              "33"
+            ],
+            [
+              "SN = n(n+1)/2",
+              "36"
+            ],
+            [
+              "val1 = S - SN = R - M",
+              "-3"
+            ],
+            [
+              "S2 = sum of squares of array",
+              "165"
+            ],
+            [
+              "S2N = n(n+1)(2n+1)/6",
+              "204"
+            ],
+            [
+              "val2 = (S2 - S2N) / val1 = R + M",
+              "13"
+            ],
+            [
+              "R = (val1 + val2) / 2",
+              "5"
+            ],
+            [
+              "M = R - val1",
+              "8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "S = sum of array",
+              "variables": {
+                "Quantity": "S = sum of array",
+                "Value": "33"
+              },
+              "dataStructureState": "Quantity: S = sum of array | Value: 33",
+              "action": "S = sum of array",
+              "explanation": "33",
+              "currentResult": "33"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "SN = n(n+1)/2",
+              "variables": {
+                "Quantity": "SN = n(n+1)/2",
+                "Value": "36"
+              },
+              "dataStructureState": "Quantity: SN = n(n+1)/2 | Value: 36",
+              "action": "SN = n(n+1)/2",
+              "explanation": "36",
+              "currentResult": "36"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "val1 = S - SN = R - M",
+              "variables": {
+                "Quantity": "val1 = S - SN = R - M",
+                "Value": "-3"
+              },
+              "dataStructureState": "Quantity: val1 = S - SN = R - M | Value: -3",
+              "action": "val1 = S - SN = R - M",
+              "explanation": "-3",
+              "currentResult": "-3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "S2 = sum of squares of array",
+              "variables": {
+                "Quantity": "S2 = sum of squares of array",
+                "Value": "165"
+              },
+              "dataStructureState": "Quantity: S2 = sum of squares of array | Value: 165",
+              "action": "S2 = sum of squares of array",
+              "explanation": "165",
+              "currentResult": "165"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "S2N = n(n+1)(2n+1)/6",
+              "variables": {
+                "Quantity": "S2N = n(n+1)(2n+1)/6",
+                "Value": "204"
+              },
+              "dataStructureState": "Quantity: S2N = n(n+1)(2n+1)/6 | Value: 204",
+              "action": "S2N = n(n+1)(2n+1)/6",
+              "explanation": "204",
+              "currentResult": "204"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "val2 = (S2 - S2N) / val1 = R + M",
+              "variables": {
+                "Quantity": "val2 = (S2 - S2N) / val1 = R + M",
+                "Value": "13"
+              },
+              "dataStructureState": "Quantity: val2 = (S2 - S2N) / val1 = R + M | Value: 13",
+              "action": "val2 = (S2 - S2N) / val1 = R + M",
+              "explanation": "13",
+              "currentResult": "13"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "R = (val1 + val2) / 2",
+              "variables": {
+                "Quantity": "R = (val1 + val2) / 2",
+                "Value": "5"
+              },
+              "dataStructureState": "Quantity: R = (val1 + val2) / 2 | Value: 5",
+              "action": "R = (val1 + val2) / 2",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "M = R - val1",
+              "variables": {
+                "Quantity": "M = R - val1",
+                "Value": "8"
+              },
+              "dataStructureState": "Quantity: M = R - val1 | Value: 8",
+              "action": "M = R - val1",
+              "explanation": "8",
+              "currentResult": "8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-63-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 1, 2, 5, 4, 6, 7, 5] -> repeating 5, missing 8\n[1, 1] -> repeating 1, missing 2\n[2, 2] -> repeating 2, missing 1\n[1, 2, 2, 4] -> repeating 2, missing 3\n[4, 3, 6, 2, 1, 1] -> repeating 1, missing 5\n[5, 3, 1, 4, 4] -> repeating 4, missing 2\n[2, 3, 3, 1] -> repeating 3, missing 4\nn = 1000000 (777 repeated, 500000 missing) -> repeating 777, missing 500000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a4",
+      "name": "XOR with a splitting bit",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "XOR the array with 1..n to get `R ^ M`; use its lowest set bit to split all values into two groups whose XORs are R and M.",
+      "correctnessExplanation": "R ^ M != 0 because R != M; at the chosen bit exactly one of R, M has a 1. Within each group every value other than that one appears an even number of times (array and 1..n together), so XORing a group leaves exactly R or M.",
+      "algorithmSteps": [
+        "`xorAll = XOR(array) ^ XOR(1..n)`.",
+        "`bit = xorAll & -xorAll` (lowest set bit).",
+        "XOR every array value and every `1..n` value into `x` if it has `bit`, else into `y`.",
+        "Count `x` in the array: 2 means `x` is repeating, otherwise `y` is."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> repMissXor(const vector<int>& a) {\n    int n = (int)a.size();\n    int xorAll = 0;\n    for (int x : a) xorAll ^= x;\n    for (int i = 1; i <= n; i++) xorAll ^= i;  // everything cancels except R ^ M\n    int bit = xorAll & -xorAll;  // lowest set bit: R and M differ here\n    int x = 0, y = 0;  // two groups: bit set / bit clear\n    for (int v : a) { if (v & bit) x ^= v; else y ^= v; }\n    for (int i = 1; i <= n; i++) { if (i & bit) x ^= i; else y ^= i; }\n    int occurrences = (int)count(a.begin(), a.end(), x);  // which of x, y is the repeating one?\n    return occurrences == 2 ? make_pair(x, y) : make_pair(y, x);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> repMissXor(const vector<int>& a) {\n    int n = (int)a.size();\n    int xorAll = 0;\n    for (int x : a) xorAll ^= x;\n    for (int i = 1; i <= n; i++) xorAll ^= i;  // everything cancels except R ^ M\n    int bit = xorAll & -xorAll;  // lowest set bit: R and M differ here\n    int x = 0, y = 0;  // two groups: bit set / bit clear\n    for (int v : a) { if (v & bit) x ^= v; else y ^= v; }\n    for (int i = 1; i <= n; i++) { if (i & bit) x ^= i; else y ^= i; }\n    int occurrences = (int)count(a.begin(), a.end(), x);  // which of x, y is the repeating one?\n    return occurrences == 2 ? make_pair(x, y) : make_pair(y, x);\n}\n\nint main() {\n    vector<vector<int>> tests = {{3, 1, 2, 5, 4, 6, 7, 5}, {1, 1}, {2, 2}, {1, 2, 2, 4}, {4, 3, 6, 2, 1, 1}, {5, 3, 1, 4, 4}, {2, 3, 3, 1}};\n    for (const auto& a : tests) {\n        auto [rep, miss] = repMissXor(a);\n        cout << show(a) << \" -> repeating \" << rep << \", missing \" << miss << \"\\n\";\n    }\n    int n = 1000000;  // large input: 777 appears twice, 500000 is missing\n    vector<int> big(n);\n    for (int i = 0; i < n; i++) big[i] = i + 1;\n    big[500000 - 1] = 777;\n    auto [rep, miss] = repMissXor(big);\n    cout << \"n = 1000000 (777 repeated, 500000 missing) -> repeating \" << rep << \", missing \" << miss << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[3, 1, 2, 5, 4, 6, 7, 5] -> repeating 5, missing 8\n[1, 1] -> repeating 1, missing 2\n[2, 2] -> repeating 2, missing 1\n[1, 2, 2, 4] -> repeating 2, missing 3\n[4, 3, 6, 2, 1, 1] -> repeating 1, missing 5\n[5, 3, 1, 4, 4] -> repeating 4, missing 2\n[2, 3, 3, 1] -> repeating 3, missing 4\nn = 1000000 (777 repeated, 500000 missing) -> repeating 777, missing 500000",
+      "codeExplanation": [
+        "`xorAll & -xorAll` isolates the lowest set bit (the source writes it as `xorAll & ~(xorAll - 1)`, which is the same)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Four passes of at most N steps, a handful of integers; no overflow is possible.",
+      "advantages": [
+        "R ^ M != 0 because R != M; at the chosen bit exactly one of R, M has a 1. Within each group every value other than that one appears an even number of times (array and 1..n together), so XORing a group leaves exactly R or M."
+      ],
+      "limitations": [
+        "Conceptually the trickiest; needs a final check to tell which value is the repeating one."
+      ],
+      "dryRuns": [
+        {
+          "id": "p63-a4-dry1",
+          "title": "a = [3, 1, 2, 5, 4, 6, 7, 5]",
+          "headers": [
+            "Step",
+            "Value"
+          ],
+          "rows": [
+            [
+              "xorAll = XOR(array) ^ XOR(1..n) = R ^ M",
+              "13 (1101)"
+            ],
+            [
+              "rightmost set bit = xorAll & -xorAll",
+              "1 (1)"
+            ],
+            [
+              "XOR of all values (array and 1..n) with that bit set",
+              "5"
+            ],
+            [
+              "XOR of all values with that bit clear",
+              "8"
+            ],
+            [
+              "count how often x occurs in the array",
+              "2"
+            ],
+            [
+              "result",
+              "repeating = 5, missing = 8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "xorAll = XOR(array) ^ XOR(1..n) = R ^ M",
+              "variables": {
+                "Step": "xorAll = XOR(array) ^ XOR(1..n) = R ^ M",
+                "Value": "13 (1101)"
+              },
+              "dataStructureState": "Step: xorAll = XOR(array) ^ XOR(1..n) = R ^ M | Value: 13 (1101)",
+              "action": "xorAll = XOR(array) ^ XOR(1..n) = R ^ M",
+              "explanation": "13 (1101)",
+              "currentResult": "13 (1101)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "rightmost set bit = xorAll & -xorAll",
+              "variables": {
+                "Step": "rightmost set bit = xorAll & -xorAll",
+                "Value": "1 (1)"
+              },
+              "dataStructureState": "Step: rightmost set bit = xorAll & -xorAll | Value: 1 (1)",
+              "action": "rightmost set bit = xorAll & -xorAll",
+              "explanation": "1 (1)",
+              "currentResult": "1 (1)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "XOR of all values (array and 1..n) with that bit set",
+              "variables": {
+                "Step": "XOR of all values (array and 1..n) with that bit set",
+                "Value": "5"
+              },
+              "dataStructureState": "Step: XOR of all values (array and 1..n) with that bit set | Value: 5",
+              "action": "XOR of all values (array and 1..n) with that bit set",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "XOR of all values with that bit clear",
+              "variables": {
+                "Step": "XOR of all values with that bit clear",
+                "Value": "8"
+              },
+              "dataStructureState": "Step: XOR of all values with that bit clear | Value: 8",
+              "action": "XOR of all values with that bit clear",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "count how often x occurs in the array",
+              "variables": {
+                "Step": "count how often x occurs in the array",
+                "Value": "2"
+              },
+              "dataStructureState": "Step: count how often x occurs in the array | Value: 2",
+              "action": "count how often x occurs in the array",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "result",
+              "variables": {
+                "Step": "result",
+                "Value": "repeating = 5, missing = 8"
+              },
+              "dataStructureState": "Step: result | Value: repeating = 5, missing = 8",
+              "action": "result",
+              "explanation": "repeating = 5, missing = 8",
+              "currentResult": "repeating = 5, missing = 8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-63-4-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 1, 2, 5, 4, 6, 7, 5] -> repeating 5, missing 8\n[1, 1] -> repeating 1, missing 2\n[2, 2] -> repeating 2, missing 1\n[1, 2, 2, 4] -> repeating 2, missing 3\n[4, 3, 6, 2, 1, 1] -> repeating 1, missing 5\n[5, 3, 1, 4, 4] -> repeating 4, missing 2\n[2, 3, 3, 1] -> repeating 3, missing 4\nn = 1000000 (777 repeated, 500000 missing) -> repeating 777, missing 500000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Count every value 1..n with a nested loop",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "For each `i` in `1..n` count its occurrences: 2 means repeating, 0 means missing",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Better",
+      "technique": "Frequency array",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Count occurrences in `freq[1..n]`, then read off the value with count 2 and the value with count 0",
+      "limitation": "Extra O(N) memory"
+    },
+    {
+      "approach": "Better",
+      "technique": "Sum and sum of squares (two equations)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Subtracting the expected sums cancels every value except the repeated one (counted twice instead of once) and the missing one (absent): sum difference = R - M, squares difference = R^2 - M^2",
+      "limitation": "Overflow for large n (the sum of squares grows like n^3); division by `val1` assumes valid input"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "XOR with a splitting bit",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "R ^ M != 0 because R != M; at the chosen bit exactly one of R, M has a 1",
+      "limitation": "Conceptually the trickiest; needs a final check to tell which value is the repeating one"
+    }
+  ],
+  "keyTakeaway": "R - M from the sums, R^2 - M^2 from the squares; or XOR and split by a differing bit.",
+  "patternClues": "\"One repeating, one missing\", values in 1..n, \"find the duplicate and the missing\".",
+  "edgeCases": [
+    "n = 2",
+    "repeating is 1 or n",
+    "missing is 1 or n",
+    "large n"
+  ],
+  "commonMistakes": [
+    "Overflow in the sum of squares (use `long long` and know the limit).",
+    "Dividing by `val1 = 0` on invalid input.",
+    "Forgetting to decide which of the two XOR groups is the repeating one.",
+    "Variable-length arrays for the frequency table."
+  ],
+  "interviewTips": [
+    "Lay out brute -> frequency -> math -> XOR; explain the lowest-set-bit split in one sentence."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Two equations (sum, sum of squares) or XOR with a splitting bit",
+    "oneLineStatement": "An array of size `n` contains numbers from `1..n`, but one number appears **twice** and one number is **missing**. Find both.",
+    "keyObservation": "R - M from the sums, R^2 - M^2 from the squares; or XOR and split by a differing bit.",
+    "bestApproach": "XOR with a splitting bit",
+    "shortAlgorithm": "`xorAll = XOR(array) ^ XOR(1..n)`. -> `bit = xorAll & -xorAll` (lowest set bit). -> XOR every array value and every `1..n` value into `x` if it has `bit`, else into `y`. -> Count `x` in the array: 2 means `x` is repeating, otherwise `y` is.",
+    "importantCode": "pair<int, int> repMissXor(const vector<int>& a) {\n    int n = (int)a.size(), xorAll = 0;\n    for (int x : a) xorAll ^= x;\n    for (int i = 1; i <= n; i++) xorAll ^= i;\n    int bit = xorAll & -xorAll, x = 0, y = 0;\n    for (int v : a) { if (v & bit) x ^= v; else y ^= v; }\n    for (int i = 1; i <= n; i++) { if (i & bit) x ^= i; else y ^= i; }\n    int occ = (int)count(a.begin(), a.end(), x);\n    return occ == 2 ? make_pair(x, y) : make_pair(y, x);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n = 2",
+      "repeating is 1 or n",
+      "missing is 1 or n",
+      "large n"
+    ],
+    "commonMistake": "Overflow in the sum of squares (use `long long` and know the limit).",
+    "oneLineTakeaway": "S - SN = R - M; S2 - S2N = (R-M)(R+M); or XOR with a splitting bit."
+  },
+  "relatedProblems": [
+    62
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Computed:** the sum-of-squares method is exact only while `n(n+1)(2n+1)` fits in `long long`: that holds up to n = 1,664,510 and fails beyond (checked exactly in Python). The source does not mention the limit; the large test here uses n = 1,000,000, which is inside it.",
+    "The source frequency-array version declares `int hash[n + 1] = {0};` with a runtime `n` (variable-length array with an initializer, not standard C++); `vector` is used here.",
+    "The source calls the XOR approach \"Can Ignore\"; it is the only method here with no overflow limit, so it is kept as the optimal one. Its bit expression `xorAll & (~(xorAll - 1))` is the same value as `xorAll & -xorAll` for positive integers (a standard binary-arithmetic identity; not run separately)."
+  ]
+}

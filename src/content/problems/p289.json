@@ -1,0 +1,169 @@
+{
+  "id": 289,
+  "sourceNo": "20",
+  "slug": "check-for-symmetrical-binary-tree",
+  "title": "Check for Symmetrical Binary Tree",
+  "originalTitle": "20. Check for Symmetrical Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Height & Structural Properties",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Mirrored Pair DFS Comparison"
+  ],
+  "sourcePageStart": 1203,
+  "sourcePageEnd": 1205,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1203–1205",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Check whether a Binary Tree is a **mirror of itself** (symmetric around its center vertical axis).",
+  "whatToCalculate": "`true` if symmetric, `false` otherwise.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "`true` if symmetric, `false` otherwise.",
+  "constraints": [
+    "Root is symmetric iff `root->left` is a mirror of `root->right`",
+    "Pair `(A->left, B->right)` and `(A->right, B->left)`"
+  ],
+  "observations": [
+    "Compare `(L->left, R->right)` and `(L->right, R->left)` recursively with `if (!p || !q) return p == q;`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "`[1, 2, 2, 3, 4, 4, 3] -> true`; removing rightmost `3 -> false`.",
+      "explanation": "`[1, 2, 2, 3, 4, 4, 3] -> true`; removing rightmost `3 -> false`."
+    }
+  ],
+  "intuition": [
+    "Mirror symmetry reduces directly to Identical Trees (#282) with one twist: instead of pairing `left-with-left`, pair OUTER arms (`leftTree->left` with `rightTree->right`) and INNER arms (`leftTree->right` with `rightTree->left`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Mirrored Lockstep DFS (`(L->left, R->right)` & `(L->right, R->left)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compare `root->left` and `root->right` recursively by matching `L->left` vs `R->right` and `L->right` vs `R->left`.",
+      "correctnessExplanation": "Exact structural reflection condition at every depth.",
+      "algorithmSteps": [
+        "If `!root` return `true`.",
+        "In `isMirror(p, q)`: if `!p || !q` return `p == q`.",
+        "Check `p->data == q->data && isMirror(p->left, q->right) && isMirror(p->right, q->left)`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nbool isSymmetricUtil(const Node* leftTree, const Node* rightTree) {\n    if (!leftTree || !rightTree) return leftTree == rightTree;\n    return leftTree->data == rightTree->data &&\n           isSymmetricUtil(leftTree->left, rightTree->right) &&\n           isSymmetricUtil(leftTree->right, rightTree->left);\n}\n\nbool isSymmetric(const Node* root) {\n    if (!root) return true;\n    return isSymmetricUtil(root->left, root->right);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nbool isSymmetricUtil(const Node* leftTree, const Node* rightTree) {\n    if (!leftTree || !rightTree) return leftTree == rightTree;\n    return leftTree->data == rightTree->data &&\n           isSymmetricUtil(leftTree->left, rightTree->right) &&\n           isSymmetricUtil(leftTree->right, rightTree->left);\n}\n\nbool isSymmetric(const Node* root) {\n    if (!root) return true;\n    return isSymmetricUtil(root->left, root->right);\n}\n\nint main() {\n    Node n1(1), n2(2), n3(2), n4(3), n5(4), n6(4), n7(3);\n    n1.left = &n2; n1.right = &n3;\n    n2.left = &n4; n2.right = &n5;\n    n3.left = &n6; n3.right = &n7;\n    cout << boolalpha << isSymmetric(&n1) << \"\\n\";\n    n3.right = nullptr;\n    cout << boolalpha << isSymmetric(&n1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true\nfalse",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Each mirrored node pair visited at most once; recursion stack bounded by height H.",
+      "advantages": [
+        "Exact structural reflection condition at every depth."
+      ],
+      "limitations": [
+        "An iterative queue pushing `{p->left, q->right, p->right, q->left}` also works cleanly."
+      ],
+      "dryRuns": [
+        {
+          "id": "p289-d1",
+          "title": "[1, 2, 2, 3, 4, 4, 3]",
+          "headers": [
+            "Pair (p, q)",
+            "Cross Checks",
+            "Match?"
+          ],
+          "rows": [
+            [
+              "(2, 2)",
+              "(3,3) & (4,4)",
+              "Both match -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(2, 2)",
+              "variables": {
+                "Pair (p, q)": "(2, 2)",
+                "Cross Checks": "(3,3) & (4,4)",
+                "Match?": "Both match -> true"
+              },
+              "dataStructureState": "Pair (p, q): (2, 2) | Cross Checks: (3,3) & (4,4) | Match?: Both match -> true",
+              "action": "(3,3) & (4,4)",
+              "explanation": "Both match -> true",
+              "currentResult": "Both match -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\nfalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Mirrored Lockstep DFS (`(L->left, R->right)` & `(L->right, R->left)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Exact structural reflection condition at every depth",
+      "limitation": "An iterative queue pushing `{p->left, q->right, p->right, q->left}` also works cleanly"
+    }
+  ],
+  "keyTakeaway": "Compare `(L->left, R->right)` and `(L->right, R->left)` recursively with `if (!p || !q) return p == q;`!",
+  "patternClues": "Check if Binary Tree is mirror symmetric around root.",
+  "edgeCases": [
+    "Empty tree or single node -> `true`",
+    "Equal values but asymmetric shapes (`[1,2,2,null,3,null,3]`) -> `false`"
+  ],
+  "commonMistakes": [
+    "Comparing `(p->left, q->left)` instead of `(p->left, q->right)` — checks identical subtrees rather than mirror reflection!"
+  ],
+  "interviewTips": [
+    "Mention the 2-line difference between Same Tree (#282) and Symmetric Tree (#289)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Mirrored Pair DFS Comparison",
+    "oneLineStatement": "Check whether a Binary Tree is a **mirror of itself** (symmetric around its center vertical axis).",
+    "keyObservation": "Compare `(L->left, R->right)` and `(L->right, R->left)` recursively with `if (!p || !q) return p == q;`!",
+    "bestApproach": "Mirrored Lockstep DFS (`(L->left, R->right)` & `(L->right, R->left)`)",
+    "shortAlgorithm": "If `!root` return `true`. -> In `isMirror(p, q)`: if `!p || !q` return `p == q`. -> Check `p->data == q->data && isMirror(p->left, q->right) && isMirror(p->right, q->left)`.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nbool isSymmetricUtil(const Node* leftTree, const Node* rightTree) {\n    if (!leftTree || !rightTree) return leftTree == rightTree;\n    return leftTree->data == rightTree->data &&\n           isSymmetricUtil(leftTree->left, rightTree->right) &&\n           isSymmetricUtil(leftTree->right, rightTree->left);\n}\n\nbool isSymmetric(const Node* root) {\n    if (!root) return true;\n    return isSymmetricUtil(root->left, root->right);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Empty tree or single node -> `true`",
+      "Equal values but asymmetric shapes (`[1,2,2,null,3,null,3]`) -> `false`"
+    ],
+    "commonMistake": "Comparing `(p->left, q->left)` instead of `(p->left, q->right)` — checks identical subtrees rather than mirror reflection!",
+    "oneLineTakeaway": "Lockstep DFS pairing `(L->left, R->right)` and `(L->right, R->left)` in `O(N)` time."
+  },
+  "relatedProblems": [
+    282
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

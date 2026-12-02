@@ -1,0 +1,178 @@
+{
+  "id": 343,
+  "sourceNo": "24",
+  "slug": "find-eventual-safe-states-bfs-topological-sort-g-25",
+  "title": "Find Eventual Safe States – BFS – Topological Sort : G-25",
+  "originalTitle": "24. Find Eventual Safe States – BFS – Topological Sort : G-25",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Topological Sort & DAG Ordering",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Reversed-Graph Kahn Safe-Node Peeling"
+  ],
+  "sourcePageStart": 1470,
+  "sourcePageEnd": 1475,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1470–1475",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "In a directed graph (`0..V-1`), a vertex is **eventually safe** if every path starting at it reaches a terminal node (outdegree `0`) in finite steps (never entering or getting trapped in a cycle). Return all safe nodes sorted ascending.",
+  "whatToCalculate": "Sorted ascending list of safe nodes.",
+  "inputFormat": "Vertex count `V` and directed `adj`.",
+  "outputFormat": "Sorted ascending list of safe nodes.",
+  "constraints": [
+    "Reverse all edges `u -> v` into `v -> u`! Now original **outdegree = 0 terminal nodes** become **indegree = 0 sources** for Kahn's BFS!"
+  ],
+  "observations": [
+    "Reverse edges (`adjRev[v].push_back(u)`) -> terminals become `indegree == 0` sources -> Kahn's BFS collects ALL safe nodes -> sort ascending!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and directed `adj`.",
+      "output": "12-node Striver graph (cycle `8->9->10->8` and `11->9`) -> safe nodes `0 1 2 3 4 5 6 7`.",
+      "explanation": "12-node Striver graph (cycle `8->9->10->8` and `11->9`) -> safe nodes `0 1 2 3 4 5 6 7`."
+    }
+  ],
+  "intuition": [
+    "A node is safe iff ALL nodes it can reach are safe — i.e., NO outgoing edge leads into a cycle! Reversing every edge (`v -> u`) turns terminal sinks (`outdegree == 0`) into sources (`indegree == 0`) for Kahn's BFS: only nodes completely free of cycle dependencies ever peel down to `indegree == 0`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Edge-Reversed Kahn's BFS + Sort (`O(V + E + V log V)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Reverse every edge `u -> v` to `v -> u`, run Kahn's BFS from original outdegree-0 terminals, and sort safe nodes ascending.",
+      "correctnessExplanation": "In reversed edges, only nodes with zero paths leading to any cycle can drain all dependencies cleanly.",
+      "algorithmSteps": [
+        "Build `adjRev[v].push_back(u)` while counting `indegree[u]++` (original outdegree).",
+        "Push all `indegree == 0` nodes and run Kahn's BFS on `adjRev`.",
+        "Sort `safeNodes` ascending (or skip sort using a `vector<bool> isSafe(V)` scan in `O(V + E)`!)."
+      ],
+      "cppCode": "vector<int> eventualSafeNodes(int V, const vector<vector<int>>& adj) {\n    vector<vector<int>> adjRev(V);\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) {\n            adjRev[it].push_back(i);\n            indegree[i]++; // outdegree in original == indegree in reversed!\n        }\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    vector<int> safeNodes;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        safeNodes.push_back(node);\n        for (int it : adjRev[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    sort(safeNodes.begin(), safeNodes.end());\n    return safeNodes;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> eventualSafeNodes(int V, const vector<vector<int>>& adj) {\n    vector<vector<int>> adjRev(V);\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) {\n            adjRev[it].push_back(i);\n            indegree[i]++; // outdegree in original == indegree in reversed!\n        }\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    vector<int> safeNodes;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        safeNodes.push_back(node);\n        for (int it : adjRev[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    sort(safeNodes.begin(), safeNodes.end());\n    return safeNodes;\n}\n\nint main() {\n    vector<vector<int>> adj = {\n        {1}, {2}, {3, 4}, {4, 5}, {6}, {6}, {7}, {}, {1, 9}, {10}, {8}, {9}\n    };\n    auto ans = eventualSafeNodes(12, adj);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 1 2 3 4 5 6 7",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue",
+        "sort"
+      ],
+      "timeComplexity": "O(V + E + V log V)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E + V log V)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Reversed graph + BFS (`O(V + E)`) + output sort (`O(V log V)`, or `O(V + E)` total using boolean mask `safe[node] = 1`!).",
+      "advantages": [
+        "In reversed edges, only nodes with zero paths leading to any cycle can drain all dependencies cleanly."
+      ],
+      "limitations": [
+        "Alternative 3-color DFS (#338 `pathVis`) solves it WITHOUT building `adjRev` (`O(V)` space without reverse list!) and doesn't need sorting."
+      ],
+      "dryRuns": [
+        {
+          "id": "p343-d1",
+          "title": "12-node directed graph",
+          "headers": [
+            "Reversed BFS Wave",
+            "Unlocked Safe Nodes",
+            "Cycles Stuck"
+          ],
+          "rows": [
+            [
+              "Terminal indeg=0: [7]",
+              "7 -> 6 -> 4,5 -> 2,3 -> 1 -> 0",
+              "{8,9,10} cycle & {11->9} never hit 0!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Terminal indeg=0: [7]",
+              "variables": {
+                "Reversed BFS Wave": "Terminal indeg=0: [7]",
+                "Unlocked Safe Nodes": "7 -> 6 -> 4,5 -> 2,3 -> 1 -> 0",
+                "Cycles Stuck": "{8,9,10} cycle & {11->9} never hit 0!"
+              },
+              "dataStructureState": "Reversed BFS Wave: Terminal indeg=0: [7] | Unlocked Safe Nodes: 7 -> 6 -> 4,5 -> 2,3 -> 1 -> 0 | Cycles Stuck: {8,9,10} cycle & {11->9} never hit 0!",
+              "action": "7 -> 6 -> 4,5 -> 2,3 -> 1 -> 0",
+              "explanation": "{8,9,10} cycle & {11->9} never hit 0!",
+              "currentResult": "{8,9,10} cycle & {11->9} never hit 0!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 1 2 3 4 5 6 7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Edge-Reversed Kahn's BFS + Sort (`O(V + E + V log V)`)",
+      "time": "O(V + E + V log V)",
+      "space": "O(V + E)",
+      "advantage": "In reversed edges, only nodes with zero paths leading to any cycle can drain all dependencies cleanly",
+      "limitation": "Alternative 3-color DFS (#338 `pathVis`) solves it WITHOUT building `adjRev` (`O(V)` space without reverse list!) and doesn't need sorting"
+    }
+  ],
+  "keyTakeaway": "Reverse edges (`adjRev[v].push_back(u)`) -> terminals become `indegree == 0` sources -> Kahn's BFS collects ALL safe nodes -> sort ascending!",
+  "patternClues": "Find all eventual safe states in a directed graph.",
+  "edgeCases": [
+    "All vertices in a cycle -> returns `{}` cleanly",
+    "Original graph is already a DAG -> returns `0..V-1`"
+  ],
+  "commonMistakes": [
+    "Sorting at `O(V log V)` when marking `safe[node] = 1` and scanning `0..V-1` gives true linear `O(V + E)`.",
+    "Running Kahn on forward edges (`outdegree` vs `indegree` mixed up) — sinks aren't sources until edges are reversed!"
+  ],
+  "interviewTips": [
+    "Mention the `safe[node] = true` linear scan trick to shave `O(V log V)` down to `O(V + E)`, AND mention DFS `pathVis` doesn't even need `adjRev`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Reversed-Graph Kahn Safe-Node Peeling",
+    "oneLineStatement": "In a directed graph (`0..V-1`), a vertex is **eventually safe** if every path starting at it reaches a terminal node (outdegree `0`) in finite steps (never entering or getting trapped in a cycle). Return all safe nodes sorted ascending.",
+    "keyObservation": "Reverse edges (`adjRev[v].push_back(u)`) -> terminals become `indegree == 0` sources -> Kahn's BFS collects ALL safe nodes -> sort ascending!",
+    "bestApproach": "Edge-Reversed Kahn's BFS + Sort (`O(V + E + V log V)`)",
+    "shortAlgorithm": "Build `adjRev[v].push_back(u)` while counting `indegree[u]++` (original outdegree). -> Push all `indegree == 0` nodes and run Kahn's BFS on `adjRev`. -> Sort `safeNodes` ascending (or skip sort using a `vector<bool> isSafe(V)` scan in `O(V + E)`!).",
+    "importantCode": "vector<int> eventualSafeNodes(int V, const vector<vector<int>>& adj) {\n    vector<vector<int>> adjRev(V);\n    vector<int> indegree(V, 0);\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) {\n            adjRev[it].push_back(i);\n            indegree[i]++; // outdegree in original == indegree in reversed!\n        }\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (indegree[i] == 0) q.push(i);\n    }\n    vector<int> safeNodes;\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        safeNodes.push_back(node);\n        for (int it : adjRev[node]) {\n            if (--indegree[it] == 0) q.push(it);\n        }\n    }\n    sort(safeNodes.begin(), safeNodes.end());\n    return safeNodes;\n}",
+    "timeComplexity": "O(V + E + V log V)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "All vertices in a cycle -> returns `{}` cleanly",
+      "Original graph is already a DAG -> returns `0..V-1`"
+    ],
+    "commonMistake": "Sorting at `O(V log V)` when marking `safe[node] = 1` and scanning `0..V-1` gives true linear `O(V + E)`.",
+    "oneLineTakeaway": "Reverse edges `v->u` turning terminals into `indegree=0` sources -> Kahn BFS -> sort ascending."
+  },
+  "relatedProblems": [
+    338,
+    340
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `vector<int> adjRev[V]` with `std::vector<vector<int>>` and fixed trailing space."
+  ]
+}

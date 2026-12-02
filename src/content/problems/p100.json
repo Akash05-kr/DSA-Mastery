@@ -1,0 +1,311 @@
+{
+  "id": 100,
+  "sourceNo": "2",
+  "slug": "reverse-words-in-a-string",
+  "title": "Reverse Words in a String",
+  "originalTitle": "2. Reverse Words in a String",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Word & Space Manipulation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two Pointers",
+    "Right-to-Left Scan"
+  ],
+  "sourcePageStart": 330,
+  "sourcePageEnd": 334,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 330–334",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a string `s` of words separated by one or more spaces, reverse the word order with single spaces and no leading/trailing spaces.",
+  "whatToCalculate": "Space-normalized string with words in reverse order.",
+  "inputFormat": "String `s` with spaces, letters, and digits.",
+  "outputFormat": "Space-normalized string with words in reverse order.",
+  "constraints": [
+    "Multiple spaces collapse to a single space",
+    "Empty or all-spaces string returns `\"\"`"
+  ],
+  "observations": [
+    "Scan right-to-left skipping spaces to append words directly in reverse order."
+  ],
+  "examples": [
+    {
+      "input": "String `s` with spaces, letters, and digits.",
+      "output": "`\"  amazing coding skills  \"` -> `\"skills coding amazing\"`.",
+      "explanation": "`\"  amazing coding skills  \"` -> `\"skills coding amazing\"`."
+    }
+  ],
+  "intuition": [
+    "Tokenize into a list of words and reverse, or scan from the right end extracting words directly into the answer."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Extract Words + Reverse",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect words into a vector, reverse it, and join with single spaces.",
+      "correctnessExplanation": "Splitting skips all extra spaces cleanly.",
+      "algorithmSteps": [
+        "Scan left-to-right building tokens.",
+        "Reverse vector and join with `' '`."
+      ],
+      "cppCode": "string reverseWordsBrute(const string& s) {\n    vector<string> words;\n    string word;\n    for (char ch : s) {\n        if (ch != ' ') word += ch;\n        else if (!word.empty()) { words.push_back(word); word.clear(); }\n    }\n    if (!word.empty()) words.push_back(word);\n    reverse(words.begin(), words.end());\n    string res;\n    for (size_t i = 0; i < words.size(); i++) {\n        if (i) res += ' ';\n        res += words[i];\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring reverseWordsBrute(const string& s) {\n    vector<string> words;\n    string word;\n    for (char ch : s) {\n        if (ch != ' ') word += ch;\n        else if (!word.empty()) { words.push_back(word); word.clear(); }\n    }\n    if (!word.empty()) words.push_back(word);\n    reverse(words.begin(), words.end());\n    string res;\n    for (size_t i = 0; i < words.size(); i++) {\n        if (i) res += ' ';\n        res += words[i];\n    }\n    return res;\n}\n\nint main() {\n    cout << \"[\" << reverseWordsBrute(\"welcome to the jungle\") << \"]\\n\";\n    cout << \"[\" << reverseWordsBrute(\"  amazing   coding skills  \") << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "[jungle the to welcome]\n[skills coding amazing]",
+      "codeExplanation": [],
+      "stlUsed": [
+        "reverse"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Stores all words in a vector.",
+      "advantages": [
+        "Splitting skips all extra spaces cleanly."
+      ],
+      "limitations": [
+        "O(N) auxiliary space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p100-a1-d1",
+          "title": "s = \" a  b \"",
+          "headers": [
+            "Step",
+            "Words",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "[\"a\", \"b\"]",
+              "tokenized"
+            ],
+            [
+              "2",
+              "[\"b\", \"a\"]",
+              "reversed -> \"b a\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Words": "[\"a\", \"b\"]",
+                "Result": "tokenized"
+              },
+              "dataStructureState": "Step: 1 | Words: [\"a\", \"b\"] | Result: tokenized",
+              "action": "[\"a\", \"b\"]",
+              "explanation": "tokenized",
+              "currentResult": "tokenized"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Words": "[\"b\", \"a\"]",
+                "Result": "reversed -> \"b a\""
+              },
+              "dataStructureState": "Step: 2 | Words: [\"b\", \"a\"] | Result: reversed -> \"b a\"",
+              "action": "[\"b\", \"a\"]",
+              "explanation": "reversed -> \"b a\"",
+              "currentResult": "reversed -> \"b a\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[jungle the to welcome]\n[skills coding amazing]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Right-to-Left Scan",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Scan backward from the end, extract each word slice, and append directly.",
+      "correctnessExplanation": "Scanning from the right naturally encounters words in reversed order.",
+      "algorithmSteps": [
+        "Start `i = n - 1`.",
+        "Skip trailing spaces; find word bounds `(i+1 .. end)`.",
+        "Append space if `res` non-empty, then append word."
+      ],
+      "cppCode": "string reverseWords(const string& s) {\n    string res;\n    int i = (int)s.size() - 1;\n    while (i >= 0) {\n        while (i >= 0 && s[i] == ' ') i--;\n        if (i < 0) break;\n        int end = i;\n        while (i >= 0 && s[i] != ' ') i--;\n        if (!res.empty()) res += ' ';\n        res.append(s, i + 1, end - i);\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring reverseWords(const string& s) {\n    string res;\n    int i = (int)s.size() - 1;\n    while (i >= 0) {\n        while (i >= 0 && s[i] == ' ') i--;\n        if (i < 0) break;\n        int end = i;\n        while (i >= 0 && s[i] != ' ') i--;\n        if (!res.empty()) res += ' ';\n        res.append(s, i + 1, end - i);\n    }\n    return res;\n}\n\nint main() {\n    cout << \"[\" << reverseWords(\"welcome to the jungle\") << \"]\\n\";\n    cout << \"[\" << reverseWords(\"  amazing   coding skills  \") << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "[jungle the to welcome]\n[skills coding amazing]",
+      "codeExplanation": [
+        "`res.append(s, i + 1, end - i)` avoids creating temporary `substr` copies."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) auxiliary (O(N) output)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) auxiliary (O(N) output)"
+        }
+      ],
+      "complexityExplanation": "Each index visited once.",
+      "advantages": [
+        "Scanning from the right naturally encounters words in reversed order."
+      ],
+      "limitations": [
+        "Returns a new string (see #113 for in-place O(1) mutation)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p100-a2-d1",
+          "title": "s = \" a  b \"",
+          "headers": [
+            "end",
+            "i (after word)",
+            "Word",
+            "Result"
+          ],
+          "rows": [
+            [
+              "4",
+              "3",
+              "b",
+              "\"b\""
+            ],
+            [
+              "1",
+              "0",
+              "a",
+              "\"b a\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "end": "4",
+                "i (after word)": "3",
+                "Word": "b",
+                "Result": "\"b\""
+              },
+              "dataStructureState": "end: 4 | i (after word): 3 | Word: b | Result: \"b\"",
+              "action": "b",
+              "explanation": "\"b\"",
+              "currentResult": "\"b\""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "end": "1",
+                "i (after word)": "0",
+                "Word": "a",
+                "Result": "\"b a\""
+              },
+              "dataStructureState": "end: 1 | i (after word): 0 | Word: a | Result: \"b a\"",
+              "action": "a",
+              "explanation": "\"b a\"",
+              "currentResult": "\"b a\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[jungle the to welcome]\n[skills coding amazing]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Extract Words + Reverse",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Splitting skips all extra spaces cleanly",
+      "limitation": "O(N) auxiliary space"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Right-to-Left Scan",
+      "time": "O(N)",
+      "space": "O(1) auxiliary (O(N) output)",
+      "advantage": "Scanning from the right naturally encounters words in reversed order",
+      "limitation": "Returns a new string (see #113 for in-place O(1) mutation)"
+    }
+  ],
+  "keyTakeaway": "Scan right-to-left skipping spaces to append words directly in reverse order.",
+  "patternClues": "Reverse words while normalizing multiple/leading/trailing spaces.",
+  "edgeCases": [
+    "Empty string",
+    "All spaces",
+    "Single word",
+    "Multiple spaces between words"
+  ],
+  "commonMistakes": [
+    "Unsigned underflow in `s.size() - 1` when string is empty (cast to `int`)."
+  ],
+  "interviewTips": [
+    "Mention both the right-to-left builder and the in-place double-reversal technique (#113)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "reverse"
+  ],
+  "quickRevision": {
+    "pattern": "Two Pointers, Right-to-Left Scan",
+    "oneLineStatement": "Given a string `s` of words separated by one or more spaces, reverse the word order with single spaces and no leading/trailing spaces.",
+    "keyObservation": "Scan right-to-left skipping spaces to append words directly in reverse order.",
+    "bestApproach": "Right-to-Left Scan",
+    "shortAlgorithm": "Start `i = n - 1`. -> Skip trailing spaces; find word bounds `(i+1 .. end)`. -> Append space if `res` non-empty, then append word.",
+    "importantCode": "string reverseWords(const string& s) {\n    string res;\n    int i = (int)s.size() - 1;\n    while (i >= 0) {\n        while (i >= 0 && s[i] == ' ') i--;\n        if (i < 0) break;\n        int end = i;\n        while (i >= 0 && s[i] != ' ') i--;\n        if (!res.empty()) res += ' ';\n        res.append(s, i + 1, end - i);\n    }\n    return res;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) auxiliary (O(N) output)",
+    "edgeCases": [
+      "Empty string",
+      "All spaces",
+      "Single word",
+      "Multiple spaces between words"
+    ],
+    "commonMistake": "Unsigned underflow in `s.size() - 1` when string is empty (cast to `int`).",
+    "oneLineTakeaway": "Scan right-to-left, skip spaces, append word slices with single spaces."
+  },
+  "relatedProblems": [
+    113
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cast `(int)s.size() - 1` and used `res.append(...)` to avoid extra substring allocations."
+  ]
+}

@@ -1,0 +1,552 @@
+{
+  "id": 55,
+  "sourceNo": "29",
+  "slug": "program-to-generate-pascals-triangle",
+  "title": "Program to Generate Pascal's Triangle",
+  "originalTitle": "29. Program to generate Pascal's Triangle",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binomial coefficients: C(n, k) = C(n, k-1) x (n-k+1) / k"
+  ],
+  "sourcePageStart": 141,
+  "sourcePageEnd": 145,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 141–145; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Pascal's triangle has 1 at the ends of every row and each inner entry equals the sum of the two entries above it. Three related tasks: (1) generate the first `numRows` rows, (2) generate only row `N`, (3) find the single element in row `r`, column `c`.",
+  "whatToCalculate": "(1) the triangle, (2) row N, (3) the element at (r, c)",
+  "inputFormat": "(1) numRows, (2) N, (3) r and c (1-indexed)",
+  "outputFormat": "(1) the triangle, (2) row N, (3) the element at (r, c)",
+  "constraints": [
+    "Entry `(r, c)` equals the binomial coefficient `C(r-1, c-1)`; row `N` is `C(N-1, 0), ..., C(N-1, N-1)`.",
+    "Rows are 1-indexed here: row 5 is `[1, 4, 6, 4, 1]`.",
+    "Values grow fast: with `int`, entries overflow from row 35 on (`C(34,17)` = 2,333,606,220); with `long long` the nth-row formula below is exact up to N = 62 (the intermediate product `val * (N - k)` is the limit)."
+  ],
+  "observations": [
+    "Entry (r, c) = C(r-1, c-1); build a row with val *= (N-k)/k, a single element with a short product loop."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "Row 5: `[1, 4, 6, 4, 1]`; element `(5, 3)` = **6**.",
+      "explanation": "Row 5: `[1, 4, 6, 4, 1]`; element `(5, 3)` = **6**."
+    }
+  ],
+  "intuition": [
+    "Generate the whole triangle row by row with `row[j] = prev[j-1] + prev[j]`: O(N^2) time and space.",
+    "To get one row you do not need the others: `C(n, k) = C(n, k-1) x (n - k + 1) / k`. With `n = N - 1` this is `val = val * (N - k) / k` and the multiplication is always done **before** the division, so the division is exact.",
+    "For a single element compute `C(r-1, c-1)` iteratively, using the symmetry `C(n, k) = C(n, n-k)` to loop only `min(k, n-k)` times."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Task 1: build the whole triangle row by row",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Each row starts and ends with 1; every inner entry is the sum of the two entries above it.",
+      "correctnessExplanation": "Each row starts and ends with 1; every inner entry is the sum of the two entries above it.",
+      "algorithmSteps": [
+        "For `i = 0..numRows-1`: `row = (i+1 ones)`.",
+        "For `j = 1..i-1`: `row[j] = prev[j-1] + prev[j]`.",
+        "Append `row`."
+      ],
+      "cppCode": "vector<vector<long long>> generateTriangle(int numRows) {\n    vector<vector<long long>> triangle;\n    for (int i = 0; i < numRows; i++) {\n        vector<long long> row(i + 1, 1);  // the first and last entries stay 1\n        for (int j = 1; j < i; j++)\n            // sum of the two entries above\n            row[j] = triangle[i - 1][j - 1] + triangle[i - 1][j];\n        triangle.push_back(row);\n    }\n    return triangle;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n\nvector<vector<long long>> generateTriangle(int numRows) {\n    vector<vector<long long>> triangle;\n    for (int i = 0; i < numRows; i++) {\n        vector<long long> row(i + 1, 1);  // the first and last entries stay 1\n        for (int j = 1; j < i; j++)\n            // sum of the two entries above\n            row[j] = triangle[i - 1][j - 1] + triangle[i - 1][j];\n        triangle.push_back(row);\n    }\n    return triangle;\n}\n\nint main() {\n    for (int n : {5, 0, 1, 6}) {\n        auto t = generateTriangle(n);\n        cout << \"numRows = \" << n << \":\";\n        if (t.empty()) cout << \" (empty)\";\n        for (size_t i = 0; i < t.size(); i++) {\n            cout << (i ? \" | \" : \" \") << \"[\";\n            for (size_t j = 0; j < t[i].size(); j++) cout << (j ? \", \" : \"\") << t[i][j];\n            cout << \"]\";\n        }\n        cout << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "numRows = 5: [1] | [1, 1] | [1, 2, 1] | [1, 3, 3, 1] | [1, 4, 6, 4, 1]\nnumRows = 0: (empty)\nnumRows = 1: [1]\nnumRows = 6: [1] | [1, 1] | [1, 2, 1] | [1, 3, 3, 1] | [1, 4, 6, 4, 1] | [1, 5, 10, 10, 5, 1]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) (the output itself)"
+        }
+      ],
+      "complexityExplanation": "Row i has i + 1 entries, each computed in O(1): N(N+1)/2 entries in total, all stored.",
+      "advantages": [],
+      "limitations": [
+        "Stores the whole triangle even when only one row or element is needed; `int` entries overflow from row 35."
+      ],
+      "dryRuns": [
+        {
+          "id": "p55-a1-dry1",
+          "title": "numRows = 5",
+          "headers": [
+            "Row",
+            "Computation",
+            "Result"
+          ],
+          "rows": [
+            [
+              "row 1",
+              "ends are 1",
+              "[1]"
+            ],
+            [
+              "row 2",
+              "ends are 1",
+              "[1, 1]"
+            ],
+            [
+              "row 3",
+              "middle = above-left + above-right: 1+1=2",
+              "[1, 2, 1]"
+            ],
+            [
+              "row 4",
+              "middle = above-left + above-right: 1+2=3, 2+1=3",
+              "[1, 3, 3, 1]"
+            ],
+            [
+              "row 5",
+              "middle = above-left + above-right: 1+3=4, 3+3=6, 3+1=4",
+              "[1, 4, 6, 4, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "row 1",
+              "variables": {
+                "Row": "row 1",
+                "Computation": "ends are 1",
+                "Result": "[1]"
+              },
+              "dataStructureState": "Row: row 1 | Computation: ends are 1 | Result: [1]",
+              "action": "ends are 1",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "row 2",
+              "variables": {
+                "Row": "row 2",
+                "Computation": "ends are 1",
+                "Result": "[1, 1]"
+              },
+              "dataStructureState": "Row: row 2 | Computation: ends are 1 | Result: [1, 1]",
+              "action": "ends are 1",
+              "explanation": "[1, 1]",
+              "currentResult": "[1, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "row 3",
+              "variables": {
+                "Row": "row 3",
+                "Computation": "middle = above-left + above-right: 1+1=2",
+                "Result": "[1, 2, 1]"
+              },
+              "dataStructureState": "Row: row 3 | Computation: middle = above-left + above-right: 1+1=2 | Result: [1, 2, 1]",
+              "action": "middle = above-left + above-right: 1+1=2",
+              "explanation": "[1, 2, 1]",
+              "currentResult": "[1, 2, 1]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "row 4",
+              "variables": {
+                "Row": "row 4",
+                "Computation": "middle = above-left + above-right: 1+2=3, 2+1=3",
+                "Result": "[1, 3, 3, 1]"
+              },
+              "dataStructureState": "Row: row 4 | Computation: middle = above-left + above-right: 1+2=3, 2+1=3 | Result: [1, 3, 3, 1]",
+              "action": "middle = above-left + above-right: 1+2=3, 2+1=3",
+              "explanation": "[1, 3, 3, 1]",
+              "currentResult": "[1, 3, 3, 1]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "row 5",
+              "variables": {
+                "Row": "row 5",
+                "Computation": "middle = above-left + above-right: 1+3=4, 3+3=6, 3+1=4",
+                "Result": "[1, 4, 6, 4, 1]"
+              },
+              "dataStructureState": "Row: row 5 | Computation: middle = above-left + above-right: 1+3=4, 3+3=6, 3+1=4 | Result: [1, 4, 6, 4, 1]",
+              "action": "middle = above-left + above-right: 1+3=4, 3+3=6, 3+1=4",
+              "explanation": "[1, 4, 6, 4, 1]",
+              "currentResult": "[1, 4, 6, 4, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-55-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "numRows = 5: [1] | [1, 1] | [1, 2, 1] | [1, 3, 3, 1] | [1, 4, 6, 4, 1]\nnumRows = 0: (empty)\nnumRows = 1: [1]\nnumRows = 6: [1] | [1, 1] | [1, 2, 1] | [1, 3, 3, 1] | [1, 4, 6, 4, 1] | [1, 5, 10, 10, 5, 1]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Task 2: one row with the multiplicative formula",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Start with 1 and multiply by `(N - k) / k` for `k = 1..N-1`.",
+      "correctnessExplanation": "C(n, k) / C(n, k-1) = (n - k + 1) / k, so each entry is the previous one times (n-k+1)/k.",
+      "algorithmSteps": [
+        "`val = 1`; the row starts with 1.",
+        "For `k = 1..N-1`: `val = val * (N - k) / k`; append `val`."
+      ],
+      "cppCode": "vector<long long> pascalRow(int N) {  // row N (1-indexed) has N entries: C(N-1, 0..N-1)\n    vector<long long> row;\n    if (N <= 0) return row;\n    long long val = 1;\n    row.push_back(val);\n    for (int k = 1; k < N; k++) {\n        // C(n,k) = C(n,k-1) * (n-k+1) / k with n = N-1; multiply first, then divide\n        val = val * (N - k) / k;\n        row.push_back(val);\n    }\n    return row;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n\nvector<long long> pascalRow(int N) {  // row N (1-indexed) has N entries: C(N-1, 0..N-1)\n    vector<long long> row;\n    if (N <= 0) return row;\n    long long val = 1;\n    row.push_back(val);\n    for (int k = 1; k < N; k++) {\n        // C(n,k) = C(n,k-1) * (n-k+1) / k with n = N-1; multiply first, then divide\n        val = val * (N - k) / k;\n        row.push_back(val);\n    }\n    return row;\n}\n\nint main() {\n    for (int N : {1, 5, 10}) {\n        auto r = pascalRow(N);\n        cout << \"row \" << N << \": [\";\n        for (size_t i = 0; i < r.size(); i++) cout << (i ? \", \" : \"\") << r[i];\n        cout << \"]\\n\";\n    }\n    auto r = pascalRow(62);  // the largest N for which val * (N - k) fits in 64 bits\n    long long sum = 0;\n    for (long long v : r) sum += v;\n    cout << \"row 62: first entries [\" << r[0] << \", \" << r[1] << \", \" << r[2] << \", \" << r[3] << \"], sum = \" << sum\n         << \", middle = \" << r[30] << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "row 1: [1]\nrow 5: [1, 4, 6, 4, 1]\nrow 10: [1, 9, 36, 84, 126, 126, 84, 36, 9, 1]\nrow 62: first entries [1, 61, 1830, 35990], sum = 2305843009213693952, middle = 232714176627630544",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) for the output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) for the output row"
+        }
+      ],
+      "complexityExplanation": "N - 1 steps with O(1) work each. Each division is exact because `val * (N - k)` is divisible by `k` (it equals `C(N-1, k) * k`).",
+      "advantages": [
+        "C(n, k) / C(n, k-1) = (n - k + 1) / k, so each entry is the previous one times (n-k+1)/k."
+      ],
+      "limitations": [
+        "Limited to N <= 62 with `long long` (the intermediate product overflows beyond that); the source's comment states the recurrence with `(n-k)` instead of `(n-k+1)`, but its code is right because it uses `n = N-1`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p55-a2-dry1",
+          "title": "N = 5 (row [1, 4, 6, 4, 1])",
+          "headers": [
+            "k",
+            "Computation",
+            "val",
+            "Row so far"
+          ],
+          "rows": [
+            [
+              "0",
+              "start",
+              "1",
+              "[1]"
+            ],
+            [
+              "1",
+              "1 * (5 - 1) / 1",
+              "4",
+              "[1, 4]"
+            ],
+            [
+              "2",
+              "4 * (5 - 2) / 2",
+              "6",
+              "[1, 4, 6]"
+            ],
+            [
+              "3",
+              "6 * (5 - 3) / 3",
+              "4",
+              "[1, 4, 6, 4]"
+            ],
+            [
+              "4",
+              "4 * (5 - 4) / 4",
+              "1",
+              "[1, 4, 6, 4, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "k": "0",
+                "Computation": "start",
+                "val": "1",
+                "Row so far": "[1]"
+              },
+              "dataStructureState": "k: 0 | Computation: start | val: 1 | Row so far: [1]",
+              "action": "1",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "k": "1",
+                "Computation": "1 * (5 - 1) / 1",
+                "val": "4",
+                "Row so far": "[1, 4]"
+              },
+              "dataStructureState": "k: 1 | Computation: 1 * (5 - 1) / 1 | val: 4 | Row so far: [1, 4]",
+              "action": "4",
+              "explanation": "[1, 4]",
+              "currentResult": "[1, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "k": "2",
+                "Computation": "4 * (5 - 2) / 2",
+                "val": "6",
+                "Row so far": "[1, 4, 6]"
+              },
+              "dataStructureState": "k: 2 | Computation: 4 * (5 - 2) / 2 | val: 6 | Row so far: [1, 4, 6]",
+              "action": "6",
+              "explanation": "[1, 4, 6]",
+              "currentResult": "[1, 4, 6]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "k": "3",
+                "Computation": "6 * (5 - 3) / 3",
+                "val": "4",
+                "Row so far": "[1, 4, 6, 4]"
+              },
+              "dataStructureState": "k: 3 | Computation: 6 * (5 - 3) / 3 | val: 4 | Row so far: [1, 4, 6, 4]",
+              "action": "4",
+              "explanation": "[1, 4, 6, 4]",
+              "currentResult": "[1, 4, 6, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "k": "4",
+                "Computation": "4 * (5 - 4) / 4",
+                "val": "1",
+                "Row so far": "[1, 4, 6, 4, 1]"
+              },
+              "dataStructureState": "k: 4 | Computation: 4 * (5 - 4) / 4 | val: 1 | Row so far: [1, 4, 6, 4, 1]",
+              "action": "1",
+              "explanation": "[1, 4, 6, 4, 1]",
+              "currentResult": "[1, 4, 6, 4, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-55-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "row 1: [1]\nrow 5: [1, 4, 6, 4, 1]\nrow 10: [1, 9, 36, 84, 126, 126, 84, 36, 9, 1]\nrow 62: first entries [1, 61, 1830, 35990], sum = 2305843009213693952, middle = 232714176627630544",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Task 3: a single element C(r-1, c-1)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute `C(r-1, c-1)` with at most `min(c-1, r-c)` multiplications.",
+      "correctnessExplanation": "After step i the value is C(n, i+1), an exact integer, so each division is exact.",
+      "algorithmSteps": [
+        "`n = r - 1`, `k = c - 1`; if `k > n` or `k < 0` return 0.",
+        "Let `k = min(k, n - k)`.",
+        "`result = 1`; for `i = 0..k-1`: `result = result * (n - i) / (i + 1)`."
+      ],
+      "cppCode": "long long pascalElement(int r, int c) {  // element in row r, column c (both 1-indexed)\n    int n = r - 1, k = c - 1;\n    if (k < 0 || k > n) return 0;  // outside the triangle\n    k = min(k, n - k);  // symmetry C(n,k) = C(n,n-k): shorter loop\n    long long result = 1;\n    for (int i = 0; i < k; i++) {\n        result = result * (n - i) / (i + 1);  // stays an exact integer after every step\n    }\n    return result;\n}\n\nvector<vector<long long>> generateTriangle(int numRows) {  // reference for the cross-check\n    vector<vector<long long>> triangle;\n    for (int i = 0; i < numRows; i++) {\n        vector<long long> row(i + 1, 1);\n        for (int j = 1; j < i; j++) row[j] = triangle[i - 1][j - 1] + triangle[i - 1][j];\n        triangle.push_back(row);\n    }\n    return triangle;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n\nlong long pascalElement(int r, int c) {  // element in row r, column c (both 1-indexed)\n    int n = r - 1, k = c - 1;\n    if (k < 0 || k > n) return 0;  // outside the triangle\n    k = min(k, n - k);  // symmetry C(n,k) = C(n,n-k): shorter loop\n    long long result = 1;\n    for (int i = 0; i < k; i++) {\n        result = result * (n - i) / (i + 1);  // stays an exact integer after every step\n    }\n    return result;\n}\n\nvector<vector<long long>> generateTriangle(int numRows) {  // reference for the cross-check\n    vector<vector<long long>> triangle;\n    for (int i = 0; i < numRows; i++) {\n        vector<long long> row(i + 1, 1);\n        for (int j = 1; j < i; j++) row[j] = triangle[i - 1][j - 1] + triangle[i - 1][j];\n        triangle.push_back(row);\n    }\n    return triangle;\n}\n\nint main() {\n    vector<pair<int, int>> tests = {{5, 3}, {1, 1}, {10, 5}, {6, 1}, {6, 6}, {4, 5}, {20, 10}, {30, 15}};\n    for (auto [r, c] : tests) cout << \"element(\" << r << \", \" << c << \") = \" << pascalElement(r, c) << \"\\n\";\n    auto t = generateTriangle(25);\n    bool ok = true;\n    for (int r = 1; r <= 25; r++)\n        for (int c = 1; c <= r; c++)\n            if (pascalElement(r, c) != t[r - 1][c - 1]) ok = false;\n    cout << \"all (r, c) up to 25 \" << (ok ? \"agree with the full triangle\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "element(5, 3) = 6\nelement(1, 1) = 1\nelement(10, 5) = 126\nelement(6, 1) = 1\nelement(6, 6) = 1\nelement(4, 5) = 0\nelement(20, 10) = 92378\nelement(30, 15) = 77558760\nall (r, c) up to 25 agree with the full triangle",
+      "codeExplanation": [
+        "`k = min(k, n - k)`: computing C(30, 29) takes 1 step instead of 29.",
+        "An invalid `(r, c)` (for example `c > r`) returns 0 instead of garbage."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(min(c, r - c))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(min(c, r - c))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The loop runs `min(k, n-k)` times; each iteration is O(1). Only two integers are stored.",
+      "advantages": [
+        "After step i the value is C(n, i+1), an exact integer, so each division is exact."
+      ],
+      "limitations": [
+        "Each intermediate `result * (n - i)` must fit in 64 bits (safe for rows up to about 62). The source loops `k = c - 1` times and claims O(min(c, r-c)) without applying the symmetry; here the symmetry is really used."
+      ],
+      "dryRuns": [
+        {
+          "id": "p55-a3-dry1",
+          "title": "element (r = 5, c = 3): n = 4, k = 2",
+          "headers": [
+            "Step",
+            "Computation",
+            "result"
+          ],
+          "rows": [
+            [
+              "n = r-1 = 4, k = c-1 = 2",
+              "use k = min(k, n-k) = 2",
+              "1"
+            ],
+            [
+              "i = 0",
+              "result * (4 - 0) / (0 + 1)",
+              "4"
+            ],
+            [
+              "i = 1",
+              "result * (4 - 1) / (1 + 1)",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "n = r-1 = 4, k = c-1 = 2",
+              "variables": {
+                "Step": "n = r-1 = 4, k = c-1 = 2",
+                "Computation": "use k = min(k, n-k) = 2",
+                "result": "1"
+              },
+              "dataStructureState": "Step: n = r-1 = 4, k = c-1 = 2 | Computation: use k = min(k, n-k) = 2 | result: 1",
+              "action": "use k = min(k, n-k) = 2",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "i = 0",
+              "variables": {
+                "Step": "i = 0",
+                "Computation": "result * (4 - 0) / (0 + 1)",
+                "result": "4"
+              },
+              "dataStructureState": "Step: i = 0 | Computation: result * (4 - 0) / (0 + 1) | result: 4",
+              "action": "result * (4 - 0) / (0 + 1)",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "i = 1",
+              "variables": {
+                "Step": "i = 1",
+                "Computation": "result * (4 - 1) / (1 + 1)",
+                "result": "6"
+              },
+              "dataStructureState": "Step: i = 1 | Computation: result * (4 - 1) / (1 + 1) | result: 6",
+              "action": "result * (4 - 1) / (1 + 1)",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-55-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "element(5, 3) = 6\nelement(1, 1) = 1\nelement(10, 5) = 126\nelement(6, 1) = 1\nelement(6, 6) = 1\nelement(4, 5) = 0\nelement(20, 10) = 92378\nelement(30, 15) = 77558760\nall (r, c) up to 25 agree with the full triangle",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Task 1: build the whole triangle row by row",
+      "time": "O(N^2)",
+      "space": "O(N^2)",
+      "advantage": "Each row starts and ends with 1; every inner entry is the sum of the two entries above it",
+      "limitation": "Stores the whole triangle even when only one row or element is needed; `int` entries overflow from row 35"
+    },
+    {
+      "approach": "Better",
+      "technique": "Task 2: one row with the multiplicative formula",
+      "time": "O(N)",
+      "space": "O(N) for the output",
+      "advantage": "C(n, k) / C(n, k-1) = (n - k + 1) / k, so each entry is the previous one times (n-k+1)/k",
+      "limitation": "Limited to N <= 62 with `long long` (the intermediate product overflows beyond that); the source's comment states the recurrence with `(n-k)` instead of `(n-k+1)`, but its code is right because it uses `n = N-1`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Task 3: a single element C(r-1, c-1)",
+      "time": "O(min(c, r - c))",
+      "space": "O(1)",
+      "advantage": "After step i the value is C(n, i+1), an exact integer, so each division is exact",
+      "limitation": "Each intermediate `result * (n - i)` must fit in 64 bits (safe for rows up to about 62)"
+    }
+  ],
+  "keyTakeaway": "Entry (r, c) = C(r-1, c-1); build a row with val *= (N-k)/k, a single element with a short product loop.",
+  "patternClues": "\"Pascal's triangle\", \"nCr\", \"binomial coefficients\", combinatorics without factorials.",
+  "edgeCases": [
+    "numRows = 0 or 1",
+    "c = 1 or c = r",
+    "invalid (c > r)",
+    "large rows (overflow)"
+  ],
+  "commonMistakes": [
+    "`int` overflow (rows beyond 34); computing factorials (overflow far earlier).",
+    "Dividing before multiplying (non-integer intermediate).",
+    "Off-by-one between 0-indexed and 1-indexed rows."
+  ],
+  "interviewTips": [
+    "State the three variants and their costs: O(N^2), O(N), O(min(c, r-c)). Mention the overflow limits."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binomial coefficients: C(n, k) = C(n, k-1) x (n-k+1) / k",
+    "oneLineStatement": "Pascal's triangle has 1 at the ends of every row and each inner entry equals the sum of the two entries above it. Three related tasks: (1) generate the first `numRows` rows, (2) generate only row `N`, (3) find the single element in row `r`, column `c`.",
+    "keyObservation": "Entry (r, c) = C(r-1, c-1); build a row with val *= (N-k)/k, a single element with a short product loop.",
+    "bestApproach": "Task 3: a single element C(r-1, c-1)",
+    "shortAlgorithm": "`n = r - 1`, `k = c - 1`; if `k > n` or `k < 0` return 0. -> Let `k = min(k, n - k)`. -> `result = 1`; for `i = 0..k-1`: `result = result * (n - i) / (i + 1)`.",
+    "importantCode": "long long pascalElement(int r, int c) {\n    int n = r - 1, k = c - 1;\n    if (k < 0 || k > n) return 0;\n    k = min(k, n - k);\n    long long result = 1;\n    for (int i = 0; i < k; i++) result = result * (n - i) / (i + 1);\n    return result;\n}",
+    "timeComplexity": "O(min(c, r - c))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "numRows = 0 or 1",
+      "c = 1 or c = r",
+      "invalid (c > r)",
+      "large rows (overflow)"
+    ],
+    "commonMistake": "`int` overflow (rows beyond 34); computing factorials (overflow far earlier).",
+    "oneLineTakeaway": "Row: val = val * (N - k) / k; element: C(r-1, c-1) with k = min(k, n-k)."
+  },
+  "relatedProblems": [
+    54
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "The source labels these three as Approach 1/2/3, but they solve **different tasks** (whole triangle, one row, one element), so they are not alternatives for the same output; they are presented as three tasks with increasing efficiency.",
+    "**Computed:** with `int` entries the triangle overflows from numRows = 35 (`C(34,17)` = 2,333,606,220 > INT_MAX); `long long` is used here. For the nth-row formula, `val * (N - k)` stays below 2^63 only up to N = 62 (checked exactly in Python), so row 62 is the largest tested here.",
+    "The source comment for the row formula reads `C(n,k) = C(n,k-1) * (n-k)/k`; the correct recurrence is `(n-k+1)/k`. Its code is correct because it uses `N` where `n + 1` appears.",
+    "The source element function loops `c - 1` times although its stated complexity is `O(min(c, r-c))`; the symmetry `k = min(k, n-k)` is applied here. Its `main` prints without newlines."
+  ]
+}

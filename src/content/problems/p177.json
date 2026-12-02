@@ -1,0 +1,213 @@
+{
+  "id": 177,
+  "sourceNo": "1",
+  "slug": "introduction-to-bit-manipulation-theory",
+  "title": "Introduction to Bit Manipulation [Theory]",
+  "originalTitle": "1.Introduction to Bit Manipulation [Theory]",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "Bitwise Fundamentals",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Bitmask Operations",
+    "Two's Complement"
+  ],
+  "sourcePageStart": 659,
+  "sourcePageEnd": 661,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 659–661",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Master binary representations, one's & two's complement (how negative ints are stored), bitwise operators (`&`, `|`, `^`, `~`, `<<`, `>>`), and core single-bit manipulation tricks.",
+  "whatToCalculate": "Demonstrated bitmask transformations on `n = 13` (`1101`).",
+  "inputFormat": "Integer `n` and 0-based bit index `i`.",
+  "outputFormat": "Demonstrated bitmask transformations on `n = 13` (`1101`).",
+  "constraints": [
+    "Get bit `i`: `(n >> i) & 1`",
+    "Set bit `i`: `n | (1 << i)`",
+    "Clear bit `i`: `n & ~(1 << i)`",
+    "Toggle bit `i`: `n ^ (1 << i)`",
+    "Two's complement of `x` equals `~x + 1 = -x`"
+  ],
+  "observations": [
+    "Get `(n >> i) & 1`, Set `n | (1 << i)`, Clear `n & ~(1 << i)`, Toggle `n ^ (1 << i)`, Strip LSB `n & (n - 1)`."
+  ],
+  "examples": [
+    {
+      "input": "Integer `n` and 0-based bit index `i`.",
+      "output": "`13 & 7 = 5`, `13 | 7 = 15`, `13 ^ 7 = 10`; setting bit 1 of `13` (`1101`) yields `15` (`1111`).",
+      "explanation": "`13 & 7 = 5`, `13 | 7 = 15`, `13 ^ 7 = 10`; setting bit 1 of `13` (`1101`) yields `15` (`1111`)."
+    }
+  ],
+  "intuition": [
+    "Bitwise operations act directly on 32/64-bit binary words in single CPU clock cycles.",
+    "XOR cancels equal values (`x ^ x = 0`, `x ^ 0 = x`), `&` filters bits, `|` forces bits to `1`, and `n & (n - 1)` strips the lowest set bit."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Core Bitwise Operators & Tricks Demo",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Verify binary representation, `&/|/^`, and get/set/clear/toggle primitives in O(1).",
+      "correctnessExplanation": "Standard two's complement and bitmask identities.",
+      "algorithmSteps": [
+        "Use `(n >> i) & 1` to test bits.",
+        "Use `1 << i` masks with `|`, `& ~`, and `^` to set, clear, and toggle."
+      ],
+      "cppCode": "string toBin8(int x) {\n    string s(8, '0');\n    for (int i = 7; i >= 0; i--) s[7 - i] = ((x >> i) & 1) ? '1' : '0';\n    return s;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring toBin8(int x) {\n    string s(8, '0');\n    for (int i = 7; i >= 0; i--) s[7 - i] = ((x >> i) & 1) ? '1' : '0';\n    return s;\n}\n\nint main() {\n    int n = 13, i = 1;\n    cout << \"13 in binary: \" << toBin8(n) << \"\\n\";\n    cout << \"13 & 7  = \" << (13 & 7) << \"\\n\";\n    cout << \"13 | 7  = \" << (13 | 7) << \"\\n\";\n    cout << \"13 ^ 7  = \" << (13 ^ 7) << \"\\n\";\n    cout << \"Set bit 1 of 13:    \" << (n | (1 << i)) << \" (\" << toBin8(n | (1 << i)) << \")\\n\";\n    cout << \"Clear bit 2 of 13:  \" << (n & ~(1 << 2)) << \" (\" << toBin8(n & ~(1 << 2)) << \")\\n\";\n    cout << \"Toggle bit 0 of 13: \" << (n ^ (1 << 0)) << \" (\" << toBin8(n ^ (1 << 0)) << \")\\n\";\n    return 0;\n}",
+      "expectedOutput": "13 in binary: 00001101\n13 & 7  = 5\n13 | 7  = 15\n13 ^ 7  = 10\nSet bit 1 of 13:    15 (00001111)\nClear bit 2 of 13:  9 (00001001)\nToggle bit 0 of 13: 12 (00001100)",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(1)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single CPU bitwise instruction per operation.",
+      "advantages": [
+        "Standard two's complement and bitmask identities."
+      ],
+      "limitations": [
+        "In C++, avoid left-shifting `1` by `>= 31` on signed `int` (`1U << i` or `1LL << i`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p177-d1",
+          "title": "n = 13 (00001101)",
+          "headers": [
+            "Operation",
+            "Mask",
+            "Binary Result"
+          ],
+          "rows": [
+            [
+              "n | (1 << 1)",
+              "00000010",
+              "00001111 (15)"
+            ],
+            [
+              "n & ~(1 << 2)",
+              "11111011",
+              "00001001 (9)"
+            ],
+            [
+              "n ^ (1 << 0)",
+              "00000001",
+              "00001100 (12)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "n | (1 << 1)",
+              "variables": {
+                "Operation": "n | (1 << 1)",
+                "Mask": "00000010",
+                "Binary Result": "00001111 (15)"
+              },
+              "dataStructureState": "Operation: n | (1 << 1) | Mask: 00000010 | Binary Result: 00001111 (15)",
+              "action": "00000010",
+              "explanation": "00001111 (15)",
+              "currentResult": "00001111 (15)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "n & ~(1 << 2)",
+              "variables": {
+                "Operation": "n & ~(1 << 2)",
+                "Mask": "11111011",
+                "Binary Result": "00001001 (9)"
+              },
+              "dataStructureState": "Operation: n & ~(1 << 2) | Mask: 11111011 | Binary Result: 00001001 (9)",
+              "action": "11111011",
+              "explanation": "00001001 (9)",
+              "currentResult": "00001001 (9)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "n ^ (1 << 0)",
+              "variables": {
+                "Operation": "n ^ (1 << 0)",
+                "Mask": "00000001",
+                "Binary Result": "00001100 (12)"
+              },
+              "dataStructureState": "Operation: n ^ (1 << 0) | Mask: 00000001 | Binary Result: 00001100 (12)",
+              "action": "00000001",
+              "explanation": "00001100 (12)",
+              "currentResult": "00001100 (12)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "13 in binary: 00001101\n13 & 7  = 5\n13 | 7  = 15\n13 ^ 7  = 10\nSet bit 1 of 13:    15 (00001111)\nClear bit 2 of 13:  9 (00001001)\nToggle bit 0 of 13: 12 (00001100)",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Core Bitwise Operators & Tricks Demo",
+      "time": "O(1)",
+      "space": "O(1)",
+      "advantage": "Standard two's complement and bitmask identities",
+      "limitation": "In C++, avoid left-shifting `1` by `>= 31` on signed `int` (`1U << i` or `1LL << i`)"
+    }
+  ],
+  "keyTakeaway": "Get `(n >> i) & 1`, Set `n | (1 << i)`, Clear `n & ~(1 << i)`, Toggle `n ^ (1 << i)`, Strip LSB `n & (n - 1)`.",
+  "patternClues": "Core bitwise operations, masks, and two's complement.",
+  "edgeCases": [
+    "Bit index 31 (`1U << 31`)",
+    "Negative two's complement right shifts"
+  ],
+  "commonMistakes": [
+    "Shifting signed `1 << 31` (undefined behavior in C++17 — use `1U << i` or `(n >> i) & 1`)."
+  ],
+  "interviewTips": [
+    "Point out operator precedence trap: `==` binds TIGHTER than `&`! Always parenthesize `(n & mask) == 0`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bitmask Operations, Two's Complement",
+    "oneLineStatement": "Master binary representations, one's & two's complement (how negative ints are stored), bitwise operators (`&`, `|`, `^`, `~`, `<<`, `>>`), and core single-bit manipulation tricks.",
+    "keyObservation": "Get `(n >> i) & 1`, Set `n | (1 << i)`, Clear `n & ~(1 << i)`, Toggle `n ^ (1 << i)`, Strip LSB `n & (n - 1)`.",
+    "bestApproach": "Core Bitwise Operators & Tricks Demo",
+    "shortAlgorithm": "Use `(n >> i) & 1` to test bits. -> Use `1 << i` masks with `|`, `& ~`, and `^` to set, clear, and toggle.",
+    "importantCode": "string toBin8(int x) {\n    string s(8, '0');\n    for (int i = 7; i >= 0; i--) s[7 - i] = ((x >> i) & 1) ? '1' : '0';\n    return s;\n}",
+    "timeComplexity": "O(1)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Bit index 31 (`1U << 31`)",
+      "Negative two's complement right shifts"
+    ],
+    "commonMistake": "Shifting signed `1 << 31` (undefined behavior in C++17 — use `1U << i` or `(n >> i) & 1`).",
+    "oneLineTakeaway": "Bit masks operate in O(1); parenthesize `&`/`|` before `==`/`!=`."
+  },
+  "relatedProblems": [
+    178,
+    180,
+    181
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added verified C++17 interactive bit-operation driver for the conceptual theory section."
+  ]
+}

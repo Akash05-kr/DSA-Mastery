@@ -1,0 +1,229 @@
+{
+  "id": 340,
+  "sourceNo": "21",
+  "slug": "kahns-algorithm-topological-sort-algorithm-bfs-g-22",
+  "title": "Kahn’s Algorithm | Topological Sort Algorithm | BFS : G-22",
+  "originalTitle": "21. Kahn’s Algorithm | Topological Sort Algorithm | BFS : G-22",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Topological Sort & DAG Ordering",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Kahn's Indegree-Peeling Queue BFS"
+  ],
+  "sourcePageStart": 1454,
+  "sourcePageEnd": 1458,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1454–1458",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement **Kahn's Algorithm** (BFS using vertex in-degrees) to produce a valid Topological Sort of a Directed Acyclic Graph.",
+  "whatToCalculate": "Valid topological ordering vector.",
+  "inputFormat": "Vertex count `V` and adjacency list `adj`.",
+  "outputFormat": "Valid topological ordering vector.",
+  "constraints": [
+    "At least one vertex in every non-empty DAG MUST have `indegree == 0`",
+    "Decrementing `inDegree[it]` simulates deleting `node` and its outgoing edges from the DAG"
+  ],
+  "observations": [
+    "3 steps: `indegree[v]++` -> enqueue `0`s -> BFS peel (`if (--indegree[it] == 0) q.push(it)`)!"
+  ],
+  "examples": [
+    {
+      "input": "Vertex count `V` and adjacency list `adj`.",
+      "output": "`V=6`, `adj=[[],[],[3],[1],[0,1],[0,2]]` -> `4 5 0 2 3 1`.",
+      "explanation": "`V=6`, `adj=[[],[],[3],[1],[0,1],[0,2]]` -> `4 5 0 2 3 1`."
+    }
+  ],
+  "intuition": [
+    "Compute initial incoming edge count `inDegree[v]` for every vertex `v`. Push all dependency-free sources (`inDegree[i] == 0`) into a FIFO queue. Each time we pop `u` and decrement `inDegree[v]--`, any neighbor `v` whose remaining prerequisites drop to `0` unlocks immediately!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Kahn's BFS Topological Sort (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Count indegrees, push `indegree == 0` nodes to queue, pop & decrement neighbors pushing newly unlocked `0`-indegree nodes.",
+      "correctnessExplanation": "Nodes enter output strictly after every prerequisite edge `p -> node` has been relaxed once.",
+      "algorithmSteps": [
+        "Count `inDegree[it]++` across all `adj[i]`.",
+        "Push all `i` with `inDegree[i] == 0`.",
+        "Pop `node`, push `node` to `ans`, decrement `inDegree[it]` and enqueue when `0`."
+      ],
+      "cppCode": "vector<int> topoSortKahn(int V, const vector<vector<int>>& adj) {\n    vector<int> inDegree(V, 0), ans;\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) inDegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (inDegree[i] == 0) q.push(i);\n    }\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        ans.push_back(node);\n        for (int it : adj[node]) {\n            if (--inDegree[it] == 0) q.push(it);\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> topoSortKahn(int V, const vector<vector<int>>& adj) {\n    vector<int> inDegree(V, 0), ans;\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) inDegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (inDegree[i] == 0) q.push(i);\n    }\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        ans.push_back(node);\n        for (int it : adj[node]) {\n            if (--inDegree[it] == 0) q.push(it);\n        }\n    }\n    return ans;\n}\n\nint main() {\n    vector<vector<int>> adj = {{}, {}, {3}, {1}, {0, 1}, {0, 2}};\n    auto ans = topoSortKahn(6, adj);\n    for (size_t i = 0; i < ans.size(); i++) cout << (i ? \" \" : \"\") << ans[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 5 0 2 3 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Iterative BFS; touches every node & edge once.",
+      "advantages": [
+        "Nodes enter output strictly after every prerequisite edge `p -> node` has been relaxed once."
+      ],
+      "limitations": [
+        "Becomes Cycle Detection (#341) trivially by checking `ans.size() != V`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p340-d1",
+          "title": "DAG [5->0,2; 4->0,1; 2->3->1]",
+          "headers": [
+            "Step Queue",
+            "Popped",
+            "Updated Indegrees -> 0"
+          ],
+          "rows": [
+            [
+              "[4, 5]",
+              "4",
+              "inDeg[0]=1, inDeg[1]=1 (neither 0)"
+            ],
+            [
+              "[5]",
+              "5",
+              "inDeg[0]=0 -> q! inDeg[2]=0 -> q!"
+            ],
+            [
+              "[0, 2]",
+              "0 -> 2",
+              "inDeg[3]=0 -> q!"
+            ],
+            [
+              "[3] -> [1]",
+              "3 -> 1",
+              "Order: [4, 5, 0, 2, 3, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[4, 5]",
+              "variables": {
+                "Step Queue": "[4, 5]",
+                "Popped": "4",
+                "Updated Indegrees -> 0": "inDeg[0]=1, inDeg[1]=1 (neither 0)"
+              },
+              "dataStructureState": "Step Queue: [4, 5] | Popped: 4 | Updated Indegrees -> 0: inDeg[0]=1, inDeg[1]=1 (neither 0)",
+              "action": "4",
+              "explanation": "inDeg[0]=1, inDeg[1]=1 (neither 0)",
+              "currentResult": "inDeg[0]=1, inDeg[1]=1 (neither 0)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[5]",
+              "variables": {
+                "Step Queue": "[5]",
+                "Popped": "5",
+                "Updated Indegrees -> 0": "inDeg[0]=0 -> q! inDeg[2]=0 -> q!"
+              },
+              "dataStructureState": "Step Queue: [5] | Popped: 5 | Updated Indegrees -> 0: inDeg[0]=0 -> q! inDeg[2]=0 -> q!",
+              "action": "5",
+              "explanation": "inDeg[0]=0 -> q! inDeg[2]=0 -> q!",
+              "currentResult": "inDeg[0]=0 -> q! inDeg[2]=0 -> q!"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "[0, 2]",
+              "variables": {
+                "Step Queue": "[0, 2]",
+                "Popped": "0 -> 2",
+                "Updated Indegrees -> 0": "inDeg[3]=0 -> q!"
+              },
+              "dataStructureState": "Step Queue: [0, 2] | Popped: 0 -> 2 | Updated Indegrees -> 0: inDeg[3]=0 -> q!",
+              "action": "0 -> 2",
+              "explanation": "inDeg[3]=0 -> q!",
+              "currentResult": "inDeg[3]=0 -> q!"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "[3] -> [1]",
+              "variables": {
+                "Step Queue": "[3] -> [1]",
+                "Popped": "3 -> 1",
+                "Updated Indegrees -> 0": "Order: [4, 5, 0, 2, 3, 1]"
+              },
+              "dataStructureState": "Step Queue: [3] -> [1] | Popped: 3 -> 1 | Updated Indegrees -> 0: Order: [4, 5, 0, 2, 3, 1]",
+              "action": "3 -> 1",
+              "explanation": "Order: [4, 5, 0, 2, 3, 1]",
+              "currentResult": "Order: [4, 5, 0, 2, 3, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 5 0 2 3 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Kahn's BFS Topological Sort (`O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V)",
+      "advantage": "Nodes enter output strictly after every prerequisite edge `p -> node` has been relaxed once",
+      "limitation": "Becomes Cycle Detection (#341) trivially by checking `ans"
+    }
+  ],
+  "keyTakeaway": "3 steps: `indegree[v]++` -> enqueue `0`s -> BFS peel (`if (--indegree[it] == 0) q.push(it)`)!",
+  "patternClues": "BFS Topological Sort / dependency scheduling via Kahn's Algorithm.",
+  "edgeCases": [
+    "All vertices already have `indegree > 0` (cycle) -> queue starts empty, returns `{}`"
+  ],
+  "commonMistakes": [
+    "Note PDF Complexity Space listed `O(V)` while `adj` itself occupies `O(V + E)`; auxiliary BFS structures take `O(V)`."
+  ],
+  "interviewTips": [
+    "Mention how Kahn's BFS naturally computes longest path in a DAG or layer-by-layer parallel semester count too!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Kahn's Indegree-Peeling Queue BFS",
+    "oneLineStatement": "Implement **Kahn's Algorithm** (BFS using vertex in-degrees) to produce a valid Topological Sort of a Directed Acyclic Graph.",
+    "keyObservation": "3 steps: `indegree[v]++` -> enqueue `0`s -> BFS peel (`if (--indegree[it] == 0) q.push(it)`)!",
+    "bestApproach": "Kahn's BFS Topological Sort (`O(V + E)`)",
+    "shortAlgorithm": "Count `inDegree[it]++` across all `adj[i]`. -> Push all `i` with `inDegree[i] == 0`. -> Pop `node`, push `node` to `ans`, decrement `inDegree[it]` and enqueue when `0`.",
+    "importantCode": "vector<int> topoSortKahn(int V, const vector<vector<int>>& adj) {\n    vector<int> inDegree(V, 0), ans;\n    for (int i = 0; i < V; i++) {\n        for (int it : adj[i]) inDegree[it]++;\n    }\n    queue<int> q;\n    for (int i = 0; i < V; i++) {\n        if (inDegree[i] == 0) q.push(i);\n    }\n    while (!q.empty()) {\n        int node = q.front();\n        q.pop();\n        ans.push_back(node);\n        for (int it : adj[node]) {\n            if (--inDegree[it] == 0) q.push(it);\n        }\n    }\n    return ans;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "All vertices already have `indegree > 0` (cycle) -> queue starts empty, returns `{}`"
+    ],
+    "commonMistake": "Note PDF Complexity Space listed `O(V)` while `adj` itself occupies `O(V + E)`; auxiliary BFS structures take `O(V)`.",
+    "oneLineTakeaway": "Kahn's BFS peels `inDegree==0` nodes iteratively unlocking neighbors in `O(V + E)`."
+  },
+  "relatedProblems": [
+    339,
+    341,
+    342
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `vector<int> adj[V]` with `std::vector<vector<int>>` and fixed trailing space."
+  ]
+}

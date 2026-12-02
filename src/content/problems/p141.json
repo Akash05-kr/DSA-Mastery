@@ -1,0 +1,211 @@
+{
+  "id": 141,
+  "sourceNo": "19",
+  "slug": "sort-a-linked-list-of-0s-1s-and-2s-by-changing-links",
+  "title": "Sort a Linked List of 0's, 1's and 2's (by changing links)",
+  "originalTitle": "19. Sort a Linked List of 0's, 1's and 2's (by changing links)",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Dummy Nodes & Partitioning",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Three-Bucket Dummy Stitching"
+  ],
+  "sourcePageStart": 494,
+  "sourcePageEnd": 498,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 494–498",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort a linked list containing only `0`, `1`, and `2` by relinking nodes (without overwriting node data) in a single pass and O(1) space.",
+  "whatToCalculate": "Sorted linked list preserving stability via link rewiring.",
+  "inputFormat": "Linked list with values in `{0, 1, 2}`.",
+  "outputFormat": "Sorted linked list preserving stability via link rewiring.",
+  "constraints": [
+    "Must handle missing `1`s carefully: `zero->next = oneDummy.next ? oneDummy.next : twoDummy.next`",
+    "Always terminate `two->next = nullptr`"
+  ],
+  "observations": [
+    "`zero->next = oneDummy.next ? oneDummy.next : twoDummy.next;` handles absent `1`s; `two->next = nullptr` stops cycles."
+  ],
+  "examples": [
+    {
+      "input": "Linked list with values in `{0, 1, 2}`.",
+      "output": "`1 -> 2 -> 0 -> 1 -> 0 -> 2` -> `0 -> 0 -> 1 -> 1 -> 2 -> 2`.",
+      "explanation": "`1 -> 2 -> 0 -> 1 -> 0 -> 2` -> `0 -> 0 -> 1 -> 1 -> 2 -> 2`."
+    }
+  ],
+  "intuition": [
+    "Attach nodes into three separate sub-lists (`0`s, `1`s, `2`s) anchored by stack dummy nodes, then connect `zero -> one -> two`, skipping the `one` bucket if it is empty."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Three Dummy Chains (Dutch Flag Links)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Partition nodes into 0/1/2 dummy chains in one pass and stitch conditionally.",
+      "correctnessExplanation": "If the `1`-bucket is empty, setting `zero->next = twoDummy.next` avoids breaking the chain or jumping straight to `nullptr`.",
+      "algorithmSteps": [
+        "Create `zeroDummy`, `oneDummy`, `twoDummy` on stack.",
+        "Append each node to its bucket tail.",
+        "Set `zero->next = oneDummy.next ? oneDummy.next : twoDummy.next`, `one->next = twoDummy.next`, `two->next = nullptr`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* sort012(Node* head) {\n    if (!head || !head->next) return head;\n    Node zeroDummy(0), oneDummy(0), twoDummy(0);\n    Node *zero = &zeroDummy, *one = &oneDummy, *two = &twoDummy;\n    for (Node* cur = head; cur != nullptr; cur = cur->next) {\n        if (cur->data == 0) { zero->next = cur; zero = zero->next; }\n        else if (cur->data == 1) { one->next = cur; one = one->next; }\n        else { two->next = cur; two = two->next; }\n    }\n    zero->next = oneDummy.next ? oneDummy.next : twoDummy.next;\n    one->next = twoDummy.next;\n    two->next = nullptr;\n    return zeroDummy.next;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* sort012(Node* head) {\n    if (!head || !head->next) return head;\n    Node zeroDummy(0), oneDummy(0), twoDummy(0);\n    Node *zero = &zeroDummy, *one = &oneDummy, *two = &twoDummy;\n    for (Node* cur = head; cur != nullptr; cur = cur->next) {\n        if (cur->data == 0) { zero->next = cur; zero = zero->next; }\n        else if (cur->data == 1) { one->next = cur; one = one->next; }\n        else { two->next = cur; two = two->next; }\n    }\n    zero->next = oneDummy.next ? oneDummy.next : twoDummy.next;\n    one->next = twoDummy.next;\n    two->next = nullptr;\n    return zeroDummy.next;\n}\n\nint main() {\n    printLL(sort012(buildLL({1, 2, 0, 1, 0, 2})));\n    printLL(sort012(buildLL({0, 2, 0, 2}))); // Missing 1s edge case!\n    return 0;\n}",
+      "expectedOutput": "0 -> 0 -> 1 -> 1 -> 2 -> 2\n0 -> 0 -> 2 -> 2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single traversal, three fixed stack dummies.",
+      "advantages": [
+        "If the `1`-bucket is empty, setting `zero->next = twoDummy.next` avoids breaking the chain or jumping straight to `nullptr`."
+      ],
+      "limitations": [
+        "Assumes values are strictly in `{0, 1, 2}`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p141-d1",
+          "title": "0 -> 2 -> 0 -> 2 (no 1s)",
+          "headers": [
+            "Bucket",
+            "Nodes",
+            "Stitching"
+          ],
+          "rows": [
+            [
+              "0s",
+              "0 -> 0",
+              "zero->next points to twoDummy.next (skip empty 1s!)"
+            ],
+            [
+              "1s",
+              "(empty)",
+              "one->next = twoDummy.next"
+            ],
+            [
+              "2s",
+              "2 -> 2",
+              "two->next = nullptr"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0s",
+              "variables": {
+                "Bucket": "0s",
+                "Nodes": "0 -> 0",
+                "Stitching": "zero->next points to twoDummy.next (skip empty 1s!)"
+              },
+              "dataStructureState": "Bucket: 0s | Nodes: 0 -> 0 | Stitching: zero->next points to twoDummy.next (skip empty 1s!)",
+              "action": "0 -> 0",
+              "explanation": "zero->next points to twoDummy.next (skip empty 1s!)",
+              "currentResult": "zero->next points to twoDummy.next (skip empty 1s!)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1s",
+              "variables": {
+                "Bucket": "1s",
+                "Nodes": "(empty)",
+                "Stitching": "one->next = twoDummy.next"
+              },
+              "dataStructureState": "Bucket: 1s | Nodes: (empty) | Stitching: one->next = twoDummy.next",
+              "action": "(empty)",
+              "explanation": "one->next = twoDummy.next",
+              "currentResult": "one->next = twoDummy.next"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2s",
+              "variables": {
+                "Bucket": "2s",
+                "Nodes": "2 -> 2",
+                "Stitching": "two->next = nullptr"
+              },
+              "dataStructureState": "Bucket: 2s | Nodes: 2 -> 2 | Stitching: two->next = nullptr",
+              "action": "2 -> 2",
+              "explanation": "two->next = nullptr",
+              "currentResult": "two->next = nullptr"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 -> 0 -> 1 -> 1 -> 2 -> 2\n0 -> 0 -> 2 -> 2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Three Dummy Chains (Dutch Flag Links)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "If the `1`-bucket is empty, setting `zero->next = twoDummy",
+      "limitation": "Assumes values are strictly in `{0, 1, 2}`"
+    }
+  ],
+  "keyTakeaway": "`zero->next = oneDummy.next ? oneDummy.next : twoDummy.next;` handles absent `1`s; `two->next = nullptr` stops cycles.",
+  "patternClues": "Sort 0/1/2 linked list by changing links in O(N), O(1).",
+  "edgeCases": [
+    "No 0s",
+    "No 1s (`0 -> 2 -> 0 -> 2`)",
+    "No 2s"
+  ],
+  "commonMistakes": [
+    "Setting `zero->next = oneDummy.next` unconditionally (drops all `2`s if there are no `1`s!).",
+    "Forgetting `two->next = nullptr`."
+  ],
+  "interviewTips": [
+    "Mention why linking nodes beats counting `c0, c1, c2` when nodes carry extra payload fields in real systems."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Three-Bucket Dummy Stitching",
+    "oneLineStatement": "Sort a linked list containing only `0`, `1`, and `2` by relinking nodes (without overwriting node data) in a single pass and O(1) space.",
+    "keyObservation": "`zero->next = oneDummy.next ? oneDummy.next : twoDummy.next;` handles absent `1`s; `two->next = nullptr` stops cycles.",
+    "bestApproach": "Three Dummy Chains (Dutch Flag Links)",
+    "shortAlgorithm": "Create `zeroDummy`, `oneDummy`, `twoDummy` on stack. -> Append each node to its bucket tail. -> Set `zero->next = oneDummy.next ? oneDummy.next : twoDummy.next`, `one->next = twoDummy.next`, `two->next = nullptr`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* sort012(Node* head) {\n    if (!head || !head->next) return head;\n    Node zeroDummy(0), oneDummy(0), twoDummy(0);\n    Node *zero = &zeroDummy, *one = &oneDummy, *two = &twoDummy;\n    for (Node* cur = head; cur != nullptr; cur = cur->next) {\n        if (cur->data == 0) { zero->next = cur; zero = zero->next; }\n        else if (cur->data == 1) { one->next = cur; one = one->next; }\n        else { two->next = cur; two = two->next; }\n    }\n    zero->next = oneDummy.next ? oneDummy.next : twoDummy.next;\n    one->next = twoDummy.next;\n    two->next = nullptr;\n    return zeroDummy.next;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "No 0s",
+      "No 1s (`0 -> 2 -> 0 -> 2`)",
+      "No 2s"
+    ],
+    "commonMistake": "Setting `zero->next = oneDummy.next` unconditionally (drops all `2`s if there are no `1`s!).",
+    "oneLineTakeaway": "Partition into 0/1/2 stack dummies, conditionally skip empty 1-bucket, null-terminate 2-tail."
+  },
+  "relatedProblems": [
+    137,
+    45
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced leaked `new Node(-1)` dummies with stack-allocated dummy nodes."
+  ]
+}

@@ -1,0 +1,308 @@
+{
+  "id": 138,
+  "sourceNo": "16",
+  "slug": "remove-n-th-node-from-the-end-of-a-linked-list",
+  "title": "Remove N-th node from the end of a Linked List",
+  "originalTitle": "16. Remove N-th node from the end of a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Fast & Slow + Dummy Node",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Fixed-Gap Two Pointers"
+  ],
+  "sourcePageStart": 479,
+  "sourcePageEnd": 484,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 479–484",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Remove the `N`-th node from the end of a singly linked list in a single pass and return the updated head.",
+  "whatToCalculate": "Updated `head` with target node removed and freed.",
+  "inputFormat": "Head pointer `head` and integer `N` (`1`-indexed from tail).",
+  "outputFormat": "Updated `head` with target node removed and freed.",
+  "constraints": [
+    "Keep a fixed gap of `N + 1` steps between `fast` and `slow` (starting at a dummy node before `head`)",
+    "Handle `N == length` (deleting head) and guard `N > length` cleanly"
+  ],
+  "observations": [
+    "Maintain an `(N+1)` gap from a `dummy` node so `slow` lands right before the node to delete."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` and integer `N` (`1`-indexed from tail).",
+      "output": "`1 -> 2 -> 3 -> 4 -> 5`, `N = 2` -> `1 -> 2 -> 3 -> 5`; `N = 5` -> `2 -> 3 -> 4 -> 5`.",
+      "explanation": "`1 -> 2 -> 3 -> 4 -> 5`, `N = 2` -> `1 -> 2 -> 3 -> 5`; `N = 5` -> `2 -> 3 -> 4 -> 5`."
+    }
+  ],
+  "intuition": [
+    "Maintain two pointers `N + 1` nodes apart anchored at a stack `dummy` node before `head`.",
+    "When `fast` hits `nullptr`, `slow` points directly at the predecessor of the `N`-th node from the end, even when the head itself is deleted."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Two-Pass Length Subtraction",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Count total nodes `cnt`, walk `cnt - N - 1` steps, and unlink `cur->next`.",
+      "correctnessExplanation": "The `(cnt - N)`-th 0-indexed node from head is the `N`-th from the end.",
+      "algorithmSteps": [
+        "Count `cnt`.",
+        "If `N == cnt`, delete `head`.",
+        "Else walk `cnt - N - 1` steps and delete `cur->next`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* removeNthFromEndBrute(Node* head, int n) {\n    if (!head || n <= 0) return head;\n    int cnt = 0;\n    for (Node* t = head; t; t = t->next) cnt++;\n    if (n > cnt) return head;\n    if (n == cnt) {\n        Node* newHead = head->next;\n        delete head;\n        return newHead;\n    }\n    int steps = cnt - n - 1;\n    Node* cur = head;\n    while (steps--) cur = cur->next;\n    Node* del = cur->next;\n    cur->next = del->next;\n    delete del;\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* removeNthFromEndBrute(Node* head, int n) {\n    if (!head || n <= 0) return head;\n    int cnt = 0;\n    for (Node* t = head; t; t = t->next) cnt++;\n    if (n > cnt) return head;\n    if (n == cnt) {\n        Node* newHead = head->next;\n        delete head;\n        return newHead;\n    }\n    int steps = cnt - n - 1;\n    Node* cur = head;\n    while (steps--) cur = cur->next;\n    Node* del = cur->next;\n    cur->next = del->next;\n    delete del;\n    return head;\n}\n\nint main() {\n    printLL(removeNthFromEndBrute(buildLL({1, 2, 3, 4, 5}), 2));\n    printLL(removeNthFromEndBrute(buildLL({1, 2, 3, 4, 5}), 5));\n    return 0;\n}",
+      "expectedOutput": "1 -> 2 -> 3 -> 5\n2 -> 3 -> 4 -> 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two passes over the list.",
+      "advantages": [
+        "The `(cnt - N)`-th 0-indexed node from head is the `N`-th from the end."
+      ],
+      "limitations": [
+        "Not single-pass."
+      ],
+      "dryRuns": [
+        {
+          "id": "p138-a1-d1",
+          "title": "1->2->3->4->5, N=2",
+          "headers": [
+            "cnt",
+            "Target step",
+            "Deleted"
+          ],
+          "rows": [
+            [
+              "5",
+              "cnt-N-1 = 2 (node 3)",
+              "node 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "cnt": "5",
+                "Target step": "cnt-N-1 = 2 (node 3)",
+                "Deleted": "node 4"
+              },
+              "dataStructureState": "cnt: 5 | Target step: cnt-N-1 = 2 (node 3) | Deleted: node 4",
+              "action": "cnt-N-1 = 2 (node 3)",
+              "explanation": "node 4",
+              "currentResult": "node 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 2 -> 3 -> 5\n2 -> 3 -> 4 -> 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Dummy Head + `(N+1)`-Gap Slow/Fast Pointers",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Advance `fast` `N + 1` steps from `dummy`, then advance both until `fast == nullptr`; unlink `slow->next`.",
+      "correctnessExplanation": "When `fast` reaches `nullptr` (after `len + 1` total distance), `slow` sits `N + 1` behind `nullptr`, i.e., right before the target node.",
+      "algorithmSteps": [
+        "Create stack `Node dummy(0, head)`.",
+        "Advance `fast` `N + 1` steps (guard null).",
+        "Move `slow` and `fast` together until `!fast`.",
+        "Delete `slow->next` and return `dummy.next`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* removeNthFromEnd(Node* head, int n) {\n    if (!head || n <= 0) return head;\n    Node dummy(0, head);\n    Node* fast = &dummy;\n    Node* slow = &dummy;\n    for (int i = 0; i <= n; i++) {\n        if (!fast) return head; // N exceeds list length\n        fast = fast->next;\n    }\n    while (fast != nullptr) {\n        slow = slow->next;\n        fast = fast->next;\n    }\n    Node* del = slow->next;\n    slow->next = del->next;\n    delete del;\n    return dummy.next;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* removeNthFromEnd(Node* head, int n) {\n    if (!head || n <= 0) return head;\n    Node dummy(0, head);\n    Node* fast = &dummy;\n    Node* slow = &dummy;\n    for (int i = 0; i <= n; i++) {\n        if (!fast) return head; // N exceeds list length\n        fast = fast->next;\n    }\n    while (fast != nullptr) {\n        slow = slow->next;\n        fast = fast->next;\n    }\n    Node* del = slow->next;\n    slow->next = del->next;\n    delete del;\n    return dummy.next;\n}\n\nint main() {\n    printLL(removeNthFromEnd(buildLL({1, 2, 3, 4, 5}), 2));\n    printLL(removeNthFromEnd(buildLL({1, 2, 3, 4, 5}), 5));\n    return 0;\n}",
+      "expectedOutput": "1 -> 2 -> 3 -> 5\n2 -> 3 -> 4 -> 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single pass in O(N) time and O(1) space.",
+      "advantages": [
+        "When `fast` reaches `nullptr` (after `len + 1` total distance), `slow` sits `N + 1` behind `nullptr`, i.e., right before the target node."
+      ],
+      "limitations": [
+        "Must guard `N <= 0` or `N > len`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p138-a2-d1",
+          "title": "1->2->3->4->5, N=2",
+          "headers": [
+            "Phase",
+            "slow",
+            "fast",
+            "Note"
+          ],
+          "rows": [
+            [
+              "Gap N+1=3",
+              "dummy",
+              "3",
+              "fast is 3 ahead"
+            ],
+            [
+              "Slide end",
+              "3",
+              "null",
+              "slow sits before node 4"
+            ],
+            [
+              "Delete",
+              "3",
+              "null",
+              "3->next = 5, delete 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Gap N+1=3",
+              "variables": {
+                "Phase": "Gap N+1=3",
+                "slow": "dummy",
+                "fast": "3",
+                "Note": "fast is 3 ahead"
+              },
+              "dataStructureState": "Phase: Gap N+1=3 | slow: dummy | fast: 3 | Note: fast is 3 ahead",
+              "action": "3",
+              "explanation": "fast is 3 ahead",
+              "currentResult": "fast is 3 ahead"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Slide end",
+              "variables": {
+                "Phase": "Slide end",
+                "slow": "3",
+                "fast": "null",
+                "Note": "slow sits before node 4"
+              },
+              "dataStructureState": "Phase: Slide end | slow: 3 | fast: null | Note: slow sits before node 4",
+              "action": "null",
+              "explanation": "slow sits before node 4",
+              "currentResult": "slow sits before node 4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Delete",
+              "variables": {
+                "Phase": "Delete",
+                "slow": "3",
+                "fast": "null",
+                "Note": "3->next = 5, delete 4"
+              },
+              "dataStructureState": "Phase: Delete | slow: 3 | fast: null | Note: 3->next = 5, delete 4",
+              "action": "null",
+              "explanation": "3->next = 5, delete 4",
+              "currentResult": "3->next = 5, delete 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 2 -> 3 -> 5\n2 -> 3 -> 4 -> 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Two-Pass Length Subtraction",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "The `(cnt - N)`-th 0-indexed node from head is the `N`-th from the end",
+      "limitation": "Not single-pass"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Dummy Head + `(N+1)`-Gap Slow/Fast Pointers",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "When `fast` reaches `nullptr` (after `len + 1` total distance), `slow` sits `N + 1` behind `nullptr`, i",
+      "limitation": "Must guard `N <= 0` or `N > len`"
+    }
+  ],
+  "keyTakeaway": "Maintain an `(N+1)` gap from a `dummy` node so `slow` lands right before the node to delete.",
+  "patternClues": "Delete K-th / N-th node from end in one pass.",
+  "edgeCases": [
+    "N == length (remove head)",
+    "Single node, N = 1 -> nullptr",
+    "N > length (guard)"
+  ],
+  "commonMistakes": [
+    "Starting without a dummy node and crashing when `N == len` (deleting head).",
+    "Advancing `fast` `N + 1` times without checking `!fast` when `N > len`."
+  ],
+  "interviewTips": [
+    "Always explain why stack `dummy(0, head)` cleanly eliminates the special case of deleting `head`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Fixed-Gap Two Pointers",
+    "oneLineStatement": "Remove the `N`-th node from the end of a singly linked list in a single pass and return the updated head.",
+    "keyObservation": "Maintain an `(N+1)` gap from a `dummy` node so `slow` lands right before the node to delete.",
+    "bestApproach": "Dummy Head + `(N+1)`-Gap Slow/Fast Pointers",
+    "shortAlgorithm": "Create stack `Node dummy(0, head)`. -> Advance `fast` `N + 1` steps (guard null). -> Move `slow` and `fast` together until `!fast`. -> Delete `slow->next` and return `dummy.next`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* removeNthFromEnd(Node* head, int n) {\n    if (!head || n <= 0) return head;\n    Node dummy(0, head);\n    Node* fast = &dummy;\n    Node* slow = &dummy;\n    for (int i = 0; i <= n; i++) {\n        if (!fast) return head; // N exceeds list length\n        fast = fast->next;\n    }\n    while (fast != nullptr) {\n        slow = slow->next;\n        fast = fast->next;\n    }\n    Node* del = slow->next;\n    slow->next = del->next;\n    delete del;\n    return dummy.next;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "N == length (remove head)",
+      "Single node, N = 1 -> nullptr",
+      "N > length (guard)"
+    ],
+    "commonMistake": "Starting without a dummy node and crashing when `N == len` (deleting head).",
+    "oneLineTakeaway": "Dummy head + advance fast N+1 + slide together -> unlink `slow->next`."
+  },
+  "relatedProblems": [
+    131
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `N <= 0` and `N > len` guards and used stack `dummy` instead of leaked `new Node`."
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "id": 425,
+  "sourceNo": "55",
+  "slug": "count-square-submatrices-with-all-1s-dp-on-rectangles-dp-56",
+  "title": "Count Square Submatrices with All 1s | DP on Rectangles | (DP - 56)",
+  "originalTitle": "Count Square Submatrices with All 1s | DP on Rectangles | (DP - 56)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2D Square Side-Length DP",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Square Bottom-Right DP",
+    "1 + min(top, left, top-left)",
+    "DP on Rectangles"
+  ],
+  "sourcePageStart": 1905,
+  "sourcePageEnd": 1908,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1905–1908",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `n x m` binary matrix containing `0`s and `1`s, count the total number of **square submatrices** that contain only `1`s.",
+  "whatToCalculate": "Total count of all-1 square submatrices.",
+  "inputFormat": "Dimensions `n, m` and binary matrix `arr`.",
+  "outputFormat": "Total count of all-1 square submatrices.",
+  "constraints": [
+    "`1 <= n, m <= 300`."
+  ],
+  "observations": [
+    "`dp[i][j] = 1 + min(top, left, top-left)` whenever `arr[i][j] == 1`; sum all `dp[i][j]` values."
+  ],
+  "examples": [
+    {
+      "input": "Dimensions `n, m` and binary matrix `arr`.",
+      "output": "**Input**: `[[0,1,1,1],[1,1,1,1],[0,1,1,1]]`\n**Output**: `15` (`10` size-1 + `4` size-2 + `1` size-3 = `15`).",
+      "explanation": "**Input**: `[[0,1,1,1],[1,1,1,1],[0,1,1,1]]`\n**Output**: `15` (`10` size-1 + `4` size-2 + `1` size-3 = `15`)."
+    }
+  ],
+  "intuition": [
+    "Define `dp[i][j]` as the side length of the **largest all-1 square whose bottom-right corner sits at `(i, j)`**. Whenever `arr[i][j] == 1`, `dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])`—and a square of max side `k` ending at `(i, j)` automatically contributes **`k` distinct squares** (sizes `1, 2, ..., k`)!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bottom-Right Max-Side 2D DP",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Copy first row and column directly, compute `1 + min({up, left, diag})` for interior `1` cells, and sum every entry of `dp`.",
+      "correctnessExplanation": "Eliminates `O(N^2 * min(N, M)^2)` brute square scanning cleanly in a single `O(n * m)` pass.",
+      "algorithmSteps": [
+        "Initialize first row `dp[0][j] = arr[0][j]` and first column `dp[i][0] = arr[i][0]`.",
+        "For `i = 1..n-1, j = 1..m-1`: if `arr[i][j] == 1`, `dp[i][j] = 1 + min({dp[i-1][j], dp[i][j-1], dp[i-1][j-1]})`; else `0`.",
+        "Sum all values `dp[i][j]` for total squares."
+      ],
+      "cppCode": "int countSquares(int n, int m, const vector<vector<int>>& arr) {\n    vector<vector<int>> dp(n, vector<int>(m, 0));\n    for (int j = 0; j < m; j++) dp[0][j] = arr[0][j];\n    for (int i = 0; i < n; i++) dp[i][0] = arr[i][0];\n    for (int i = 1; i < n; i++) {\n        for (int j = 1; j < m; j++) {\n            if (arr[i][j] == 0) dp[i][j] = 0;\n            else dp[i][j] = 1 + min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});\n        }\n    }\n    int total = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) total += dp[i][j];\n    }\n    return total;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countSquares(int n, int m, const vector<vector<int>>& arr) {\n    vector<vector<int>> dp(n, vector<int>(m, 0));\n    for (int j = 0; j < m; j++) dp[0][j] = arr[0][j];\n    for (int i = 0; i < n; i++) dp[i][0] = arr[i][0];\n    for (int i = 1; i < n; i++) {\n        for (int j = 1; j < m; j++) {\n            if (arr[i][j] == 0) dp[i][j] = 0;\n            else dp[i][j] = 1 + min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});\n        }\n    }\n    int total = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) total += dp[i][j];\n    }\n    return total;\n}\n\nint main() {\n    vector<vector<int>> arr = {{0, 1, 1, 1}, {1, 1, 1, 1}, {0, 1, 1, 1}};\n    cout << countSquares(3, 4, arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "15",
+      "codeExplanation": [
+        "Every value `dp[i][j]` contributes BOTH the max side length AND the **exact count** of squares bottom-right-anchored at `(i, j)`!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(n * m)",
+      "spaceComplexity": "O(n * m) (or `O(m)` if rolling 1 row + `prevDiag`)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n * m)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n * m) (or `O(m)` if rolling 1 row + `prevDiag`)"
+        }
+      ],
+      "complexityExplanation": "Single nested loop computes exact bottom-right square radii.",
+      "advantages": [
+        "Eliminates `O(N^2 * min(N, M)^2)` brute square scanning cleanly in a single `O(n * m)` pass."
+      ],
+      "limitations": [
+        "Using `min` (not `max`!) is mandatory because a square cannot grow past its smallest bottleneck neighbor."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "dp[i][j] Side Lengths on 3x4 Grid",
+          "headers": [
+            "Row",
+            "col 0",
+            "col 1",
+            "col 2",
+            "col 3"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "0",
+              "1",
+              "2",
+              "3 (sum=15)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "col 0": "0",
+                "col 1": "1",
+                "col 2": "1",
+                "col 3": "1"
+              },
+              "dataStructureState": "Row: 0 | col 0: 0 | col 1: 1 | col 2: 1 | col 3: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "col 0": "1",
+                "col 1": "1",
+                "col 2": "2",
+                "col 3": "2"
+              },
+              "dataStructureState": "Row: 1 | col 0: 1 | col 1: 1 | col 2: 2 | col 3: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Row": "2",
+                "col 0": "0",
+                "col 1": "1",
+                "col 2": "2",
+                "col 3": "3 (sum=15)"
+              },
+              "dataStructureState": "Row: 2 | col 0: 0 | col 1: 1 | col 2: 2 | col 3: 3 (sum=15)",
+              "action": "2",
+              "explanation": "3 (sum=15)",
+              "currentResult": "3 (sum=15)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "15",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Bottom-Right Max-Side 2D DP",
+      "time": "O(n * m)",
+      "space": "O(n * m) (or `O(m)` if rolling 1 row + `prevDiag`)",
+      "advantage": "Eliminates `O(N^2 * min(N, M)^2)` brute square scanning cleanly in a single `O(n * m)` pass",
+      "limitation": "Using `min` (not `max`!) is mandatory because a square cannot grow past its smallest bottleneck neighbor"
+    }
+  ],
+  "keyTakeaway": "`dp[i][j] = 1 + min(top, left, top-left)` whenever `arr[i][j] == 1`; sum all `dp[i][j]` values.",
+  "patternClues": "Count square submatrices of all 1s; DP on Rectangles (`min` of 3 neighbors)",
+  "edgeCases": [
+    "`1 x 1` cell -> `arr[0][0]`",
+    "All `0`s -> `0`"
+  ],
+  "commonMistakes": [
+    "Using `max` instead of `min` across `(top, left, top-left)`",
+    "Returning `max(dp[i][j])` (that's Maximal Square area side!) instead of `sum(dp[i][j])`"
+  ],
+  "interviewTips": [
+    "Maximal Square = `max(dp[i][j])^2`; Count Squares = `sum(dp[i][j])`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Square Bottom-Right DP, 1 + min(top, left, top-left), DP on Rectangles",
+    "oneLineStatement": "Given an `n x m` binary matrix containing `0`s and `1`s, count the total number of **square submatrices** that contain only `1`s.",
+    "keyObservation": "`dp[i][j] = 1 + min(top, left, top-left)` whenever `arr[i][j] == 1`; sum all `dp[i][j]` values.",
+    "bestApproach": "Bottom-Right Max-Side 2D DP",
+    "shortAlgorithm": "Initialize first row `dp[0][j] = arr[0][j]` and first column `dp[i][0] = arr[i][0]`. -> For `i = 1..n-1, j = 1..m-1`: if `arr[i][j] == 1`, `dp[i][j] = 1 + min({dp[i-1][j], dp[i][j-1], dp[i-1][j-1]})`; else `0`. -> Sum all values `dp[i][j]` for total squares.",
+    "importantCode": "int countSquares(int n, int m, const vector<vector<int>>& arr) {\n    vector<vector<int>> dp(n, vector<int>(m, 0));\n    for (int j = 0; j < m; j++) dp[0][j] = arr[0][j];\n    for (int i = 0; i < n; i++) dp[i][0] = arr[i][0];\n    for (int i = 1; i < n; i++) {\n        for (int j = 1; j < m; j++) {\n            if (arr[i][j] == 0) dp[i][j] = 0;\n            else dp[i][j] = 1 + min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});\n        }\n    }\n    int total = 0;\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) total += dp[i][j];\n    }\n    return total;\n}",
+    "timeComplexity": "O(n * m)",
+    "spaceComplexity": "O(n * m) (or `O(m)` if rolling 1 row + `prevDiag`)",
+    "edgeCases": [
+      "`1 x 1` cell -> `arr[0][0]`",
+      "All `0`s -> `0`"
+    ],
+    "commonMistake": "Using `max` instead of `min` across `(top, left, top-left)`",
+    "oneLineTakeaway": "Set `dp[i][j] = 1 + min(up, left, diag)` on `'1'` cells and return the sum of the entire table in `O(n*m)`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

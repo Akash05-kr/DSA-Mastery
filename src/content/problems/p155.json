@@ -1,0 +1,228 @@
+{
+  "id": 155,
+  "sourceNo": "4",
+  "slug": "sort-a-stack-using-recursion",
+  "title": "Sort a Stack (Using Recursion)",
+  "originalTitle": "4. Sort a Stack (Using Recursion)",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Recursive Stack Manipulation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Recursive Insertion Sort"
+  ],
+  "sourcePageStart": 549,
+  "sourcePageEnd": 551,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 549–551",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort a stack of integers in descending order from top to bottom (largest element on top) using only recursion and stack operations (no loops or auxiliary containers).",
+  "whatToCalculate": "Sorted stack (top -> bottom descending).",
+  "inputFormat": "Stack of integers.",
+  "outputFormat": "Sorted stack (top -> bottom descending).",
+  "constraints": [
+    "Two recursive functions: `sortStack` unwinds elements off, `insertSortedDesc` inserts each into sorted position"
+  ],
+  "observations": [
+    "Inductively sort `N - 1` items first, then use a helper recursion to insert the top element at its sorted depth."
+  ],
+  "examples": [
+    {
+      "input": "Stack of integers.",
+      "output": "Bottom->Top `[4, 1, 3, 2]` -> Top->Bottom `4 3 2 1`.",
+      "explanation": "Bottom->Top `[4, 1, 3, 2]` -> Top->Bottom `4 3 2 1`."
+    }
+  ],
+  "intuition": [
+    "Pop top element, recursively sort the smaller stack, then recursively insert the held element into the sorted stack by temporarily popping any elements larger than it."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive Pop + Sorted Re-Insertion",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Empty the stack via recursion and re-insert each element at its sorted spot.",
+      "correctnessExplanation": "Inductively, `sortStack` sorts the `(N-1)` sub-stack and `insertSortedDesc` restores the sorted invariant.",
+      "algorithmSteps": [
+        "Base: if stack empty return.",
+        "Pop `temp`, call `sortStack(s)`.",
+        "Call `insertSortedDesc(s, temp)` pushing `temp` when `s.empty() || s.top() <= temp`."
+      ],
+      "cppCode": "void insertSortedDesc(stack<int>& s, int x) {\n    if (s.empty() || s.top() <= x) {\n        s.push(x);\n        return;\n    }\n    int temp = s.top();\n    s.pop();\n    insertSortedDesc(s, x);\n    s.push(temp);\n}\n\nvoid sortStack(stack<int>& s) {\n    if (s.empty()) return;\n    int temp = s.top();\n    s.pop();\n    sortStack(s);\n    insertSortedDesc(s, temp);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid insertSortedDesc(stack<int>& s, int x) {\n    if (s.empty() || s.top() <= x) {\n        s.push(x);\n        return;\n    }\n    int temp = s.top();\n    s.pop();\n    insertSortedDesc(s, x);\n    s.push(temp);\n}\n\nvoid sortStack(stack<int>& s) {\n    if (s.empty()) return;\n    int temp = s.top();\n    s.pop();\n    sortStack(s);\n    insertSortedDesc(s, temp);\n}\n\nint main() {\n    stack<int> s;\n    for (int x : {4, 1, 3, 2}) s.push(x);\n    sortStack(s);\n    while (!s.empty()) { cout << s.top() << \" \"; s.pop(); }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 3 2 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N) call stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) call stack"
+        }
+      ],
+      "complexityExplanation": "Each of N insertions may pop/push up to N items.",
+      "advantages": [
+        "Inductively, `sortStack` sorts the `(N-1)` sub-stack and `insertSortedDesc` restores the sorted invariant."
+      ],
+      "limitations": [
+        "Quadratic time and linear call stack depth."
+      ],
+      "dryRuns": [
+        {
+          "id": "p155-d1",
+          "title": "stack [4,1,3,2]",
+          "headers": [
+            "Stage",
+            "Stack (top->bot)",
+            "Held"
+          ],
+          "rows": [
+            [
+              "Sort [4]",
+              "4",
+              "1"
+            ],
+            [
+              "Insert 1",
+              "4, 1",
+              "-"
+            ],
+            [
+              "Insert 3",
+              "4, 3, 1",
+              "temporarily popped 1"
+            ],
+            [
+              "Insert 2",
+              "4, 3, 2, 1",
+              "final top->bot"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Sort [4]",
+              "variables": {
+                "Stage": "Sort [4]",
+                "Stack (top->bot)": "4",
+                "Held": "1"
+              },
+              "dataStructureState": "Stage: Sort [4] | Stack (top->bot): 4 | Held: 1",
+              "action": "4",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Insert 1",
+              "variables": {
+                "Stage": "Insert 1",
+                "Stack (top->bot)": "4, 1",
+                "Held": "-"
+              },
+              "dataStructureState": "Stage: Insert 1 | Stack (top->bot): 4, 1 | Held: -",
+              "action": "4, 1",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Insert 3",
+              "variables": {
+                "Stage": "Insert 3",
+                "Stack (top->bot)": "4, 3, 1",
+                "Held": "temporarily popped 1"
+              },
+              "dataStructureState": "Stage: Insert 3 | Stack (top->bot): 4, 3, 1 | Held: temporarily popped 1",
+              "action": "4, 3, 1",
+              "explanation": "temporarily popped 1",
+              "currentResult": "temporarily popped 1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "Insert 2",
+              "variables": {
+                "Stage": "Insert 2",
+                "Stack (top->bot)": "4, 3, 2, 1",
+                "Held": "final top->bot"
+              },
+              "dataStructureState": "Stage: Insert 2 | Stack (top->bot): 4, 3, 2, 1 | Held: final top->bot",
+              "action": "4, 3, 2, 1",
+              "explanation": "final top->bot",
+              "currentResult": "final top->bot"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 3 2 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Recursive Pop + Sorted Re-Insertion",
+      "time": "O(N^2)",
+      "space": "O(N) call stack",
+      "advantage": "Inductively, `sortStack` sorts the `(N-1)` sub-stack and `insertSortedDesc` restores the sorted invariant",
+      "limitation": "Quadratic time and linear call stack depth"
+    }
+  ],
+  "keyTakeaway": "Inductively sort `N - 1` items first, then use a helper recursion to insert the top element at its sorted depth.",
+  "patternClues": "Sort a stack purely with recursion.",
+  "edgeCases": [
+    "Empty stack",
+    "1 element",
+    "Already sorted / reverse sorted"
+  ],
+  "commonMistakes": [
+    "Confusing ascending vs descending stack top (`s.top() <= x` puts largest on top; `>=` puts smallest on top)."
+  ],
+  "interviewTips": [
+    "State the exact condition for top ordering (`<=` for descending top-to-bottom, `>=` for ascending)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Recursive Insertion Sort",
+    "oneLineStatement": "Sort a stack of integers in descending order from top to bottom (largest element on top) using only recursion and stack operations (no loops or auxiliary containers).",
+    "keyObservation": "Inductively sort `N - 1` items first, then use a helper recursion to insert the top element at its sorted depth.",
+    "bestApproach": "Recursive Pop + Sorted Re-Insertion",
+    "shortAlgorithm": "Base: if stack empty return. -> Pop `temp`, call `sortStack(s)`. -> Call `insertSortedDesc(s, temp)` pushing `temp` when `s.empty() || s.top() <= temp`.",
+    "importantCode": "void insertSortedDesc(stack<int>& s, int x) {\n    if (s.empty() || s.top() <= x) {\n        s.push(x);\n        return;\n    }\n    int temp = s.top();\n    s.pop();\n    insertSortedDesc(s, x);\n    s.push(temp);\n}\n\nvoid sortStack(stack<int>& s) {\n    if (s.empty()) return;\n    int temp = s.top();\n    s.pop();\n    sortStack(s);\n    insertSortedDesc(s, temp);\n}",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N) call stack",
+    "edgeCases": [
+      "Empty stack",
+      "1 element",
+      "Already sorted / reverse sorted"
+    ],
+    "commonMistake": "Confusing ascending vs descending stack top (`s.top() <= x` puts largest on top; `>=` puts smallest on top).",
+    "oneLineTakeaway": "`sortStack` pops + recurses + calls recursive sorted insert: O(N^2) time, O(N) stack."
+  },
+  "relatedProblems": [
+    156
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

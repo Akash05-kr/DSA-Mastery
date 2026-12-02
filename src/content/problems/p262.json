@@ -1,0 +1,321 @@
+{
+  "id": 262,
+  "sourceNo": "9",
+  "slug": "minimum-number-of-platforms-required-for-a-railway",
+  "title": "Minimum number of platforms required for a railway",
+  "originalTitle": "9. Minimum number of platforms required for a railway",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Sweep-Line / Two-Pointer Sorting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort Arrivals & Departures Separately"
+  ],
+  "sourcePageStart": 1068,
+  "sourcePageEnd": 1072,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1068–1072",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given train arrival `arr[]` and departure `dep[]` times, compute the minimum number of railway platforms needed simultaneously (inclusive overlap: a train arriving at the exact same minute another departs needs a second platform).",
+  "whatToCalculate": "Minimum platform count.",
+  "inputFormat": "Arrays `arr` and `dep`.",
+  "outputFormat": "Minimum platform count.",
+  "constraints": [
+    "Sort `arr[]` and `dep[]` **independently**! You don't care WHICH specific train leaves at `dep[j]` — only that ONE platform freed up before `arr[i]`!",
+    "Use `arr[i] <= dep[j]` (`<=` increments first so same-minute arrival + departure requires 2 platforms)"
+  ],
+  "observations": [
+    "Sort `arr` and `dep` independently; sweep chronologically with `if (arr[i] <= dep[j]) platforms++; else platforms--;` -> O(N log N)."
+  ],
+  "examples": [
+    {
+      "input": "Arrays `arr` and `dep`.",
+      "output": "`arr={900,945,955,1100,1500,1800}, dep={920,1200,1130,1150,1900,2000}` -> `3`.",
+      "explanation": "`arr={900,945,955,1100,1500,1800}, dep={920,1200,1130,1150,1900,2000}` -> `3`."
+    }
+  ],
+  "intuition": [
+    "Think of a chronological clock sweeping across all arrivals and departures: every arrival increments active platforms `+1` and every departure decrements `-1`. Sorting `arr` and `dep` separately lets two pointers advance chronologically in `O(N log N)` time and `O(1)` extra space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Pairwise Interval Overlap Count",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Note: counting pairwise overlaps for each `i` checks static intervals `(arr[i], dep[i])`.",
+      "correctnessExplanation": "Counts overlapping trains per anchor.",
+      "algorithmSteps": [
+        "Check interval intersection per pair."
+      ],
+      "cppCode": "int minPlatformsBrute(const vector<int>& arr, const vector<int>& dep) {\n    int n = (int)arr.size(), ans = 0;\n    for (int i = 0; i < n; i++) {\n        int count = 1;\n        for (int j = i + 1; j < n; j++) {\n            if ((arr[i] >= arr[j] && arr[i] <= dep[j]) || (arr[j] >= arr[i] && arr[j] <= dep[i])) {\n                count++;\n            }\n        }\n        ans = max(ans, count);\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minPlatformsBrute(const vector<int>& arr, const vector<int>& dep) {\n    int n = (int)arr.size(), ans = 0;\n    for (int i = 0; i < n; i++) {\n        int count = 1;\n        for (int j = i + 1; j < n; j++) {\n            if ((arr[i] >= arr[j] && arr[i] <= dep[j]) || (arr[j] >= arr[i] && arr[j] <= dep[i])) {\n                count++;\n            }\n        }\n        ans = max(ans, count);\n    }\n    return ans;\n}\n\nint main() {\n    cout << minPlatformsBrute({900, 945, 955, 1100, 1500, 1800}, {920, 1200, 1130, 1150, 1900, 2000}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic interval comparisons.",
+      "advantages": [
+        "Counts overlapping trains per anchor."
+      ],
+      "limitations": [
+        "Fails subtle non-pairwise-clique edge? Actually max clique in interval graph equals max point depth — still `O(N^2)` slow!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p262-a1-d1",
+          "title": "train 1 (945..1200)",
+          "headers": [
+            "Overlaps with"
+          ],
+          "rows": [
+            [
+              "955..1130 and 1100..1150 -> count 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "955..1130 and 1100..1150 -> count 3",
+              "variables": {
+                "Overlaps with": "955..1130 and 1100..1150 -> count 3"
+              },
+              "dataStructureState": "Overlaps with: 955..1130 and 1100..1150 -> count 3",
+              "action": "955..1130 and 1100..1150 -> count 3",
+              "explanation": "955..1130 and 1100..1150 -> count 3",
+              "currentResult": "955..1130 and 1100..1150 -> count 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two-Pointer Event Sweep (`sort arr`, `sort dep`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort `arr` and `dep` independently; walk `i` and `j`, bumping `platforms++` when `arr[i] <= dep[j]`, else `platforms--`.",
+      "correctnessExplanation": "Maximum active count over sorted chronological arrival/departure events equals maximum overlapping trains.",
+      "algorithmSteps": [
+        "Guard `n == 0 -> 0`.",
+        "Sort `arr` and `dep` ascending.",
+        "While `i < n && j < n`: if `arr[i] <= dep[j]` `platforms++, i++`, else `platforms--, j++`; track `maxPlatforms`."
+      ],
+      "cppCode": "int minPlatforms(vector<int> arr, vector<int> dep) {\n    int n = (int)arr.size();\n    if (n == 0) return 0;\n    sort(arr.begin(), arr.end());\n    sort(dep.begin(), dep.end());\n    int i = 1, j = 0, platforms = 1, maxPlatforms = 1;\n    while (i < n && j < n) {\n        if (arr[i] <= dep[j]) { // Equal arrival & departure needs separate platform!\n            platforms++;\n            i++;\n        } else {\n            platforms--;\n            j++;\n        }\n        maxPlatforms = max(maxPlatforms, platforms);\n    }\n    return maxPlatforms;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minPlatforms(vector<int> arr, vector<int> dep) {\n    int n = (int)arr.size();\n    if (n == 0) return 0;\n    sort(arr.begin(), arr.end());\n    sort(dep.begin(), dep.end());\n    int i = 1, j = 0, platforms = 1, maxPlatforms = 1;\n    while (i < n && j < n) {\n        if (arr[i] <= dep[j]) { // Equal arrival & departure needs separate platform!\n            platforms++;\n            i++;\n        } else {\n            platforms--;\n            j++;\n        }\n        maxPlatforms = max(maxPlatforms, platforms);\n    }\n    return maxPlatforms;\n}\n\nint main() {\n    cout << minPlatforms({900, 945, 955, 1100, 1500, 1800}, {920, 1200, 1130, 1150, 1900, 2000}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(1) aux (O(N) if preserving inputs)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux (O(N) if preserving inputs)"
+        }
+      ],
+      "complexityExplanation": "Two sorts + linear pointer sweep.",
+      "advantages": [
+        "Maximum active count over sorted chronological arrival/departure events equals maximum overlapping trains."
+      ],
+      "limitations": [
+        "Confirm whether `arr == dep` is inclusive (`<=`) or exclusive (`<`) in problem statement."
+      ],
+      "dryRuns": [
+        {
+          "id": "p262-a2-d1",
+          "title": "sorted events",
+          "headers": [
+            "Time",
+            "Event",
+            "platforms",
+            "maxPlatforms"
+          ],
+          "rows": [
+            [
+              "900",
+              "arr[0]",
+              "1",
+              "1"
+            ],
+            [
+              "920",
+              "dep[0] < 945",
+              "0",
+              "1"
+            ],
+            [
+              "945,955,1100",
+              "arr[1],arr[2],arr[3] <= 1130",
+              "3",
+              "3"
+            ],
+            [
+              "1130..2000",
+              "departures then arrivals",
+              "<= 2",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "900",
+              "variables": {
+                "Time": "900",
+                "Event": "arr[0]",
+                "platforms": "1",
+                "maxPlatforms": "1"
+              },
+              "dataStructureState": "Time: 900 | Event: arr[0] | platforms: 1 | maxPlatforms: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "920",
+              "variables": {
+                "Time": "920",
+                "Event": "dep[0] < 945",
+                "platforms": "0",
+                "maxPlatforms": "1"
+              },
+              "dataStructureState": "Time: 920 | Event: dep[0] < 945 | platforms: 0 | maxPlatforms: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "945,955,1100",
+              "variables": {
+                "Time": "945,955,1100",
+                "Event": "arr[1],arr[2],arr[3] <= 1130",
+                "platforms": "3",
+                "maxPlatforms": "3"
+              },
+              "dataStructureState": "Time: 945,955,1100 | Event: arr[1],arr[2],arr[3] <= 1130 | platforms: 3 | maxPlatforms: 3",
+              "action": "3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1130..2000",
+              "variables": {
+                "Time": "1130..2000",
+                "Event": "departures then arrivals",
+                "platforms": "<= 2",
+                "maxPlatforms": "3"
+              },
+              "dataStructureState": "Time: 1130..2000 | Event: departures then arrivals | platforms: <= 2 | maxPlatforms: 3",
+              "action": "<= 2",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Pairwise Interval Overlap Count",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Counts overlapping trains per anchor",
+      "limitation": "Fails subtle non-pairwise-clique edge? Actually max clique in interval graph equals max point depth — still `O(N^2)` slow!"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two-Pointer Event Sweep (`sort arr`, `sort dep`)",
+      "time": "O(N log N)",
+      "space": "O(1) aux (O(N) if preserving inputs)",
+      "advantage": "Maximum active count over sorted chronological arrival/departure events equals maximum overlapping trains",
+      "limitation": "Confirm whether `arr == dep` is inclusive (`<=`) or exclusive (`<`) in problem statement"
+    }
+  ],
+  "keyTakeaway": "Sort `arr` and `dep` independently; sweep chronologically with `if (arr[i] <= dep[j]) platforms++; else platforms--;` -> O(N log N).",
+  "patternClues": "Minimum simultaneous resources (platforms / meeting rooms II).",
+  "edgeCases": [
+    "n == 0 -> 0",
+    "arr[i] == dep[j] same timestamp -> needs 2 platforms (`<=`)"
+  ],
+  "commonMistakes": [
+    "Trying to keep `(arr[i], dep[i])` paired up while sorting ONLY `arr` (you'd then need a Min-Heap of departures!), whereas sorting BOTH `arr` and `dep` independently eliminates the heap completely!",
+    "Handling `n == 0` poorly (`platforms = 1` wrong for empty!)."
+  ],
+  "interviewTips": [
+    "Highlight the exact equivalence to LeetCode 253 (Meeting Rooms II): two sorted pointers beats Min-Heap on auxiliary space (`O(1)` vs `O(N)`)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Sort Arrivals & Departures Separately",
+    "oneLineStatement": "Given train arrival `arr[]` and departure `dep[]` times, compute the minimum number of railway platforms needed simultaneously (inclusive overlap: a train arriving at the exact same minute another departs needs a second platform).",
+    "keyObservation": "Sort `arr` and `dep` independently; sweep chronologically with `if (arr[i] <= dep[j]) platforms++; else platforms--;` -> O(N log N).",
+    "bestApproach": "Two-Pointer Event Sweep (`sort arr`, `sort dep`)",
+    "shortAlgorithm": "Guard `n == 0 -> 0`. -> Sort `arr` and `dep` ascending. -> While `i < n && j < n`: if `arr[i] <= dep[j]` `platforms++, i++`, else `platforms--, j++`; track `maxPlatforms`.",
+    "importantCode": "int minPlatforms(vector<int> arr, vector<int> dep) {\n    int n = (int)arr.size();\n    if (n == 0) return 0;\n    sort(arr.begin(), arr.end());\n    sort(dep.begin(), dep.end());\n    int i = 1, j = 0, platforms = 1, maxPlatforms = 1;\n    while (i < n && j < n) {\n        if (arr[i] <= dep[j]) { // Equal arrival & departure needs separate platform!\n            platforms++;\n            i++;\n        } else {\n            platforms--;\n            j++;\n        }\n        maxPlatforms = max(maxPlatforms, platforms);\n    }\n    return maxPlatforms;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(1) aux (O(N) if preserving inputs)",
+    "edgeCases": [
+      "n == 0 -> 0",
+      "arr[i] == dep[j] same timestamp -> needs 2 platforms (`<=`)"
+    ],
+    "commonMistake": "Trying to keep `(arr[i], dep[i])` paired up while sorting ONLY `arr` (you'd then need a Min-Heap of departures!), whereas sorting BOTH `arr` and `dep` independently eliminates the heap completely!",
+    "oneLineTakeaway": "Sort arrivals and departures independently; two-pointer event sweep tracks peak overlap."
+  },
+  "relatedProblems": [
+    259,
+    268
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Note source Brute Force inner loop `j = i + 1` relies on an interval graph max-overlap property relative to `arr[i]`'s window, and added `n == 0 -> 0` guard in Optimal."
+  ]
+}

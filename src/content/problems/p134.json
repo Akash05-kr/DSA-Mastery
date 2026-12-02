@@ -1,0 +1,346 @@
+{
+  "id": 134,
+  "sourceNo": "12",
+  "slug": "starting-point-of-loop-in-a-linked-list",
+  "title": "Starting Point of Loop in a Linked List",
+  "originalTitle": "12. Starting Point of Loop in a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Cycle Detection",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Floyd's Cycle Entry Math"
+  ],
+  "sourcePageStart": 464,
+  "sourcePageEnd": 468,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 464–468",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Return the node where the cycle begins in a linked list, or `nullptr` if there is no cycle.",
+  "whatToCalculate": "Entry `Node*` of the loop (or `nullptr`).",
+  "inputFormat": "Head pointer `head`.",
+  "outputFormat": "Entry `Node*` of the loop (or `nullptr`).",
+  "constraints": [
+    "Distance from `head` to loop start `L1` satisfies `L1 + d = k * C` -> walking from `head` and collision point at speed 1 meets at loop start"
+  ],
+  "observations": [
+    "After collision, reset `slow = head` and move both +1; they meet at the cycle start (`L1 = kC - d`)."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head`.",
+      "output": "`1 -> 2 -> 3 -> 4 -> 5 -> (3)` -> node `3`.",
+      "explanation": "`1 -> 2 -> 3 -> 4 -> 5 -> (3)` -> node `3`."
+    }
+  ],
+  "intuition": [
+    "When `slow` and `fast` first meet at offset `d` inside a cycle of length `C`, `2(L1 + d) = L1 + d + k*C`, so `L1 = k*C - d`.",
+    "Resetting `slow = head` and stepping both `slow` and `fast` by 1 means `slow` travels `L1` to loop entry in the exact same steps `fast` takes to complete `k*C - d` around the loop back to loop entry!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Hash Set First Repeated Node",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Return the first `Node*` already present in an `unordered_set<Node*>`.",
+      "correctnessExplanation": "The first revisited address during forward traversal is necessarily the cycle entry.",
+      "algorithmSteps": [
+        "Walk list tracking seen pointers.",
+        "Return first repeat or `nullptr`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* detectLoopStartMap(Node* head) {\n    unordered_set<Node*> seen;\n    for (Node* cur = head; cur; cur = cur->next) {\n        if (seen.count(cur)) return cur;\n        seen.insert(cur);\n    }\n    return nullptr;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* detectLoopStartMap(Node* head) {\n    unordered_set<Node*> seen;\n    for (Node* cur = head; cur; cur = cur->next) {\n        if (seen.count(cur)) return cur;\n        seen.insert(cur);\n    }\n    return nullptr;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    Node* tail = head;\n    while (tail->next) tail = tail->next;\n    tail->next = head->next->next; // 5 -> 3 creates cycle\n    Node* st = detectLoopStartMap(head);\n    cout << (st ? st->data : -1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_set"
+      ],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) average"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Hash set stores visited nodes.",
+      "advantages": [
+        "The first revisited address during forward traversal is necessarily the cycle entry."
+      ],
+      "limitations": [
+        "Uses O(N) space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p134-a1-d1",
+          "title": "1->2->3->4->5->3",
+          "headers": [
+            "cur",
+            "Seen?",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1,2,3,4,5",
+              "no",
+              "add"
+            ],
+            [
+              "3",
+              "yes",
+              "return node 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1,2,3,4,5",
+              "variables": {
+                "cur": "1,2,3,4,5",
+                "Seen?": "no",
+                "Action": "add"
+              },
+              "dataStructureState": "cur: 1,2,3,4,5 | Seen?: no | Action: add",
+              "action": "no",
+              "explanation": "add",
+              "currentResult": "add"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "cur": "3",
+                "Seen?": "yes",
+                "Action": "return node 3"
+              },
+              "dataStructureState": "cur: 3 | Seen?: yes | Action: return node 3",
+              "action": "yes",
+              "explanation": "return node 3",
+              "currentResult": "return node 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Floyd Phase 1 + Phase 2 Reset",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "After `slow == fast`, reset `slow = head` and step both by 1 until `slow == fast`.",
+      "correctnessExplanation": "Because `L1 = k*C - d`, stepping `head -> entry` and `meeting -> entry` by 1 collides at the exact cycle start.",
+      "algorithmSteps": [
+        "Run Floyd loop detection.",
+        "On `slow == fast`, set `slow = head`.",
+        "While `slow != fast`, move both +1 and return `slow`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* firstNodeInLoop(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) {\n            slow = head;\n            while (slow != fast) {\n                slow = slow->next;\n                fast = fast->next;\n            }\n            return slow;\n        }\n    }\n    return nullptr;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* firstNodeInLoop(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) {\n            slow = head;\n            while (slow != fast) {\n                slow = slow->next;\n                fast = fast->next;\n            }\n            return slow;\n        }\n    }\n    return nullptr;\n}\n\nint main() {\n    Node* head = buildLL({1, 2, 3, 4, 5});\n    Node* tail = head;\n    while (tail->next) tail = tail->next;\n    tail->next = head->next->next; // 5 -> 3 creates cycle\n    Node* st = firstNodeInLoop(head);\n    cout << (st ? st->data : -1) << \"\\n\";\n    cout << (firstNodeInLoop(buildLL({1, 2, 3})) ? 1 : -1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n-1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Phase 1 and Phase 2 each perform O(N) pointer steps.",
+      "advantages": [
+        "Because `L1 = k*C - d`, stepping `head -> entry` and `meeting -> entry` by 1 collides at the exact cycle start."
+      ],
+      "limitations": [
+        "Must not run Phase 2 if no loop exists."
+      ],
+      "dryRuns": [
+        {
+          "id": "p134-a2-d1",
+          "title": "1->2->3->4->5->(3)",
+          "headers": [
+            "Phase",
+            "slow",
+            "fast",
+            "Note"
+          ],
+          "rows": [
+            [
+              "Phase 1",
+              "4",
+              "4",
+              "collide at 4 (L1=2, C=3, d=1)"
+            ],
+            [
+              "Phase 2 start",
+              "1",
+              "4",
+              "reset slow = head"
+            ],
+            [
+              "Step 1",
+              "2",
+              "5",
+              "both +1"
+            ],
+            [
+              "Step 2",
+              "3",
+              "3",
+              "meet at entry 3!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Phase 1",
+              "variables": {
+                "Phase": "Phase 1",
+                "slow": "4",
+                "fast": "4",
+                "Note": "collide at 4 (L1=2, C=3, d=1)"
+              },
+              "dataStructureState": "Phase: Phase 1 | slow: 4 | fast: 4 | Note: collide at 4 (L1=2, C=3, d=1)",
+              "action": "4",
+              "explanation": "collide at 4 (L1=2, C=3, d=1)",
+              "currentResult": "collide at 4 (L1=2, C=3, d=1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Phase 2 start",
+              "variables": {
+                "Phase": "Phase 2 start",
+                "slow": "1",
+                "fast": "4",
+                "Note": "reset slow = head"
+              },
+              "dataStructureState": "Phase: Phase 2 start | slow: 1 | fast: 4 | Note: reset slow = head",
+              "action": "4",
+              "explanation": "reset slow = head",
+              "currentResult": "reset slow = head"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Step 1",
+              "variables": {
+                "Phase": "Step 1",
+                "slow": "2",
+                "fast": "5",
+                "Note": "both +1"
+              },
+              "dataStructureState": "Phase: Step 1 | slow: 2 | fast: 5 | Note: both +1",
+              "action": "5",
+              "explanation": "both +1",
+              "currentResult": "both +1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "Step 2",
+              "variables": {
+                "Phase": "Step 2",
+                "slow": "3",
+                "fast": "3",
+                "Note": "meet at entry 3!"
+              },
+              "dataStructureState": "Phase: Step 2 | slow: 3 | fast: 3 | Note: meet at entry 3!",
+              "action": "3",
+              "explanation": "meet at entry 3!",
+              "currentResult": "meet at entry 3!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Hash Set First Repeated Node",
+      "time": "O(N) average",
+      "space": "O(N)",
+      "advantage": "The first revisited address during forward traversal is necessarily the cycle entry",
+      "limitation": "Uses O(N) space"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Floyd Phase 1 + Phase 2 Reset",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Because `L1 = k*C - d`, stepping `head -> entry` and `meeting -> entry` by 1 collides at the exact cycle start",
+      "limitation": "Must not run Phase 2 if no loop exists"
+    }
+  ],
+  "keyTakeaway": "After collision, reset `slow = head` and move both +1; they meet at the cycle start (`L1 = kC - d`).",
+  "patternClues": "Find starting node of linked list cycle.",
+  "edgeCases": [
+    "Cycle starting at head (1-node loop or full cycle)",
+    "No cycle -> nullptr",
+    "2-node loop"
+  ],
+  "commonMistakes": [
+    "Stepping `fast` by 2 instead of 1 during Phase 2!",
+    "Infinite loop if no cycle guard wraps Phase 2."
+  ],
+  "interviewTips": [
+    "Always write down `2(L1 + d) = L1 + d + kC => L1 = kC - d` clearly in interviews."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_set"
+  ],
+  "quickRevision": {
+    "pattern": "Floyd's Cycle Entry Math",
+    "oneLineStatement": "Return the node where the cycle begins in a linked list, or `nullptr` if there is no cycle.",
+    "keyObservation": "After collision, reset `slow = head` and move both +1; they meet at the cycle start (`L1 = kC - d`).",
+    "bestApproach": "Floyd Phase 1 + Phase 2 Reset",
+    "shortAlgorithm": "Run Floyd loop detection. -> On `slow == fast`, set `slow = head`. -> While `slow != fast`, move both +1 and return `slow`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* firstNodeInLoop(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) {\n            slow = head;\n            while (slow != fast) {\n                slow = slow->next;\n                fast = fast->next;\n            }\n            return slow;\n        }\n    }\n    return nullptr;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Cycle starting at head (1-node loop or full cycle)",
+      "No cycle -> nullptr",
+      "2-node loop"
+    ],
+    "commonMistake": "Stepping `fast` by 2 instead of 1 during Phase 2!",
+    "oneLineTakeaway": "Floyd Phase 1 collide -> reset `slow = head` -> both +1 meet at cycle entry."
+  },
+  "relatedProblems": [
+    133,
+    135
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

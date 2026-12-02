@@ -1,0 +1,469 @@
+{
+  "id": 403,
+  "sourceNo": "33",
+  "slug": "edit-distance-dp-33",
+  "title": "Edit Distance (DP - 33)",
+  "originalTitle": "Edit Distance (DP - 33)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Levenshtein String Transformation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Edit Distance",
+    "Insert/Delete/Replace DP",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1798,
+  "sourcePageEnd": 1803,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1798–1803",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given strings `S1` (length `n`) and `S2` (length `m`), return the **minimum number of operations** (**Insert**, **Delete**, or **Replace** one character) required to convert `S1` into `S2`.",
+  "whatToCalculate": "Minimum Levenshtein edit distance.",
+  "inputFormat": "Two strings `S1` and `S2`.",
+  "outputFormat": "Minimum Levenshtein edit distance.",
+  "constraints": [
+    "`0 <= n, m <= 500`."
+  ],
+  "observations": [
+    "Base rows `dp[i][0] = i` and `dp[0][j] = j`; mismatch takes `1 + min(replace, delete, insert)`."
+  ],
+  "examples": [
+    {
+      "input": "Two strings `S1` and `S2`.",
+      "output": "**Input**: `S1 = \"horse\", S2 = \"ros\"`\n**Output**: `3` (`horse -> rorse -> rose -> ros`).",
+      "explanation": "**Input**: `S1 = \"horse\", S2 = \"ros\"`\n**Output**: `3` (`horse -> rorse -> rose -> ros`)."
+    }
+  ],
+  "intuition": [
+    "When `S1[i] == S2[j]`, no edit is needed (`f(i - 1, j - 1)`). Otherwise try all 3 operations (`1 + min(...)`): **Replace** `(i - 1, j - 1)`, **Delete** `(i - 1, j)`, or **Insert** `(i, j - 1)`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse backward from `(n - 1, m - 1)` trying replace, delete, and insert on mismatches.",
+      "correctnessExplanation": "Evaluates each prefix pair `(i, j)` once.",
+      "algorithmSteps": [
+        "Base cases: `if (i < 0) return j + 1;` (insert remaining `S2`), `if (j < 0) return i + 1;` (delete remaining `S1`).",
+        "Match: `solve(i - 1, j - 1)`.",
+        "Mismatch: `1 + min({replace(i-1, j-1), delete(i-1, j), insert(i, j-1)})`."
+      ],
+      "cppCode": "int editUtil(const string& s1, const string& s2, int i, int j, vector<vector<int>>& dp) {\n    if (i < 0) return j + 1;\n    if (j < 0) return i + 1;\n    if (dp[i][j] != -1) return dp[i][j];\n    if (s1[i] == s2[j]) return dp[i][j] = editUtil(s1, s2, i - 1, j - 1, dp);\n    int rep = 1 + editUtil(s1, s2, i - 1, j - 1, dp);\n    int del = 1 + editUtil(s1, s2, i - 1, j, dp);\n    int ins = 1 + editUtil(s1, s2, i, j - 1, dp);\n    return dp[i][j] = min({rep, del, ins});\n}\n\nint editDistance(const string& s1, const string& s2) {\n    int n = s1.size(), m = s2.size();\n    vector<vector<int>> dp(n, vector<int>(m, -1));\n    return editUtil(s1, s2, n - 1, m - 1, dp);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint editUtil(const string& s1, const string& s2, int i, int j, vector<vector<int>>& dp) {\n    if (i < 0) return j + 1;\n    if (j < 0) return i + 1;\n    if (dp[i][j] != -1) return dp[i][j];\n    if (s1[i] == s2[j]) return dp[i][j] = editUtil(s1, s2, i - 1, j - 1, dp);\n    int rep = 1 + editUtil(s1, s2, i - 1, j - 1, dp);\n    int del = 1 + editUtil(s1, s2, i - 1, j, dp);\n    int ins = 1 + editUtil(s1, s2, i, j - 1, dp);\n    return dp[i][j] = min({rep, del, ins});\n}\n\nint editDistance(const string& s1, const string& s2) {\n    int n = s1.size(), m = s2.size();\n    vector<vector<int>> dp(n, vector<int>(m, -1));\n    return editUtil(s1, s2, n - 1, m - 1, dp);\n}\n\nint main() {\n    cout << editDistance(\"horse\", \"ros\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M) + O(N + M) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M) + O(N + M) stack"
+        }
+      ],
+      "complexityExplanation": "Computes `N * M` states once.",
+      "advantages": [
+        "Evaluates each prefix pair `(i, j)` once."
+      ],
+      "limitations": [
+        "Recursion stack depth `O(N + M)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Prefix Edits ('horse' -> 'ros')",
+          "headers": [
+            "State (i,j)",
+            "Prefix Pair",
+            "Action",
+            "Min Edits"
+          ],
+          "rows": [
+            [
+              "(1, 0)",
+              "'ho' -> 'r'",
+              "rep + del",
+              "2"
+            ],
+            [
+              "(4, 2)",
+              "'horse' -> 'ros'",
+              "del 'e'",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 0)",
+              "variables": {
+                "State (i,j)": "(1, 0)",
+                "Prefix Pair": "'ho' -> 'r'",
+                "Action": "rep + del",
+                "Min Edits": "2"
+              },
+              "dataStructureState": "State (i,j): (1, 0) | Prefix Pair: 'ho' -> 'r' | Action: rep + del | Min Edits: 2",
+              "action": "rep + del",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(4, 2)",
+              "variables": {
+                "State (i,j)": "(4, 2)",
+                "Prefix Pair": "'horse' -> 'ros'",
+                "Action": "del 'e'",
+                "Min Edits": "3"
+              },
+              "dataStructureState": "State (i,j): (4, 2) | Prefix Pair: 'horse' -> 'ros' | Action: del 'e' | Min Edits: 3",
+              "action": "del 'e'",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "1-Shifted Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Shift indices by `+1` so row `0` = `j` (insertions) and col `0` = `i` (deletions).",
+      "correctnessExplanation": "Eliminates negative bounds checks cleanly.",
+      "algorithmSteps": [
+        "Set `dp[i][0] = i` and `dp[0][j] = j`.",
+        "Loop `i = 1..n, j = 1..m` applying match vs `1 + min({dp[i-1][j-1], dp[i-1][j], dp[i][j-1]})`."
+      ],
+      "cppCode": "int editDistance(const string& s1, const string& s2) {\n    int n = s1.size(), m = s2.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = 0; i <= n; i++) dp[i][0] = i;\n    for (int j = 0; j <= m; j++) dp[0][j] = j;\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (s1[i - 1] == s2[j - 1]) dp[i][j] = dp[i - 1][j - 1];\n            else dp[i][j] = 1 + min({dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]});\n        }\n    }\n    return dp[n][m];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint editDistance(const string& s1, const string& s2) {\n    int n = s1.size(), m = s2.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = 0; i <= n; i++) dp[i][0] = i;\n    for (int j = 0; j <= m; j++) dp[0][j] = j;\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            if (s1[i - 1] == s2[j - 1]) dp[i][j] = dp[i - 1][j - 1];\n            else dp[i][j] = 1 + min({dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]});\n        }\n    }\n    return dp[n][m];\n}\n\nint main() {\n    cout << editDistance(\"horse\", \"ros\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Two nested loops over `(n + 1) * (m + 1)` table.",
+      "advantages": [
+        "Eliminates negative bounds checks cleanly."
+      ],
+      "limitations": [
+        "Allocates full 2D grid."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "1-Shifted Edit Table ('horse' x 'ros')",
+          "headers": [
+            "i \\ j",
+            "0",
+            "1(r)",
+            "2(o)",
+            "3(s)"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            [
+              "1(h)",
+              "1",
+              "1",
+              "2",
+              "3"
+            ],
+            [
+              "2(o)",
+              "2",
+              "2",
+              "1",
+              "2"
+            ],
+            [
+              "5(e)",
+              "5",
+              "4",
+              "3",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i \\ j": "0",
+                "0": "0",
+                "1(r)": "1",
+                "2(o)": "2",
+                "3(s)": "3"
+              },
+              "dataStructureState": "i \\ j: 0 | 0: 0 | 1(r): 1 | 2(o): 2 | 3(s): 3",
+              "action": "2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1(h)",
+              "variables": {
+                "i \\ j": "1(h)",
+                "0": "1",
+                "1(r)": "1",
+                "2(o)": "2",
+                "3(s)": "3"
+              },
+              "dataStructureState": "i \\ j: 1(h) | 0: 1 | 1(r): 1 | 2(o): 2 | 3(s): 3",
+              "action": "2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2(o)",
+              "variables": {
+                "i \\ j": "2(o)",
+                "0": "2",
+                "1(r)": "2",
+                "2(o)": "1",
+                "3(s)": "2"
+              },
+              "dataStructureState": "i \\ j: 2(o) | 0: 2 | 1(r): 2 | 2(o): 1 | 3(s): 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5(e)",
+              "variables": {
+                "i \\ j": "5(e)",
+                "0": "5",
+                "1(r)": "4",
+                "2(o)": "3",
+                "3(s)": "3"
+              },
+              "dataStructureState": "i \\ j: 5(e) | 0: 5 | 1(r): 4 | 2(o): 3 | 3(s): 3",
+              "action": "3",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(M) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Roll `prev` and `cur` 1D vectors of length `m + 1`, resetting `cur[0] = i` on each row.",
+      "correctnessExplanation": "Cuts auxiliary memory to `O(M)`.",
+      "algorithmSteps": [
+        "Initialize `prev[j] = j`.",
+        "For each row `i = 1..n`: set `cur[0] = i`, compute `cur[j]` from `prev[j-1]`, `prev[j]`, `cur[j-1]`, then `prev = cur`."
+      ],
+      "cppCode": "int editDistance(const string& s1, const string& s2) {\n    int n = s1.size(), m = s2.size();\n    vector<int> prev(m + 1, 0), cur(m + 1, 0);\n    for (int j = 0; j <= m; j++) prev[j] = j;\n    for (int i = 1; i <= n; i++) {\n        cur[0] = i;\n        for (int j = 1; j <= m; j++) {\n            if (s1[i - 1] == s2[j - 1]) cur[j] = prev[j - 1];\n            else cur[j] = 1 + min({prev[j - 1], prev[j], cur[j - 1]});\n        }\n        prev = cur;\n    }\n    return prev[m];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint editDistance(const string& s1, const string& s2) {\n    int n = s1.size(), m = s2.size();\n    vector<int> prev(m + 1, 0), cur(m + 1, 0);\n    for (int j = 0; j <= m; j++) prev[j] = j;\n    for (int i = 1; i <= n; i++) {\n        cur[0] = i;\n        for (int j = 1; j <= m; j++) {\n            if (s1[i - 1] == s2[j - 1]) cur[j] = prev[j - 1];\n            else cur[j] = 1 + min({prev[j - 1], prev[j], cur[j - 1]});\n        }\n        prev = cur;\n    }\n    return prev[m];\n}\n\nint main() {\n    cout << editDistance(\"horse\", \"ros\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "Same transitions using only two `m+1`-length vectors.",
+      "advantages": [
+        "Cuts auxiliary memory to `O(M)`."
+      ],
+      "limitations": [
+        "Don't forget `cur[0] = i;` on every row (cost of deleting `i` prefix chars from `S1` into empty `S2`)!"
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling Edit Cost Rows",
+          "headers": [
+            "Row i",
+            "cur[0..3]"
+          ],
+          "rows": [
+            [
+              "0 (init)",
+              "[0, 1, 2, 3]"
+            ],
+            [
+              "2 (o)",
+              "[2, 2, 1, 2]"
+            ],
+            [
+              "5 (e)",
+              "[5, 4, 3, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (init)",
+              "variables": {
+                "Row i": "0 (init)",
+                "cur[0..3]": "[0, 1, 2, 3]"
+              },
+              "dataStructureState": "Row i: 0 (init) | cur[0..3]: [0, 1, 2, 3]",
+              "action": "0 (init)",
+              "explanation": "[0, 1, 2, 3]",
+              "currentResult": "[0, 1, 2, 3]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2 (o)",
+              "variables": {
+                "Row i": "2 (o)",
+                "cur[0..3]": "[2, 2, 1, 2]"
+              },
+              "dataStructureState": "Row i: 2 (o) | cur[0..3]: [2, 2, 1, 2]",
+              "action": "2 (o)",
+              "explanation": "[2, 2, 1, 2]",
+              "currentResult": "[2, 2, 1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5 (e)",
+              "variables": {
+                "Row i": "5 (e)",
+                "cur[0..3]": "[5, 4, 3, 3]"
+              },
+              "dataStructureState": "Row i: 5 (e) | cur[0..3]: [5, 4, 3, 3]",
+              "action": "5 (e)",
+              "explanation": "[5, 4, 3, 3]",
+              "currentResult": "[5, 4, 3, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(N * M)",
+      "space": "O(N * M) + O(N + M) stack",
+      "advantage": "Evaluates each prefix pair `(i, j)` once",
+      "limitation": "Recursion stack depth `O(N + M)`"
+    },
+    {
+      "approach": "Better",
+      "technique": "1-Shifted Bottom-Up Tabulation",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Eliminates negative bounds checks cleanly",
+      "limitation": "Allocates full 2D grid"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(M) Space Optimization",
+      "time": "O(N * M)",
+      "space": "O(M)",
+      "advantage": "Cuts auxiliary memory to `O(M)`",
+      "limitation": "Don't forget `cur[0] = i;` on every row (cost of deleting `i` prefix chars from `S1` into empty `S2`)!"
+    }
+  ],
+  "keyTakeaway": "Base rows `dp[i][0] = i` and `dp[0][j] = j`; mismatch takes `1 + min(replace, delete, insert)`.",
+  "patternClues": "Insert, Delete, Replace to transform string; Levenshtein distance",
+  "edgeCases": [
+    "One empty string -> length of the other string",
+    "Equal strings -> `0`"
+  ],
+  "commonMistakes": [
+    "Forgetting `cur[0] = i` at row start in space-optimized version",
+    "Returning `0` when one string is empty"
+  ],
+  "interviewTips": [
+    "Think intuitively: Delete consumes `S1[i]` (`i-1, j`), Insert matches `S2[j]` without advancing `i` (`i, j-1`), Replace consumes both (`i-1, j-1`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Edit Distance, Insert/Delete/Replace DP, Space Optimization",
+    "oneLineStatement": "Given strings `S1` (length `n`) and `S2` (length `m`), return the **minimum number of operations** (**Insert**, **Delete**, or **Replace** one character) required to convert `S1` into `S2`.",
+    "keyObservation": "Base rows `dp[i][0] = i` and `dp[0][j] = j`; mismatch takes `1 + min(replace, delete, insert)`.",
+    "bestApproach": "O(M) Space Optimization",
+    "shortAlgorithm": "Initialize `prev[j] = j`. -> For each row `i = 1..n`: set `cur[0] = i`, compute `cur[j]` from `prev[j-1]`, `prev[j]`, `cur[j-1]`, then `prev = cur`.",
+    "importantCode": "int editDistance(const string& s1, const string& s2) {\n    int n = s1.size(), m = s2.size();\n    vector<int> prev(m + 1, 0), cur(m + 1, 0);\n    for (int j = 0; j <= m; j++) prev[j] = j;\n    for (int i = 1; i <= n; i++) {\n        cur[0] = i;\n        for (int j = 1; j <= m; j++) {\n            if (s1[i - 1] == s2[j - 1]) cur[j] = prev[j - 1];\n            else cur[j] = 1 + min({prev[j - 1], prev[j], cur[j - 1]});\n        }\n        prev = cur;\n    }\n    return prev[m];\n}",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "One empty string -> length of the other string",
+      "Equal strings -> `0`"
+    ],
+    "commonMistake": "Forgetting `cur[0] = i` at row start in space-optimized version",
+    "oneLineTakeaway": "Minimize replace/delete/insert over 1-shifted prefixes using `prev` and `cur` 1D vectors (`cur[0] = i`)."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

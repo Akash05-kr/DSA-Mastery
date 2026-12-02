@@ -1,0 +1,311 @@
+{
+  "id": 190,
+  "sourceNo": "14",
+  "slug": "prime-factors-of-a-number",
+  "title": "Prime factors of a number",
+  "originalTitle": "14. Prime factors of a number",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "Bit-Math & Number Theory",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Trial Division up to sqrt(N)"
+  ],
+  "sourcePageStart": 687,
+  "sourcePageEnd": 688,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 687–688",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all prime factors of positive integer `n` in non-decreasing order (with multiplicity).",
+  "whatToCalculate": "Prime factors list.",
+  "inputFormat": "Integer `n >= 1`.",
+  "outputFormat": "Prime factors list.",
+  "constraints": [
+    "Factor out `2` first, then iterate odd divisors `i` with `1LL * i * i <= n`",
+    "After dividing out all prime factors `<= sqrt(n)`, any remaining `n > 1` is itself a prime factor!"
+  ],
+  "observations": [
+    "Divide out `2`s, try odd `i` while `1LL * i * i <= n`, and don't forget trailing prime `if (n > 1)`!"
+  ],
+  "examples": [
+    {
+      "input": "Integer `n >= 1`.",
+      "output": "`18 -> 2 3 3`; `25 -> 5 5`; `97 -> 97`.",
+      "explanation": "`18 -> 2 3 3`; `25 -> 5 5`; `97 -> 97`."
+    }
+  ],
+  "intuition": [
+    "Dividing out each found prime factor `i` shrinks `n` immediately, and because every composite `n` has a factor `<= sqrt(n)`, stopping at `i * i <= n` leaves at most one prime > `sqrt(n)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Full Trial Division `2..n`",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Test every `i = 2..n` and divide out all powers of `i`.",
+      "correctnessExplanation": "Smallest divisor dividing remaining `n` is necessarily prime.",
+      "algorithmSteps": [
+        "For `i = 2..n`, divide while `n % i == 0`."
+      ],
+      "cppCode": "vector<int> primeFactorNaive(int n) {\n    vector<int> ans;\n    for (int i = 2; i <= n; i++) {\n        while (n % i == 0) { ans.push_back(i); n /= i; }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> primeFactorNaive(int n) {\n    vector<int> ans;\n    for (int i = 2; i <= n; i++) {\n        while (n % i == 0) { ans.push_back(i); n /= i; }\n    }\n    return ans;\n}\n\nint main() {\n    for (int x : primeFactorNaive(18)) cout << x << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2 3 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(n) worst (when n is prime)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n) worst (when n is prime)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Scans all integers up to prime `n`.",
+      "advantages": [
+        "Smallest divisor dividing remaining `n` is necessarily prime."
+      ],
+      "limitations": [
+        "Slow (`O(N)`) when `n` itself is a large prime."
+      ],
+      "dryRuns": [
+        {
+          "id": "p190-a1-d1",
+          "title": "n=18",
+          "headers": [
+            "i",
+            "n after"
+          ],
+          "rows": [
+            [
+              "2",
+              "9"
+            ],
+            [
+              "3",
+              "1 -> [2, 3, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "n after": "9"
+              },
+              "dataStructureState": "i: 2 | n after: 9",
+              "action": "2",
+              "explanation": "9",
+              "currentResult": "9"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "n after": "1 -> [2, 3, 3]"
+              },
+              "dataStructureState": "i: 3 | n after: 1 -> [2, 3, 3]",
+              "action": "3",
+              "explanation": "1 -> [2, 3, 3]",
+              "currentResult": "1 -> [2, 3, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 3 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Odd Trial Division up to `sqrt(n)`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Divide out `2`s, loop odd `i` while `i * i <= n`, and append leftover `n > 1`.",
+      "correctnessExplanation": "At most one prime factor can exceed `sqrt(n)` cleanly.",
+      "algorithmSteps": [
+        "Divide out factor `2`.",
+        "Loop `i = 3, 5, ...` with `(long long)i * i <= n`: divide out `i`.",
+        "If `n > 1` push `n`."
+      ],
+      "cppCode": "vector<int> primeFactorsSqrt(int n) {\n    vector<int> factors;\n    if (n <= 1) return factors;\n    while (n % 2 == 0) { factors.push_back(2); n /= 2; }\n    for (long long i = 3; i * i <= n; i += 2) {\n        while (n % i == 0) { factors.push_back((int)i); n /= (int)i; }\n    }\n    if (n > 1) factors.push_back(n);\n    return factors;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> primeFactorsSqrt(int n) {\n    vector<int> factors;\n    if (n <= 1) return factors;\n    while (n % 2 == 0) { factors.push_back(2); n /= 2; }\n    for (long long i = 3; i * i <= n; i += 2) {\n        while (n % i == 0) { factors.push_back((int)i); n /= (int)i; }\n    }\n    if (n > 1) factors.push_back(n);\n    return factors;\n}\n\nint main() {\n    auto p1 = primeFactorsSqrt(18);\n    for (size_t i = 0; i < p1.size(); i++) cout << (i ? \" \" : \"\") << p1[i];\n    cout << \"\\n\";\n    auto p2 = primeFactorsSqrt(25);\n    for (size_t i = 0; i < p2.size(); i++) cout << (i ? \" \" : \"\") << p2[i];\n    cout << \"\\n\";\n    auto p3 = primeFactorsSqrt(97);\n    for (size_t i = 0; i < p3.size(); i++) cout << (i ? \" \" : \"\") << p3[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2 3 3\n5 5\n97",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(sqrt(n)) worst",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(sqrt(n)) worst"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Inner `while` shrinks `n`, outer checks `<= sqrt(n)/2` candidates.",
+      "advantages": [
+        "At most one prime factor can exceed `sqrt(n)` cleanly."
+      ],
+      "limitations": [
+        "For many queries up to `MAX_N`, SPF sieve (#193) is faster."
+      ],
+      "dryRuns": [
+        {
+          "id": "p190-a2-d1",
+          "title": "n = 60",
+          "headers": [
+            "Step",
+            "Factor",
+            "Remaining n"
+          ],
+          "rows": [
+            [
+              "Divide 2s",
+              "2, 2",
+              "15"
+            ],
+            [
+              "i = 3",
+              "3",
+              "5"
+            ],
+            [
+              "Loop ends (5*5 > 5)",
+              "n=5 > 1 -> push 5",
+              "1 -> [2,2,3,5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Divide 2s",
+              "variables": {
+                "Step": "Divide 2s",
+                "Factor": "2, 2",
+                "Remaining n": "15"
+              },
+              "dataStructureState": "Step: Divide 2s | Factor: 2, 2 | Remaining n: 15",
+              "action": "2, 2",
+              "explanation": "15",
+              "currentResult": "15"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "i = 3",
+              "variables": {
+                "Step": "i = 3",
+                "Factor": "3",
+                "Remaining n": "5"
+              },
+              "dataStructureState": "Step: i = 3 | Factor: 3 | Remaining n: 5",
+              "action": "3",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Loop ends (5*5 > 5)",
+              "variables": {
+                "Step": "Loop ends (5*5 > 5)",
+                "Factor": "n=5 > 1 -> push 5",
+                "Remaining n": "1 -> [2,2,3,5]"
+              },
+              "dataStructureState": "Step: Loop ends (5*5 > 5) | Factor: n=5 > 1 -> push 5 | Remaining n: 1 -> [2,2,3,5]",
+              "action": "n=5 > 1 -> push 5",
+              "explanation": "1 -> [2,2,3,5]",
+              "currentResult": "1 -> [2,2,3,5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 3 3\n5 5\n97",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Full Trial Division `2..n`",
+      "time": "O(n) worst (when n is prime)",
+      "space": "O(1) aux",
+      "advantage": "Smallest divisor dividing remaining `n` is necessarily prime",
+      "limitation": "Slow (`O(N)`) when `n` itself is a large prime"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Odd Trial Division up to `sqrt(n)`",
+      "time": "O(sqrt(n)) worst",
+      "space": "O(1) aux",
+      "advantage": "At most one prime factor can exceed `sqrt(n)` cleanly",
+      "limitation": "For many queries up to `MAX_N`, SPF sieve (#193) is faster"
+    }
+  ],
+  "keyTakeaway": "Divide out `2`s, try odd `i` while `1LL * i * i <= n`, and don't forget trailing prime `if (n > 1)`!",
+  "patternClues": "Prime factorization of a single integer in O(sqrt(n)).",
+  "edgeCases": [
+    "n == 1 -> []",
+    "n is prime (97)",
+    "n is power of 2 (16)"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (n > 1) factors.push_back(n);` (drops primes like `97` or `14 -> [2]` missing `7`!).",
+    "Using `i * i <= n` in 32-bit `int` when `n` is near `INT_MAX`."
+  ],
+  "interviewTips": [
+    "Use `n > 1` (works for `n == 2` too if factor-2 loop wasn't separate) and `long long i` for `i * i <= n`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Trial Division up to sqrt(N)",
+    "oneLineStatement": "Find all prime factors of positive integer `n` in non-decreasing order (with multiplicity).",
+    "keyObservation": "Divide out `2`s, try odd `i` while `1LL * i * i <= n`, and don't forget trailing prime `if (n > 1)`!",
+    "bestApproach": "Odd Trial Division up to `sqrt(n)`",
+    "shortAlgorithm": "Divide out factor `2`. -> Loop `i = 3, 5, ...` with `(long long)i * i <= n`: divide out `i`. -> If `n > 1` push `n`.",
+    "importantCode": "vector<int> primeFactorsSqrt(int n) {\n    vector<int> factors;\n    if (n <= 1) return factors;\n    while (n % 2 == 0) { factors.push_back(2); n /= 2; }\n    for (long long i = 3; i * i <= n; i += 2) {\n        while (n % i == 0) { factors.push_back((int)i); n /= (int)i; }\n    }\n    if (n > 1) factors.push_back(n);\n    return factors;\n}",
+    "timeComplexity": "O(sqrt(n)) worst",
+    "spaceComplexity": "O(1) aux",
+    "edgeCases": [
+      "n == 1 -> []",
+      "n is prime (97)",
+      "n is power of 2 (16)"
+    ],
+    "commonMistake": "Forgetting `if (n > 1) factors.push_back(n);` (drops primes like `97` or `14 -> [2]` missing `7`!).",
+    "oneLineTakeaway": "Peel `2`s, check odd `i*i <= n`, append leftover `n > 1`."
+  },
+  "relatedProblems": [
+    191,
+    193
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used `long long i` in `i * i <= n` to prevent overflow and `if (n > 1)` consistently."
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "id": 157,
+  "sourceNo": "6",
+  "slug": "generate-all-binary-strings-no-consecutive-1s",
+  "title": "Generate All Binary Strings (No Consecutive 1s)",
+  "originalTitle": "6. Generate All Binary Strings (No Consecutive 1s)",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Combinatorial Generation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Constrained Binary Branching"
+  ],
+  "sourcePageStart": 554,
+  "sourcePageEnd": 556,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 554–556",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Generate all binary strings of length `n` in lexicographical order that contain no consecutive `'1'` characters (`\"11\"`).",
+  "whatToCalculate": "Space-separated valid binary strings in lexicographical order.",
+  "inputFormat": "Integer `n >= 0`.",
+  "outputFormat": "Space-separated valid binary strings in lexicographical order.",
+  "constraints": [
+    "Always append `'0'` first, then `'1'` only if `curr.empty() || curr.back() != '1'`",
+    "Total valid count equals Fibonacci `F(n + 2)`!"
+  ],
+  "observations": [
+    "Recurse `'0'` first then `'1'` only if `curr.empty() || curr.back() != '1'` -> sorted Fibonacci count `F(n+2)`."
+  ],
+  "examples": [
+    {
+      "input": "Integer `n >= 0`.",
+      "output": "`n = 3` -> `000 001 010 100 101` (`F(5) = 5` strings).",
+      "explanation": "`n = 3` -> `000 001 010 100 101` (`F(5) = 5` strings)."
+    }
+  ],
+  "intuition": [
+    "Exploring `'0'` before `'1'` automatically emits results in sorted lexicographical order. Pruning the `'1'` branch whenever `curr.back() == '1'` trims the recursion tree to Fibonacci size."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Backtracking with Adjacent-'1' Pruning",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Branch `'0'` unconditionally and `'1'` only when previous char is not `'1'`.",
+      "correctnessExplanation": "Pruning prevents invalid strings from ever entering deeper levels, producing Fibonacci `F(n+2) ~ 1.618^n` leaves instead of `2^n`.",
+      "algorithmSteps": [
+        "Base: if `(int)curr.size() == n`, record and return.",
+        "Append `'0'`, recurse, pop.",
+        "If `curr.empty() || curr.back() != '1'`, append `'1'`, recurse, pop."
+      ],
+      "cppCode": "void genNoConsecOnes(int n, string& curr, vector<string>& result) {\n    if ((int)curr.size() == n) {\n        result.push_back(curr);\n        return;\n    }\n    curr.push_back('0');\n    genNoConsecOnes(n, curr, result);\n    curr.pop_back();\n\n    if (curr.empty() || curr.back() != '1') {\n        curr.push_back('1');\n        genNoConsecOnes(n, curr, result);\n        curr.pop_back();\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid genNoConsecOnes(int n, string& curr, vector<string>& result) {\n    if ((int)curr.size() == n) {\n        result.push_back(curr);\n        return;\n    }\n    curr.push_back('0');\n    genNoConsecOnes(n, curr, result);\n    curr.pop_back();\n\n    if (curr.empty() || curr.back() != '1') {\n        curr.push_back('1');\n        genNoConsecOnes(n, curr, result);\n        curr.pop_back();\n    }\n}\n\nint main() {\n    vector<string> res;\n    string curr;\n    genNoConsecOnes(3, curr, res);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "000 001 010 100 101",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(F(n+2) * n) <= O(n * 2^n)",
+      "spaceComplexity": "O(n) stack + output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(F(n+2) * n) <= O(n * 2^n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n) stack + output"
+        }
+      ],
+      "complexityExplanation": "Only valid Fibonacci leaves are visited; `push_back`/`pop_back` avoids string copies.",
+      "advantages": [
+        "Pruning prevents invalid strings from ever entering deeper levels, producing Fibonacci `F(n+2) ~ 1.618^n` leaves instead of `2^n`."
+      ],
+      "limitations": [
+        "Output size still grows exponentially with `n`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p157-d1",
+          "title": "n = 3",
+          "headers": [
+            "Prefix",
+            "Allowed Next",
+            "Generated"
+          ],
+          "rows": [
+            [
+              "\"\"",
+              "'0', '1'",
+              "-"
+            ],
+            [
+              "\"0\"",
+              "'0', '1'",
+              "000, 001, 010"
+            ],
+            [
+              "\"1\"",
+              "'0' only (last=='1')",
+              "100, 101"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "\"\"",
+              "variables": {
+                "Prefix": "\"\"",
+                "Allowed Next": "'0', '1'",
+                "Generated": "-"
+              },
+              "dataStructureState": "Prefix: \"\" | Allowed Next: '0', '1' | Generated: -",
+              "action": "'0', '1'",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "\"0\"",
+              "variables": {
+                "Prefix": "\"0\"",
+                "Allowed Next": "'0', '1'",
+                "Generated": "000, 001, 010"
+              },
+              "dataStructureState": "Prefix: \"0\" | Allowed Next: '0', '1' | Generated: 000, 001, 010",
+              "action": "'0', '1'",
+              "explanation": "000, 001, 010",
+              "currentResult": "000, 001, 010"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "\"1\"",
+              "variables": {
+                "Prefix": "\"1\"",
+                "Allowed Next": "'0' only (last=='1')",
+                "Generated": "100, 101"
+              },
+              "dataStructureState": "Prefix: \"1\" | Allowed Next: '0' only (last=='1') | Generated: 100, 101",
+              "action": "'0' only (last=='1')",
+              "explanation": "100, 101",
+              "currentResult": "100, 101"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "000 001 010 100 101",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Backtracking with Adjacent-'1' Pruning",
+      "time": "O(F(n+2) * n) <= O(n * 2^n)",
+      "space": "O(n) stack + output",
+      "advantage": "Pruning prevents invalid strings from ever entering deeper levels, producing Fibonacci `F(n+2) ~ 1",
+      "limitation": "Output size still grows exponentially with `n`"
+    }
+  ],
+  "keyTakeaway": "Recurse `'0'` first then `'1'` only if `curr.empty() || curr.back() != '1'` -> sorted Fibonacci count `F(n+2)`.",
+  "patternClues": "Binary strings without consecutive 1s.",
+  "edgeCases": [
+    "n == 0 -> [\"\"]",
+    "n == 1 -> [\"0\", \"1\"]"
+  ],
+  "commonMistakes": [
+    "Branching `'1'` before `'0'` (breaks lexicographical order!) or copying `curr + \"0\"` at every call."
+  ],
+  "interviewTips": [
+    "Mention the Fibonacci connection: count(n) = count(n-1) [end in 0] + count(n-2) [end in 01] = F(n+2)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Constrained Binary Branching",
+    "oneLineStatement": "Generate all binary strings of length `n` in lexicographical order that contain no consecutive `'1'` characters (`\"11\"`).",
+    "keyObservation": "Recurse `'0'` first then `'1'` only if `curr.empty() || curr.back() != '1'` -> sorted Fibonacci count `F(n+2)`.",
+    "bestApproach": "Backtracking with Adjacent-'1' Pruning",
+    "shortAlgorithm": "Base: if `(int)curr.size() == n`, record and return. -> Append `'0'`, recurse, pop. -> If `curr.empty() || curr.back() != '1'`, append `'1'`, recurse, pop.",
+    "importantCode": "void genNoConsecOnes(int n, string& curr, vector<string>& result) {\n    if ((int)curr.size() == n) {\n        result.push_back(curr);\n        return;\n    }\n    curr.push_back('0');\n    genNoConsecOnes(n, curr, result);\n    curr.pop_back();\n\n    if (curr.empty() || curr.back() != '1') {\n        curr.push_back('1');\n        genNoConsecOnes(n, curr, result);\n        curr.pop_back();\n    }\n}",
+    "timeComplexity": "O(F(n+2) * n) <= O(n * 2^n)",
+    "spaceComplexity": "O(n) stack + output",
+    "edgeCases": [
+      "n == 0 -> [\"\"]",
+      "n == 1 -> [\"0\", \"1\"]"
+    ],
+    "commonMistake": "Branching `'1'` before `'0'` (breaks lexicographical order!) or copying `curr + \"0\"` at every call.",
+    "oneLineTakeaway": "Try `'0'`, then try `'1'` only when previous character isn't `'1'`."
+  },
+  "relatedProblems": [
+    158
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced pass-by-value `curr + \"0\"` copies with in-place `push_back`/`pop_back` backtracking and `(int)` cast."
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "id": 317,
+  "sourceNo": "14",
+  "slug": "two-sum-in-bst-check-if-there-exists-a-pair-with-sum-k",
+  "title": "Two Sum In BST | Check if there exists a pair with Sum K",
+  "originalTitle": "14. Two Sum In BST | Check if there exists a pair with Sum K",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "Inorder-Driven BST Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Forward & Reverse BST Iterator Stacks (`O(H)` Space)"
+  ],
+  "sourcePageStart": 1341,
+  "sourcePageEnd": 1346,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1341–1346",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a BST root and target `k`, return `true` if there exist **two distinct nodes** in the BST whose values sum to `k`.",
+  "whatToCalculate": "`true` if pair sums to `k`, `false` otherwise.",
+  "inputFormat": "Root pointer `TreeNode* root` and integer `k`.",
+  "outputFormat": "`true` if pair sums to `k`, `false` otherwise.",
+  "constraints": [
+    "Space-optimal interview solution uses TWO controlled BST iterator stacks (`O(H)` space) simulating two pointers without materializing the `O(N)` array!"
+  ],
+  "observations": [
+    "Pair a forward BST iterator stack (`pushLeft` on `pop->right`) with a reverse stack (`pushRight` on `pop->left`); halt when `leftNode == rightNode`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and integer `k`.",
+      "output": "`[7, 3, 15, null, null, 9, 20]`, `k = 22 -> true` (`7 + 15`); `k = 14 -> false` (must not pair `7` with itself!).",
+      "explanation": "`[7, 3, 15, null, null, 9, 20]`, `k = 22 -> true` (`7 + 15`); `k = 14 -> false` (must not pair `7` with itself!)."
+    }
+  ],
+  "intuition": [
+    "Materializing the full Inorder array makes Two-Sum a textbook two-pointer problem in `O(N)` space.",
+    "Using **two explicit BST Iterator stacks** — `stL` yielding ascending values (`left` spine -> pop -> `pushLeft(right)`) and `stR` yielding descending values (`right` spine -> pop -> `pushRight(left)`) — runs the identical Two-Pointer sweep in **`O(H)` space**, stopping cleanly if `stL.top() == stR.top()`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Inorder Vector + Two Pointers (`O(N)` Space)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Dump BST inorder into a sorted vector, then converge left/right indices.",
+      "correctnessExplanation": "Two pointers work in `O(N)` on sorted array.",
+      "algorithmSteps": [
+        "Inorder into `vals`, converge `l < r`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorderTraversal(const TreeNode* root, vector<int>& vals) {\n    if (!root) return;\n    inorderTraversal(root->left, vals);\n    vals.push_back(root->val);\n    inorderTraversal(root->right, vals);\n}\n\nbool findTargetBrute(const TreeNode* root, int k) {\n    vector<int> vals;\n    inorderTraversal(root, vals);\n    int l = 0, r = (int)vals.size() - 1;\n    while (l < r) {\n        long long sum = (long long)vals[l] + vals[r];\n        if (sum == k) return true;\n        if (sum < k) l++;\n        else r--;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid inorderTraversal(const TreeNode* root, vector<int>& vals) {\n    if (!root) return;\n    inorderTraversal(root->left, vals);\n    vals.push_back(root->val);\n    inorderTraversal(root->right, vals);\n}\n\nbool findTargetBrute(const TreeNode* root, int k) {\n    vector<int> vals;\n    inorderTraversal(root, vals);\n    int l = 0, r = (int)vals.size() - 1;\n    while (l < r) {\n        long long sum = (long long)vals[l] + vals[r];\n        if (sum == k) return true;\n        if (sum < k) l++;\n        else r--;\n    }\n    return false;\n}\n\nint main() {\n    TreeNode n5(5), n3(3), n6(6), n2(2), n4(4), n7(7);\n    n5.left = &n3; n5.right = &n6; n3.left = &n2; n3.right = &n4; n6.right = &n7;\n    cout << boolalpha << findTargetBrute(&n5, 9) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Linear traversal + linear scan.",
+      "advantages": [
+        "Two pointers work in `O(N)` on sorted array."
+      ],
+      "limitations": [
+        "Uses `O(N)` memory instead of `O(H)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p317-a1-d1",
+          "title": "[2,3,4,5,6,7], k=9",
+          "headers": [
+            "l / r",
+            "Sum",
+            "Action"
+          ],
+          "rows": [
+            [
+              "l=0(2), r=5(7)",
+              "9",
+              "Match -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "l=0(2), r=5(7)",
+              "variables": {
+                "l / r": "l=0(2), r=5(7)",
+                "Sum": "9",
+                "Action": "Match -> true"
+              },
+              "dataStructureState": "l / r: l=0(2), r=5(7) | Sum: 9 | Action: Match -> true",
+              "action": "9",
+              "explanation": "Match -> true",
+              "currentResult": "Match -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Forward & Reverse BST Iterator Stacks (`O(H)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain `stL` (min iterator) and `stR` (max iterator); step `stL` forward if sum `< k`, `stR` backward if sum `> k`, halt if `leftNode == rightNode`.",
+      "correctnessExplanation": "Simulates `l < r` two pointers lazily on the tree itself; each node enters each stack at most once (`O(N)` total time, `O(H)` space).",
+      "algorithmSteps": [
+        "`pushLeft(root, stL)` & `pushRight(root, stR)`.",
+        "While `stL.top() != stR.top()` check sum: if `< k` pop `stL` and `pushLeft(leftNode->right)`; if `> k` pop `stR` and `pushRight(rightNode->left)`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid pushLeft(const TreeNode* node, stack<const TreeNode*>& st) {\n    while (node) { st.push(node); node = node->left; }\n}\n\nvoid pushRight(const TreeNode* node, stack<const TreeNode*>& st) {\n    while (node) { st.push(node); node = node->right; }\n}\n\nbool findTarget(const TreeNode* root, int k) {\n    if (!root) return false;\n    stack<const TreeNode*> stL, stR;\n    pushLeft(root, stL);\n    pushRight(root, stR);\n    while (!stL.empty() && !stR.empty()) {\n        const TreeNode* leftNode = stL.top();\n        const TreeNode* rightNode = stR.top();\n        if (leftNode == rightNode) break; // Two different nodes required\n        long long sum = (long long)leftNode->val + rightNode->val;\n        if (sum == k) return true;\n        if (sum < k) {\n            stL.pop();\n            pushLeft(leftNode->right, stL);\n        } else {\n            stR.pop();\n            pushRight(rightNode->left, stR);\n        }\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid pushLeft(const TreeNode* node, stack<const TreeNode*>& st) {\n    while (node) { st.push(node); node = node->left; }\n}\n\nvoid pushRight(const TreeNode* node, stack<const TreeNode*>& st) {\n    while (node) { st.push(node); node = node->right; }\n}\n\nbool findTarget(const TreeNode* root, int k) {\n    if (!root) return false;\n    stack<const TreeNode*> stL, stR;\n    pushLeft(root, stL);\n    pushRight(root, stR);\n    while (!stL.empty() && !stR.empty()) {\n        const TreeNode* leftNode = stL.top();\n        const TreeNode* rightNode = stR.top();\n        if (leftNode == rightNode) break; // Two different nodes required\n        long long sum = (long long)leftNode->val + rightNode->val;\n        if (sum == k) return true;\n        if (sum < k) {\n            stL.pop();\n            pushLeft(leftNode->right, stL);\n        } else {\n            stR.pop();\n            pushRight(rightNode->left, stR);\n        }\n    }\n    return false;\n}\n\nint main() {\n    TreeNode n7(7), n3(3), n15(15), n9(9), n20(20);\n    n7.left = &n3; n7.right = &n15; n15.left = &n9; n15.right = &n20;\n    cout << boolalpha << findTarget(&n7, 22) << \"\\n\";\n    cout << boolalpha << findTarget(&n7, 14) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true\nfalse",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Amortized O(1) per iterator advance; stack depth bounded by tree height H.",
+      "advantages": [
+        "Simulates `l < r` two pointers lazily on the tree itself; each node enters each stack at most once (`O(N)` total time, `O(H)` space)."
+      ],
+      "limitations": [
+        "Notice `leftNode == rightNode` stops strictly before pairing a single node with itself (`7+7=14` -> false!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p317-a2-d1",
+          "title": "BST [7,3,15,9,20], k=22 & k=14",
+          "headers": [
+            "leftNode",
+            "rightNode",
+            "Sum vs Target",
+            "Action"
+          ],
+          "rows": [
+            [
+              "3",
+              "20",
+              "23 > 22",
+              "pop 20, pushRight(null)"
+            ],
+            [
+              "3",
+              "15",
+              "18 < 22",
+              "pop 3, pushLeft(null)"
+            ],
+            [
+              "7",
+              "15",
+              "22 == 22",
+              "FOUND -> true!"
+            ],
+            [
+              "7 (k=14)",
+              "7 (k=14)",
+              "leftNode == rightNode",
+              "STOP -> false (distinct nodes!)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "leftNode": "3",
+                "rightNode": "20",
+                "Sum vs Target": "23 > 22",
+                "Action": "pop 20, pushRight(null)"
+              },
+              "dataStructureState": "leftNode: 3 | rightNode: 20 | Sum vs Target: 23 > 22 | Action: pop 20, pushRight(null)",
+              "action": "23 > 22",
+              "explanation": "pop 20, pushRight(null)",
+              "currentResult": "pop 20, pushRight(null)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "leftNode": "3",
+                "rightNode": "15",
+                "Sum vs Target": "18 < 22",
+                "Action": "pop 3, pushLeft(null)"
+              },
+              "dataStructureState": "leftNode: 3 | rightNode: 15 | Sum vs Target: 18 < 22 | Action: pop 3, pushLeft(null)",
+              "action": "18 < 22",
+              "explanation": "pop 3, pushLeft(null)",
+              "currentResult": "pop 3, pushLeft(null)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "7",
+              "variables": {
+                "leftNode": "7",
+                "rightNode": "15",
+                "Sum vs Target": "22 == 22",
+                "Action": "FOUND -> true!"
+              },
+              "dataStructureState": "leftNode: 7 | rightNode: 15 | Sum vs Target: 22 == 22 | Action: FOUND -> true!",
+              "action": "22 == 22",
+              "explanation": "FOUND -> true!",
+              "currentResult": "FOUND -> true!"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "7 (k=14)",
+              "variables": {
+                "leftNode": "7 (k=14)",
+                "rightNode": "7 (k=14)",
+                "Sum vs Target": "leftNode == rightNode",
+                "Action": "STOP -> false (distinct nodes!)"
+              },
+              "dataStructureState": "leftNode: 7 (k=14) | rightNode: 7 (k=14) | Sum vs Target: leftNode == rightNode | Action: STOP -> false (distinct nodes!)",
+              "action": "leftNode == rightNode",
+              "explanation": "STOP -> false (distinct nodes!)",
+              "currentResult": "STOP -> false (distinct nodes!)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\nfalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Inorder Vector + Two Pointers (`O(N)` Space)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Two pointers work in `O(N)` on sorted array",
+      "limitation": "Uses `O(N)` memory instead of `O(H)`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Forward & Reverse BST Iterator Stacks (`O(H)` Space)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Simulates `l < r` two pointers lazily on the tree itself; each node enters each stack at most once (`O(N)` total time, `O(H)` space)",
+      "limitation": "Notice `leftNode == rightNode` stops strictly before pairing a single node with itself (`7+7=14` -> false!)"
+    }
+  ],
+  "keyTakeaway": "Pair a forward BST iterator stack (`pushLeft` on `pop->right`) with a reverse stack (`pushRight` on `pop->left`); halt when `leftNode == rightNode`!",
+  "patternClues": "Two Sum inside a Binary Search Tree in O(H) space.",
+  "edgeCases": [
+    "Even `k == 2 * node->val` with single copy of `node` returns `false` cleanly",
+    "Empty tree -> `false`"
+  ],
+  "commonMistakes": [
+    "Allowing `leftNode == rightNode` (`7 + 7 = 14`) — always break on `if (leftNode == rightNode) break;`!",
+    "Forgetting reverse push goes `node->right` first, then on pop descends `rightNode->left` via `pushRight`!"
+  ],
+  "interviewTips": [
+    "Writing clean `BSTIterator(root, bool isReverse)` class makes this modular and super readable in interviews!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Forward & Reverse BST Iterator Stacks (`O(H)` Space)",
+    "oneLineStatement": "Given a BST root and target `k`, return `true` if there exist **two distinct nodes** in the BST whose values sum to `k`.",
+    "keyObservation": "Pair a forward BST iterator stack (`pushLeft` on `pop->right`) with a reverse stack (`pushRight` on `pop->left`); halt when `leftNode == rightNode`!",
+    "bestApproach": "Forward & Reverse BST Iterator Stacks (`O(H)` Space)",
+    "shortAlgorithm": "`pushLeft(root, stL)` & `pushRight(root, stR)`. -> While `stL.top() != stR.top()` check sum: if `< k` pop `stL` and `pushLeft(leftNode->right)`; if `> k` pop `stR` and `pushRight(rightNode->left)`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid pushLeft(const TreeNode* node, stack<const TreeNode*>& st) {\n    while (node) { st.push(node); node = node->left; }\n}\n\nvoid pushRight(const TreeNode* node, stack<const TreeNode*>& st) {\n    while (node) { st.push(node); node = node->right; }\n}\n\nbool findTarget(const TreeNode* root, int k) {\n    if (!root) return false;\n    stack<const TreeNode*> stL, stR;\n    pushLeft(root, stL);\n    pushRight(root, stR);\n    while (!stL.empty() && !stR.empty()) {\n        const TreeNode* leftNode = stL.top();\n        const TreeNode* rightNode = stR.top();\n        if (leftNode == rightNode) break; // Two different nodes required\n        long long sum = (long long)leftNode->val + rightNode->val;\n        if (sum == k) return true;\n        if (sum < k) {\n            stL.pop();\n            pushLeft(leftNode->right, stL);\n        } else {\n            stR.pop();\n            pushRight(rightNode->left, stR);\n        }\n    }\n    return false;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Even `k == 2 * node->val` with single copy of `node` returns `false` cleanly",
+      "Empty tree -> `false`"
+    ],
+    "commonMistake": "Allowing `leftNode == rightNode` (`7 + 7 = 14`) — always break on `if (leftNode == rightNode) break;`!",
+    "oneLineTakeaway": "Forward + Reverse BST iterator stacks converge in `O(N)` time, `O(H)` space, halting at `leftNode == rightNode`."
+  },
+  "relatedProblems": [
+    311,
+    316
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Removed Hinglish comments and added distinct-node trap test (`k = 14` on `[7,3,15,9,20]`)."
+  ]
+}

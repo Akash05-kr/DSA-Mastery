@@ -1,0 +1,350 @@
+{
+  "id": 194,
+  "sourceNo": "18",
+  "slug": "power-n-x",
+  "title": "Power (n, x)",
+  "originalTitle": "18. Power (n, x)",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "Bit Shifting Arithmetic",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bitwise Binary Exponentiation"
+  ],
+  "sourcePageStart": 699,
+  "sourcePageEnd": 701,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 699–701",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Calculate `x^n` using bitwise binary exponentiation (`O(log |n|)` time, `O(1)` iterative space) handling negative exponents and `INT_MIN`.",
+  "whatToCalculate": "`x^n` as a `double`.",
+  "inputFormat": "Double `x` and 32-bit integer `n`.",
+  "outputFormat": "`x^n` as a `double`.",
+  "constraints": [
+    "Inspecting bits of `exp` with `(exp & 1LL)` and `exp >>= 1LL` decomposes `n` into powers of 2 cleanly with `O(1)` stack space!"
+  ],
+  "observations": [
+    "Iterative bitwise `while (exp) { if (exp & 1) ans *= x; x *= x; exp >>= 1; }` runs in O(log n), O(1) space."
+  ],
+  "examples": [
+    {
+      "input": "Double `x` and 32-bit integer `n`.",
+      "output": "`2.0^10 = 1024`, `2.0^-2 = 0.25`, `1.0^INT_MIN = 1`.",
+      "explanation": "`2.0^10 = 1024`, `2.0^-2 = 0.25`, `1.0^INT_MIN = 1`."
+    }
+  ],
+  "intuition": [
+    "Write `exp` in binary: whenever the current bit of `exp` is `1`, multiply `ans *= x`; in every step square `x *= x` and shift `exp >>= 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive Squaring Exponentiation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Square `x` recursively on even `n/2` and factor `x` out on odd `n`.",
+      "correctnessExplanation": "Halves exponent each recursive step.",
+      "algorithmSteps": [
+        "Cast `exp = n` to `long long`.",
+        "Recurse `powerRec(x * x, n / 2)`."
+      ],
+      "cppCode": "double powerRec(double x, long long n) {\n    if (n == 0) return 1.0;\n    if (n == 1) return x;\n    if (n % 2 == 0) return powerRec(x * x, n / 2);\n    return x * powerRec(x, n - 1);\n}\n\ndouble myPowRec(double x, int n) {\n    long long exp = n;\n    if (exp < 0) return 1.0 / powerRec(x, -exp);\n    return powerRec(x, exp);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\ndouble powerRec(double x, long long n) {\n    if (n == 0) return 1.0;\n    if (n == 1) return x;\n    if (n % 2 == 0) return powerRec(x * x, n / 2);\n    return x * powerRec(x, n - 1);\n}\n\ndouble myPowRec(double x, int n) {\n    long long exp = n;\n    if (exp < 0) return 1.0 / powerRec(x, -exp);\n    return powerRec(x, exp);\n}\n\nint main() {\n    cout << myPowRec(2.0, 10) << \"\\n\";\n    cout << myPowRec(2.0, -2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1024\n0.25",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log |n|)",
+      "spaceComplexity": "O(log |n|) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log |n|)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(log |n|) stack"
+        }
+      ],
+      "complexityExplanation": "Logarithmic recursive depth.",
+      "advantages": [
+        "Halves exponent each recursive step."
+      ],
+      "limitations": [
+        "Uses O(log n) recursion stack."
+      ],
+      "dryRuns": [
+        {
+          "id": "p194-a1-d1",
+          "title": "2.0^10",
+          "headers": [
+            "n",
+            "Action"
+          ],
+          "rows": [
+            [
+              "10",
+              "4.0^5"
+            ],
+            [
+              "5",
+              "4 * 4^4"
+            ],
+            [
+              "4",
+              "16^2 = 256*4 = 1024"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "n": "10",
+                "Action": "4.0^5"
+              },
+              "dataStructureState": "n: 10 | Action: 4.0^5",
+              "action": "10",
+              "explanation": "4.0^5",
+              "currentResult": "4.0^5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "n": "5",
+                "Action": "4 * 4^4"
+              },
+              "dataStructureState": "n: 5 | Action: 4 * 4^4",
+              "action": "5",
+              "explanation": "4 * 4^4",
+              "currentResult": "4 * 4^4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "n": "4",
+                "Action": "16^2 = 256*4 = 1024"
+              },
+              "dataStructureState": "n: 4 | Action: 16^2 = 256*4 = 1024",
+              "action": "4",
+              "explanation": "16^2 = 256*4 = 1024",
+              "currentResult": "16^2 = 256*4 = 1024"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1024\n0.25",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Iterative Bit-Shift Binary Exponentiation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Loop `while (exp > 0)`: multiply `ans *= x` when `exp & 1`, square `x *= x`, right-shift `exp >>= 1`.",
+      "correctnessExplanation": "Scans binary digits of `exp` from LSB to MSB in O(1) extra space.",
+      "algorithmSteps": [
+        "Cast `long long exp = n`; if `exp < 0`, `x = 1/x, exp = -exp`.",
+        "While `exp > 0`: if `exp & 1` `ans *= x`; `x *= x; exp >>= 1;`."
+      ],
+      "cppCode": "double myPowBitwise(double x, int n) {\n    long long exp = n;\n    if (exp < 0) { x = 1.0 / x; exp = -exp; }\n    double ans = 1.0;\n    while (exp > 0) {\n        if (exp & 1LL) ans *= x;\n        x *= x;\n        exp >>= 1LL;\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\ndouble myPowBitwise(double x, int n) {\n    long long exp = n;\n    if (exp < 0) { x = 1.0 / x; exp = -exp; }\n    double ans = 1.0;\n    while (exp > 0) {\n        if (exp & 1LL) ans *= x;\n        x *= x;\n        exp >>= 1LL;\n    }\n    return ans;\n}\n\nint main() {\n    cout << myPowBitwise(2.0, 10) << \"\\n\";\n    cout << myPowBitwise(2.0, -2) << \"\\n\";\n    cout << myPowBitwise(1.0, INT_MIN) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1024\n0.25\n1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log |n|)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log |n|)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Zero recursion stack, <= 32 iterations.",
+      "advantages": [
+        "Scans binary digits of `exp` from LSB to MSB in O(1) extra space."
+      ],
+      "limitations": [
+        "Strict O(1) space improvement over recursive #153."
+      ],
+      "dryRuns": [
+        {
+          "id": "p194-a2-d1",
+          "title": "x=2, exp=10 (1010)",
+          "headers": [
+            "exp (bin)",
+            "bit0",
+            "ans",
+            "next x"
+          ],
+          "rows": [
+            [
+              "10 (1010)",
+              "0",
+              "1",
+              "4"
+            ],
+            [
+              "5 (101)",
+              "1",
+              "4",
+              "16"
+            ],
+            [
+              "2 (10)",
+              "0",
+              "4",
+              "256"
+            ],
+            [
+              "1 (1)",
+              "1",
+              "4*256 = 1024",
+              "-"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10 (1010)",
+              "variables": {
+                "exp (bin)": "10 (1010)",
+                "bit0": "0",
+                "ans": "1",
+                "next x": "4"
+              },
+              "dataStructureState": "exp (bin): 10 (1010) | bit0: 0 | ans: 1 | next x: 4",
+              "action": "1",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5 (101)",
+              "variables": {
+                "exp (bin)": "5 (101)",
+                "bit0": "1",
+                "ans": "4",
+                "next x": "16"
+              },
+              "dataStructureState": "exp (bin): 5 (101) | bit0: 1 | ans: 4 | next x: 16",
+              "action": "4",
+              "explanation": "16",
+              "currentResult": "16"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (10)",
+              "variables": {
+                "exp (bin)": "2 (10)",
+                "bit0": "0",
+                "ans": "4",
+                "next x": "256"
+              },
+              "dataStructureState": "exp (bin): 2 (10) | bit0: 0 | ans: 4 | next x: 256",
+              "action": "4",
+              "explanation": "256",
+              "currentResult": "256"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1 (1)",
+              "variables": {
+                "exp (bin)": "1 (1)",
+                "bit0": "1",
+                "ans": "4*256 = 1024",
+                "next x": "-"
+              },
+              "dataStructureState": "exp (bin): 1 (1) | bit0: 1 | ans: 4*256 = 1024 | next x: -",
+              "action": "4*256 = 1024",
+              "explanation": "-",
+              "currentResult": "-"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1024\n0.25\n1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Recursive Squaring Exponentiation",
+      "time": "O(log |n|)",
+      "space": "O(log |n|) stack",
+      "advantage": "Halves exponent each recursive step",
+      "limitation": "Uses O(log n) recursion stack"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Bit-Shift Binary Exponentiation",
+      "time": "O(log |n|)",
+      "space": "O(1)",
+      "advantage": "Scans binary digits of `exp` from LSB to MSB in O(1) extra space",
+      "limitation": "Strict O(1) space improvement over recursive #153"
+    }
+  ],
+  "keyTakeaway": "Iterative bitwise `while (exp) { if (exp & 1) ans *= x; x *= x; exp >>= 1; }` runs in O(log n), O(1) space.",
+  "patternClues": "Fast power `x^n` using bitwise exponentiation.",
+  "edgeCases": [
+    "n == 0 -> 1",
+    "n == INT_MIN"
+  ],
+  "commonMistakes": [
+    "Forgetting `long long exp = n` before negating `n = INT_MIN`."
+  ],
+  "interviewTips": [
+    "Prefer iterative bitwise binary exponentiation over recursion in production/interviews because it achieves strict O(1) space."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bitwise Binary Exponentiation",
+    "oneLineStatement": "Calculate `x^n` using bitwise binary exponentiation (`O(log |n|)` time, `O(1)` iterative space) handling negative exponents and `INT_MIN`.",
+    "keyObservation": "Iterative bitwise `while (exp) { if (exp & 1) ans *= x; x *= x; exp >>= 1; }` runs in O(log n), O(1) space.",
+    "bestApproach": "Iterative Bit-Shift Binary Exponentiation",
+    "shortAlgorithm": "Cast `long long exp = n`; if `exp < 0`, `x = 1/x, exp = -exp`. -> While `exp > 0`: if `exp & 1` `ans *= x`; `x *= x; exp >>= 1;`.",
+    "importantCode": "double myPowBitwise(double x, int n) {\n    long long exp = n;\n    if (exp < 0) { x = 1.0 / x; exp = -exp; }\n    double ans = 1.0;\n    while (exp > 0) {\n        if (exp & 1LL) ans *= x;\n        x *= x;\n        exp >>= 1LL;\n    }\n    return ans;\n}",
+    "timeComplexity": "O(log |n|)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "n == 0 -> 1",
+      "n == INT_MIN"
+    ],
+    "commonMistake": "Forgetting `long long exp = n` before negating `n = INT_MIN`.",
+    "oneLineTakeaway": "Bitwise loop: if `(exp & 1)` multiply `ans *= x`; square `x`, shift `exp >>= 1`."
+  },
+  "relatedProblems": [
+    153,
+    154
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Promoted `long` to `long long` in `powerRec` (Windows 64-bit LLP64 keeps `long` as 32-bit, which overflows on `INT_MIN`!) and added strict O(1)-space bitwise loop."
+  ]
+}

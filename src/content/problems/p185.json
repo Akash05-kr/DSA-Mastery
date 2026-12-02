@@ -1,0 +1,205 @@
+{
+  "id": 185,
+  "sourceNo": "9",
+  "slug": "count-number-of-bits-to-be-flipped-to-convert-a-to-b",
+  "title": "Count number of bits to be flipped to convert A to B",
+  "originalTitle": "9. Count number of bits to be flipped to convert A to B",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "XOR Cancellation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "XOR Hamming Distance + Kernighan"
+  ],
+  "sourcePageStart": 676,
+  "sourcePageEnd": 676,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 676–676",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given integers `start` and `goal`, return the minimum number of bit flips needed to convert `start` into `goal`.",
+  "whatToCalculate": "Hamming distance (number of differing bit positions).",
+  "inputFormat": "Two integers `start` and `goal`.",
+  "outputFormat": "Hamming distance (number of differing bit positions).",
+  "constraints": [
+    "`start ^ goal` sets a bit to `1` *if and only if* `start` and `goal` differ at that position!"
+  ],
+  "observations": [
+    "Differing bits = set bits in `start ^ goal` -> count via Brian Kernighan (or `__builtin_popcount`)."
+  ],
+  "examples": [
+    {
+      "input": "Two integers `start` and `goal`.",
+      "output": "`10 (1010)` -> `7 (0111)` needs `3` flips; `3 (011)` -> `4 (100)` needs `3` flips.",
+      "explanation": "`10 (1010)` -> `7 (0111)` needs `3` flips; `3 (011)` -> `4 (100)` needs `3` flips."
+    }
+  ],
+  "intuition": [
+    "XOR highlights every mismatching bit with a `1`. Counting set bits in `start ^ goal` via Brian Kernighan directly returns the minimum flips."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "XOR + Brian Kernighan Popcount",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute `diff = start ^ goal` and count set bits via `diff &= (diff - 1)`.",
+      "correctnessExplanation": "Every `1` in `start ^ goal` corresponds 1-to-1 with a bit position that must be flipped.",
+      "algorithmSteps": [
+        "Compute `diff = (unsigned int)(start ^ goal)`.",
+        "Count set bits with `diff &= (diff - 1)`."
+      ],
+      "cppCode": "int minBitsFlip(int start, int goal) {\n    unsigned int diff = (unsigned int)(start ^ goal);\n    int count = 0;\n    while (diff > 0) {\n        diff &= (diff - 1);\n        count++;\n    }\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minBitsFlip(int start, int goal) {\n    unsigned int diff = (unsigned int)(start ^ goal);\n    int count = 0;\n    while (diff > 0) {\n        diff &= (diff - 1);\n        count++;\n    }\n    return count;\n}\n\nint main() {\n    cout << minBitsFlip(10, 7) << \"\\n\";\n    cout << minBitsFlip(3, 4) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(popcount(start ^ goal)) <= O(1)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(popcount(start ^ goal)) <= O(1)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Constant <= 32 iterations.",
+      "advantages": [
+        "Every `1` in `start ^ goal` corresponds 1-to-1 with a bit position that must be flipped."
+      ],
+      "limitations": [
+        "Works across 32-bit ints using `unsigned int`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p185-d1",
+          "title": "10 (1010) ^ 7 (0111)",
+          "headers": [
+            "XOR diff",
+            "Set bits stripped",
+            "count"
+          ],
+          "rows": [
+            [
+              "1101 (13)",
+              "drop LSB -> 1100",
+              "1"
+            ],
+            [
+              "1100",
+              "drop LSB -> 1000",
+              "2"
+            ],
+            [
+              "1000",
+              "drop LSB -> 0000",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1101 (13)",
+              "variables": {
+                "XOR diff": "1101 (13)",
+                "Set bits stripped": "drop LSB -> 1100",
+                "count": "1"
+              },
+              "dataStructureState": "XOR diff: 1101 (13) | Set bits stripped: drop LSB -> 1100 | count: 1",
+              "action": "drop LSB -> 1100",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1100",
+              "variables": {
+                "XOR diff": "1100",
+                "Set bits stripped": "drop LSB -> 1000",
+                "count": "2"
+              },
+              "dataStructureState": "XOR diff: 1100 | Set bits stripped: drop LSB -> 1000 | count: 2",
+              "action": "drop LSB -> 1000",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1000",
+              "variables": {
+                "XOR diff": "1000",
+                "Set bits stripped": "drop LSB -> 0000",
+                "count": "3"
+              },
+              "dataStructureState": "XOR diff: 1000 | Set bits stripped: drop LSB -> 0000 | count: 3",
+              "action": "drop LSB -> 0000",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "XOR + Brian Kernighan Popcount",
+      "time": "O(popcount(start ^ goal)) <= O(1)",
+      "space": "O(1)",
+      "advantage": "Every `1` in `start ^ goal` corresponds 1-to-1 with a bit position that must be flipped",
+      "limitation": "Works across 32-bit ints using `unsigned int`"
+    }
+  ],
+  "keyTakeaway": "Differing bits = set bits in `start ^ goal` -> count via Brian Kernighan (or `__builtin_popcount`).",
+  "patternClues": "Minimum bit flips / Hamming distance between two integers.",
+  "edgeCases": [
+    "start == goal -> 0",
+    "Negative vs positive sign bit flip (`unsigned int`)"
+  ],
+  "commonMistakes": [
+    "Right-shifting signed `start ^ goal` if MSB bit 31 differs (negative XOR!)."
+  ],
+  "interviewTips": [
+    "State the one-liner in C++: `__builtin_popcount(start ^ goal)` alongside manual Kernighan."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "XOR Hamming Distance + Kernighan",
+    "oneLineStatement": "Given integers `start` and `goal`, return the minimum number of bit flips needed to convert `start` into `goal`.",
+    "keyObservation": "Differing bits = set bits in `start ^ goal` -> count via Brian Kernighan (or `__builtin_popcount`).",
+    "bestApproach": "XOR + Brian Kernighan Popcount",
+    "shortAlgorithm": "Compute `diff = (unsigned int)(start ^ goal)`. -> Count set bits with `diff &= (diff - 1)`.",
+    "importantCode": "int minBitsFlip(int start, int goal) {\n    unsigned int diff = (unsigned int)(start ^ goal);\n    int count = 0;\n    while (diff > 0) {\n        diff &= (diff - 1);\n        count++;\n    }\n    return count;\n}",
+    "timeComplexity": "O(popcount(start ^ goal)) <= O(1)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "start == goal -> 0",
+      "Negative vs positive sign bit flip (`unsigned int`)"
+    ],
+    "commonMistake": "Right-shifting signed `start ^ goal` if MSB bit 31 differs (negative XOR!).",
+    "oneLineTakeaway": "Count set bits in `(unsigned int)(start ^ goal)`."
+  },
+  "relatedProblems": [
+    181
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used Brian Kernighan over `unsigned int` so negative XOR values don't fail."
+  ]
+}

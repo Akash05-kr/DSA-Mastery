@@ -1,0 +1,322 @@
+{
+  "id": 140,
+  "sourceNo": "18",
+  "slug": "sort-a-linked-list",
+  "title": "Sort a Linked List",
+  "originalTitle": "18. Sort a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Merge Sort on Linked List",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Divide and Conquer",
+    "First-Middle Split"
+  ],
+  "sourcePageStart": 489,
+  "sourcePageEnd": 493,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 489–493",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort a singly linked list in ascending order in `O(N log N)` time.",
+  "whatToCalculate": "Head of sorted singly linked list.",
+  "inputFormat": "Head pointer `head` of unsorted singly linked list.",
+  "outputFormat": "Head of sorted singly linked list.",
+  "constraints": [
+    "Use `fast = head->next` (first middle) when splitting; using `fast = head` fails on 2-node lists because `right` becomes `nullptr` and `left` stays size 2 -> infinite recursion!"
+  ],
+  "observations": [
+    "Use `fast = head->next` (first middle) to guarantee a 2-node list splits into 1 + 1 before merging."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` of unsorted singly linked list.",
+      "output": "`3 -> 2 -> 5 -> 4 -> 1` -> `1 -> 2 -> 3 -> 4 -> 5`.",
+      "explanation": "`3 -> 2 -> 5 -> 4 -> 1` -> `1 -> 2 -> 3 -> 4 -> 5`."
+    }
+  ],
+  "intuition": [
+    "Merge Sort is ideal for linked lists because merging two sorted lists requires only pointer rewiring (`O(1)` heap memory, unlike arrays that allocate `O(N)` merge buffers).",
+    "Split using `fast = head->next` so a 2-node list always splits cleanly into 1 + 1."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Copy to Vector + `std::sort`",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Extract node values into a `vector<int>`, sort, and write values back.",
+      "correctnessExplanation": "Leverages `std::sort` on contiguous array.",
+      "algorithmSteps": [
+        "Collect data in vector.",
+        "Sort vector and overwrite list nodes."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* sortLLBrute(Node* head) {\n    vector<int> vals;\n    for (Node* t = head; t; t = t->next) vals.push_back(t->data);\n    sort(vals.begin(), vals.end());\n    int idx = 0;\n    for (Node* t = head; t; t = t->next) t->data = vals[idx++];\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* sortLLBrute(Node* head) {\n    vector<int> vals;\n    for (Node* t = head; t; t = t->next) vals.push_back(t->data);\n    sort(vals.begin(), vals.end());\n    int idx = 0;\n    for (Node* t = head; t; t = t->next) t->data = vals[idx++];\n    return head;\n}\n\nint main() {\n    printLL(sortLLBrute(buildLL({3, 2, 5, 4, 1})));\n    return 0;\n}",
+      "expectedOutput": "1 -> 2 -> 3 -> 4 -> 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Array sort uses O(N) auxiliary storage.",
+      "advantages": [
+        "Leverages `std::sort` on contiguous array."
+      ],
+      "limitations": [
+        "Modifies data instead of relinking nodes."
+      ],
+      "dryRuns": [
+        {
+          "id": "p140-a1-d1",
+          "title": "3->2->5->4->1",
+          "headers": [
+            "Step",
+            "vals",
+            "Output"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1,2,3,4,5]",
+              "1->2->3->4->5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "vals": "[1,2,3,4,5]",
+                "Output": "1->2->3->4->5"
+              },
+              "dataStructureState": "Step: 1 | vals: [1,2,3,4,5] | Output: 1->2->3->4->5",
+              "action": "[1,2,3,4,5]",
+              "explanation": "1->2->3->4->5",
+              "currentResult": "1->2->3->4->5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 2 -> 3 -> 4 -> 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Top-Down Merge Sort (First-Middle Split)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Split at first middle, recursively sort both halves, and merge sorted lists with a stack dummy head.",
+      "correctnessExplanation": "Divide-and-conquer height is `ceil(log2 N)` and each level merges all `N` nodes in O(N).",
+      "algorithmSteps": [
+        "If `!head || !head->next` return `head`.",
+        "Find first middle (`fast = head->next`), cut `right = mid->next; mid->next = nullptr;`.",
+        "Sort left and right recursively and merge."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* mergeSortedLists(Node* a, Node* b) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    while (a && b) {\n        if (a->data <= b->data) { tail->next = a; a = a->next; }\n        else { tail->next = b; b = b->next; }\n        tail = tail->next;\n    }\n    tail->next = a ? a : b;\n    return dummy.next;\n}\n\nNode* findFirstMiddle(Node* head) {\n    Node *slow = head, *fast = head->next;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    return slow;\n}\n\nNode* sortLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* mid = findFirstMiddle(head);\n    Node* right = mid->next;\n    mid->next = nullptr;\n    Node* leftSorted = sortLL(head);\n    Node* rightSorted = sortLL(right);\n    return mergeSortedLists(leftSorted, rightSorted);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* mergeSortedLists(Node* a, Node* b) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    while (a && b) {\n        if (a->data <= b->data) { tail->next = a; a = a->next; }\n        else { tail->next = b; b = b->next; }\n        tail = tail->next;\n    }\n    tail->next = a ? a : b;\n    return dummy.next;\n}\n\nNode* findFirstMiddle(Node* head) {\n    Node *slow = head, *fast = head->next;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    return slow;\n}\n\nNode* sortLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* mid = findFirstMiddle(head);\n    Node* right = mid->next;\n    mid->next = nullptr;\n    Node* leftSorted = sortLL(head);\n    Node* rightSorted = sortLL(right);\n    return mergeSortedLists(leftSorted, rightSorted);\n}\n\nint main() {\n    printLL(sortLL(buildLL({3, 2, 5, 4, 1})));\n    return 0;\n}",
+      "expectedOutput": "1 -> 2 -> 3 -> 4 -> 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(log N) recursion stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(log N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "Logarithmic recursion depth, O(N) merge per level.",
+      "advantages": [
+        "Divide-and-conquer height is `ceil(log2 N)` and each level merges all `N` nodes in O(N)."
+      ],
+      "limitations": [
+        "Bottom-up merge sort can drop stack space to strict O(1)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p140-a2-d1",
+          "title": "3 -> 2 -> 5 -> 4",
+          "headers": [
+            "Call",
+            "Split",
+            "Merged"
+          ],
+          "rows": [
+            [
+              "sort(3->2->5->4)",
+              "[3->2] | [5->4]",
+              "-"
+            ],
+            [
+              "sort(3->2)",
+              "[3] | [2]",
+              "2->3"
+            ],
+            [
+              "sort(5->4)",
+              "[5] | [4]",
+              "4->5"
+            ],
+            [
+              "merge",
+              "2->3 & 4->5",
+              "2->3->4->5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "sort(3->2->5->4)",
+              "variables": {
+                "Call": "sort(3->2->5->4)",
+                "Split": "[3->2] | [5->4]",
+                "Merged": "-"
+              },
+              "dataStructureState": "Call: sort(3->2->5->4) | Split: [3->2] | [5->4] | Merged: -",
+              "action": "[3->2] | [5->4]",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "sort(3->2)",
+              "variables": {
+                "Call": "sort(3->2)",
+                "Split": "[3] | [2]",
+                "Merged": "2->3"
+              },
+              "dataStructureState": "Call: sort(3->2) | Split: [3] | [2] | Merged: 2->3",
+              "action": "[3] | [2]",
+              "explanation": "2->3",
+              "currentResult": "2->3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "sort(5->4)",
+              "variables": {
+                "Call": "sort(5->4)",
+                "Split": "[5] | [4]",
+                "Merged": "4->5"
+              },
+              "dataStructureState": "Call: sort(5->4) | Split: [5] | [4] | Merged: 4->5",
+              "action": "[5] | [4]",
+              "explanation": "4->5",
+              "currentResult": "4->5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "merge",
+              "variables": {
+                "Call": "merge",
+                "Split": "2->3 & 4->5",
+                "Merged": "2->3->4->5"
+              },
+              "dataStructureState": "Call: merge | Split: 2->3 & 4->5 | Merged: 2->3->4->5",
+              "action": "2->3 & 4->5",
+              "explanation": "2->3->4->5",
+              "currentResult": "2->3->4->5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 2 -> 3 -> 4 -> 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Copy to Vector + `std::sort`",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Leverages `std::sort` on contiguous array",
+      "limitation": "Modifies data instead of relinking nodes"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Top-Down Merge Sort (First-Middle Split)",
+      "time": "O(N log N)",
+      "space": "O(log N) recursion stack",
+      "advantage": "Divide-and-conquer height is `ceil(log2 N)` and each level merges all `N` nodes in O(N)",
+      "limitation": "Bottom-up merge sort can drop stack space to strict O(1)"
+    }
+  ],
+  "keyTakeaway": "Use `fast = head->next` (first middle) to guarantee a 2-node list splits into 1 + 1 before merging.",
+  "patternClues": "Sort linked list in O(N log N) without O(N) array buffer.",
+  "edgeCases": [
+    "Empty / 1 node",
+    "2 nodes `[2, 1]` (catches wrong middle split immediately!)",
+    "Duplicates"
+  ],
+  "commonMistakes": [
+    "Starting `fast = head` in `findMiddle` -> infinite recursion on 2-node lists!",
+    "Naming helper `merge` when `using namespace std;` (can collide with `std::merge`)."
+  ],
+  "interviewTips": [
+    "Always highlight why 2-node test case `[2, 1]` catches `fast = head` infinite recursion."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Divide and Conquer, First-Middle Split",
+    "oneLineStatement": "Sort a singly linked list in ascending order in `O(N log N)` time.",
+    "keyObservation": "Use `fast = head->next` (first middle) to guarantee a 2-node list splits into 1 + 1 before merging.",
+    "bestApproach": "Top-Down Merge Sort (First-Middle Split)",
+    "shortAlgorithm": "If `!head || !head->next` return `head`. -> Find first middle (`fast = head->next`), cut `right = mid->next; mid->next = nullptr;`. -> Sort left and right recursively and merge.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* mergeSortedLists(Node* a, Node* b) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    while (a && b) {\n        if (a->data <= b->data) { tail->next = a; a = a->next; }\n        else { tail->next = b; b = b->next; }\n        tail = tail->next;\n    }\n    tail->next = a ? a : b;\n    return dummy.next;\n}\n\nNode* findFirstMiddle(Node* head) {\n    Node *slow = head, *fast = head->next;\n    while (fast && fast->next) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    return slow;\n}\n\nNode* sortLL(Node* head) {\n    if (!head || !head->next) return head;\n    Node* mid = findFirstMiddle(head);\n    Node* right = mid->next;\n    mid->next = nullptr;\n    Node* leftSorted = sortLL(head);\n    Node* rightSorted = sortLL(right);\n    return mergeSortedLists(leftSorted, rightSorted);\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(log N) recursion stack",
+    "edgeCases": [
+      "Empty / 1 node",
+      "2 nodes `[2, 1]` (catches wrong middle split immediately!)",
+      "Duplicates"
+    ],
+    "commonMistake": "Starting `fast = head` in `findMiddle` -> infinite recursion on 2-node lists!",
+    "oneLineTakeaway": "Merge Sort with `fast = head->next` split and O(1) pointer merge."
+  },
+  "relatedProblems": [
+    131,
+    150
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Renamed `merge` -> `mergeSortedLists` to avoid `std::merge` ambiguity and replaced leaked `new Node(-1)` with stack dummy."
+  ]
+}

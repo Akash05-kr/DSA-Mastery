@@ -1,0 +1,30 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+int candySlope(const vector<int>& ratings) {
+    int n = (int)ratings.size();
+    int candies = n, i = 1;
+    while (i < n) {
+        if (ratings[i] == ratings[i - 1]) { i++; continue; }
+        int peak = 0;
+        while (i < n && ratings[i] > ratings[i - 1]) {
+            peak++;
+            candies += peak;
+            i++;
+        }
+        int valley = 0;
+        while (i < n && ratings[i] < ratings[i - 1]) {
+            valley++;
+            candies += valley;
+            i++;
+        }
+        candies -= min(peak, valley); // Peak only needs max(peak, valley) + 1 total
+    }
+    return candies;
+}
+
+int main() {
+    cout << candySlope({1, 0, 5}) << "\n";
+    cout << candySlope({1, 3, 6, 8, 9, 5, 3}) << "\n";
+    return 0;
+}

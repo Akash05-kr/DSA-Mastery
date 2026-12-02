@@ -1,0 +1,459 @@
+{
+  "id": 393,
+  "sourceNo": "23",
+  "slug": "unbounded-knapsack-dp-23",
+  "title": "Unbounded Knapsack (DP - 23)",
+  "originalTitle": "Unbounded Knapsack (DP - 23)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Unbounded Weight-Value Optimization",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Unbounded Knapsack",
+    "Forward 1D Sweep",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1741,
+  "sourcePageEnd": 1748,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1741–1748",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `n` item types with weights `wt[]`, values `val[]`, and knapsack capacity `W`—where each item type has **infinite supply**—find the **maximum total value** fitting within `W`.",
+  "whatToCalculate": "Maximum value achievable.",
+  "inputFormat": "Count `n`, capacity `W`, vectors `val` and `wt`.",
+  "outputFormat": "Maximum value achievable.",
+  "constraints": [
+    "`1 <= n, W <= 1000`; `1 <= wt[i], val[i] <= 1000`."
+  ],
+  "observations": [
+    "Single-array 1D Unbounded Knapsack sweeps `cap` **left-to-right**, using `ind == 0` base `(cap / wt[0]) * val[0]`."
+  ],
+  "examples": [
+    {
+      "input": "Count `n`, capacity `W`, vectors `val` and `wt`.",
+      "output": "**Input**: `wt = [2, 4, 6], val = [5, 11, 13], W = 10`\n**Output**: `27` (`4 + 4 + 2` -> `11 + 11 + 5 = 27`).",
+      "explanation": "**Input**: `wt = [2, 4, 6], val = [5, 11, 13], W = 10`\n**Output**: `27` (`4 + 4 + 2` -> `11 + 11 + 5 = 27`)."
+    }
+  ],
+  "intuition": [
+    "Identical to 0/1 Knapsack except taking item `ind` keeps us at the **same index `ind`** (`val[ind] + f(ind, W - wt[ind])`), and at base `ind == 0`, item `0` can be picked `(W / wt[0])` times!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse on `(ind, W)` maximizing skip (`ind - 1`) vs repeat-pick (`ind, W - wt[ind]`) with base `(W / wt[0]) * val[0]`.",
+      "correctnessExplanation": "Computes each `(ind, W)` capacity subproblem once.",
+      "algorithmSteps": [
+        "At `ind == 0`: return `(W / wt[0]) * val[0]`.",
+        "Compare `notTaken = f(ind - 1, W)` and `taken = (wt[ind] <= W) ? val[ind] + f(ind, W - wt[ind]) : INT_MIN`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int knapsackUtil(const vector<int>& wt, const vector<int>& val, int ind, int W, vector<vector<int>>& dp) {\n        if (ind == 0) return (W / wt[0]) * val[0];\n        if (dp[ind][W] != -1) return dp[ind][W];\n        int notTaken = knapsackUtil(wt, val, ind - 1, W, dp);\n        int taken = (wt[ind] <= W) ? val[ind] + knapsackUtil(wt, val, ind, W - wt[ind], dp) : INT_MIN;\n        return dp[ind][W] = max(notTaken, taken);\n    }\n\n    int unboundedKnapsack(int n, int W, const vector<int>& val, const vector<int>& wt) {\n        vector<vector<int>> dp(n, vector<int>(W + 1, -1));\n        return knapsackUtil(wt, val, n - 1, W, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int knapsackUtil(const vector<int>& wt, const vector<int>& val, int ind, int W, vector<vector<int>>& dp) {\n        if (ind == 0) return (W / wt[0]) * val[0];\n        if (dp[ind][W] != -1) return dp[ind][W];\n        int notTaken = knapsackUtil(wt, val, ind - 1, W, dp);\n        int taken = (wt[ind] <= W) ? val[ind] + knapsackUtil(wt, val, ind, W - wt[ind], dp) : INT_MIN;\n        return dp[ind][W] = max(notTaken, taken);\n    }\n\n    int unboundedKnapsack(int n, int W, const vector<int>& val, const vector<int>& wt) {\n        vector<vector<int>> dp(n, vector<int>(W + 1, -1));\n        return knapsackUtil(wt, val, n - 1, W, dp);\n    }\n};\n\nint main() {\n    vector<int> wt = {2, 4, 6}, val = {5, 11, 13};\n    Solution obj;\n    cout << obj.unboundedKnapsack(wt.size(), 10, val, wt) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "27",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * W)",
+      "spaceComplexity": "O(N * W) + O(N + W) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * W)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * W) + O(N + W) stack"
+        }
+      ],
+      "complexityExplanation": "Every `(ind, cap)` solved at most once.",
+      "advantages": [
+        "Computes each `(ind, W)` capacity subproblem once."
+      ],
+      "limitations": [
+        "Stack depth reaches `N + W / min_wt`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Unbounded Choices (W = 10)",
+          "headers": [
+            "ind (wt, val)",
+            "cap=4",
+            "cap=8",
+            "cap=10"
+          ],
+          "rows": [
+            [
+              "0 (2, 5)",
+              "10",
+              "20",
+              "25"
+            ],
+            [
+              "1 (4, 11)",
+              "11",
+              "22",
+              "27"
+            ],
+            [
+              "2 (6, 13)",
+              "11",
+              "22",
+              "27"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (2, 5)",
+              "variables": {
+                "ind (wt, val)": "0 (2, 5)",
+                "cap=4": "10",
+                "cap=8": "20",
+                "cap=10": "25"
+              },
+              "dataStructureState": "ind (wt, val): 0 (2, 5) | cap=4: 10 | cap=8: 20 | cap=10: 25",
+              "action": "20",
+              "explanation": "25",
+              "currentResult": "25"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (4, 11)",
+              "variables": {
+                "ind (wt, val)": "1 (4, 11)",
+                "cap=4": "11",
+                "cap=8": "22",
+                "cap=10": "27"
+              },
+              "dataStructureState": "ind (wt, val): 1 (4, 11) | cap=4: 11 | cap=8: 22 | cap=10: 27",
+              "action": "22",
+              "explanation": "27",
+              "currentResult": "27"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (6, 13)",
+              "variables": {
+                "ind (wt, val)": "2 (6, 13)",
+                "cap=4": "11",
+                "cap=8": "22",
+                "cap=10": "27"
+              },
+              "dataStructureState": "ind (wt, val): 2 (6, 13) | cap=4: 11 | cap=8: 22 | cap=10: 27",
+              "action": "22",
+              "explanation": "27",
+              "currentResult": "27"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "27",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Initialize `dp[0][cap] = (cap / wt[0]) * val[0]` and iterate `ind = 1..n-1, cap = 0..W`.",
+      "correctnessExplanation": "Eliminates recursion.",
+      "algorithmSteps": [
+        "Fill row `0`: `dp[0][cap] = (cap / wt[0]) * val[0]`.",
+        "For `ind = 1..n-1`, compute `max(dp[ind - 1][cap], val[ind] + dp[ind][cap - wt[ind]])`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int unboundedKnapsack(int n, int W, const vector<int>& val, const vector<int>& wt) {\n        vector<vector<int>> dp(n, vector<int>(W + 1, 0));\n        for (int cap = wt[0]; cap <= W; cap++) dp[0][cap] = (cap / wt[0]) * val[0];\n        for (int ind = 1; ind < n; ind++) {\n            for (int cap = 0; cap <= W; cap++) {\n                int notTaken = dp[ind - 1][cap];\n                int taken = (wt[ind] <= cap) ? val[ind] + dp[ind][cap - wt[ind]] : INT_MIN;\n                dp[ind][cap] = max(notTaken, taken);\n            }\n        }\n        return dp[n - 1][W];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int unboundedKnapsack(int n, int W, const vector<int>& val, const vector<int>& wt) {\n        vector<vector<int>> dp(n, vector<int>(W + 1, 0));\n        for (int cap = wt[0]; cap <= W; cap++) dp[0][cap] = (cap / wt[0]) * val[0];\n        for (int ind = 1; ind < n; ind++) {\n            for (int cap = 0; cap <= W; cap++) {\n                int notTaken = dp[ind - 1][cap];\n                int taken = (wt[ind] <= cap) ? val[ind] + dp[ind][cap - wt[ind]] : INT_MIN;\n                dp[ind][cap] = max(notTaken, taken);\n            }\n        }\n        return dp[n - 1][W];\n    }\n};\n\nint main() {\n    vector<int> wt = {2, 4, 6}, val = {5, 11, 13};\n    Solution obj;\n    cout << obj.unboundedKnapsack(wt.size(), 10, val, wt) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "27",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * W)",
+      "spaceComplexity": "O(N * W)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * W)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * W)"
+        }
+      ],
+      "complexityExplanation": "Iterative DP grid.",
+      "advantages": [
+        "Eliminates recursion."
+      ],
+      "limitations": [
+        "Stores `N` rows."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation dp[ind][cap]",
+          "headers": [
+            "ind",
+            "cap 0..10 key entries"
+          ],
+          "rows": [
+            [
+              "0",
+              "0,0,5,5,10,10,15,15,20,20,25"
+            ],
+            [
+              "1",
+              "0,0,5,5,11,11,16,16,22,22,27"
+            ],
+            [
+              "2",
+              "0,0,5,5,11,11,16,16,22,22,27"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "ind": "0",
+                "cap 0..10 key entries": "0,0,5,5,10,10,15,15,20,20,25"
+              },
+              "dataStructureState": "ind: 0 | cap 0..10 key entries: 0,0,5,5,10,10,15,15,20,20,25",
+              "action": "0",
+              "explanation": "0,0,5,5,10,10,15,15,20,20,25",
+              "currentResult": "0,0,5,5,10,10,15,15,20,20,25"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "ind": "1",
+                "cap 0..10 key entries": "0,0,5,5,11,11,16,16,22,22,27"
+              },
+              "dataStructureState": "ind: 1 | cap 0..10 key entries: 0,0,5,5,11,11,16,16,22,22,27",
+              "action": "1",
+              "explanation": "0,0,5,5,11,11,16,16,22,22,27",
+              "currentResult": "0,0,5,5,11,11,16,16,22,22,27"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "ind": "2",
+                "cap 0..10 key entries": "0,0,5,5,11,11,16,16,22,22,27"
+              },
+              "dataStructureState": "ind: 2 | cap 0..10 key entries: 0,0,5,5,11,11,16,16,22,22,27",
+              "action": "2",
+              "explanation": "0,0,5,5,11,11,16,16,22,22,27",
+              "currentResult": "0,0,5,5,11,11,16,16,22,22,27"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "27",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Single-Array 1D Forward Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Update ONE 1D array `cur[0..W]` from **left to right**, reading prior values in `cur[cap]` and already-updated same-row values in `cur[cap - wt[ind]]`.",
+      "correctnessExplanation": "Reduces space to a single `O(W)` vector with optimal cache efficiency.",
+      "algorithmSteps": [
+        "Fill `cur[cap] = (cap / wt[0]) * val[0]`.",
+        "For each subsequent item `ind`, sweep `cap = wt[ind]..W` **forward** updating `cur[cap] = max(cur[cap], val[ind] + cur[cap - wt[ind]])`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int unboundedKnapsack(int n, int W, const vector<int>& val, const vector<int>& wt) {\n        vector<int> cur(W + 1, 0);\n        for (int cap = wt[0]; cap <= W; cap++) cur[cap] = (cap / wt[0]) * val[0];\n        for (int ind = 1; ind < n; ind++) {\n            for (int cap = wt[ind]; cap <= W; cap++) {\n                cur[cap] = max(cur[cap], val[ind] + cur[cap - wt[ind]]);\n            }\n        }\n        return cur[W];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int unboundedKnapsack(int n, int W, const vector<int>& val, const vector<int>& wt) {\n        vector<int> cur(W + 1, 0);\n        for (int cap = wt[0]; cap <= W; cap++) cur[cap] = (cap / wt[0]) * val[0];\n        for (int ind = 1; ind < n; ind++) {\n            for (int cap = wt[ind]; cap <= W; cap++) {\n                cur[cap] = max(cur[cap], val[ind] + cur[cap - wt[ind]]);\n            }\n        }\n        return cur[W];\n    }\n};\n\nint main() {\n    vector<int> wt = {2, 4, 6}, val = {5, 11, 13};\n    Solution obj;\n    cout << obj.unboundedKnapsack(wt.size(), 10, val, wt) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "27",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * W)",
+      "spaceComplexity": "O(W)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * W)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(W)"
+        }
+      ],
+      "complexityExplanation": "Left-to-right loop lets `cur[cap - wt[ind]]` represent the current row cleanly.",
+      "advantages": [
+        "Reduces space to a single `O(W)` vector with optimal cache efficiency."
+      ],
+      "limitations": [
+        "Contrast 0/1 Knapsack (must sweep right-to-left) vs Unbounded (sweeps left-to-right)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Forward In-Place Updates",
+          "headers": [
+            "Item",
+            "cur[4]",
+            "cur[8]",
+            "cur[10]"
+          ],
+          "rows": [
+            [
+              "0 (2,5)",
+              "10",
+              "20",
+              "25"
+            ],
+            [
+              "1 (4,11)",
+              "11",
+              "22",
+              "27"
+            ],
+            [
+              "2 (6,13)",
+              "11",
+              "22",
+              "27"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (2,5)",
+              "variables": {
+                "Item": "0 (2,5)",
+                "cur[4]": "10",
+                "cur[8]": "20",
+                "cur[10]": "25"
+              },
+              "dataStructureState": "Item: 0 (2,5) | cur[4]: 10 | cur[8]: 20 | cur[10]: 25",
+              "action": "20",
+              "explanation": "25",
+              "currentResult": "25"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (4,11)",
+              "variables": {
+                "Item": "1 (4,11)",
+                "cur[4]": "11",
+                "cur[8]": "22",
+                "cur[10]": "27"
+              },
+              "dataStructureState": "Item: 1 (4,11) | cur[4]: 11 | cur[8]: 22 | cur[10]: 27",
+              "action": "22",
+              "explanation": "27",
+              "currentResult": "27"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (6,13)",
+              "variables": {
+                "Item": "2 (6,13)",
+                "cur[4]": "11",
+                "cur[8]": "22",
+                "cur[10]": "27"
+              },
+              "dataStructureState": "Item: 2 (6,13) | cur[4]: 11 | cur[8]: 22 | cur[10]: 27",
+              "action": "22",
+              "explanation": "27",
+              "currentResult": "27"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "27",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(N * W)",
+      "space": "O(N * W) + O(N + W) stack",
+      "advantage": "Computes each `(ind, W)` capacity subproblem once",
+      "limitation": "Stack depth reaches `N + W / min_wt`"
+    },
+    {
+      "approach": "Better",
+      "technique": "Bottom-Up Tabulation",
+      "time": "O(N * W)",
+      "space": "O(N * W)",
+      "advantage": "Eliminates recursion",
+      "limitation": "Stores `N` rows"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single-Array 1D Forward Space Optimization",
+      "time": "O(N * W)",
+      "space": "O(W)",
+      "advantage": "Reduces space to a single `O(W)` vector with optimal cache efficiency",
+      "limitation": "Contrast 0/1 Knapsack (must sweep right-to-left) vs Unbounded (sweeps left-to-right)"
+    }
+  ],
+  "keyTakeaway": "Single-array 1D Unbounded Knapsack sweeps `cap` **left-to-right**, using `ind == 0` base `(cap / wt[0]) * val[0]`.",
+  "patternClues": "Infinite supply of each weight-value item; Maximize value within capacity W",
+  "edgeCases": [
+    "`W == 0 -> 0`",
+    "Item weight larger than `W` skipped cleanly"
+  ],
+  "commonMistakes": [
+    "Sweeping `cap` backward (accidentally enforces 0/1 single-use!)",
+    "Using greedy value/weight ratio"
+  ],
+  "interviewTips": [
+    "Direction mnemonic: **0/1 = Backward** (`W -> wt[i]`); **Unbounded = Forward** (`wt[i] -> W`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Unbounded Knapsack, Forward 1D Sweep, Space Optimization",
+    "oneLineStatement": "Given `n` item types with weights `wt[]`, values `val[]`, and knapsack capacity `W`—where each item type has **infinite supply**—find the **maximum total value** fitting within `W`.",
+    "keyObservation": "Single-array 1D Unbounded Knapsack sweeps `cap` **left-to-right**, using `ind == 0` base `(cap / wt[0]) * val[0]`.",
+    "bestApproach": "Single-Array 1D Forward Space Optimization",
+    "shortAlgorithm": "Fill `cur[cap] = (cap / wt[0]) * val[0]`. -> For each subsequent item `ind`, sweep `cap = wt[ind]..W` **forward** updating `cur[cap] = max(cur[cap], val[ind] + cur[cap - wt[ind]])`.",
+    "importantCode": "class Solution {\npublic:\n    int unboundedKnapsack(int n, int W, const vector<int>& val, const vector<int>& wt) {\n        vector<int> cur(W + 1, 0);\n        for (int cap = wt[0]; cap <= W; cap++) cur[cap] = (cap / wt[0]) * val[0];\n        for (int ind = 1; ind < n; ind++) {\n            for (int cap = wt[ind]; cap <= W; cap++) {\n                cur[cap] = max(cur[cap], val[ind] + cur[cap - wt[ind]]);\n            }\n        }\n        return cur[W];\n    }\n};",
+    "timeComplexity": "O(N * W)",
+    "spaceComplexity": "O(W)",
+    "edgeCases": [
+      "`W == 0 -> 0`",
+      "Item weight larger than `W` skipped cleanly"
+    ],
+    "commonMistake": "Sweeping `cap` backward (accidentally enforces 0/1 single-use!)",
+    "oneLineTakeaway": "Sweep `cur[cap] = max(cur[cap], val[i] + cur[cap - wt[i]])` left-to-right in `O(W)` space."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

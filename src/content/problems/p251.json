@@ -1,0 +1,290 @@
+{
+  "id": 251,
+  "sourceNo": "14",
+  "slug": "maximum-sum-combination",
+  "title": "Maximum Sum Combination",
+  "originalTitle": "14. Maximum Sum Combination",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "K-Way Heap Merge",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Best-First Search Max-Heap (`(sum, i, j)`)"
+  ],
+  "sourcePageStart": 1005,
+  "sourcePageEnd": 1012,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1005–1012",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given arrays `nums1`, `nums2` and integer `k`, return the top `k` largest pair sums `nums1[i] + nums2[j]` in descending order.",
+  "whatToCalculate": "Top `k` descending sums.",
+  "inputFormat": "Two arrays `nums1`, `nums2` and integer `k`.",
+  "outputFormat": "Top `k` descending sums.",
+  "constraints": [
+    "Sort BOTH arrays descending first!",
+    "Start at `(0, 0)`; whenever popping `(i, j)`, only `(i+1, j)` and `(i, j+1)` can be next-largest! Track `visited` index pairs so `(i+1, j+1)` isn't pushed twice!"
+  ],
+  "observations": [
+    "Sort both descending; pop `(sum, i, j)` from Max-Heap and push unvisited `(i+1, j)` & `(i, j+1)` with a `vis` set!"
+  ],
+  "examples": [
+    {
+      "input": "Two arrays `nums1`, `nums2` and integer `k`.",
+      "output": "`{7, 3}`, `{1, 6}`, `k=2` -> `13 9`; `{1,4,2,3}`, `{2,5,1,6}`, `k=4` -> `10 9 9 8`.",
+      "explanation": "`{7, 3}`, `{1, 6}`, `k=2` -> `13 9`; `{1,4,2,3}`, `{2,5,1,6}`, `k=4` -> `10 9 9 8`."
+    }
+  ],
+  "intuition": [
+    "Sorting both arrays descending makes `nums1[i] + nums2[j]` monotonically non-increasing along rows `i` and columns `j`.",
+    "Running Dijkstra-style Best-First Search with a Max-Heap from `(0, 0)` and a `visited` pair set yields the top `k` sums in `O(N log N + k log k)` without generating all `N * M` pairs!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Generate All `N * M` Sums & Sort",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Compute every `a + b` pair, sort descending, take top `k`.",
+      "correctnessExplanation": "Exhaustive enumeration.",
+      "algorithmSteps": [
+        "Nested loops + `sort(..., greater<int>())`."
+      ],
+      "cppCode": "vector<int> maxCombBrute(const vector<int>& a, const vector<int>& b, int k) {\n    vector<int> sums;\n    for (int x : a) for (int y : b) sums.push_back(x + y);\n    sort(sums.begin(), sums.end(), greater<int>());\n    sums.resize(min((int)sums.size(), k));\n    return sums;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> maxCombBrute(const vector<int>& a, const vector<int>& b, int k) {\n    vector<int> sums;\n    for (int x : a) for (int y : b) sums.push_back(x + y);\n    sort(sums.begin(), sums.end(), greater<int>());\n    sums.resize(min((int)sums.size(), k));\n    return sums;\n}\n\nint main() {\n    auto r = maxCombBrute({7, 3}, {1, 6}, 2);\n    cout << r[0] << \" \" << r[1] << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "13 9",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(NM log(NM))",
+      "spaceComplexity": "O(NM)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(NM log(NM))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(NM)"
+        }
+      ],
+      "complexityExplanation": "Stores all pairs.",
+      "advantages": [
+        "Exhaustive enumeration."
+      ],
+      "limitations": [
+        "TLE & MLE when `N, M = 10^5`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p251-a1-d1",
+          "title": "7,3 & 1,6",
+          "headers": [
+            "All sums",
+            "Top 2"
+          ],
+          "rows": [
+            [
+              "[13,9,8,4]",
+              "[13,9]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[13,9,8,4]",
+              "variables": {
+                "All sums": "[13,9,8,4]",
+                "Top 2": "[13,9]"
+              },
+              "dataStructureState": "All sums: [13,9,8,4] | Top 2: [13,9]",
+              "action": "[13,9,8,4]",
+              "explanation": "[13,9]",
+              "currentResult": "[13,9]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "13 9",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Descending Sort + Max-Heap Best-First Search",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort both descending, push `(sum, 0, 0)`, pop `k` times while pushing unvisited `(i+1, j)` and `(i, j+1)`.",
+      "correctnessExplanation": "Any sum `(i', j')` is strictly <= its ancestors `(i'-1, j')` and `(i', j'-1)` once sorted descending, so BFS/heap visits sums in descending order.",
+      "algorithmSteps": [
+        "Sort `nums1` and `nums2` descending.",
+        "Push `(nums1[0]+nums2[0], 0, 0)` into Max-Heap + `vis` set.",
+        "Repeat `k` times: pop `(sum, i, j)`, push unvisited `(i+1, j)` and `(i, j+1)`."
+      ],
+      "cppCode": "vector<int> maxSumCombinations(vector<int> nums1, vector<int> nums2, int k) {\n    int n = (int)nums1.size(), m = (int)nums2.size();\n    if (n == 0 || m == 0 || k <= 0) return {};\n    sort(nums1.begin(), nums1.end(), greater<int>());\n    sort(nums2.begin(), nums2.end(), greater<int>());\n    priority_queue<tuple<long long, int, int>> pq;\n    set<pair<int, int>> vis;\n    pq.push({(long long)nums1[0] + nums2[0], 0, 0});\n    vis.insert({0, 0});\n    vector<int> res;\n    while (k-- > 0 && !pq.empty()) {\n        auto [sum, i, j] = pq.top();\n        pq.pop();\n        res.push_back((int)sum);\n        if (i + 1 < n && !vis.count({i + 1, j})) {\n            pq.push({(long long)nums1[i + 1] + nums2[j], i + 1, j});\n            vis.insert({i + 1, j});\n        }\n        if (j + 1 < m && !vis.count({i, j + 1})) {\n            pq.push({(long long)nums1[i] + nums2[j + 1], i, j + 1});\n            vis.insert({i, j + 1});\n        }\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> maxSumCombinations(vector<int> nums1, vector<int> nums2, int k) {\n    int n = (int)nums1.size(), m = (int)nums2.size();\n    if (n == 0 || m == 0 || k <= 0) return {};\n    sort(nums1.begin(), nums1.end(), greater<int>());\n    sort(nums2.begin(), nums2.end(), greater<int>());\n    priority_queue<tuple<long long, int, int>> pq;\n    set<pair<int, int>> vis;\n    pq.push({(long long)nums1[0] + nums2[0], 0, 0});\n    vis.insert({0, 0});\n    vector<int> res;\n    while (k-- > 0 && !pq.empty()) {\n        auto [sum, i, j] = pq.top();\n        pq.pop();\n        res.push_back((int)sum);\n        if (i + 1 < n && !vis.count({i + 1, j})) {\n            pq.push({(long long)nums1[i + 1] + nums2[j], i + 1, j});\n            vis.insert({i + 1, j});\n        }\n        if (j + 1 < m && !vis.count({i, j + 1})) {\n            pq.push({(long long)nums1[i] + nums2[j + 1], i, j + 1});\n            vis.insert({i, j + 1});\n        }\n    }\n    return res;\n}\n\nint main() {\n    auto r1 = maxSumCombinations({7, 3}, {1, 6}, 2);\n    for (size_t i = 0; i < r1.size(); i++) cout << (i ? \" \" : \"\") << r1[i];\n    cout << \"\\n\";\n    auto r2 = maxSumCombinations({1, 4, 2, 3}, {2, 5, 1, 6}, 4);\n    for (size_t i = 0; i < r2.size(); i++) cout << (i ? \" \" : \"\") << r2[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "13 9\n10 9 9 8",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue",
+        "set",
+        "sort"
+      ],
+      "timeComplexity": "O(N log N + M log M + k log k)",
+      "spaceComplexity": "O(k)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N + M log M + k log k)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(k)"
+        }
+      ],
+      "complexityExplanation": "Heap and `vis` grow by at most `2k` items.",
+      "advantages": [
+        "Any sum `(i', j')` is strictly <= its ancestors `(i'-1, j')` and `(i', j'-1)` once sorted descending, so BFS/heap visits sums in descending order."
+      ],
+      "limitations": [
+        "Don't forget `visited` set — otherwise `(1, 1)` gets pushed from BOTH `(1, 0)` and `(0, 1)`!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p251-a2-d1",
+          "title": "sorted [7,3], [6,1], k=2",
+          "headers": [
+            "Iter",
+            "Popped",
+            "Pushed Neighbors",
+            "Res"
+          ],
+          "rows": [
+            [
+              "1",
+              "(13, 0, 0)",
+              "(9, 1, 0), (8, 0, 1)",
+              "[13]"
+            ],
+            [
+              "2",
+              "(9, 1, 0)",
+              "(4, 1, 1)",
+              "[13, 9] -> done"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Iter": "1",
+                "Popped": "(13, 0, 0)",
+                "Pushed Neighbors": "(9, 1, 0), (8, 0, 1)",
+                "Res": "[13]"
+              },
+              "dataStructureState": "Iter: 1 | Popped: (13, 0, 0) | Pushed Neighbors: (9, 1, 0), (8, 0, 1) | Res: [13]",
+              "action": "(9, 1, 0), (8, 0, 1)",
+              "explanation": "[13]",
+              "currentResult": "[13]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Iter": "2",
+                "Popped": "(9, 1, 0)",
+                "Pushed Neighbors": "(4, 1, 1)",
+                "Res": "[13, 9] -> done"
+              },
+              "dataStructureState": "Iter: 2 | Popped: (9, 1, 0) | Pushed Neighbors: (4, 1, 1) | Res: [13, 9] -> done",
+              "action": "(4, 1, 1)",
+              "explanation": "[13, 9] -> done",
+              "currentResult": "[13, 9] -> done"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "13 9\n10 9 9 8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Generate All `N * M` Sums & Sort",
+      "time": "O(NM log(NM))",
+      "space": "O(NM)",
+      "advantage": "Exhaustive enumeration",
+      "limitation": "TLE & MLE when `N, M = 10^5`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Descending Sort + Max-Heap Best-First Search",
+      "time": "O(N log N + M log M + k log k)",
+      "space": "O(k)",
+      "advantage": "Any sum `(i', j')` is strictly <= its ancestors `(i'-1, j')` and `(i', j'-1)` once sorted descending, so BFS/heap visits sums in descending order",
+      "limitation": "Don't forget `visited` set — otherwise `(1, 1)` gets pushed from BOTH `(1, 0)` and `(0, 1)`!"
+    }
+  ],
+  "keyTakeaway": "Sort both descending; pop `(sum, i, j)` from Max-Heap and push unvisited `(i+1, j)` & `(i, j+1)` with a `vis` set!",
+  "patternClues": "Top K maximum pair sums across two arrays.",
+  "edgeCases": [
+    "k > n * m",
+    "Duplicate values inside `nums1`/`nums2`"
+  ],
+  "commonMistakes": [
+    "Omitting the `visited` set (duplicates `(i+1, j+1)` via `(i+1, j)` and `(i, j+1)`!).",
+    "Forgetting to check `!pq.empty()` if `k > n * m`."
+  ],
+  "interviewTips": [
+    "Point out the exact 2D sorted matrix analogy: this is literally finding the top K elements of a row-and-column-sorted matrix!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue",
+    "set",
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Best-First Search Max-Heap (`(sum, i, j)`)",
+    "oneLineStatement": "Given arrays `nums1`, `nums2` and integer `k`, return the top `k` largest pair sums `nums1[i] + nums2[j]` in descending order.",
+    "keyObservation": "Sort both descending; pop `(sum, i, j)` from Max-Heap and push unvisited `(i+1, j)` & `(i, j+1)` with a `vis` set!",
+    "bestApproach": "Descending Sort + Max-Heap Best-First Search",
+    "shortAlgorithm": "Sort `nums1` and `nums2` descending. -> Push `(nums1[0]+nums2[0], 0, 0)` into Max-Heap + `vis` set. -> Repeat `k` times: pop `(sum, i, j)`, push unvisited `(i+1, j)` and `(i, j+1)`.",
+    "importantCode": "vector<int> maxSumCombinations(vector<int> nums1, vector<int> nums2, int k) {\n    int n = (int)nums1.size(), m = (int)nums2.size();\n    if (n == 0 || m == 0 || k <= 0) return {};\n    sort(nums1.begin(), nums1.end(), greater<int>());\n    sort(nums2.begin(), nums2.end(), greater<int>());\n    priority_queue<tuple<long long, int, int>> pq;\n    set<pair<int, int>> vis;\n    pq.push({(long long)nums1[0] + nums2[0], 0, 0});\n    vis.insert({0, 0});\n    vector<int> res;\n    while (k-- > 0 && !pq.empty()) {\n        auto [sum, i, j] = pq.top();\n        pq.pop();\n        res.push_back((int)sum);\n        if (i + 1 < n && !vis.count({i + 1, j})) {\n            pq.push({(long long)nums1[i + 1] + nums2[j], i + 1, j});\n            vis.insert({i + 1, j});\n        }\n        if (j + 1 < m && !vis.count({i, j + 1})) {\n            pq.push({(long long)nums1[i] + nums2[j + 1], i, j + 1});\n            vis.insert({i, j + 1});\n        }\n    }\n    return res;\n}",
+    "timeComplexity": "O(N log N + M log M + k log k)",
+    "spaceComplexity": "O(k)",
+    "edgeCases": [
+      "k > n * m",
+      "Duplicate values inside `nums1`/`nums2`"
+    ],
+    "commonMistake": "Omitting the `visited` set (duplicates `(i+1, j+1)` via `(i+1, j)` and `(i, j+1)`!).",
+    "oneLineTakeaway": "Sort both descending + Max-Heap `(sum, i, j)` + `vis` set over `(i+1, j)` and `(i, j+1)`."
+  },
+  "relatedProblems": [
+    244
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `n == 0 || m == 0 || k <= 0` guards and `long long` intermediate sum safety."
+  ]
+}

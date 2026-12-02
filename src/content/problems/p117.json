@@ -1,0 +1,220 @@
+{
+  "id": 117,
+  "sourceNo": "19",
+  "slug": "rabin-karp-algorithm-pattern-searching",
+  "title": "Rabin Karp Algorithm – Pattern Searching",
+  "originalTitle": "19. Rabin Karp Algorithm – Pattern Searching",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Pattern Searching",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Rolling Hash (Rabin-Karp)"
+  ],
+  "sourcePageStart": 399,
+  "sourcePageEnd": 401,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 399–401",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all 0-based starting indices where `pattern` occurs inside `text` using the Rabin-Karp rolling hash algorithm.",
+  "whatToCalculate": "List of 0-based match indices.",
+  "inputFormat": "Strings `text` and `pattern`.",
+  "outputFormat": "List of 0-based match indices.",
+  "constraints": [
+    "Always confirm a hash match by comparing characters to prevent false positives from collisions",
+    "Guard `m == 0` and `m > n`"
+  ],
+  "observations": [
+    "Maintain an O(1) rolling hash window and verify exact match only when hashes collide."
+  ],
+  "examples": [
+    {
+      "input": "Strings `text` and `pattern`.",
+      "output": "`text = \"ababcabcababc\", pattern = \"abc\"` -> `[2, 5, 10]`.",
+      "explanation": "`text = \"ababcabcababc\", pattern = \"abc\"` -> `[2, 5, 10]`."
+    }
+  ],
+  "intuition": [
+    "Compute the hash of `pattern` and the first `M`-length window of `text`. Slide the window in O(1) by subtracting the outgoing left character's contribution and adding the incoming right character."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Rabin-Karp Rolling Hash",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Slide an M-character rolling hash across `text` and verify character equality on hash hits.",
+      "correctnessExplanation": "Rolling update computes the next window hash in O(1) instead of O(M).",
+      "algorithmSteps": [
+        "If `m == 0 || m > n` return `{}`.",
+        "Precompute `h = base^(m-1) % mod`.",
+        "Compare hashes; on equality verify `text.compare(i, m, pattern) == 0`.",
+        "Roll hash forward."
+      ],
+      "cppCode": "vector<int> rabinKarp(const string& text, const string& pattern) {\n    vector<int> res;\n    int n = (int)text.size(), m = (int)pattern.size();\n    if (m == 0 || m > n) return res;\n    const long long base = 256, mod = 1000000007LL;\n    long long patHash = 0, winHash = 0, h = 1;\n    for (int i = 0; i < m - 1; i++) h = (h * base) % mod;\n    for (int i = 0; i < m; i++) {\n        patHash = (patHash * base + (unsigned char)pattern[i]) % mod;\n        winHash = (winHash * base + (unsigned char)text[i]) % mod;\n    }\n    for (int i = 0; i <= n - m; i++) {\n        if (patHash == winHash) {\n            if (text.compare(i, m, pattern) == 0) res.push_back(i);\n        }\n        if (i < n - m) {\n            winHash = (winHash - (unsigned char)text[i] * h) % mod;\n            if (winHash < 0) winHash += mod;\n            winHash = (winHash * base + (unsigned char)text[i + m]) % mod;\n        }\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> rabinKarp(const string& text, const string& pattern) {\n    vector<int> res;\n    int n = (int)text.size(), m = (int)pattern.size();\n    if (m == 0 || m > n) return res;\n    const long long base = 256, mod = 1000000007LL;\n    long long patHash = 0, winHash = 0, h = 1;\n    for (int i = 0; i < m - 1; i++) h = (h * base) % mod;\n    for (int i = 0; i < m; i++) {\n        patHash = (patHash * base + (unsigned char)pattern[i]) % mod;\n        winHash = (winHash * base + (unsigned char)text[i]) % mod;\n    }\n    for (int i = 0; i <= n - m; i++) {\n        if (patHash == winHash) {\n            if (text.compare(i, m, pattern) == 0) res.push_back(i);\n        }\n        if (i < n - m) {\n            winHash = (winHash - (unsigned char)text[i] * h) % mod;\n            if (winHash < 0) winHash += mod;\n            winHash = (winHash * base + (unsigned char)text[i + m]) % mod;\n        }\n    }\n    return res;\n}\n\nint main() {\n    for (int idx : rabinKarp(\"ababcabcababc\", \"abc\")) cout << idx << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2 5 10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + M) average, O(N * M) worst-case",
+      "spaceComplexity": "O(1) auxiliary",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + M) average, O(N * M) worst-case"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) auxiliary"
+        }
+      ],
+      "complexityExplanation": "Rolling updates are O(1); worst-case collisions trigger full checks.",
+      "advantages": [
+        "Rolling update computes the next window hash in O(1) instead of O(M)."
+      ],
+      "limitations": [
+        "Use KMP or Z-function for strict O(N + M) worst-case."
+      ],
+      "dryRuns": [
+        {
+          "id": "p117-d1",
+          "title": "text=\"ababc\", pat=\"abc\"",
+          "headers": [
+            "Window i",
+            "Substring",
+            "Hash Match?",
+            "Action"
+          ],
+          "rows": [
+            [
+              "0",
+              "\"aba\"",
+              "no",
+              "roll window"
+            ],
+            [
+              "1",
+              "\"bab\"",
+              "no",
+              "roll window"
+            ],
+            [
+              "2",
+              "\"abc\"",
+              "yes",
+              "verify chars -> push index 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Window i": "0",
+                "Substring": "\"aba\"",
+                "Hash Match?": "no",
+                "Action": "roll window"
+              },
+              "dataStructureState": "Window i: 0 | Substring: \"aba\" | Hash Match?: no | Action: roll window",
+              "action": "no",
+              "explanation": "roll window",
+              "currentResult": "roll window"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Window i": "1",
+                "Substring": "\"bab\"",
+                "Hash Match?": "no",
+                "Action": "roll window"
+              },
+              "dataStructureState": "Window i: 1 | Substring: \"bab\" | Hash Match?: no | Action: roll window",
+              "action": "no",
+              "explanation": "roll window",
+              "currentResult": "roll window"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Window i": "2",
+                "Substring": "\"abc\"",
+                "Hash Match?": "yes",
+                "Action": "verify chars -> push index 2"
+              },
+              "dataStructureState": "Window i: 2 | Substring: \"abc\" | Hash Match?: yes | Action: verify chars -> push index 2",
+              "action": "yes",
+              "explanation": "verify chars -> push index 2",
+              "currentResult": "verify chars -> push index 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 5 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Rabin-Karp Rolling Hash",
+      "time": "O(N + M) average, O(N * M) worst-case",
+      "space": "O(1) auxiliary",
+      "advantage": "Rolling update computes the next window hash in O(1) instead of O(M)",
+      "limitation": "Use KMP or Z-function for strict O(N + M) worst-case"
+    }
+  ],
+  "keyTakeaway": "Maintain an O(1) rolling hash window and verify exact match only when hashes collide.",
+  "patternClues": "Multiple-pattern or rolling-hash string search.",
+  "edgeCases": [
+    "Empty pattern",
+    "pattern longer than text",
+    "Hash collisions"
+  ],
+  "commonMistakes": [
+    "Not fixing negative modulo (`if (winHash < 0) winHash += mod`).",
+    "Skipping exact verification after a hash match."
+  ],
+  "interviewTips": [
+    "Mention `mod = 1e9 + 7` with `long long` instead of tiny `mod = 101`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Rolling Hash (Rabin-Karp)",
+    "oneLineStatement": "Find all 0-based starting indices where `pattern` occurs inside `text` using the Rabin-Karp rolling hash algorithm.",
+    "keyObservation": "Maintain an O(1) rolling hash window and verify exact match only when hashes collide.",
+    "bestApproach": "Rabin-Karp Rolling Hash",
+    "shortAlgorithm": "If `m == 0 || m > n` return `{}`. -> Precompute `h = base^(m-1) % mod`. -> Compare hashes; on equality verify `text.compare(i, m, pattern) == 0`. -> Roll hash forward.",
+    "importantCode": "vector<int> rabinKarp(const string& text, const string& pattern) {\n    vector<int> res;\n    int n = (int)text.size(), m = (int)pattern.size();\n    if (m == 0 || m > n) return res;\n    const long long base = 256, mod = 1000000007LL;\n    long long patHash = 0, winHash = 0, h = 1;\n    for (int i = 0; i < m - 1; i++) h = (h * base) % mod;\n    for (int i = 0; i < m; i++) {\n        patHash = (patHash * base + (unsigned char)pattern[i]) % mod;\n        winHash = (winHash * base + (unsigned char)text[i]) % mod;\n    }\n    for (int i = 0; i <= n - m; i++) {\n        if (patHash == winHash) {\n            if (text.compare(i, m, pattern) == 0) res.push_back(i);\n        }\n        if (i < n - m) {\n            winHash = (winHash - (unsigned char)text[i] * h) % mod;\n            if (winHash < 0) winHash += mod;\n            winHash = (winHash * base + (unsigned char)text[i + m]) % mod;\n        }\n    }\n    return res;\n}",
+    "timeComplexity": "O(N + M) average, O(N * M) worst-case",
+    "spaceComplexity": "O(1) auxiliary",
+    "edgeCases": [
+      "Empty pattern",
+      "pattern longer than text",
+      "Hash collisions"
+    ],
+    "commonMistake": "Not fixing negative modulo (`if (winHash < 0) winHash += mod`).",
+    "oneLineTakeaway": "Slide rolling hash in O(1); verify string only on hash match."
+  },
+  "relatedProblems": [
+    116,
+    118,
+    119
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded `mod = 101` to `1000000007LL` with `long long` arithmetic and added `m == 0` guard."
+  ]
+}

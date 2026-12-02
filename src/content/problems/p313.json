@@ -1,0 +1,376 @@
+{
+  "id": 313,
+  "sourceNo": "10",
+  "slug": "lowest-common-ancestor-in-a-binary-search-tree",
+  "title": "Lowest Common Ancestor in a Binary Search Tree",
+  "originalTitle": "10. Lowest Common Ancestor in a Binary Search Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Queries & Updates",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Split-Point BST Descent (`O(H), O(1)`)"
+  ],
+  "sourcePageStart": 1315,
+  "sourcePageEnd": 1320,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1315–1320",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the **Lowest Common Ancestor (LCA)** of two nodes `n1` and `n2` guaranteed to exist inside a Binary Search Tree.",
+  "whatToCalculate": "Lowest Common Ancestor node pointer.",
+  "inputFormat": "Root pointer `Node* root`, plus nodes `n1`, `n2`.",
+  "outputFormat": "Lowest Common Ancestor node pointer.",
+  "constraints": [
+    "If BOTH keys are `< root->data`, LCA lies strictly LEFT; if BOTH are `> root->data`, LCA lies strictly RIGHT; the FIRST node where paths diverge (or match one target) IS the LCA!"
+  ],
+  "observations": [
+    "Walk iteratively down ONLY when BOTH targets lie strictly on the same side (`both < root` or `both > root`); the first split IS the LCA (`O(H), O(1)`)!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`, plus nodes `n1`, `n2`.",
+      "output": "BST `8 -> (4, 12 -> (10, 14))`: `LCA(4, 14) = 8`, `LCA(10, 14) = 12`.",
+      "explanation": "BST `8 -> (4, 12 -> (10, 14))`: `LCA(4, 14) = 8`, `LCA(10, 14) = 12`."
+    }
+  ],
+  "intuition": [
+    "Unlike general Binary Trees (`O(N)` exploring both sides), BST ordering tells us immediately which side contains both nodes. The very first node sandwiched between `n1` and `n2` (inclusively!) MUST be their split point — hence their LCA in `O(H)` time and `O(1)` space!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "General Binary Tree Postorder LCA (`O(N)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Ignore BST ordering and traverse both subtrees identically to BT LCA (#291).",
+      "correctnessExplanation": "Correct for any tree, ignores BST shortcut.",
+      "algorithmSteps": [
+        "Postorder recurse both children."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nNode* lcaGeneralBT(Node* root, const Node* n1, const Node* n2) {\n    if (!root || root == n1 || root == n2) return root;\n    Node* leftLCA = lcaGeneralBT(root->left, n1, n2);\n    Node* rightLCA = lcaGeneralBT(root->right, n1, n2);\n    if (leftLCA && rightLCA) return root;\n    return leftLCA ? leftLCA : rightLCA;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nNode* lcaGeneralBT(Node* root, const Node* n1, const Node* n2) {\n    if (!root || root == n1 || root == n2) return root;\n    Node* leftLCA = lcaGeneralBT(root->left, n1, n2);\n    Node* rightLCA = lcaGeneralBT(root->right, n1, n2);\n    if (leftLCA && rightLCA) return root;\n    return leftLCA ? leftLCA : rightLCA;\n}\n\nint main() {\n    Node n8(8), n4(4), n12(12), n10(10), n14(14);\n    n8.left = &n4; n8.right = &n12; n12.left = &n10; n12.right = &n14;\n    cout << lcaGeneralBT(&n8, &n10, &n14)->data << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "12",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) worst / O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) worst / O(H)"
+        }
+      ],
+      "complexityExplanation": "Explores irrelevant side of BST.",
+      "advantages": [
+        "Correct for any tree, ignores BST shortcut."
+      ],
+      "limitations": [
+        "Wastes `O(N)` time instead of `O(H)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p313-a1-d1",
+          "title": "LCA(10, 14)",
+          "headers": [
+            "Calls",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Visits all nodes including left subtree 4",
+              "12"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Visits all nodes including left subtree 4",
+              "variables": {
+                "Calls": "Visits all nodes including left subtree 4",
+                "Result": "12"
+              },
+              "dataStructureState": "Calls: Visits all nodes including left subtree 4 | Result: 12",
+              "action": "Visits all nodes including left subtree 4",
+              "explanation": "12",
+              "currentResult": "12"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "12",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "BST Split-Point Recursion (`O(H)`, `O(H)` Stack)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Go `left` if both keys `< root->data`, `right` if both `> root->data`, else return `root`.",
+      "correctnessExplanation": "First divergence point along search path is uniquely the deepest common ancestor.",
+      "algorithmSteps": [
+        "If `n1, n2 < root` -> left; if `n1, n2 > root` -> right; else return `root`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nNode* lcaBstRec(Node* root, const Node* n1, const Node* n2) {\n    if (!root) return nullptr;\n    if (root->data > n1->data && root->data > n2->data) return lcaBstRec(root->left, n1, n2);\n    if (root->data < n1->data && root->data < n2->data) return lcaBstRec(root->right, n1, n2);\n    return root;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nNode* lcaBstRec(Node* root, const Node* n1, const Node* n2) {\n    if (!root) return nullptr;\n    if (root->data > n1->data && root->data > n2->data) return lcaBstRec(root->left, n1, n2);\n    if (root->data < n1->data && root->data < n2->data) return lcaBstRec(root->right, n1, n2);\n    return root;\n}\n\nint main() {\n    Node n8(8), n4(4), n12(12), n10(10), n14(14);\n    n8.left = &n4; n8.right = &n12; n12.left = &n10; n12.right = &n14;\n    cout << lcaBstRec(&n8, &n4, &n14)->data << \"\\n\";\n    cout << lcaBstRec(&n8, &n10, &n14)->data << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "8\n12",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Single path traversal.",
+      "advantages": [
+        "First divergence point along search path is uniquely the deepest common ancestor."
+      ],
+      "limitations": [
+        "Uses recursion stack when simple `while` loop gives `O(1)` space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p313-a2-d1",
+          "title": "LCA(10, 14)",
+          "headers": [
+            "Node",
+            "Both < or >?",
+            "Move"
+          ],
+          "rows": [
+            [
+              "8",
+              "both > 8",
+              "right -> 12"
+            ],
+            [
+              "12",
+              "10 < 12 < 14",
+              "SPLIT -> 12!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "8",
+              "variables": {
+                "Node": "8",
+                "Both < or >?": "both > 8",
+                "Move": "right -> 12"
+              },
+              "dataStructureState": "Node: 8 | Both < or >?: both > 8 | Move: right -> 12",
+              "action": "both > 8",
+              "explanation": "right -> 12",
+              "currentResult": "right -> 12"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "12",
+              "variables": {
+                "Node": "12",
+                "Both < or >?": "10 < 12 < 14",
+                "Move": "SPLIT -> 12!"
+              },
+              "dataStructureState": "Node: 12 | Both < or >?: 10 < 12 < 14 | Move: SPLIT -> 12!",
+              "action": "10 < 12 < 14",
+              "explanation": "SPLIT -> 12!",
+              "currentResult": "SPLIT -> 12!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8\n12",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Iterative BST Split-Point Walk (`O(H)`, `O(1)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "While `root`: move left if both `< root->data`, right if both `> root->data`, else immediately return `root`.",
+      "correctnessExplanation": "Tail recursion directly converted into a single loop with zero auxiliary space.",
+      "algorithmSteps": [
+        "While `root != nullptr`: compare `root->data` with `n1->data` and `n2->data`; descend single side or return `root`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nNode* lcaBstIter(Node* root, const Node* n1, const Node* n2) {\n    while (root != nullptr) {\n        if (root->data > n1->data && root->data > n2->data) root = root->left;\n        else if (root->data < n1->data && root->data < n2->data) root = root->right;\n        else return root;\n    }\n    return nullptr;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nNode* lcaBstIter(Node* root, const Node* n1, const Node* n2) {\n    while (root != nullptr) {\n        if (root->data > n1->data && root->data > n2->data) root = root->left;\n        else if (root->data < n1->data && root->data < n2->data) root = root->right;\n        else return root;\n    }\n    return nullptr;\n}\n\nint main() {\n    Node n8(8), n4(4), n12(12), n10(10), n14(14);\n    n8.left = &n4; n8.right = &n12; n12.left = &n10; n12.right = &n14;\n    cout << lcaBstIter(&n8, &n4, &n14)->data << \"\\n\";\n    cout << lcaBstIter(&n8, &n10, &n14)->data << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "8\n12",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Follows one downward path in constant memory.",
+      "advantages": [
+        "Tail recursion directly converted into a single loop with zero auxiliary space."
+      ],
+      "limitations": [
+        "Assumes both `n1` and `n2` actually exist in the BST."
+      ],
+      "dryRuns": [
+        {
+          "id": "p313-a3-d1",
+          "title": "8->(4, 12->(10, 14))",
+          "headers": [
+            "Query",
+            "Path Visited",
+            "LCA"
+          ],
+          "rows": [
+            [
+              "(4, 14)",
+              "8 (4 < 8 < 14 -> split!)",
+              "8"
+            ],
+            [
+              "(10, 14)",
+              "8 (both >) -> 12 (10 < 12 < 14)",
+              "12"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(4, 14)",
+              "variables": {
+                "Query": "(4, 14)",
+                "Path Visited": "8 (4 < 8 < 14 -> split!)",
+                "LCA": "8"
+              },
+              "dataStructureState": "Query: (4, 14) | Path Visited: 8 (4 < 8 < 14 -> split!) | LCA: 8",
+              "action": "8 (4 < 8 < 14 -> split!)",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(10, 14)",
+              "variables": {
+                "Query": "(10, 14)",
+                "Path Visited": "8 (both >) -> 12 (10 < 12 < 14)",
+                "LCA": "12"
+              },
+              "dataStructureState": "Query: (10, 14) | Path Visited: 8 (both >) -> 12 (10 < 12 < 14) | LCA: 12",
+              "action": "8 (both >) -> 12 (10 < 12 < 14)",
+              "explanation": "12",
+              "currentResult": "12"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8\n12",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "General Binary Tree Postorder LCA (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(N) worst / O(H)",
+      "advantage": "Correct for any tree, ignores BST shortcut",
+      "limitation": "Wastes `O(N)` time instead of `O(H)`"
+    },
+    {
+      "approach": "Better",
+      "technique": "BST Split-Point Recursion (`O(H)`, `O(H)` Stack)",
+      "time": "O(H)",
+      "space": "O(H)",
+      "advantage": "First divergence point along search path is uniquely the deepest common ancestor",
+      "limitation": "Uses recursion stack when simple `while` loop gives `O(1)` space"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Iterative BST Split-Point Walk (`O(H)`, `O(1)` Space)",
+      "time": "O(H)",
+      "space": "O(1)",
+      "advantage": "Tail recursion directly converted into a single loop with zero auxiliary space",
+      "limitation": "Assumes both `n1` and `n2` actually exist in the BST"
+    }
+  ],
+  "keyTakeaway": "Walk iteratively down ONLY when BOTH targets lie strictly on the same side (`both < root` or `both > root`); the first split IS the LCA (`O(H), O(1)`)!",
+  "patternClues": "LCA of two nodes inside a BST.",
+  "edgeCases": [
+    "One target is root (`LCA(12, 14) = 12`)",
+    "Skewed BST (`H = N`)"
+  ],
+  "commonMistakes": [
+    "Using `O(N)` general BT LCA in a BST interview when `O(H), O(1)` iterative split takes 5 lines!"
+  ],
+  "interviewTips": [
+    "Point out how Iterative BST LCA takes literally `O(1)` space unlike Binary Tree LCA (`O(H)`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Split-Point BST Descent (`O(H), O(1)`)",
+    "oneLineStatement": "Find the **Lowest Common Ancestor (LCA)** of two nodes `n1` and `n2` guaranteed to exist inside a Binary Search Tree.",
+    "keyObservation": "Walk iteratively down ONLY when BOTH targets lie strictly on the same side (`both < root` or `both > root`); the first split IS the LCA (`O(H), O(1)`)!",
+    "bestApproach": "Iterative BST Split-Point Walk (`O(H)`, `O(1)` Space)",
+    "shortAlgorithm": "While `root != nullptr`: compare `root->data` with `n1->data` and `n2->data`; descend single side or return `root`.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int x) : data(x) {}\n};\nNode* lcaBstIter(Node* root, const Node* n1, const Node* n2) {\n    while (root != nullptr) {\n        if (root->data > n1->data && root->data > n2->data) root = root->left;\n        else if (root->data < n1->data && root->data < n2->data) root = root->right;\n        else return root;\n    }\n    return nullptr;\n}",
+    "timeComplexity": "O(H)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "One target is root (`LCA(12, 14) = 12`)",
+      "Skewed BST (`H = N`)"
+    ],
+    "commonMistake": "Using `O(N)` general BT LCA in a BST interview when `O(H), O(1)` iterative split takes 5 lines!",
+    "oneLineTakeaway": "Iterative single-path descent while both targets share one side (`O(H)` time, `O(1)` space)."
+  },
+  "relatedProblems": [
+    291,
+    305
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added self-contained `main()` drivers (missing in PDF for all 3 approaches)."
+  ]
+}

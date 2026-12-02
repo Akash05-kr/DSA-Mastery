@@ -1,0 +1,481 @@
+{
+  "id": 33,
+  "sourceNo": "7",
+  "slug": "move-all-zeros-to-the-end-of-the-array",
+  "title": "Move All Zeros to the End of the Array",
+  "originalTitle": "7. Move all Zeros to the end of the array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 1: Basics, Rotations, Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two pointers: j = first zero, i = scanner"
+  ],
+  "sourcePageStart": 54,
+  "sourcePageEnd": 57,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 54–57; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Move all zeros to the end of the array while keeping the relative order of the non-zero elements, in place if possible.",
+  "whatToCalculate": "same array with all zeros at the end, other elements in original order",
+  "inputFormat": "array of N integers",
+  "outputFormat": "same array with all zeros at the end, other elements in original order",
+  "constraints": [
+    "The order of the non-zero elements must not change.",
+    "Only O(1) extra space is allowed for the optimal solution.",
+    "If there are no zeros the array stays as it is."
+  ],
+  "observations": [
+    "First-zero pointer plus scanner: swap each non-zero with the first zero and advance."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[0, 1, 0, 3, 12]` -> `[1, 3, 12, 0, 0]`.",
+      "explanation": "`[0, 1, 0, 3, 12]` -> `[1, 3, 12, 0, 0]`."
+    }
+  ],
+  "intuition": [
+    "Brute force: copy the non-zeros into a fresh array and fill the rest with zeros (O(N) extra space).",
+    "In place: let `j` point at the **first zero**. Everything between `j` and the scanner `i` is zero. Whenever `arr[i]` is non-zero, swapping it with `arr[j]` puts the non-zero in front of the zero block and pushes one zero back; then `j++` still points to the first zero.",
+    "Pattern: the same slow / fast pointer idea as removing duplicates."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Copy non-zeros into an extra array",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect all non-zero values in order into `temp`, pad with zeros, copy back.",
+      "correctnessExplanation": "Collect all non-zero values in order into `temp`, pad with zeros, copy back.",
+      "algorithmSteps": [
+        "Create `temp` of the same size filled with zeros.",
+        "For each non-zero element, write it to `temp[index++]`.",
+        "Copy `temp` back into the original array."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid moveZerosExtra(vector<int>& arr) {\n    vector<int> temp(arr.size(), 0);  // already filled with zeros\n    int index = 0;\n    for (int x : arr)\n        if (x != 0) temp[index++] = x;  // non-zeros keep their order\n    arr = temp;  // the tail of temp is zeros\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid moveZerosExtra(vector<int>& arr) {\n    vector<int> temp(arr.size(), 0);  // already filled with zeros\n    int index = 0;\n    for (int x : arr)\n        if (x != 0) temp[index++] = x;  // non-zeros keep their order\n    arr = temp;  // the tail of temp is zeros\n}\n\nint main() {\n    vector<vector<int>> tests = {{0, 1, 0, 3, 12}, {}, {0}, {1, 2, 3}, {0, 0, 0}, {4, 0, 5, 0, 0, 6}, {0, -1, 0, 2}};\n    for (auto a : tests) {\n        string before = show(a);\n        moveZerosExtra(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[0, 1, 0, 3, 12] -> [1, 3, 12, 0, 0]\n[] -> []\n[0] -> [0]\n[1, 2, 3] -> [1, 2, 3]\n[0, 0, 0] -> [0, 0, 0]\n[4, 0, 5, 0, 0, 6] -> [4, 5, 6, 0, 0, 0]\n[0, -1, 0, 2] -> [-1, 2, 0, 0]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One pass to copy the non-zeros and one to copy back: 2N operations. `temp` has N elements.",
+      "advantages": [],
+      "limitations": [
+        "Uses O(N) extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p33-a1-dry1",
+          "title": "arr = [0, 1, 0, 3, 12]",
+          "headers": [
+            "i",
+            "arr[i]",
+            "Action",
+            "Non-zeros so far",
+            "temp"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "zero: skip",
+              "0",
+              "[0, 0, 0, 0, 0]"
+            ],
+            [
+              "1",
+              "1",
+              "non-zero: temp[0] = 1",
+              "1",
+              "[1, 0, 0, 0, 0]"
+            ],
+            [
+              "2",
+              "0",
+              "zero: skip",
+              "1",
+              "[1, 0, 0, 0, 0]"
+            ],
+            [
+              "3",
+              "3",
+              "non-zero: temp[1] = 3",
+              "2",
+              "[1, 3, 0, 0, 0]"
+            ],
+            [
+              "4",
+              "12",
+              "non-zero: temp[2] = 12",
+              "3",
+              "[1, 3, 12, 0, 0]"
+            ],
+            [
+              "end",
+              "-",
+              "copy temp back into arr",
+              "-",
+              "[1, 3, 12, 0, 0]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "arr[i]": "0",
+                "Action": "zero: skip",
+                "Non-zeros so far": "0",
+                "temp": "[0, 0, 0, 0, 0]"
+              },
+              "dataStructureState": "i: 0 | arr[i]: 0 | Action: zero: skip | Non-zeros so far: 0 | temp: [0, 0, 0, 0, 0]",
+              "action": "0",
+              "explanation": "[0, 0, 0, 0, 0]",
+              "currentResult": "[0, 0, 0, 0, 0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "1",
+                "Action": "non-zero: temp[0] = 1",
+                "Non-zeros so far": "1",
+                "temp": "[1, 0, 0, 0, 0]"
+              },
+              "dataStructureState": "i: 1 | arr[i]: 1 | Action: non-zero: temp[0] = 1 | Non-zeros so far: 1 | temp: [1, 0, 0, 0, 0]",
+              "action": "1",
+              "explanation": "[1, 0, 0, 0, 0]",
+              "currentResult": "[1, 0, 0, 0, 0]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "arr[i]": "0",
+                "Action": "zero: skip",
+                "Non-zeros so far": "1",
+                "temp": "[1, 0, 0, 0, 0]"
+              },
+              "dataStructureState": "i: 2 | arr[i]: 0 | Action: zero: skip | Non-zeros so far: 1 | temp: [1, 0, 0, 0, 0]",
+              "action": "1",
+              "explanation": "[1, 0, 0, 0, 0]",
+              "currentResult": "[1, 0, 0, 0, 0]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "arr[i]": "3",
+                "Action": "non-zero: temp[1] = 3",
+                "Non-zeros so far": "2",
+                "temp": "[1, 3, 0, 0, 0]"
+              },
+              "dataStructureState": "i: 3 | arr[i]: 3 | Action: non-zero: temp[1] = 3 | Non-zeros so far: 2 | temp: [1, 3, 0, 0, 0]",
+              "action": "2",
+              "explanation": "[1, 3, 0, 0, 0]",
+              "currentResult": "[1, 3, 0, 0, 0]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "arr[i]": "12",
+                "Action": "non-zero: temp[2] = 12",
+                "Non-zeros so far": "3",
+                "temp": "[1, 3, 12, 0, 0]"
+              },
+              "dataStructureState": "i: 4 | arr[i]: 12 | Action: non-zero: temp[2] = 12 | Non-zeros so far: 3 | temp: [1, 3, 12, 0, 0]",
+              "action": "3",
+              "explanation": "[1, 3, 12, 0, 0]",
+              "currentResult": "[1, 3, 12, 0, 0]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "arr[i]": "-",
+                "Action": "copy temp back into arr",
+                "Non-zeros so far": "-",
+                "temp": "[1, 3, 12, 0, 0]"
+              },
+              "dataStructureState": "i: end | arr[i]: - | Action: copy temp back into arr | Non-zeros so far: - | temp: [1, 3, 12, 0, 0]",
+              "action": "-",
+              "explanation": "[1, 3, 12, 0, 0]",
+              "currentResult": "[1, 3, 12, 0, 0]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-33-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[0, 1, 0, 3, 12] -> [1, 3, 12, 0, 0]\n[] -> []\n[0] -> [0]\n[1, 2, 3] -> [1, 2, 3]\n[0, 0, 0] -> [0, 0, 0]\n[4, 0, 5, 0, 0, 6] -> [4, 5, 6, 0, 0, 0]\n[0, -1, 0, 2] -> [-1, 2, 0, 0]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two pointers with swapping",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Find the first zero `j`, then for every later non-zero element swap it with `arr[j]` and advance `j`.",
+      "correctnessExplanation": "Invariant: arr[0..j-1] are non-zero in original order; arr[j..i-1] are all zeros. A swap with a non-zero element preserves both parts.",
+      "algorithmSteps": [
+        "Find the index `j` of the first zero. If none, return.",
+        "For `i = j + 1` to `n - 1`: if `arr[i] != 0`, `swap(arr[i], arr[j])` and `j++`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid moveZeros(vector<int>& arr) {\n    int n = (int)arr.size();\n    int j = -1;  // index of the first zero\n    for (int i = 0; i < n; i++)\n        if (arr[i] == 0) { j = i; break; }\n    if (j == -1) return;  // no zeros: nothing to do\n    for (int i = j + 1; i < n; i++) {\n        if (arr[i] != 0) {\n            swap(arr[i], arr[j]);  // bring the non-zero in front of the zero block\n            j++;  // the first zero moved one step right\n        }\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid moveZeros(vector<int>& arr) {\n    int n = (int)arr.size();\n    int j = -1;  // index of the first zero\n    for (int i = 0; i < n; i++)\n        if (arr[i] == 0) { j = i; break; }\n    if (j == -1) return;  // no zeros: nothing to do\n    for (int i = j + 1; i < n; i++) {\n        if (arr[i] != 0) {\n            swap(arr[i], arr[j]);  // bring the non-zero in front of the zero block\n            j++;  // the first zero moved one step right\n        }\n    }\n}\n\nint main() {\n    vector<vector<int>> tests = {{0, 1, 0, 3, 12}, {}, {0}, {1, 2, 3}, {0, 0, 0}, {4, 0, 5, 0, 0, 6}, {0, -1, 0, 2}};\n    for (auto a : tests) {\n        string before = show(a);\n        moveZeros(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[0, 1, 0, 3, 12] -> [1, 3, 12, 0, 0]\n[] -> []\n[0] -> [0]\n[1, 2, 3] -> [1, 2, 3]\n[0, 0, 0] -> [0, 0, 0]\n[4, 0, 5, 0, 0, 6] -> [4, 5, 6, 0, 0, 0]\n[0, -1, 0, 2] -> [-1, 2, 0, 0]",
+      "codeExplanation": [
+        "After the swap, `arr[i]` becomes 0 (it receives the zero from position `j`), so the zero block simply shifts right by one position."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The first loop finds the first zero (at most N steps) and the second visits each remaining element once, so at most 2N steps; swaps are O(1). No extra memory.",
+      "advantages": [
+        "Invariant: arr[0..j-1] are non-zero in original order; arr[j..i-1] are all zeros. A swap with a non-zero element preserves both parts."
+      ],
+      "limitations": [
+        "Does more swaps than strictly needed when the zeros are few (each non-zero after the first zero is swapped)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p33-a2-dry1",
+          "title": "arr = [0, 1, 0, 3, 12]",
+          "headers": [
+            "i",
+            "arr[i]",
+            "Action",
+            "j",
+            "Array"
+          ],
+          "rows": [
+            [
+              "find first zero",
+              "-",
+              "j = 0",
+              "-",
+              "[0, 1, 0, 3, 12]"
+            ],
+            [
+              "1",
+              "1",
+              "non-zero: swap arr[1] and arr[0], j = 1",
+              "0",
+              "[1, 0, 0, 3, 12]"
+            ],
+            [
+              "2",
+              "0",
+              "zero: skip (j stays on the first zero)",
+              "1",
+              "[1, 0, 0, 3, 12]"
+            ],
+            [
+              "3",
+              "3",
+              "non-zero: swap arr[3] and arr[1], j = 2",
+              "1",
+              "[1, 3, 0, 0, 12]"
+            ],
+            [
+              "4",
+              "12",
+              "non-zero: swap arr[4] and arr[2], j = 3",
+              "2",
+              "[1, 3, 12, 0, 0]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "find first zero",
+              "variables": {
+                "i": "find first zero",
+                "arr[i]": "-",
+                "Action": "j = 0",
+                "j": "-",
+                "Array": "[0, 1, 0, 3, 12]"
+              },
+              "dataStructureState": "i: find first zero | arr[i]: - | Action: j = 0 | j: - | Array: [0, 1, 0, 3, 12]",
+              "action": "-",
+              "explanation": "[0, 1, 0, 3, 12]",
+              "currentResult": "[0, 1, 0, 3, 12]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "1",
+                "Action": "non-zero: swap arr[1] and arr[0], j = 1",
+                "j": "0",
+                "Array": "[1, 0, 0, 3, 12]"
+              },
+              "dataStructureState": "i: 1 | arr[i]: 1 | Action: non-zero: swap arr[1] and arr[0], j = 1 | j: 0 | Array: [1, 0, 0, 3, 12]",
+              "action": "0",
+              "explanation": "[1, 0, 0, 3, 12]",
+              "currentResult": "[1, 0, 0, 3, 12]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "arr[i]": "0",
+                "Action": "zero: skip (j stays on the first zero)",
+                "j": "1",
+                "Array": "[1, 0, 0, 3, 12]"
+              },
+              "dataStructureState": "i: 2 | arr[i]: 0 | Action: zero: skip (j stays on the first zero) | j: 1 | Array: [1, 0, 0, 3, 12]",
+              "action": "1",
+              "explanation": "[1, 0, 0, 3, 12]",
+              "currentResult": "[1, 0, 0, 3, 12]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "arr[i]": "3",
+                "Action": "non-zero: swap arr[3] and arr[1], j = 2",
+                "j": "1",
+                "Array": "[1, 3, 0, 0, 12]"
+              },
+              "dataStructureState": "i: 3 | arr[i]: 3 | Action: non-zero: swap arr[3] and arr[1], j = 2 | j: 1 | Array: [1, 3, 0, 0, 12]",
+              "action": "1",
+              "explanation": "[1, 3, 0, 0, 12]",
+              "currentResult": "[1, 3, 0, 0, 12]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "arr[i]": "12",
+                "Action": "non-zero: swap arr[4] and arr[2], j = 3",
+                "j": "2",
+                "Array": "[1, 3, 12, 0, 0]"
+              },
+              "dataStructureState": "i: 4 | arr[i]: 12 | Action: non-zero: swap arr[4] and arr[2], j = 3 | j: 2 | Array: [1, 3, 12, 0, 0]",
+              "action": "2",
+              "explanation": "[1, 3, 12, 0, 0]",
+              "currentResult": "[1, 3, 12, 0, 0]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-33-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[0, 1, 0, 3, 12] -> [1, 3, 12, 0, 0]\n[] -> []\n[0] -> [0]\n[1, 2, 3] -> [1, 2, 3]\n[0, 0, 0] -> [0, 0, 0]\n[4, 0, 5, 0, 0, 6] -> [4, 5, 6, 0, 0, 0]\n[0, -1, 0, 2] -> [-1, 2, 0, 0]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested",
+      "note": "An equivalent version writes non-zeros forward with a write pointer and then fills the rest with zeros; it does fewer swaps but two loops of writes."
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Copy non-zeros into an extra array",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Collect all non-zero values in order into `temp`, pad with zeros, copy back",
+      "limitation": "Uses O(N) extra memory"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two pointers with swapping",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: arr[0..j-1] are non-zero in original order; arr[j..i-1] are all zeros",
+      "limitation": "Does more swaps than strictly needed when the zeros are few (each non-zero after the first zero is swapped)"
+    }
+  ],
+  "keyTakeaway": "First-zero pointer plus scanner: swap each non-zero with the first zero and advance.",
+  "patternClues": "\"Move zeros / negatives / specific values to the end\", \"stable partition\", slow-fast pointers.",
+  "edgeCases": [
+    "no zeros",
+    "all zeros",
+    "empty array",
+    "zeros at the end already",
+    "negative numbers"
+  ],
+  "commonMistakes": [
+    "Changing the order of non-zero elements.",
+    "Forgetting the \"no zeros\" case (j stays -1).",
+    "Using extra memory when O(1) is required."
+  ],
+  "interviewTips": [
+    "Define the invariant: left of `j` are non-zeros, between `j` and `i` only zeros."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Two pointers: j = first zero, i = scanner",
+    "oneLineStatement": "Move all zeros to the end of the array while keeping the relative order of the non-zero elements, in place if possible.",
+    "keyObservation": "First-zero pointer plus scanner: swap each non-zero with the first zero and advance.",
+    "bestApproach": "Two pointers with swapping",
+    "shortAlgorithm": "Find the index `j` of the first zero. If none, return. -> For `i = j + 1` to `n - 1`: if `arr[i] != 0`, `swap(arr[i], arr[j])` and `j++`.",
+    "importantCode": "void moveZeros(vector<int>& arr) {\n    int n = (int)arr.size(), j = -1;\n    for (int i = 0; i < n; i++) if (arr[i] == 0) { j = i; break; }\n    if (j == -1) return;\n    for (int i = j + 1; i < n; i++)\n        if (arr[i] != 0) { swap(arr[i], arr[j]); j++; }\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "no zeros",
+      "all zeros",
+      "empty array",
+      "zeros at the end already"
+    ],
+    "commonMistake": "Changing the order of non-zero elements.",
+    "oneLineTakeaway": "j = first zero; for each non-zero at i: swap(arr[i], arr[j]); j++."
+  },
+  "relatedProblems": [
+    32
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "No logic errors found. Loops compare `int` with `size()` in the source (signed/unsigned warnings under `-Wextra`); rewritten with `(int)size()`.",
+    "The Approach 1 source returns a copy of the array; here the function works in place and `main` prints."
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "id": 139,
+  "sourceNo": "17",
+  "slug": "delete-the-middle-node-of-the-linked-list",
+  "title": "Delete the Middle Node of the Linked List",
+  "originalTitle": "17. Delete the Middle Node of the Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Fast & Slow Pointers",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Pre-Middle Slow/Fast Split"
+  ],
+  "sourcePageStart": 485,
+  "sourcePageEnd": 488,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 485–488",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Delete the middle node (`floor(N / 2)` 0-indexed) of a singly linked list and return the updated head.",
+  "whatToCalculate": "Updated `head` after removing middle node.",
+  "inputFormat": "Head pointer `head`.",
+  "outputFormat": "Updated `head` after removing middle node.",
+  "constraints": [
+    "If `N <= 1`, return `nullptr`",
+    "Starting `fast = head->next->next` gives `slow` a 1-step head delay so `slow` stops at the *predecessor* of the middle node!"
+  ],
+  "observations": [
+    "Start `fast = head->next->next` so `slow` lands one step BEFORE the middle node for direct deletion."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head`.",
+      "output": "`1 -> 3 -> 4 -> 7 -> 1 -> 2 -> 6` -> `1 -> 3 -> 4 -> 1 -> 2 -> 6`.",
+      "explanation": "`1 -> 3 -> 4 -> 7 -> 1 -> 2 -> 6` -> `1 -> 3 -> 4 -> 1 -> 2 -> 6`."
+    }
+  ],
+  "intuition": [
+    "In standard middle finding (#131), `slow` lands ON the middle node, so we'd lack a predecessor pointer to delete it.",
+    "By giving `fast` a 2-node head start (`fast = head->next->next`), `slow` finishes one step *before* the middle node, enabling O(1) unlinking."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Two-Pass Count & Stop Before `n/2`",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Count length `n`, walk `n/2 - 1` steps, delete `prev->next`.",
+      "correctnessExplanation": "Direct predecessor lookup by index.",
+      "algorithmSteps": [
+        "Handle `n <= 1`.",
+        "Count `n`, advance to `n/2 - 1`, delete next."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteMiddleBrute(Node* head) {\n    if (!head || !head->next) {\n        delete head;\n        return nullptr;\n    }\n    int n = 0;\n    for (Node* t = head; t; t = t->next) n++;\n    Node* prev = head;\n    for (int i = 1; i < n / 2; i++) prev = prev->next;\n    Node* mid = prev->next;\n    prev->next = mid->next;\n    delete mid;\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteMiddleBrute(Node* head) {\n    if (!head || !head->next) {\n        delete head;\n        return nullptr;\n    }\n    int n = 0;\n    for (Node* t = head; t; t = t->next) n++;\n    Node* prev = head;\n    for (int i = 1; i < n / 2; i++) prev = prev->next;\n    Node* mid = prev->next;\n    prev->next = mid->next;\n    delete mid;\n    return head;\n}\n\nint main() {\n    printLL(deleteMiddleBrute(buildLL({1, 3, 4, 7, 1, 2, 6})));\n    return 0;\n}",
+      "expectedOutput": "1 -> 3 -> 4 -> 1 -> 2 -> 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + N/2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + N/2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two passes over the list.",
+      "advantages": [
+        "Direct predecessor lookup by index."
+      ],
+      "limitations": [
+        "Extra pass to count length."
+      ],
+      "dryRuns": [
+        {
+          "id": "p139-a1-d1",
+          "title": "N = 7",
+          "headers": [
+            "n/2",
+            "Stop at index",
+            "Deleted"
+          ],
+          "rows": [
+            [
+              "3",
+              "2",
+              "index 3 (val 7)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "n/2": "3",
+                "Stop at index": "2",
+                "Deleted": "index 3 (val 7)"
+              },
+              "dataStructureState": "n/2: 3 | Stop at index: 2 | Deleted: index 3 (val 7)",
+              "action": "2",
+              "explanation": "index 3 (val 7)",
+              "currentResult": "index 3 (val 7)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 3 -> 4 -> 1 -> 2 -> 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Head-Started `fast = head->next->next` Tortoise-Hare",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Skip one `slow` advance by starting `fast = head->next->next`, so `slow` lands one before middle.",
+      "correctnessExplanation": "Skipping `slow`'s first step shifts `slow` left by 1 relative to #131, landing exactly at `middle - 1`.",
+      "algorithmSteps": [
+        "If `!head || !head->next` delete and return `nullptr`.",
+        "Set `slow = head, fast = head->next->next`.",
+        "Loop `fast && fast->next`, then delete `slow->next`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteMiddle(Node* head) {\n    if (!head || !head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* slow = head;\n    Node* fast = head->next->next;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    Node* mid = slow->next;\n    slow->next = mid->next;\n    delete mid;\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteMiddle(Node* head) {\n    if (!head || !head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* slow = head;\n    Node* fast = head->next->next;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    Node* mid = slow->next;\n    slow->next = mid->next;\n    delete mid;\n    return head;\n}\n\nint main() {\n    printLL(deleteMiddle(buildLL({1, 3, 4, 7, 1, 2, 6})));\n    printLL(deleteMiddle(buildLL({1, 2, 3, 4})));\n    return 0;\n}",
+      "expectedOutput": "1 -> 3 -> 4 -> 1 -> 2 -> 6\n1 -> 2 -> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N/2) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N/2) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single pass touching half the list.",
+      "advantages": [
+        "Skipping `slow`'s first step shifts `slow` left by 1 relative to #131, landing exactly at `middle - 1`."
+      ],
+      "limitations": [
+        "Requires guarding 0/1-node lists before `head->next->next`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p139-a2-d1",
+          "title": "1 -> 2 -> 3 -> 4",
+          "headers": [
+            "Step",
+            "slow",
+            "fast",
+            "Action"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "3",
+              "fast starts 2 ahead"
+            ],
+            [
+              "1",
+              "2",
+              "null",
+              "loop ends; slow=2 sits before mid=3 -> delete 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Step": "0",
+                "slow": "1",
+                "fast": "3",
+                "Action": "fast starts 2 ahead"
+              },
+              "dataStructureState": "Step: 0 | slow: 1 | fast: 3 | Action: fast starts 2 ahead",
+              "action": "3",
+              "explanation": "fast starts 2 ahead",
+              "currentResult": "fast starts 2 ahead"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "slow": "2",
+                "fast": "null",
+                "Action": "loop ends; slow=2 sits before mid=3 -> delete 3"
+              },
+              "dataStructureState": "Step: 1 | slow: 2 | fast: null | Action: loop ends; slow=2 sits before mid=3 -> delete 3",
+              "action": "null",
+              "explanation": "loop ends; slow=2 sits before mid=3 -> delete 3",
+              "currentResult": "loop ends; slow=2 sits before mid=3 -> delete 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 3 -> 4 -> 1 -> 2 -> 6\n1 -> 2 -> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Two-Pass Count & Stop Before `n/2`",
+      "time": "O(N + N/2)",
+      "space": "O(1)",
+      "advantage": "Direct predecessor lookup by index",
+      "limitation": "Extra pass to count length"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Head-Started `fast = head->next->next` Tortoise-Hare",
+      "time": "O(N/2) = O(N)",
+      "space": "O(1)",
+      "advantage": "Skipping `slow`'s first step shifts `slow` left by 1 relative to #131, landing exactly at `middle - 1`",
+      "limitation": "Requires guarding 0/1-node lists before `head->next->next`"
+    }
+  ],
+  "keyTakeaway": "Start `fast = head->next->next` so `slow` lands one step BEFORE the middle node for direct deletion.",
+  "patternClues": "Delete middle node of linked list in one pass.",
+  "edgeCases": [
+    "Empty list -> nullptr",
+    "1 node -> nullptr",
+    "2 nodes -> delete 2nd node"
+  ],
+  "commonMistakes": [
+    "Accessing `head->next->next` without first checking `!head || !head->next`."
+  ],
+  "interviewTips": [
+    "Contrast starting positions: `fast = head` -> middle (#131); `fast = head->next` -> first middle (#140); `fast = head->next->next` -> node before middle (#139)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Pre-Middle Slow/Fast Split",
+    "oneLineStatement": "Delete the middle node (`floor(N / 2)` 0-indexed) of a singly linked list and return the updated head.",
+    "keyObservation": "Start `fast = head->next->next` so `slow` lands one step BEFORE the middle node for direct deletion.",
+    "bestApproach": "Head-Started `fast = head->next->next` Tortoise-Hare",
+    "shortAlgorithm": "If `!head || !head->next` delete and return `nullptr`. -> Set `slow = head, fast = head->next->next`. -> Loop `fast && fast->next`, then delete `slow->next`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteMiddle(Node* head) {\n    if (!head || !head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* slow = head;\n    Node* fast = head->next->next;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    Node* mid = slow->next;\n    slow->next = mid->next;\n    delete mid;\n    return head;\n}",
+    "timeComplexity": "O(N/2) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty list -> nullptr",
+      "1 node -> nullptr",
+      "2 nodes -> delete 2nd node"
+    ],
+    "commonMistake": "Accessing `head->next->next` without first checking `!head || !head->next`.",
+    "oneLineTakeaway": "Guard `N <= 1`; start `fast = head->next->next` so `slow` stops right before middle."
+  },
+  "relatedProblems": [
+    131,
+    140
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

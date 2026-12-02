@@ -1,0 +1,196 @@
+{
+  "id": 161,
+  "sourceNo": "10",
+  "slug": "count-all-subsequences-with-sum-k",
+  "title": "Count all subsequences with sum K",
+  "originalTitle": "10. Count all subsequences with sum K",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Subsequences & Pick/Not-Pick",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Count Pattern (Pick + Not-Pick)"
+  ],
+  "sourcePageStart": 569,
+  "sourcePageEnd": 573,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 569–573",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Count all **non-empty** subsequences of integer array `nums` whose elements sum to `k`.",
+  "whatToCalculate": "Number of non-empty subsequences with sum `k`.",
+  "inputFormat": "Integer array `nums` and integer target `k`.",
+  "outputFormat": "Number of non-empty subsequences with sum `k`.",
+  "constraints": [
+    "Must traverse all the way to `idx == n` when zeros or negative values can appear (so `[0, 5]` counts both `{5}` and `{0, 5}`!)",
+    "Check `pickedCount > 0` at leaf so `k = 0` doesn't falsely count the empty subsequence `{}`"
+  ],
+  "observations": [
+    "Evaluate `(sum == 0 && pickedCount > 0)` at `idx == n` and return `take + notTake`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums` and integer target `k`.",
+      "output": "`[4,9,2,5,1], k=10` -> `2`; `[4,2,10,5,1,3], k=5` -> `3`; `[0,5], k=5` -> `2`.",
+      "explanation": "`[4,9,2,5,1], k=10` -> `2`; `[4,2,10,5,1,3], k=5` -> `3`; `[0,5], k=5` -> `2`."
+    }
+  ],
+  "intuition": [
+    "Follow Striver's COUNT template (`return take + notTake`). Evaluating at `idx == n` with `pickedCount > 0` safely handles zeros, negative numbers, and `k = 0` without early-return bugs."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Full-Depth Pick/Not-Pick Count Recursion",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Branch include (`sum - nums[idx]`) + exclude (`sum`), counting leaves with `sum == 0 && pickedCount > 0`.",
+      "correctnessExplanation": "Waiting until `idx == n` ensures suffixes containing `0` or cancelling `+/-` values aren't dropped early.",
+      "algorithmSteps": [
+        "Base `idx == n`: return `(sum == 0 && pickedCount > 0) ? 1 : 0`.",
+        "Return `solve(idx + 1, sum - nums[idx], picked+1) + solve(idx + 1, sum, picked)`."
+      ],
+      "cppCode": "int countSubseqHelper(int idx, int sum, int pickedCount, const vector<int>& nums) {\n    if (idx == (int)nums.size()) {\n        return (sum == 0 && pickedCount > 0) ? 1 : 0;\n    }\n    int take = countSubseqHelper(idx + 1, sum - nums[idx], pickedCount + 1, nums);\n    int notTake = countSubseqHelper(idx + 1, sum, pickedCount, nums);\n    return take + notTake;\n}\n\nint countSubsequencesWithSumK(const vector<int>& nums, int k) {\n    return countSubseqHelper(0, k, 0, nums);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countSubseqHelper(int idx, int sum, int pickedCount, const vector<int>& nums) {\n    if (idx == (int)nums.size()) {\n        return (sum == 0 && pickedCount > 0) ? 1 : 0;\n    }\n    int take = countSubseqHelper(idx + 1, sum - nums[idx], pickedCount + 1, nums);\n    int notTake = countSubseqHelper(idx + 1, sum, pickedCount, nums);\n    return take + notTake;\n}\n\nint countSubsequencesWithSumK(const vector<int>& nums, int k) {\n    return countSubseqHelper(0, k, 0, nums);\n}\n\nint main() {\n    cout << countSubsequencesWithSumK({4, 9, 2, 5, 1}, 10) << \"\\n\";\n    cout << countSubsequencesWithSumK({4, 2, 10, 5, 1, 3}, 5) << \"\\n\";\n    cout << countSubsequencesWithSumK({0, 5}, 5) << \"\\n\"; // Zero element check!\n    return 0;\n}",
+      "expectedOutput": "2\n3\n2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2^N)",
+      "spaceComplexity": "O(N) recursion stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) recursion stack"
+        }
+      ],
+      "complexityExplanation": "Explores binary decision tree of height N.",
+      "advantages": [
+        "Waiting until `idx == n` ensures suffixes containing `0` or cancelling `+/-` values aren't dropped early."
+      ],
+      "limitations": [
+        "Exponential without DP memoization (when sums are bounded non-negative)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p161-d1",
+          "title": "nums=[0, 5], k=5",
+          "headers": [
+            "idx",
+            "Choice",
+            "sum rem",
+            "Leaf Count"
+          ],
+          "rows": [
+            [
+              "0",
+              "skip 0 -> take 5",
+              "5 -> 0",
+              "1 ({5})"
+            ],
+            [
+              "0",
+              "take 0 -> take 5",
+              "5 -> 0",
+              "1 ({0,5}) -> total 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Choice": "skip 0 -> take 5",
+                "sum rem": "5 -> 0",
+                "Leaf Count": "1 ({5})"
+              },
+              "dataStructureState": "idx: 0 | Choice: skip 0 -> take 5 | sum rem: 5 -> 0 | Leaf Count: 1 ({5})",
+              "action": "5 -> 0",
+              "explanation": "1 ({5})",
+              "currentResult": "1 ({5})"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "idx": "0",
+                "Choice": "take 0 -> take 5",
+                "sum rem": "5 -> 0",
+                "Leaf Count": "1 ({0,5}) -> total 2"
+              },
+              "dataStructureState": "idx: 0 | Choice: take 0 -> take 5 | sum rem: 5 -> 0 | Leaf Count: 1 ({0,5}) -> total 2",
+              "action": "5 -> 0",
+              "explanation": "1 ({0,5}) -> total 2",
+              "currentResult": "1 ({0,5}) -> total 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n3\n2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Full-Depth Pick/Not-Pick Count Recursion",
+      "time": "O(2^N)",
+      "space": "O(N) recursion stack",
+      "advantage": "Waiting until `idx == n` ensures suffixes containing `0` or cancelling `+/-` values aren't dropped early",
+      "limitation": "Exponential without DP memoization (when sums are bounded non-negative)"
+    }
+  ],
+  "keyTakeaway": "Evaluate `(sum == 0 && pickedCount > 0)` at `idx == n` and return `take + notTake`.",
+  "patternClues": "Count subsequences matching a target sum.",
+  "edgeCases": [
+    "Contains `0` (`{0, 5}, k = 5 -> 2`)",
+    "`k == 0` -> must ignore empty `{}`",
+    "Negative numbers"
+  ],
+  "commonMistakes": [
+    "Returning `1` immediately when `sum == 0` mid-recursion: fails on `{0, 5}, k = 5` (misses `{0, 5}`), fails on negatives, and falsely counts empty `{}` when `k == 0`!"
+  ],
+  "interviewTips": [
+    "Mention when pruning `if (sum < 0) return 0` is safe (ONLY when all `nums[i] > 0`) vs when DP memoization applies."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Count Pattern (Pick + Not-Pick)",
+    "oneLineStatement": "Count all **non-empty** subsequences of integer array `nums` whose elements sum to `k`.",
+    "keyObservation": "Evaluate `(sum == 0 && pickedCount > 0)` at `idx == n` and return `take + notTake`.",
+    "bestApproach": "Full-Depth Pick/Not-Pick Count Recursion",
+    "shortAlgorithm": "Base `idx == n`: return `(sum == 0 && pickedCount > 0) ? 1 : 0`. -> Return `solve(idx + 1, sum - nums[idx], picked+1) + solve(idx + 1, sum, picked)`.",
+    "importantCode": "int countSubseqHelper(int idx, int sum, int pickedCount, const vector<int>& nums) {\n    if (idx == (int)nums.size()) {\n        return (sum == 0 && pickedCount > 0) ? 1 : 0;\n    }\n    int take = countSubseqHelper(idx + 1, sum - nums[idx], pickedCount + 1, nums);\n    int notTake = countSubseqHelper(idx + 1, sum, pickedCount, nums);\n    return take + notTake;\n}\n\nint countSubsequencesWithSumK(const vector<int>& nums, int k) {\n    return countSubseqHelper(0, k, 0, nums);\n}",
+    "timeComplexity": "O(2^N)",
+    "spaceComplexity": "O(N) recursion stack",
+    "edgeCases": [
+      "Contains `0` (`{0, 5}, k = 5 -> 2`)",
+      "`k == 0` -> must ignore empty `{}`",
+      "Negative numbers"
+    ],
+    "commonMistake": "Returning `1` immediately when `sum == 0` mid-recursion: fails on `{0, 5}, k = 5` (misses `{0, 5}`), fails on negatives, and falsely counts empty `{}` when `k == 0`!",
+    "oneLineTakeaway": "Leaf check `(sum == 0 && pickedCount > 0)` + `return take + notTake`."
+  },
+  "relatedProblems": [
+    160,
+    162
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed source early-return bug (`if (sum == 0) return 1;` mid-tree missed `0`/negative suffixes and miscounted `k == 0`) by checking at leaf with `pickedCount > 0`."
+  ]
+}

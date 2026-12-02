@@ -1,0 +1,428 @@
+{
+  "id": 303,
+  "sourceNo": "34",
+  "slug": "flatten-binary-tree-to-linked-list",
+  "title": "Flatten Binary Tree to Linked List",
+  "originalTitle": "33. Flatten Binary Tree to Linked List",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Morris O(1) Threaded Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Reverse Postorder",
+    "Iterative Preorder Rewiring",
+    "Morris O(1) Splice"
+  ],
+  "sourcePageStart": 1267,
+  "sourcePageEnd": 1275,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1267–1275",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Flatten a Binary Tree **in-place** into a right-skewed linked list following **Preorder Traversal** order (`root->left = nullptr`, `root->right` points to next preorder node).",
+  "whatToCalculate": "Modified tree forming a singly-linked right chain.",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "Modified tree forming a singly-linked right chain.",
+  "constraints": [
+    "In-place pointer mutation (`O(1)` extra space optimal)",
+    "All `left` pointers MUST be nulled out"
+  ],
+  "observations": [
+    "Morris `O(1)` splice: find rightmost `pre` of `curr->left` -> `pre->right = curr->right; curr->right = curr->left; curr->left = nullptr;`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "`1 -> (2 -> (3, 4), 5 -> right 6)` flattens along `right` pointers to `1 -> 2 -> 3 -> 4 -> 5 -> 6`.",
+      "explanation": "`1 -> (2 -> (3, 4), 5 -> right 6)` flattens along `right` pointers to `1 -> 2 -> 3 -> 4 -> 5 -> 6`."
+    }
+  ],
+  "intuition": [
+    "In Preorder (`Root -> Left -> Right`), `curr`'s `right` subtree immediately follows the **rightmost node of `curr->left`**!",
+    "Therefore three progressive solutions exist: (1) reverse preorder recursion (`Right -> Left -> Root`) wiring `root->right = prev`; (2) iterative preorder stack wiring `cur->right = st.top()`; (3) **`O(1)` Morris splice** hooking the rightmost node of `curr->left` to `curr->right`, moving `curr->left` to `curr->right`, and clearing `curr->left`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive Reverse Preorder (`Right -> Left -> Root`, `O(H)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Traverse `right`, `left`, then point `root->right = prev`, `root->left = nullptr`, `prev = root`.",
+      "correctnessExplanation": "Processing nodes in reverse preorder builds the tail of the list before each predecessor connects.",
+      "algorithmSteps": [
+        "Base `!root`.",
+        "Recurse `right`, then `left`.",
+        "Set `root->right = prev`, `root->left = nullptr`, `prev = root`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid flattenHelper(TreeNode* root, TreeNode*& prev) {\n    if (!root) return;\n    flattenHelper(root->right, prev);\n    flattenHelper(root->left, prev);\n    root->right = prev;\n    root->left = nullptr;\n    prev = root;\n}\n\nvoid flattenRec(TreeNode* root) {\n    TreeNode* prev = nullptr;\n    flattenHelper(root, prev);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid flattenHelper(TreeNode* root, TreeNode*& prev) {\n    if (!root) return;\n    flattenHelper(root->right, prev);\n    flattenHelper(root->left, prev);\n    root->right = prev;\n    root->left = nullptr;\n    prev = root;\n}\n\nvoid flattenRec(TreeNode* root) {\n    TreeNode* prev = nullptr;\n    flattenHelper(root, prev);\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n5; n2.left = &n3; n2.right = &n4; n5.right = &n6;\n    flattenRec(&n1);\n    for (TreeNode* p = &n1; p; p = p->right) cout << p->val << (p->right ? \" \" : \"\");\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 4 5 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Uses recursion call stack.",
+      "advantages": [
+        "Processing nodes in reverse preorder builds the tail of the list before each predecessor connects."
+      ],
+      "limitations": [
+        "Not `O(1)` space; avoid un-reset class-member `prev` across calls."
+      ],
+      "dryRuns": [
+        {
+          "id": "p303-a1-d1",
+          "title": "Reverse Preorder",
+          "headers": [
+            "Node",
+            "prev Before",
+            "prev After"
+          ],
+          "rows": [
+            [
+              "6 -> 5 -> 4 -> 3 -> 2 -> 1",
+              "null -> ... -> 2",
+              "1->2->3->4->5->6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "6 -> 5 -> 4 -> 3 -> 2 -> 1",
+              "variables": {
+                "Node": "6 -> 5 -> 4 -> 3 -> 2 -> 1",
+                "prev Before": "null -> ... -> 2",
+                "prev After": "1->2->3->4->5->6"
+              },
+              "dataStructureState": "Node: 6 -> 5 -> 4 -> 3 -> 2 -> 1 | prev Before: null -> ... -> 2 | prev After: 1->2->3->4->5->6",
+              "action": "null -> ... -> 2",
+              "explanation": "1->2->3->4->5->6",
+              "currentResult": "1->2->3->4->5->6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 4 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Iterative Preorder Stack Rewiring (`O(H)`)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Simulate iterative preorder with stack; point `cur->right = st.top()` and `cur->left = nullptr`.",
+      "correctnessExplanation": "Next node to pop on stack IS always the exact next preorder element.",
+      "algorithmSteps": [
+        "Push `root`.",
+        "Pop `cur`, push `right` then `left`, set `cur->right = st.top()` if non-empty and `cur->left = nullptr`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid flattenStack(TreeNode* root) {\n    if (!root) return;\n    stack<TreeNode*> st;\n    st.push(root);\n    while (!st.empty()) {\n        TreeNode* cur = st.top();\n        st.pop();\n        if (cur->right) st.push(cur->right);\n        if (cur->left) st.push(cur->left);\n        if (!st.empty()) cur->right = st.top();\n        cur->left = nullptr;\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid flattenStack(TreeNode* root) {\n    if (!root) return;\n    stack<TreeNode*> st;\n    st.push(root);\n    while (!st.empty()) {\n        TreeNode* cur = st.top();\n        st.pop();\n        if (cur->right) st.push(cur->right);\n        if (cur->left) st.push(cur->left);\n        if (!st.empty()) cur->right = st.top();\n        cur->left = nullptr;\n    }\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n5; n2.left = &n3; n2.right = &n4; n5.right = &n6;\n    flattenStack(&n1);\n    for (TreeNode* p = &n1; p; p = p->right) cout << p->val << (p->right ? \" \" : \"\");\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 4 5 6",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Avoids recursion overhead.",
+      "advantages": [
+        "Next node to pop on stack IS always the exact next preorder element."
+      ],
+      "limitations": [
+        "Still uses `O(H)` explicit stack."
+      ],
+      "dryRuns": [
+        {
+          "id": "p303-a2-d1",
+          "title": "Stack Flatten",
+          "headers": [
+            "Popped cur",
+            "Stack After Push",
+            "cur->right"
+          ],
+          "rows": [
+            [
+              "1",
+              "[5, 2]",
+              "2"
+            ],
+            [
+              "2",
+              "[5, 4, 3]",
+              "3"
+            ],
+            [
+              "3..6",
+              "...",
+              "4->5->6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Popped cur": "1",
+                "Stack After Push": "[5, 2]",
+                "cur->right": "2"
+              },
+              "dataStructureState": "Popped cur: 1 | Stack After Push: [5, 2] | cur->right: 2",
+              "action": "[5, 2]",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Popped cur": "2",
+                "Stack After Push": "[5, 4, 3]",
+                "cur->right": "3"
+              },
+              "dataStructureState": "Popped cur: 2 | Stack After Push: [5, 4, 3] | cur->right: 3",
+              "action": "[5, 4, 3]",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3..6",
+              "variables": {
+                "Popped cur": "3..6",
+                "Stack After Push": "...",
+                "cur->right": "4->5->6"
+              },
+              "dataStructureState": "Popped cur: 3..6 | Stack After Push: ... | cur->right: 4->5->6",
+              "action": "...",
+              "explanation": "4->5->6",
+              "currentResult": "4->5->6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 4 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Morris Preorder Splice (`O(1)` Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Whenever `curr->left` exists, connect its rightmost node `pre->right = curr->right`, move `curr->right = curr->left`, clear `curr->left = nullptr`, and step `curr = curr->right`.",
+      "correctnessExplanation": "Every node's left subtree finishes right at its rightmost node `pre`, making `pre->right = curr->right` the exact preorder stitch without storing any history!",
+      "algorithmSteps": [
+        "`curr = root`.",
+        "While `curr`: if `curr->left`: find rightmost `pre` in `curr->left`; `pre->right = curr->right`; `curr->right = curr->left`; `curr->left = nullptr`.",
+        "Step `curr = curr->right`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid flattenMorris(TreeNode* root) {\n    TreeNode* curr = root;\n    while (curr) {\n        if (curr->left) {\n            TreeNode* pre = curr->left;\n            while (pre->right) pre = pre->right;\n            pre->right = curr->right;\n            curr->right = curr->left;\n            curr->left = nullptr;\n        }\n        curr = curr->right;\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid flattenMorris(TreeNode* root) {\n    TreeNode* curr = root;\n    while (curr) {\n        if (curr->left) {\n            TreeNode* pre = curr->left;\n            while (pre->right) pre = pre->right;\n            pre->right = curr->right;\n            curr->right = curr->left;\n            curr->left = nullptr;\n        }\n        curr = curr->right;\n    }\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n5; n2.left = &n3; n2.right = &n4; n5.right = &n6;\n    flattenMorris(&n1);\n    for (TreeNode* p = &n1; p; p = p->right) cout << p->val << (p->right ? \" \" : \"\");\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 4 5 6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Zero recursion, zero stack; every right edge spliced at most once.",
+      "advantages": [
+        "Every node's left subtree finishes right at its rightmost node `pre`, making `pre->right = curr->right` the exact preorder stitch without storing any history!"
+      ],
+      "limitations": [
+        "Always check `curr->left != nullptr` before searching `pre`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p303-a3-d1",
+          "title": "1->(2->(3,4), 5->6)",
+          "headers": [
+            "curr",
+            "Rightmost pre in left",
+            "Rewiring"
+          ],
+          "rows": [
+            [
+              "1",
+              "4",
+              "4->right = 5; 1->right = 2; 1->left = null"
+            ],
+            [
+              "2",
+              "3",
+              "3->right = 4; 2->right = 3; 2->left = null"
+            ],
+            [
+              "3..6",
+              "left == null",
+              "step curr->right -> 1->2->3->4->5->6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "curr": "1",
+                "Rightmost pre in left": "4",
+                "Rewiring": "4->right = 5; 1->right = 2; 1->left = null"
+              },
+              "dataStructureState": "curr: 1 | Rightmost pre in left: 4 | Rewiring: 4->right = 5; 1->right = 2; 1->left = null",
+              "action": "4",
+              "explanation": "4->right = 5; 1->right = 2; 1->left = null",
+              "currentResult": "4->right = 5; 1->right = 2; 1->left = null"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "curr": "2",
+                "Rightmost pre in left": "3",
+                "Rewiring": "3->right = 4; 2->right = 3; 2->left = null"
+              },
+              "dataStructureState": "curr: 2 | Rightmost pre in left: 3 | Rewiring: 3->right = 4; 2->right = 3; 2->left = null",
+              "action": "3",
+              "explanation": "3->right = 4; 2->right = 3; 2->left = null",
+              "currentResult": "3->right = 4; 2->right = 3; 2->left = null"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3..6",
+              "variables": {
+                "curr": "3..6",
+                "Rightmost pre in left": "left == null",
+                "Rewiring": "step curr->right -> 1->2->3->4->5->6"
+              },
+              "dataStructureState": "curr: 3..6 | Rightmost pre in left: left == null | Rewiring: step curr->right -> 1->2->3->4->5->6",
+              "action": "left == null",
+              "explanation": "step curr->right -> 1->2->3->4->5->6",
+              "currentResult": "step curr->right -> 1->2->3->4->5->6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 4 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Recursive Reverse Preorder (`Right -> Left -> Root`, `O(H)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Processing nodes in reverse preorder builds the tail of the list before each predecessor connects",
+      "limitation": "Not `O(1)` space; avoid un-reset class-member `prev` across calls"
+    },
+    {
+      "approach": "Better",
+      "technique": "Iterative Preorder Stack Rewiring (`O(H)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Next node to pop on stack IS always the exact next preorder element",
+      "limitation": "Still uses `O(H)` explicit stack"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Morris Preorder Splice (`O(1)` Space)",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Every node's left subtree finishes right at its rightmost node `pre`, making `pre->right = curr->right` the exact preorder stitch without storing any history!",
+      "limitation": "Always check `curr->left != nullptr` before searching `pre`"
+    }
+  ],
+  "keyTakeaway": "Morris `O(1)` splice: find rightmost `pre` of `curr->left` -> `pre->right = curr->right; curr->right = curr->left; curr->left = nullptr;`!",
+  "patternClues": "Flatten Binary Tree to preorder linked list in-place.",
+  "edgeCases": [
+    "Already right-skewed tree -> zero splices needed",
+    "Empty or single-node tree"
+  ],
+  "commonMistakes": [
+    "Forgetting `curr->left = nullptr` when rewiring `curr->right = curr->left` — breaks the linked-list invariant!"
+  ],
+  "interviewTips": [
+    "Mention all 3 progressions (Reverse-Preorder -> Stack -> Morris O(1)); Morris is the cleaner splice because no unlinking pass is ever needed!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Reverse Postorder, Iterative Preorder Rewiring, Morris O(1) Splice",
+    "oneLineStatement": "Flatten a Binary Tree **in-place** into a right-skewed linked list following **Preorder Traversal** order (`root->left = nullptr`, `root->right` points to next preorder node).",
+    "keyObservation": "Morris `O(1)` splice: find rightmost `pre` of `curr->left` -> `pre->right = curr->right; curr->right = curr->left; curr->left = nullptr;`!",
+    "bestApproach": "Morris Preorder Splice (`O(1)` Space)",
+    "shortAlgorithm": "`curr = root`. -> While `curr`: if `curr->left`: find rightmost `pre` in `curr->left`; `pre->right = curr->right`; `curr->right = curr->left`; `curr->left = nullptr`. -> Step `curr = curr->right`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid flattenMorris(TreeNode* root) {\n    TreeNode* curr = root;\n    while (curr) {\n        if (curr->left) {\n            TreeNode* pre = curr->left;\n            while (pre->right) pre = pre->right;\n            pre->right = curr->right;\n            curr->right = curr->left;\n            curr->left = nullptr;\n        }\n        curr = curr->right;\n    }\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Already right-skewed tree -> zero splices needed",
+      "Empty or single-node tree"
+    ],
+    "commonMistake": "Forgetting `curr->left = nullptr` when rewiring `curr->right = curr->left` — breaks the linked-list invariant!",
+    "oneLineTakeaway": "Morris splice hooks rightmost of `curr->left` to `curr->right`, shifts `left` to `right`, nulls `left` in `O(1)` space."
+  },
+  "relatedProblems": [
+    301,
+    302
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Passed `prev` by reference in Approach 1 instead of un-reset class-member state safely."
+  ]
+}

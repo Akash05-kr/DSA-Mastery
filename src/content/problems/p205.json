@@ -1,0 +1,199 @@
+{
+  "id": 205,
+  "sourceNo": "11",
+  "slug": "prefix-to-postfix-conversion",
+  "title": "Prefix to Postfix Conversion",
+  "originalTitle": "11. Prefix to Postfix Conversion",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Bracket & Expression Stacks",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Reverse-Scan Expression Stack"
+  ],
+  "sourcePageStart": 747,
+  "sourcePageEnd": 750,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 747–750",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert a valid prefix expression directly into postfix notation without passing through infix.",
+  "whatToCalculate": "Equivalent postfix expression.",
+  "inputFormat": "Valid prefix expression.",
+  "outputFormat": "Equivalent postfix expression.",
+  "constraints": [
+    "Scan right-to-left: pop `op1`, pop `op2`, combine directly as `op1 + op2 + c`"
+  ],
+  "observations": [
+    "Scan Prefix right-to-left, pop `op1` then `op2`, push `op1 + op2 + c`."
+  ],
+  "examples": [
+    {
+      "input": "Valid prefix expression.",
+      "output": "`*+ab-cd` -> `ab+cd-*`.",
+      "explanation": "`*+ab-cd` -> `ab+cd-*`."
+    }
+  ],
+  "intuition": [
+    "Identical to Prefix-to-Infix (#204), except instead of formatting `(op1 c op2)`, push postfix `op1 + op2 + c` directly."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Right-to-Left Stack (`op1 + op2 + op`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Traverse right-to-left, combining operator children directly as postfix `op1 + op2 + c`.",
+      "correctnessExplanation": "Builds postfix directly in one scan without intermediate infix parentheses.",
+      "algorithmSteps": [
+        "Scan `i = n - 1` down to `0`.",
+        "Operands push; operators pop `op1, op2` and push `op1 + op2 + c`."
+      ],
+      "cppCode": "string prefixToPostfix(const string& prefix) {\n    stack<string> st;\n    for (int i = (int)prefix.size() - 1; i >= 0; i--) {\n        char c = prefix[i];\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op1 = st.top(); st.pop();\n            string op2 = st.top(); st.pop();\n            st.push(op1 + op2 + c);\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring prefixToPostfix(const string& prefix) {\n    stack<string> st;\n    for (int i = (int)prefix.size() - 1; i >= 0; i--) {\n        char c = prefix[i];\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op1 = st.top(); st.pop();\n            string op2 = st.top(); st.pop();\n            st.push(op1 + op2 + c);\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}\n\nint main() {\n    cout << prefixToPostfix(\"*+ab-cd\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "ab+cd-*",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N) tokens (O(N^2) string copies)",
+      "spaceComplexity": "O(N^2) worst string bytes",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) tokens (O(N^2) string copies)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) worst string bytes"
+        }
+      ],
+      "complexityExplanation": "Single stack pass.",
+      "advantages": [
+        "Builds postfix directly in one scan without intermediate infix parentheses."
+      ],
+      "limitations": [
+        "Assumes valid expression."
+      ],
+      "dryRuns": [
+        {
+          "id": "p205-d1",
+          "title": "*+ab-cd",
+          "headers": [
+            "Char",
+            "Stack"
+          ],
+          "rows": [
+            [
+              "c,d -> -",
+              "cd-"
+            ],
+            [
+              "a,b -> +",
+              "ab+, cd-"
+            ],
+            [
+              "*",
+              "ab+cd-*"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "c,d -> -",
+              "variables": {
+                "Char": "c,d -> -",
+                "Stack": "cd-"
+              },
+              "dataStructureState": "Char: c,d -> - | Stack: cd-",
+              "action": "c,d -> -",
+              "explanation": "cd-",
+              "currentResult": "cd-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "a,b -> +",
+              "variables": {
+                "Char": "a,b -> +",
+                "Stack": "ab+, cd-"
+              },
+              "dataStructureState": "Char: a,b -> + | Stack: ab+, cd-",
+              "action": "a,b -> +",
+              "explanation": "ab+, cd-",
+              "currentResult": "ab+, cd-"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "*",
+              "variables": {
+                "Char": "*",
+                "Stack": "ab+cd-*"
+              },
+              "dataStructureState": "Char: * | Stack: ab+cd-*",
+              "action": "*",
+              "explanation": "ab+cd-*",
+              "currentResult": "ab+cd-*"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "ab+cd-*",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Right-to-Left Stack (`op1 + op2 + op`)",
+      "time": "O(N) tokens (O(N^2) string copies)",
+      "space": "O(N^2) worst string bytes",
+      "advantage": "Builds postfix directly in one scan without intermediate infix parentheses",
+      "limitation": "Assumes valid expression"
+    }
+  ],
+  "keyTakeaway": "Scan Prefix right-to-left, pop `op1` then `op2`, push `op1 + op2 + c`.",
+  "patternClues": "Direct Prefix to Postfix conversion.",
+  "edgeCases": [
+    "Non-commutative `/`, `-` order preservation"
+  ],
+  "commonMistakes": [
+    "Scanning left-to-right (prefix requires right-to-left!) or swapping `op1`/`op2`."
+  ],
+  "interviewTips": [
+    "Show how #204 and #205 differ by literally one line: `\"(\" + op1 + c + op2 + \")\"` vs `op1 + op2 + c`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Reverse-Scan Expression Stack",
+    "oneLineStatement": "Convert a valid prefix expression directly into postfix notation without passing through infix.",
+    "keyObservation": "Scan Prefix right-to-left, pop `op1` then `op2`, push `op1 + op2 + c`.",
+    "bestApproach": "Right-to-Left Stack (`op1 + op2 + op`)",
+    "shortAlgorithm": "Scan `i = n - 1` down to `0`. -> Operands push; operators pop `op1, op2` and push `op1 + op2 + c`.",
+    "importantCode": "string prefixToPostfix(const string& prefix) {\n    stack<string> st;\n    for (int i = (int)prefix.size() - 1; i >= 0; i--) {\n        char c = prefix[i];\n        if (c == ' ') continue;\n        if (isalnum((unsigned char)c)) {\n            st.push(string(1, c));\n        } else {\n            string op1 = st.top(); st.pop();\n            string op2 = st.top(); st.pop();\n            st.push(op1 + op2 + c);\n        }\n    }\n    return st.empty() ? \"\" : st.top();\n}",
+    "timeComplexity": "O(N) tokens (O(N^2) string copies)",
+    "spaceComplexity": "O(N^2) worst string bytes",
+    "edgeCases": [
+      "Non-commutative `/`, `-` order preservation"
+    ],
+    "commonMistake": "Scanning left-to-right (prefix requires right-to-left!) or swapping `op1`/`op2`.",
+    "oneLineTakeaway": "Right-to-left scan: push `op1 + op2 + c`."
+  },
+  "relatedProblems": [
+    204,
+    206
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,213 @@
+{
+  "id": 325,
+  "sourceNo": "6",
+  "slug": "number-of-provinces",
+  "title": "Number of Provinces",
+  "originalTitle": "6. Number of Provinces",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Connected Components & Flood Fill",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Matrix-Direct Component Counting"
+  ],
+  "sourcePageStart": 1387,
+  "sourcePageEnd": 1389,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1387–1389",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `n x n` adjacency matrix `isConnected` (`adj[i][j] = 1` iff city `i` and city `j` are directly connected), return the total number of **provinces** (connected components).",
+  "whatToCalculate": "Integer number of provinces.",
+  "inputFormat": "`V x V` binary adjacency matrix `adj`.",
+  "outputFormat": "Integer number of provinces.",
+  "constraints": [
+    "Traverse the adjacency matrix row directly during DFS instead of building an extra adjacency list — keeps auxiliary space strictly `O(V)` instead of `O(V^2)`!"
+  ],
+  "observations": [
+    "Scan `adj[node][j]` directly inside DFS/BFS — NO need to convert the matrix into an adjacency list (`O(V)` extra space, `O(V^2)` time)!"
+  ],
+  "examples": [
+    {
+      "input": "`V x V` binary adjacency matrix `adj`.",
+      "output": "`[[1,0,1],[0,1,0],[1,0,1]]` -> `2`; `[[1,0,0,1],[0,1,1,0],[0,1,1,0],[1,0,0,1]]` -> `2`.",
+      "explanation": "`[[1,0,1],[0,1,0],[1,0,1]]` -> `2`; `[[1,0,0,1],[0,1,1,0],[0,1,1,0],[1,0,0,1]]` -> `2`."
+    }
+  ],
+  "intuition": [
+    "A province IS just a connected component (#322). Because the input is already given as an `n x n` matrix (`O(V^2)` entries), DFS can simply scan row `adj[node][0..V-1]` directly without allocating an extra `O(V^2)` adjacency list!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Direct Adjacency-Matrix Component DFS (`O(V^2)` Time, `O(V)` Aux Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "For each unvisited city `i`, increment `provinces` and run DFS scanning row `adj[node][0..V-1]` directly.",
+      "correctnessExplanation": "Every row is scanned at most once across the entire run, matching input size `O(V^2)` while saving `O(E)` extra adjacency list memory.",
+      "algorithmSteps": [
+        "Allocate `vis(V, 0)` and `count = 0`.",
+        "Loop `i = 0..V-1`: if `!vis[i]`, `count++` and `dfs(i, adj, vis)` scanning `adj[node][it] == 1 && !vis[it]`."
+      ],
+      "cppCode": "void dfs(int node, const vector<vector<int>>& adj, vector<int>& vis) {\n    vis[node] = 1;\n    for (int it = 0; it < (int)adj.size(); it++) {\n        if (adj[node][it] == 1 && !vis[it]) dfs(it, adj, vis);\n    }\n}\n\nint numProvinces(const vector<vector<int>>& adj) {\n    int V = (int)adj.size();\n    vector<int> vis(V, 0);\n    int count = 0;\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) {\n            count++;\n            dfs(i, adj, vis);\n        }\n    }\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfs(int node, const vector<vector<int>>& adj, vector<int>& vis) {\n    vis[node] = 1;\n    for (int it = 0; it < (int)adj.size(); it++) {\n        if (adj[node][it] == 1 && !vis[it]) dfs(it, adj, vis);\n    }\n}\n\nint numProvinces(const vector<vector<int>>& adj) {\n    int V = (int)adj.size();\n    vector<int> vis(V, 0);\n    int count = 0;\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) {\n            count++;\n            dfs(i, adj, vis);\n        }\n    }\n    return count;\n}\n\nint main() {\n    cout << numProvinces({{1,0,1},{0,1,0},{1,0,1}}) << \"\\n\";\n    cout << numProvinces({{1,0,0,1},{0,1,1,0},{0,1,1,0},{1,0,0,1}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2\n2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V^2)",
+      "spaceComplexity": "O(V)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V)"
+        }
+      ],
+      "complexityExplanation": "Each of V rows inspected once (`O(V^2)`); DFS uses only `O(V)` visited + stack (PDF converted to adjList unnecessarily using `O(V + E)` extra space).",
+      "advantages": [
+        "Every row is scanned at most once across the entire run, matching input size `O(V^2)` while saving `O(E)` extra adjacency list memory."
+      ],
+      "limitations": [
+        "Disjoint Set Union (#360) also counts provinces smoothly if edges arrive dynamically."
+      ],
+      "dryRuns": [
+        {
+          "id": "p325-d1",
+          "title": "[[1,0,1],[0,1,0],[1,0,1]]",
+          "headers": [
+            "i",
+            "!vis[i]?",
+            "DFS Reach",
+            "count"
+          ],
+          "rows": [
+            [
+              "0",
+              "Yes",
+              "0 -> 2",
+              "1"
+            ],
+            [
+              "1",
+              "Yes",
+              "1 (isolated)",
+              "2"
+            ],
+            [
+              "2",
+              "No",
+              "-",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "!vis[i]?": "Yes",
+                "DFS Reach": "0 -> 2",
+                "count": "1"
+              },
+              "dataStructureState": "i: 0 | !vis[i]?: Yes | DFS Reach: 0 -> 2 | count: 1",
+              "action": "0 -> 2",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "!vis[i]?": "Yes",
+                "DFS Reach": "1 (isolated)",
+                "count": "2"
+              },
+              "dataStructureState": "i: 1 | !vis[i]?: Yes | DFS Reach: 1 (isolated) | count: 2",
+              "action": "1 (isolated)",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "!vis[i]?": "No",
+                "DFS Reach": "-",
+                "count": "2"
+              },
+              "dataStructureState": "i: 2 | !vis[i]?: No | DFS Reach: - | count: 2",
+              "action": "-",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Direct Adjacency-Matrix Component DFS (`O(V^2)` Time, `O(V)` Aux Space)",
+      "time": "O(V^2)",
+      "space": "O(V)",
+      "advantage": "Every row is scanned at most once across the entire run, matching input size `O(V^2)` while saving `O(E)` extra adjacency list memory",
+      "limitation": "Disjoint Set Union (#360) also counts provinces smoothly if edges arrive dynamically"
+    }
+  ],
+  "keyTakeaway": "Scan `adj[node][j]` directly inside DFS/BFS — NO need to convert the matrix into an adjacency list (`O(V)` extra space, `O(V^2)` time)!",
+  "patternClues": "Number of provinces / friend circles from an n x n adjacency matrix.",
+  "edgeCases": [
+    "All isolated cities -> `V`",
+    "Single all-1s clique -> `1`"
+  ],
+  "commonMistakes": [
+    "Doubly adding edges `(i, j)` AND `(j, i)` while iterating full `0..V-1 x 0..V-1` matrix (PDF did `adjList[i].push_back(j); adjList[j].push_back(i);`, duplicating every edge!)."
+  ],
+  "interviewTips": [
+    "Always check whether DFS can scan the `V x V` matrix row directly — cleaner code and less memory!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Matrix-Direct Component Counting",
+    "oneLineStatement": "Given an `n x n` adjacency matrix `isConnected` (`adj[i][j] = 1` iff city `i` and city `j` are directly connected), return the total number of **provinces** (connected components).",
+    "keyObservation": "Scan `adj[node][j]` directly inside DFS/BFS — NO need to convert the matrix into an adjacency list (`O(V)` extra space, `O(V^2)` time)!",
+    "bestApproach": "Direct Adjacency-Matrix Component DFS (`O(V^2)` Time, `O(V)` Aux Space)",
+    "shortAlgorithm": "Allocate `vis(V, 0)` and `count = 0`. -> Loop `i = 0..V-1`: if `!vis[i]`, `count++` and `dfs(i, adj, vis)` scanning `adj[node][it] == 1 && !vis[it]`.",
+    "importantCode": "void dfs(int node, const vector<vector<int>>& adj, vector<int>& vis) {\n    vis[node] = 1;\n    for (int it = 0; it < (int)adj.size(); it++) {\n        if (adj[node][it] == 1 && !vis[it]) dfs(it, adj, vis);\n    }\n}\n\nint numProvinces(const vector<vector<int>>& adj) {\n    int V = (int)adj.size();\n    vector<int> vis(V, 0);\n    int count = 0;\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) {\n            count++;\n            dfs(i, adj, vis);\n        }\n    }\n    return count;\n}",
+    "timeComplexity": "O(V^2)",
+    "spaceComplexity": "O(V)",
+    "edgeCases": [
+      "All isolated cities -> `V`",
+      "Single all-1s clique -> `1`"
+    ],
+    "commonMistake": "Doubly adding edges `(i, j)` AND `(j, i)` while iterating full `0..V-1 x 0..V-1` matrix (PDF did `adjList[i].push_back(j); adjList[j].push_back(i);`, duplicating every edge!).",
+    "oneLineTakeaway": "Loop `0..V-1`: DFS directly on `adj[node][j] == 1` unvisited neighbors -> `O(V^2)` time, `O(V)` space."
+  },
+  "relatedProblems": [
+    322,
+    326
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Eliminated unnecessary `O(V^2)` matrix-to-list copy (which also added every undirected edge twice in PDF p. 1389) by scanning `adj[node][j]` directly."
+  ]
+}

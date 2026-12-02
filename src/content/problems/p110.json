@@ -1,0 +1,216 @@
+{
+  "id": 110,
+  "sourceNo": "12",
+  "slug": "count-number-of-substrings-with-exactly-k-distinct-characters",
+  "title": "Count Number of Substrings with Exactly K Distinct Characters",
+  "originalTitle": "12. Count Number of Substrings with Exactly K Distinct Characters",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Sliding Window on Strings",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sliding Window",
+    "AtMost(K) - AtMost(K-1)"
+  ],
+  "sourcePageStart": 374,
+  "sourcePageEnd": 378,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 374–378",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the number of contiguous substrings of `s` containing **exactly** `k` distinct characters.",
+  "whatToCalculate": "Count of substrings with exactly `k` distinct characters (`long long`).",
+  "inputFormat": "String `s` and integer `k`.",
+  "outputFormat": "Count of substrings with exactly `k` distinct characters (`long long`).",
+  "constraints": [
+    "Substrings count up to `N*(N+1)/2` -> use `long long`",
+    "Returns 0 if `k <= 0`"
+  ],
+  "observations": [
+    "`exactly(K) = atMost(K) - atMost(K - 1)` using a sliding window."
+  ],
+  "examples": [
+    {
+      "input": "String `s` and integer `k`.",
+      "output": "`s = \"pqpqs\", k = 2` -> `7`.",
+      "explanation": "`s = \"pqpqs\", k = 2` -> `7`."
+    }
+  ],
+  "intuition": [
+    "Exact-K cannot shrink greedily in a single window because dropping a duplicate might keep `distinct == k` while missing earlier starts.",
+    "Counting `atMost(k) - atMost(k - 1)` restores monotonicity."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sliding Window AtMost(K) - AtMost(K-1)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute substrings with <= k distinct minus substrings with <= k-1 distinct.",
+      "correctnessExplanation": "Every valid window `[left..right]` contributes `right - left + 1` valid substrings ending at `right`.",
+      "algorithmSteps": [
+        "Write `atMostKDistinct(s, k)` with a frequency array and `distinct` counter.",
+        "Shrink `left` while `distinct > k`.",
+        "Return `atMost(k) - atMost(k-1)`."
+      ],
+      "cppCode": "long long atMostKDistinct(const string& s, int k) {\n    if (k <= 0) return 0;\n    int freq[256] = {0};\n    int distinct = 0, left = 0;\n    long long res = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        unsigned char rc = (unsigned char)s[right];\n        if (freq[rc]++ == 0) distinct++;\n        while (distinct > k) {\n            unsigned char lc = (unsigned char)s[left++];\n            if (--freq[lc] == 0) distinct--;\n        }\n        res += (right - left + 1);\n    }\n    return res;\n}\n\nlong long countSubstringsExactK(const string& s, int k) {\n    return atMostKDistinct(s, k) - atMostKDistinct(s, k - 1);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long atMostKDistinct(const string& s, int k) {\n    if (k <= 0) return 0;\n    int freq[256] = {0};\n    int distinct = 0, left = 0;\n    long long res = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        unsigned char rc = (unsigned char)s[right];\n        if (freq[rc]++ == 0) distinct++;\n        while (distinct > k) {\n            unsigned char lc = (unsigned char)s[left++];\n            if (--freq[lc] == 0) distinct--;\n        }\n        res += (right - left + 1);\n    }\n    return res;\n}\n\nlong long countSubstringsExactK(const string& s, int k) {\n    return atMostKDistinct(s, k) - atMostKDistinct(s, k - 1);\n}\n\nint main() {\n    cout << countSubstringsExactK(\"pqpqs\", 2) << \"\\n\";\n    cout << countSubstringsExactK(\"abcbaa\", 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7\n8",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) (fixed 256 table)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (fixed 256 table)"
+        }
+      ],
+      "complexityExplanation": "Two O(N) sliding window passes.",
+      "advantages": [
+        "Every valid window `[left..right]` contributes `right - left + 1` valid substrings ending at `right`."
+      ],
+      "limitations": [
+        "Assumes single-byte characters."
+      ],
+      "dryRuns": [
+        {
+          "id": "p110-d1",
+          "title": "s=\"pqpqs\", atMost(2) vs atMost(1)",
+          "headers": [
+            "Call",
+            "Result",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "atMostKDistinct(2)",
+              "12",
+              "substrings with 1 or 2 distinct chars"
+            ],
+            [
+              "atMostKDistinct(1)",
+              "5",
+              "substrings with 1 distinct char"
+            ],
+            [
+              "Difference",
+              "7",
+              "substrings with exactly 2 distinct chars"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "atMostKDistinct(2)",
+              "variables": {
+                "Call": "atMostKDistinct(2)",
+                "Result": "12",
+                "Meaning": "substrings with 1 or 2 distinct chars"
+              },
+              "dataStructureState": "Call: atMostKDistinct(2) | Result: 12 | Meaning: substrings with 1 or 2 distinct chars",
+              "action": "12",
+              "explanation": "substrings with 1 or 2 distinct chars",
+              "currentResult": "substrings with 1 or 2 distinct chars"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "atMostKDistinct(1)",
+              "variables": {
+                "Call": "atMostKDistinct(1)",
+                "Result": "5",
+                "Meaning": "substrings with 1 distinct char"
+              },
+              "dataStructureState": "Call: atMostKDistinct(1) | Result: 5 | Meaning: substrings with 1 distinct char",
+              "action": "5",
+              "explanation": "substrings with 1 distinct char",
+              "currentResult": "substrings with 1 distinct char"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Difference",
+              "variables": {
+                "Call": "Difference",
+                "Result": "7",
+                "Meaning": "substrings with exactly 2 distinct chars"
+              },
+              "dataStructureState": "Call: Difference | Result: 7 | Meaning: substrings with exactly 2 distinct chars",
+              "action": "7",
+              "explanation": "substrings with exactly 2 distinct chars",
+              "currentResult": "substrings with exactly 2 distinct chars"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7\n8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Sliding Window AtMost(K) - AtMost(K-1)",
+      "time": "O(N)",
+      "space": "O(1) (fixed 256 table)",
+      "advantage": "Every valid window `[left",
+      "limitation": "Assumes single-byte characters"
+    }
+  ],
+  "keyTakeaway": "`exactly(K) = atMost(K) - atMost(K - 1)` using a sliding window.",
+  "patternClues": "Exactly K distinct characters / integers in substrings/subarrays.",
+  "edgeCases": [
+    "k == 1",
+    "k > distinct chars -> 0",
+    "k <= 0 -> 0",
+    "All identical chars"
+  ],
+  "commonMistakes": [
+    "Using `int` for the count (`N*(N+1)/2` overflows 32-bit `int` for N >= 65536).",
+    "Missing `k <= 0` guard."
+  ],
+  "interviewTips": [
+    "Show why direct single-window fails and why `atMost(K) - atMost(K-1)` makes it monotonic."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sliding Window, AtMost(K) - AtMost(K-1)",
+    "oneLineStatement": "Count the number of contiguous substrings of `s` containing **exactly** `k` distinct characters.",
+    "keyObservation": "`exactly(K) = atMost(K) - atMost(K - 1)` using a sliding window.",
+    "bestApproach": "Sliding Window AtMost(K) - AtMost(K-1)",
+    "shortAlgorithm": "Write `atMostKDistinct(s, k)` with a frequency array and `distinct` counter. -> Shrink `left` while `distinct > k`. -> Return `atMost(k) - atMost(k-1)`.",
+    "importantCode": "long long atMostKDistinct(const string& s, int k) {\n    if (k <= 0) return 0;\n    int freq[256] = {0};\n    int distinct = 0, left = 0;\n    long long res = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        unsigned char rc = (unsigned char)s[right];\n        if (freq[rc]++ == 0) distinct++;\n        while (distinct > k) {\n            unsigned char lc = (unsigned char)s[left++];\n            if (--freq[lc] == 0) distinct--;\n        }\n        res += (right - left + 1);\n    }\n    return res;\n}\n\nlong long countSubstringsExactK(const string& s, int k) {\n    return atMostKDistinct(s, k) - atMostKDistinct(s, k - 1);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) (fixed 256 table)",
+    "edgeCases": [
+      "k == 1",
+      "k > distinct chars -> 0",
+      "k <= 0 -> 0",
+      "All identical chars"
+    ],
+    "commonMistake": "Using `int` for the count (`N*(N+1)/2` overflows 32-bit `int` for N >= 65536).",
+    "oneLineTakeaway": "Exactly(K) = AtMost(K) - AtMost(K - 1)."
+  },
+  "relatedProblems": [
+    234,
+    235
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Upgraded result to `long long`, replaced `unordered_map` with O(1) 256-int array, and added `k <= 0` guard.",
+    "Source Example 2 (`\"abcbaa\", k=3`) lists only 5 substrings and omits `\"abcbaa\"`, `\"bcbaa\"`, and `\"cba\"`; true count is 8."
+  ]
+}

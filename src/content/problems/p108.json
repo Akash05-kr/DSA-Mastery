@@ -1,0 +1,324 @@
+{
+  "id": 108,
+  "sourceNo": "10",
+  "slug": "roman-numerals-to-integer",
+  "title": "Roman Numerals to Integer",
+  "originalTitle": "10. Roman Numerals to Integer",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Parsing & Conversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Lookahead Parsing"
+  ],
+  "sourcePageStart": 365,
+  "sourcePageEnd": 368,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 365–368",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Convert a valid Roman numeral string `s` (`I, V, X, L, C, D, M`) into its integer value.",
+  "whatToCalculate": "Integer value.",
+  "inputFormat": "Roman numeral string `s`.",
+  "outputFormat": "Integer value.",
+  "constraints": [
+    "Subtractive pairs (IV, IX, XL, XC, CD, CM) always place a smaller symbol immediately before a larger one."
+  ],
+  "observations": [
+    "If `val(s[i]) < val(s[i+1])` subtract, else add."
+  ],
+  "examples": [
+    {
+      "input": "Roman numeral string `s`.",
+      "output": "`\"MCMXCIV\"` -> `1994`.",
+      "explanation": "`\"MCMXCIV\"` -> `1994`."
+    }
+  ],
+  "intuition": [
+    "Normally numerals add left-to-right; whenever `val(s[i]) < val(s[i+1])`, `s[i]` is part of a subtractive pair so we subtract it instead of adding."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Single-Pass Lookahead Comparison",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Subtract `val(s[i])` when strictly smaller than `val(s[i+1])`, otherwise add it.",
+      "correctnessExplanation": "In valid Roman numerals, a smaller numeral precedes a larger one iff it is subtractive.",
+      "algorithmSteps": [
+        "For `i = 0..n-1`: compare `val(s[i])` and `val(s[i+1])`.",
+        "If smaller, `res -= cur`; else `res += cur`."
+      ],
+      "cppCode": "int romanVal(char c) {\n    switch (c) {\n        case 'I': return 1; case 'V': return 5; case 'X': return 10;\n        case 'L': return 50; case 'C': return 100; case 'D': return 500;\n        case 'M': return 1000; default: return 0;\n    }\n}\n\nint romanToInt(const string& s) {\n    int res = 0, n = (int)s.size();\n    for (int i = 0; i < n; i++) {\n        int cur = romanVal(s[i]);\n        if (i + 1 < n && cur < romanVal(s[i + 1])) res -= cur;\n        else res += cur;\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint romanVal(char c) {\n    switch (c) {\n        case 'I': return 1; case 'V': return 5; case 'X': return 10;\n        case 'L': return 50; case 'C': return 100; case 'D': return 500;\n        case 'M': return 1000; default: return 0;\n    }\n}\n\nint romanToInt(const string& s) {\n    int res = 0, n = (int)s.size();\n    for (int i = 0; i < n; i++) {\n        int cur = romanVal(s[i]);\n        if (i + 1 < n && cur < romanVal(s[i + 1])) res -= cur;\n        else res += cur;\n    }\n    return res;\n}\n\nint main() {\n    cout << romanToInt(\"LVIII\") << \"\\n\";\n    cout << romanToInt(\"MCMXCIV\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "58\n1994",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass with switch lookup.",
+      "advantages": [
+        "In valid Roman numerals, a smaller numeral precedes a larger one iff it is subtractive."
+      ],
+      "limitations": [
+        "Assumes valid Roman numeral."
+      ],
+      "dryRuns": [
+        {
+          "id": "p108-d1",
+          "title": "s = \"MCMXCIV\"",
+          "headers": [
+            "i",
+            "Char",
+            "Value",
+            "Next",
+            "Action",
+            "Result"
+          ],
+          "rows": [
+            [
+              "0",
+              "M",
+              "1000",
+              "C(100)",
+              "add",
+              "1000"
+            ],
+            [
+              "1",
+              "C",
+              "100",
+              "M(1000)",
+              "subtract",
+              "900"
+            ],
+            [
+              "2",
+              "M",
+              "1000",
+              "X(10)",
+              "add",
+              "1900"
+            ],
+            [
+              "3",
+              "X",
+              "10",
+              "C(100)",
+              "subtract",
+              "1890"
+            ],
+            [
+              "4",
+              "C",
+              "100",
+              "I(1)",
+              "add",
+              "1990"
+            ],
+            [
+              "5",
+              "I",
+              "1",
+              "V(5)",
+              "subtract",
+              "1989"
+            ],
+            [
+              "6",
+              "V",
+              "5",
+              "-",
+              "add",
+              "1994"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Char": "M",
+                "Value": "1000",
+                "Next": "C(100)",
+                "Action": "add",
+                "Result": "1000"
+              },
+              "dataStructureState": "i: 0 | Char: M | Value: 1000 | Next: C(100) | Action: add | Result: 1000",
+              "action": "add",
+              "explanation": "1000",
+              "currentResult": "1000"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Char": "C",
+                "Value": "100",
+                "Next": "M(1000)",
+                "Action": "subtract",
+                "Result": "900"
+              },
+              "dataStructureState": "i: 1 | Char: C | Value: 100 | Next: M(1000) | Action: subtract | Result: 900",
+              "action": "subtract",
+              "explanation": "900",
+              "currentResult": "900"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Char": "M",
+                "Value": "1000",
+                "Next": "X(10)",
+                "Action": "add",
+                "Result": "1900"
+              },
+              "dataStructureState": "i: 2 | Char: M | Value: 1000 | Next: X(10) | Action: add | Result: 1900",
+              "action": "add",
+              "explanation": "1900",
+              "currentResult": "1900"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "Char": "X",
+                "Value": "10",
+                "Next": "C(100)",
+                "Action": "subtract",
+                "Result": "1890"
+              },
+              "dataStructureState": "i: 3 | Char: X | Value: 10 | Next: C(100) | Action: subtract | Result: 1890",
+              "action": "subtract",
+              "explanation": "1890",
+              "currentResult": "1890"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "Char": "C",
+                "Value": "100",
+                "Next": "I(1)",
+                "Action": "add",
+                "Result": "1990"
+              },
+              "dataStructureState": "i: 4 | Char: C | Value: 100 | Next: I(1) | Action: add | Result: 1990",
+              "action": "add",
+              "explanation": "1990",
+              "currentResult": "1990"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "Char": "I",
+                "Value": "1",
+                "Next": "V(5)",
+                "Action": "subtract",
+                "Result": "1989"
+              },
+              "dataStructureState": "i: 5 | Char: I | Value: 1 | Next: V(5) | Action: subtract | Result: 1989",
+              "action": "subtract",
+              "explanation": "1989",
+              "currentResult": "1989"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "Char": "V",
+                "Value": "5",
+                "Next": "-",
+                "Action": "add",
+                "Result": "1994"
+              },
+              "dataStructureState": "i: 6 | Char: V | Value: 5 | Next: - | Action: add | Result: 1994",
+              "action": "add",
+              "explanation": "1994",
+              "currentResult": "1994"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "58\n1994",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Single-Pass Lookahead Comparison",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "In valid Roman numerals, a smaller numeral precedes a larger one iff it is subtractive",
+      "limitation": "Assumes valid Roman numeral"
+    }
+  ],
+  "keyTakeaway": "If `val(s[i]) < val(s[i+1])` subtract, else add.",
+  "patternClues": "Roman numeral to integer conversion.",
+  "edgeCases": [
+    "Single symbol",
+    "Purely additive \"LVIII\"",
+    "Multiple subtractions \"MCMXCIV\""
+  ],
+  "commonMistakes": [
+    "Checking `s[i + 1]` without `i + 1 < n` guard."
+  ],
+  "interviewTips": [
+    "Use a `switch` helper instead of `unordered_map` to avoid heap allocations."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Lookahead Parsing",
+    "oneLineStatement": "Convert a valid Roman numeral string `s` (`I, V, X, L, C, D, M`) into its integer value.",
+    "keyObservation": "If `val(s[i]) < val(s[i+1])` subtract, else add.",
+    "bestApproach": "Single-Pass Lookahead Comparison",
+    "shortAlgorithm": "For `i = 0..n-1`: compare `val(s[i])` and `val(s[i+1])`. -> If smaller, `res -= cur`; else `res += cur`.",
+    "importantCode": "int romanVal(char c) {\n    switch (c) {\n        case 'I': return 1; case 'V': return 5; case 'X': return 10;\n        case 'L': return 50; case 'C': return 100; case 'D': return 500;\n        case 'M': return 1000; default: return 0;\n    }\n}\n\nint romanToInt(const string& s) {\n    int res = 0, n = (int)s.size();\n    for (int i = 0; i < n; i++) {\n        int cur = romanVal(s[i]);\n        if (i + 1 < n && cur < romanVal(s[i + 1])) res -= cur;\n        else res += cur;\n    }\n    return res;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Single symbol",
+      "Purely additive \"LVIII\"",
+      "Multiple subtractions \"MCMXCIV\""
+    ],
+    "commonMistake": "Checking `s[i + 1]` without `i + 1 < n` guard.",
+    "oneLineTakeaway": "Compare each numeral with its right neighbor: < subtracts, >= adds."
+  },
+  "relatedProblems": [
+    109
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced `unordered_map` lookup with zero-overhead `switch` helper."
+  ]
+}

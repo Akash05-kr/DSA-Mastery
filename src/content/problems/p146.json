@@ -1,0 +1,326 @@
+{
+  "id": 146,
+  "sourceNo": "24",
+  "slug": "find-pairs-with-given-sum-in-doubly-linked-list",
+  "title": "Find pairs with given sum in doubly linked list",
+  "originalTitle": "23. Find pairs with given sum in doubly linked list",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Doubly Linked List Operations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sorted Two Pointers"
+  ],
+  "sourcePageStart": 516,
+  "sourcePageEnd": 518,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 516–518",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a sorted Doubly Linked List of distinct integers and a `target` sum, find all pairs of nodes whose values sum to `target`.",
+  "whatToCalculate": "List of `(a, b)` pairs with `a + b == target`.",
+  "inputFormat": "Sorted DLL `head` and integer `target`.",
+  "outputFormat": "List of `(a, b)` pairs with `a + b == target`.",
+  "constraints": [
+    "Sorted DLL supports Two Pointers because `right` can move backward via `right->prev`!",
+    "Loop condition `left != right && right->next != left` (alternatively `left->data < right->data` since elements are sorted and distinct)"
+  ],
+  "observations": [
+    "Walk `right` to tail and run two-pointer convergence using `right->prev`; check `right->next != left` so adjacent crossing stops cleanly."
+  ],
+  "examples": [
+    {
+      "input": "Sorted DLL `head` and integer `target`.",
+      "output": "`1 <-> 2 <-> 4 <-> 5 <-> 6 <-> 8 <-> 9`, `target = 7` -> `(1,6) (2,5)`.",
+      "explanation": "`1 <-> 2 <-> 4 <-> 5 <-> 6 <-> 8 <-> 9`, `target = 7` -> `(1,6) (2,5)`."
+    }
+  ],
+  "intuition": [
+    "Place `left` at `head` and `right` at `tail` (found via one linear walk). Shrink the two-pointer window inward using `left->next` when `sum < target` and `right->prev` when `sum > target`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Pair Scan (Early Sorted Break)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try every pair `(t1, t2)` stopping `t2` early once `t1->data + t2->data > target`.",
+      "correctnessExplanation": "Checks all bounded pairs.",
+      "algorithmSteps": [
+        "For each `t1`, scan `t2` while sum <= target.",
+        "Collect pairs summing to `target`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nvector<pair<int, int>> findPairsBrute(Node* head, int target) {\n    vector<pair<int, int>> ans;\n    for (Node* t1 = head; t1; t1 = t1->next) {\n        for (Node* t2 = t1->next; t2 && t1->data + t2->data <= target; t2 = t2->next) {\n            if (t1->data + t2->data == target) ans.push_back({t1->data, t2->data});\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nvector<pair<int, int>> findPairsBrute(Node* head, int target) {\n    vector<pair<int, int>> ans;\n    for (Node* t1 = head; t1; t1 = t1->next) {\n        for (Node* t2 = t1->next; t2 && t1->data + t2->data <= target; t2 = t2->next) {\n            if (t1->data + t2->data == target) ans.push_back({t1->data, t2->data});\n        }\n    }\n    return ans;\n}\n\nint main() {\n    auto res = findPairsBrute(buildDLL({1, 2, 4, 5, 6, 8, 9}), 7);\n    for (auto& p : res) cout << \"(\" << p.first << \",\" << p.second << \") \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "(1,6) (2,5)",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Nested forward traversal.",
+      "advantages": [
+        "Checks all bounded pairs."
+      ],
+      "limitations": [
+        "Quadratic worst case."
+      ],
+      "dryRuns": [
+        {
+          "id": "p146-a1-d1",
+          "title": "1..9, target=7",
+          "headers": [
+            "t1",
+            "t2",
+            "Sum",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1",
+              "6",
+              "7",
+              "push (1,6); next >7 break"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "t1": "1",
+                "t2": "6",
+                "Sum": "7",
+                "Action": "push (1,6); next >7 break"
+              },
+              "dataStructureState": "t1: 1 | t2: 6 | Sum: 7 | Action: push (1,6); next >7 break",
+              "action": "7",
+              "explanation": "push (1,6); next >7 break",
+              "currentResult": "push (1,6); next >7 break"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "(1,6) (2,5)",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two Pointers (`left = head, right = tail`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Walk `right` to tail, then converge `left` (`->next`) and `right` (`->prev`) while `left != right && right->next != left`.",
+      "correctnessExplanation": "Sorted monotonicity guarantees no valid pair is skipped when advancing `left` on `< target` or `right` on `> target`.",
+      "algorithmSteps": [
+        "Find `tail` (`right`).",
+        "While `left != right && right->next != left`: compare `(long long)left->data + right->data` vs `target` and move inward."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nvector<pair<int, int>> findPairsWithSum(Node* head, int target) {\n    vector<pair<int, int>> ans;\n    if (!head || !head->next) return ans;\n    Node* left = head;\n    Node* right = head;\n    while (right->next != nullptr) right = right->next;\n    while (left != right && right->next != left) {\n        long long sum = (long long)left->data + right->data;\n        if (sum == target) {\n            ans.push_back({left->data, right->data});\n            left = left->next;\n            right = right->prev;\n        } else if (sum < target) {\n            left = left->next;\n        } else {\n            right = right->prev;\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nvector<pair<int, int>> findPairsWithSum(Node* head, int target) {\n    vector<pair<int, int>> ans;\n    if (!head || !head->next) return ans;\n    Node* left = head;\n    Node* right = head;\n    while (right->next != nullptr) right = right->next;\n    while (left != right && right->next != left) {\n        long long sum = (long long)left->data + right->data;\n        if (sum == target) {\n            ans.push_back({left->data, right->data});\n            left = left->next;\n            right = right->prev;\n        } else if (sum < target) {\n            left = left->next;\n        } else {\n            right = right->prev;\n        }\n    }\n    return ans;\n}\n\nint main() {\n    auto res = findPairsWithSum(buildDLL({1, 2, 4, 5, 6, 8, 9}), 7);\n    for (auto& p : res) cout << \"(\" << p.first << \",\" << p.second << \") \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "(1,6) (2,5)",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1) auxiliary",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) auxiliary"
+        }
+      ],
+      "complexityExplanation": "One walk to find tail + one two-pointer sweep.",
+      "advantages": [
+        "Sorted monotonicity guarantees no valid pair is skipped when advancing `left` on `< target` or `right` on `> target`."
+      ],
+      "limitations": [
+        "Requires sorted DLL (would fail for singly LL without O(N) hash/reversal)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p146-a2-d1",
+          "title": "1..9, target=7",
+          "headers": [
+            "left",
+            "right",
+            "Sum vs 7",
+            "Move"
+          ],
+          "rows": [
+            [
+              "1",
+              "9",
+              "10 > 7",
+              "right-- -> 8"
+            ],
+            [
+              "1",
+              "8",
+              "9 > 7",
+              "right-- -> 6"
+            ],
+            [
+              "1",
+              "6",
+              "7 == 7",
+              "push (1,6), both move -> (2,5)"
+            ],
+            [
+              "2",
+              "5",
+              "7 == 7",
+              "push (2,5), both move -> cross & stop"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "left": "1",
+                "right": "9",
+                "Sum vs 7": "10 > 7",
+                "Move": "right-- -> 8"
+              },
+              "dataStructureState": "left: 1 | right: 9 | Sum vs 7: 10 > 7 | Move: right-- -> 8",
+              "action": "10 > 7",
+              "explanation": "right-- -> 8",
+              "currentResult": "right-- -> 8"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "left": "1",
+                "right": "8",
+                "Sum vs 7": "9 > 7",
+                "Move": "right-- -> 6"
+              },
+              "dataStructureState": "left: 1 | right: 8 | Sum vs 7: 9 > 7 | Move: right-- -> 6",
+              "action": "9 > 7",
+              "explanation": "right-- -> 6",
+              "currentResult": "right-- -> 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "left": "1",
+                "right": "6",
+                "Sum vs 7": "7 == 7",
+                "Move": "push (1,6), both move -> (2,5)"
+              },
+              "dataStructureState": "left: 1 | right: 6 | Sum vs 7: 7 == 7 | Move: push (1,6), both move -> (2,5)",
+              "action": "7 == 7",
+              "explanation": "push (1,6), both move -> (2,5)",
+              "currentResult": "push (1,6), both move -> (2,5)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "left": "2",
+                "right": "5",
+                "Sum vs 7": "7 == 7",
+                "Move": "push (2,5), both move -> cross & stop"
+              },
+              "dataStructureState": "left: 2 | right: 5 | Sum vs 7: 7 == 7 | Move: push (2,5), both move -> cross & stop",
+              "action": "7 == 7",
+              "explanation": "push (2,5), both move -> cross & stop",
+              "currentResult": "push (2,5), both move -> cross & stop"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "(1,6) (2,5)",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested Pair Scan (Early Sorted Break)",
+      "time": "O(N^2)",
+      "space": "O(1) aux",
+      "advantage": "Checks all bounded pairs",
+      "limitation": "Quadratic worst case"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two Pointers (`left = head, right = tail`)",
+      "time": "O(2N) = O(N)",
+      "space": "O(1) auxiliary",
+      "advantage": "Sorted monotonicity guarantees no valid pair is skipped when advancing `left` on `< target` or `right` on `> target`",
+      "limitation": "Requires sorted DLL (would fail for singly LL without O(N) hash/reversal)"
+    }
+  ],
+  "keyTakeaway": "Walk `right` to tail and run two-pointer convergence using `right->prev`; check `right->next != left` so adjacent crossing stops cleanly.",
+  "patternClues": "Pair sum in sorted Doubly Linked List in O(N) time, O(1) space.",
+  "edgeCases": [
+    "Empty / 1-node DLL",
+    "No matching pairs",
+    "Crossing pointers after `sum == target`"
+  ],
+  "commonMistakes": [
+    "Checking only `left != right` — if both pointers stand adjacent and move simultaneously on `sum == target`, they swap places (`right->next == left`) and skip `==`!"
+  ],
+  "interviewTips": [
+    "Point out why `right->next != left` (alongside `left != right`) is safer than comparing `left->data < right->data` if duplicates ever exist."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sorted Two Pointers",
+    "oneLineStatement": "Given a sorted Doubly Linked List of distinct integers and a `target` sum, find all pairs of nodes whose values sum to `target`.",
+    "keyObservation": "Walk `right` to tail and run two-pointer convergence using `right->prev`; check `right->next != left` so adjacent crossing stops cleanly.",
+    "bestApproach": "Two Pointers (`left = head, right = tail`)",
+    "shortAlgorithm": "Find `tail` (`right`). -> While `left != right && right->next != left`: compare `(long long)left->data + right->data` vs `target` and move inward.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nvector<pair<int, int>> findPairsWithSum(Node* head, int target) {\n    vector<pair<int, int>> ans;\n    if (!head || !head->next) return ans;\n    Node* left = head;\n    Node* right = head;\n    while (right->next != nullptr) right = right->next;\n    while (left != right && right->next != left) {\n        long long sum = (long long)left->data + right->data;\n        if (sum == target) {\n            ans.push_back({left->data, right->data});\n            left = left->next;\n            right = right->prev;\n        } else if (sum < target) {\n            left = left->next;\n        } else {\n            right = right->prev;\n        }\n    }\n    return ans;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(1) auxiliary",
+    "edgeCases": [
+      "Empty / 1-node DLL",
+      "No matching pairs",
+      "Crossing pointers after `sum == target`"
+    ],
+    "commonMistake": "Checking only `left != right` — if both pointers stand adjacent and move simultaneously on `sum == target`, they swap places (`right->next == left`) and skip `==`!",
+    "oneLineTakeaway": "Two pointers on sorted DLL (`left = head`, `right = tail`): move `->next` or `->prev`."
+  },
+  "relatedProblems": [
+    147
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used `right->next != left` crossing guard instead of `left->data < right->data` and cast pair sum to `long long`."
+  ]
+}

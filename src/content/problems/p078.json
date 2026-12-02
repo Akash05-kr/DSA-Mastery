@@ -1,0 +1,572 @@
+{
+  "id": 78,
+  "sourceNo": "12",
+  "slug": "search-single-element-in-a-sorted-array",
+  "title": "Search Single Element in a Sorted Array",
+  "originalTitle": "12. Search Single Element in a sorted array",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Pair alignment (even / odd index) tells which side holds the single element"
+  ],
+  "sourcePageStart": 234,
+  "sourcePageEnd": 238,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 234–238; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "A sorted array contains every value exactly twice except one value that appears once. Find that value in O(log N).",
+  "whatToCalculate": "the value that appears once",
+  "inputFormat": "sorted array of odd length; every value twice except one",
+  "outputFormat": "the value that appears once",
+  "constraints": [
+    "Because the array is sorted, equal values sit next to each other as pairs.",
+    "The array has odd length, so the single element is at an **even** index (pairs before it fill an even number of slots).",
+    "The XOR approach works for any order but needs O(N) time; the sorted order allows O(log N)."
+  ],
+  "observations": [
+    "Pairs start at even indices before the single element and at odd indices after it; binary search on that parity."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]` -> **4**.",
+      "explanation": "`[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]` -> **4**."
+    }
+  ],
+  "intuition": [
+    "Neighbour check: the single element differs from both neighbours: O(N). XOR of everything cancels the pairs: O(N), O(1) space.",
+    "**Parity of the pair start.** Before the single element every pair starts at an **even** index (`a[i] == a[i+1]` for even `i`). After it the pairs shift by one and start at **odd** indices. So at `mid`, if the pair is aligned for that side (even `mid` equal to its right neighbour, or odd `mid` equal to its left neighbour) the single element is to the **right**; otherwise it is to the **left** (or is `mid`).",
+    "Handle the two ends separately (first / last element) so that `mid - 1` and `mid + 1` are always valid."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Check neighbours",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Return the element that differs from both of its neighbours (handling the two ends).",
+      "correctnessExplanation": "Return the element that differs from both of its neighbours (handling the two ends).",
+      "algorithmSteps": [
+        "If `n == 1` return `a[0]`; if `a[0] != a[1]` return `a[0]`; if `a[n-1] != a[n-2]` return `a[n-1]`.",
+        "For `i = 1 .. n-2`: if `a[i] != a[i-1]` and `a[i] != a[i+1]` return `a[i]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleNeighbours(const vector<int>& a) {\n    int n = (int)a.size();\n    if (n == 1) return a[0];\n    if (a[0] != a[1]) return a[0];  // the first element is the single one\n    if (a[n - 1] != a[n - 2]) return a[n - 1];  // the last element is the single one\n    for (int i = 1; i < n - 1; i++)\n        if (a[i] != a[i - 1] && a[i] != a[i + 1]) return a[i];\n    return -1;  // impossible for valid input\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleNeighbours(const vector<int>& a) {\n    int n = (int)a.size();\n    if (n == 1) return a[0];\n    if (a[0] != a[1]) return a[0];  // the first element is the single one\n    if (a[n - 1] != a[n - 2]) return a[n - 1];  // the last element is the single one\n    for (int i = 1; i < n - 1; i++)\n        if (a[i] != a[i - 1] && a[i] != a[i + 1]) return a[i];\n    return -1;  // impossible for valid input\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6}, {1, 1, 3, 5, 5}, {7}, {1, 2, 2}, {1, 1, 2}, {1, 1, 2, 2, 3}, {0, 1, 1, 2, 2},\n                                 {1, 1, 2, 3, 3}, {-3, -3, -1, 0, 0}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << singleNeighbours(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6] -> 4\n[1, 1, 3, 5, 5] -> 3\n[7] -> 7\n[1, 2, 2] -> 1\n[1, 1, 2] -> 2\n[1, 1, 2, 2, 3] -> 3\n[0, 1, 1, 2, 2] -> 0\n[1, 1, 2, 3, 3] -> 2\n[-3, -3, -1, 0, 0] -> -1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass over the array.",
+      "advantages": [],
+      "limitations": [
+        "Linear."
+      ],
+      "dryRuns": [
+        {
+          "id": "p78-a1-dry1",
+          "title": "a = [1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]",
+          "headers": [
+            "i",
+            "a[i]",
+            "Check"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "has an equal neighbour"
+            ],
+            [
+              "2",
+              "2",
+              "has an equal neighbour"
+            ],
+            [
+              "3",
+              "2",
+              "has an equal neighbour"
+            ],
+            [
+              "4",
+              "3",
+              "has an equal neighbour"
+            ],
+            [
+              "5",
+              "3",
+              "has an equal neighbour"
+            ],
+            [
+              "6",
+              "4",
+              "differs from both neighbours: return 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "1",
+                "Check": "has an equal neighbour"
+              },
+              "dataStructureState": "i: 1 | a[i]: 1 | Check: has an equal neighbour",
+              "action": "1",
+              "explanation": "has an equal neighbour",
+              "currentResult": "has an equal neighbour"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "2",
+                "Check": "has an equal neighbour"
+              },
+              "dataStructureState": "i: 2 | a[i]: 2 | Check: has an equal neighbour",
+              "action": "2",
+              "explanation": "has an equal neighbour",
+              "currentResult": "has an equal neighbour"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "2",
+                "Check": "has an equal neighbour"
+              },
+              "dataStructureState": "i: 3 | a[i]: 2 | Check: has an equal neighbour",
+              "action": "2",
+              "explanation": "has an equal neighbour",
+              "currentResult": "has an equal neighbour"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "3",
+                "Check": "has an equal neighbour"
+              },
+              "dataStructureState": "i: 4 | a[i]: 3 | Check: has an equal neighbour",
+              "action": "3",
+              "explanation": "has an equal neighbour",
+              "currentResult": "has an equal neighbour"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "a[i]": "3",
+                "Check": "has an equal neighbour"
+              },
+              "dataStructureState": "i: 5 | a[i]: 3 | Check: has an equal neighbour",
+              "action": "3",
+              "explanation": "has an equal neighbour",
+              "currentResult": "has an equal neighbour"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "a[i]": "4",
+                "Check": "differs from both neighbours: return 4"
+              },
+              "dataStructureState": "i: 6 | a[i]: 4 | Check: differs from both neighbours: return 4",
+              "action": "4",
+              "explanation": "differs from both neighbours: return 4",
+              "currentResult": "differs from both neighbours: return 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-78-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6] -> 4\n[1, 1, 3, 5, 5] -> 3\n[7] -> 7\n[1, 2, 2] -> 1\n[1, 1, 2] -> 2\n[1, 1, 2, 2, 3] -> 3\n[0, 1, 1, 2, 2] -> 0\n[1, 1, 2, 3, 3] -> 2\n[-3, -3, -1, 0, 0] -> -1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "XOR of all elements",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Equal pairs cancel (`x ^ x = 0`); the single value remains.",
+      "correctnessExplanation": "Equal pairs cancel (`x ^ x = 0`); the single value remains.",
+      "algorithmSteps": [
+        "`ans = 0`; for each `x`: `ans ^= x`.",
+        "Return `ans`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleXor(const vector<int>& a) {\n    int ans = 0;\n    for (int x : a) ans ^= x;  // x ^ x = 0, so only the single value survives\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleXor(const vector<int>& a) {\n    int ans = 0;\n    for (int x : a) ans ^= x;  // x ^ x = 0, so only the single value survives\n    return ans;\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6}, {1, 1, 3, 5, 5}, {7}, {1, 2, 2}, {1, 1, 2}, {1, 1, 2, 2, 3}, {0, 1, 1, 2, 2},\n                                 {1, 1, 2, 3, 3}, {-3, -3, -1, 0, 0}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << singleXor(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6] -> 4\n[1, 1, 3, 5, 5] -> 3\n[7] -> 7\n[1, 2, 2] -> 1\n[1, 1, 2] -> 2\n[1, 1, 2, 2, 3] -> 3\n[0, 1, 1, 2, 2] -> 0\n[1, 1, 2, 3, 3] -> 2\n[-3, -3, -1, 0, 0] -> -1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass, one integer.",
+      "advantages": [],
+      "limitations": [
+        "Does not use the sorted order; linear."
+      ],
+      "dryRuns": [
+        {
+          "id": "p78-a2-dry1",
+          "title": "a = [1, 1, 3, 5, 5]",
+          "headers": [
+            "x",
+            "ans before (3 bits)",
+            "ans after"
+          ],
+          "rows": [
+            [
+              "1",
+              "000",
+              "001 = 1"
+            ],
+            [
+              "1",
+              "001",
+              "000 = 0"
+            ],
+            [
+              "3",
+              "000",
+              "011 = 3"
+            ],
+            [
+              "5",
+              "011",
+              "110 = 6"
+            ],
+            [
+              "5",
+              "110",
+              "011 = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "x": "1",
+                "ans before (3 bits)": "000",
+                "ans after": "001 = 1"
+              },
+              "dataStructureState": "x: 1 | ans before (3 bits): 000 | ans after: 001 = 1",
+              "action": "000",
+              "explanation": "001 = 1",
+              "currentResult": "001 = 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "x": "1",
+                "ans before (3 bits)": "001",
+                "ans after": "000 = 0"
+              },
+              "dataStructureState": "x: 1 | ans before (3 bits): 001 | ans after: 000 = 0",
+              "action": "001",
+              "explanation": "000 = 0",
+              "currentResult": "000 = 0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "x": "3",
+                "ans before (3 bits)": "000",
+                "ans after": "011 = 3"
+              },
+              "dataStructureState": "x: 3 | ans before (3 bits): 000 | ans after: 011 = 3",
+              "action": "000",
+              "explanation": "011 = 3",
+              "currentResult": "011 = 3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "x": "5",
+                "ans before (3 bits)": "011",
+                "ans after": "110 = 6"
+              },
+              "dataStructureState": "x: 5 | ans before (3 bits): 011 | ans after: 110 = 6",
+              "action": "011",
+              "explanation": "110 = 6",
+              "currentResult": "110 = 6"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "x": "5",
+                "ans before (3 bits)": "110",
+                "ans after": "011 = 3"
+              },
+              "dataStructureState": "x: 5 | ans before (3 bits): 110 | ans after: 011 = 3",
+              "action": "110",
+              "explanation": "011 = 3",
+              "currentResult": "011 = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-78-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6] -> 4\n[1, 1, 3, 5, 5] -> 3\n[7] -> 7\n[1, 2, 2] -> 1\n[1, 1, 2] -> 2\n[1, 1, 2, 2, 3] -> 3\n[0, 1, 1, 2, 2] -> 0\n[1, 1, 2, 3, 3] -> 2\n[-3, -3, -1, 0, 0] -> -1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Binary search on pair alignment",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Keep a range that must contain the single element; use the even/odd pair rule at `mid` to discard a half.",
+      "correctnessExplanation": "Left of the single element every pair starts at an even index, right of it at an odd index. Checking the alignment at mid therefore reveals on which side the single element lies.",
+      "algorithmSteps": [
+        "Handle `n == 1` and the two end elements.",
+        "`low = 1`, `high = n - 2`; while `low <= high`: if `a[mid]` differs from both neighbours return it.",
+        "If the pair at `mid` is aligned (even `mid` equals right neighbour, odd `mid` equals left neighbour): `low = mid + 1`, else `high = mid - 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleBinary(const vector<int>& a) {\n    int n = (int)a.size();\n    if (n == 1) return a[0];\n    // ends are handled first so a[mid - 1], a[mid + 1] always exist\n    if (a[0] != a[1]) return a[0];\n    if (a[n - 1] != a[n - 2]) return a[n - 1];\n    int low = 1, high = n - 2;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        // found: no equal neighbour\n        if (a[mid] != a[mid + 1] && a[mid] != a[mid - 1]) return a[mid];\n        // even index: pair starts here\n        bool aligned = (mid % 2 == 0 && a[mid] == a[mid + 1]) ||\n                       // odd index: pair started one earlier\n                       (mid % 2 == 1 && a[mid] == a[mid - 1]);\n        // pairs are still on even starts: the single one is to the right\n        if (aligned) low = mid + 1;\n        else high = mid - 1;  // pairing is shifted: the single one is to the left\n    }\n    return -1;  // impossible for valid input\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint singleBinary(const vector<int>& a) {\n    int n = (int)a.size();\n    if (n == 1) return a[0];\n    // ends are handled first so a[mid - 1], a[mid + 1] always exist\n    if (a[0] != a[1]) return a[0];\n    if (a[n - 1] != a[n - 2]) return a[n - 1];\n    int low = 1, high = n - 2;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        // found: no equal neighbour\n        if (a[mid] != a[mid + 1] && a[mid] != a[mid - 1]) return a[mid];\n        // even index: pair starts here\n        bool aligned = (mid % 2 == 0 && a[mid] == a[mid + 1]) ||\n                       // odd index: pair started one earlier\n                       (mid % 2 == 1 && a[mid] == a[mid - 1]);\n        // pairs are still on even starts: the single one is to the right\n        if (aligned) low = mid + 1;\n        else high = mid - 1;  // pairing is shifted: the single one is to the left\n    }\n    return -1;  // impossible for valid input\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6}, {1, 1, 3, 5, 5}, {7}, {1, 2, 2}, {1, 1, 2}, {1, 1, 2, 2, 3}, {0, 1, 1, 2, 2},\n                                 {1, 1, 2, 3, 3}, {-3, -3, -1, 0, 0}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << singleBinary(a) << \"\\n\";\n    mt19937 rng(23);  // randomised cross-check against XOR on random valid arrays\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        int m = 1 + rng() % 9;  // m distinct values, one of them single\n        set<int> s;\n        while ((int)s.size() < m) s.insert((int)(rng() % 30) - 10);\n        vector<int> vals(s.begin(), s.end()), a;\n        int single = rng() % m;\n        for (int j = 0; j < m; j++) {\n            a.push_back(vals[j]);\n            if (j != single) a.push_back(vals[j]);\n        }\n        int x = 0;\n        for (int v : a) x ^= v;\n        if (singleBinary(a) != x) ok = false;\n    }\n    cout << \"random cross-check vs XOR (3000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6] -> 4\n[1, 1, 3, 5, 5] -> 3\n[7] -> 7\n[1, 2, 2] -> 1\n[1, 1, 2] -> 2\n[1, 1, 2, 2, 3] -> 3\n[0, 1, 1, 2, 2] -> 0\n[1, 1, 2, 3, 3] -> 2\n[-3, -3, -1, 0, 0] -> -1\nrandom cross-check vs XOR (3000 arrays): all agree",
+      "codeExplanation": [
+        "Checking the two ends first removes all special cases for `mid - 1` / `mid + 1`.",
+        "The source writes `mid = (low + high) / 2`; the overflow-safe form is used here."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each iteration discards half of the range, so O(log N) iterations of O(1) work; three integers of extra space.",
+      "advantages": [
+        "Left of the single element every pair starts at an even index, right of it at an odd index. Checking the alignment at mid therefore reveals on which side the single element lies."
+      ],
+      "limitations": [
+        "Relies on the array being sorted and the exact \"twice except one\" guarantee."
+      ],
+      "dryRuns": [
+        {
+          "id": "p78-a3-dry1",
+          "title": "a = [1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "Pair check",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "9",
+              "5",
+              "3",
+              "mid is odd, pair aligned: single is to the right",
+              "low = 6"
+            ],
+            [
+              "6",
+              "9",
+              "7",
+              "5",
+              "mid is odd, pair misaligned: single is to the left",
+              "high = 6"
+            ],
+            [
+              "6",
+              "6",
+              "6",
+              "4",
+              "no equal neighbour",
+              "return 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "9",
+                "mid": "5",
+                "a[mid]": "3",
+                "Pair check": "mid is odd, pair aligned: single is to the right",
+                "Decision": "low = 6"
+              },
+              "dataStructureState": "low: 1 | high: 9 | mid: 5 | a[mid]: 3 | Pair check: mid is odd, pair aligned: single is to the right | Decision: low = 6",
+              "action": "mid is odd, pair aligned: single is to the right",
+              "explanation": "low = 6",
+              "currentResult": "low = 6"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "9",
+                "mid": "7",
+                "a[mid]": "5",
+                "Pair check": "mid is odd, pair misaligned: single is to the left",
+                "Decision": "high = 6"
+              },
+              "dataStructureState": "low: 6 | high: 9 | mid: 7 | a[mid]: 5 | Pair check: mid is odd, pair misaligned: single is to the left | Decision: high = 6",
+              "action": "mid is odd, pair misaligned: single is to the left",
+              "explanation": "high = 6",
+              "currentResult": "high = 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "6",
+                "mid": "6",
+                "a[mid]": "4",
+                "Pair check": "no equal neighbour",
+                "Decision": "return 4"
+              },
+              "dataStructureState": "low: 6 | high: 6 | mid: 6 | a[mid]: 4 | Pair check: no equal neighbour | Decision: return 4",
+              "action": "no equal neighbour",
+              "explanation": "return 4",
+              "currentResult": "return 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-78-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6] -> 4\n[1, 1, 3, 5, 5] -> 3\n[7] -> 7\n[1, 2, 2] -> 1\n[1, 1, 2] -> 2\n[1, 1, 2, 2, 3] -> 3\n[0, 1, 1, 2, 2] -> 0\n[1, 1, 2, 3, 3] -> 2\n[-3, -3, -1, 0, 0] -> -1\nrandom cross-check vs XOR (3000 arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Check neighbours",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Return the element that differs from both of its neighbours (handling the two ends)",
+      "limitation": "Linear"
+    },
+    {
+      "approach": "Better",
+      "technique": "XOR of all elements",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Equal pairs cancel (`x ^ x = 0`); the single value remains",
+      "limitation": "Does not use the sorted order; linear"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search on pair alignment",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "Left of the single element every pair starts at an even index, right of it at an odd index",
+      "limitation": "Relies on the array being sorted and the exact \"twice except one\" guarantee"
+    }
+  ],
+  "keyTakeaway": "Pairs start at even indices before the single element and at odd indices after it; binary search on that parity.",
+  "patternClues": "\"Every element appears twice except one\" in a **sorted** array; O(log N) required.",
+  "edgeCases": [
+    "single element array",
+    "single element at either end",
+    "negative values"
+  ],
+  "commonMistakes": [
+    "Not handling the first / last element (index out of bounds).",
+    "Using XOR when O(log N) is required.",
+    "Wrong parity test for odd `mid`."
+  ],
+  "interviewTips": [
+    "Say \"XOR is O(N); sortedness lets me binary search on pair parity\"."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Pair alignment (even / odd index) tells which side holds the single element",
+    "oneLineStatement": "A sorted array contains every value exactly twice except one value that appears once. Find that value in O(log N).",
+    "keyObservation": "Pairs start at even indices before the single element and at odd indices after it; binary search on that parity.",
+    "bestApproach": "Binary search on pair alignment",
+    "shortAlgorithm": "Handle `n == 1` and the two end elements. -> `low = 1`, `high = n - 2`; while `low <= high`: if `a[mid]` differs from both neighbours return it. -> If the pair at `mid` is aligned (even `mid` equals right neighbour, odd `mid` equals left neighbour): `low = mid + 1`, else `high = mid - 1`.",
+    "importantCode": "int singleBinary(const vector<int>& a) {\n    int n = (int)a.size();\n    if (n == 1) return a[0];\n    if (a[0] != a[1]) return a[0];\n    if (a[n - 1] != a[n - 2]) return a[n - 1];\n    int low = 1, high = n - 2;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] != a[mid + 1] && a[mid] != a[mid - 1]) return a[mid];\n        bool aligned = (mid % 2 == 0 && a[mid] == a[mid + 1]) || (mid % 2 == 1 && a[mid] == a[mid - 1]);\n        if (aligned) low = mid + 1; else high = mid - 1;\n    }\n    return -1;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "single element array",
+      "single element at either end",
+      "negative values"
+    ],
+    "commonMistake": "Not handling the first / last element (index out of bounds).",
+    "oneLineTakeaway": "if (mid even && a[mid]==a[mid+1] || mid odd && a[mid]==a[mid-1]) low = mid+1; else high = mid-1;"
+  },
+  "relatedProblems": [
+    77
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "No logic errors found: the source binary search matched XOR on 3,000 random valid arrays in this handbook's re-implementation. The two brute-force versions are labelled \"brute\" in the source; the XOR one is a valid O(N) alternative. Hinglish text translated."
+  ]
+}

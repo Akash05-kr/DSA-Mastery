@@ -1,0 +1,465 @@
+{
+  "id": 404,
+  "sourceNo": "34",
+  "slug": "wildcard-matching-dp-34",
+  "title": "Wildcard Matching (DP - 34)",
+  "originalTitle": "Wildcard Matching (DP - 34)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Pattern Globbing DP (? and *)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Wildcard DP",
+    "All-Stars Base Case",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1804,
+  "sourcePageEnd": 1810,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1804–1810",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a pattern `S1` containing lowercase letters, `'?'` (matches any single char), and `'*'` (matches any sequence of `0` or more chars), and a text string `S2`, return `1` (`true`) if `S1` matches `S2` completely.",
+  "whatToCalculate": "`1` if full match succeeds, `0` otherwise.",
+  "inputFormat": "Pattern string `S1` and text string `S2`.",
+  "outputFormat": "`1` if full match succeeds, `0` otherwise.",
+  "constraints": [
+    "`0 <= S1.length, S2.length <= 2000`."
+  ],
+  "observations": [
+    "At `'*'`, transition is `prev[j]` (match 0 chars) `||` `cur[j-1]` (consume 1 text char); column `0` tracks all-stars prefix."
+  ],
+  "examples": [
+    {
+      "input": "Pattern string `S1` and text string `S2`.",
+      "output": "**Input**: `S1 = \"ab*cd\", S2 = \"abdefcd\"`\n**Output**: `1` (`*` matches `\"def\"`).",
+      "explanation": "**Input**: `S1 = \"ab*cd\", S2 = \"abdefcd\"`\n**Output**: `1` (`*` matches `\"def\"`)."
+    }
+  ],
+  "intuition": [
+    "Matching `S1[i]` against `S2[j]`: if equal or `S1[i] == '?'`, consume both (`i - 1, j - 1`). If `S1[i] == '*'`, either match `0` chars (`i - 1, j`) OR consume `1` text char keeping `*` alive (`i, j - 1`). When text runs out (`j == 0`), matching succeeds iff **every remaining prefix char in `S1` is `'*'`**!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Top-Down Memoization",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Recurse backward on `(i, j)` checking exact/`?` matches and splitting `*` into empty vs eat-one-char.",
+      "correctnessExplanation": "Computes each `(patternIdx, textIdx)` state once.",
+      "algorithmSteps": [
+        "Base cases: both `< 0 -> true`; `i < 0 -> false`; `j < 0 -> allStars(S1, 0..i)`.",
+        "If match or `'?'`: return `solve(i - 1, j - 1)`.",
+        "If `'*'`: return `solve(i - 1, j) || solve(i, j - 1)`."
+      ],
+      "cppCode": "class Solution {\n    bool isAllStars(const string& s, int i) {\n        for (int k = 0; k <= i; k++) if (s[k] != '*') return false;\n        return true;\n    }\n    bool solve(int i, int j, const string& s1, const string& s2, vector<vector<int>>& dp) {\n        if (i < 0 && j < 0) return true;\n        if (i < 0 && j >= 0) return false;\n        if (j < 0 && i >= 0) return isAllStars(s1, i);\n        if (dp[i][j] != -1) return dp[i][j];\n        if (s1[i] == s2[j] || s1[i] == '?') {\n            dp[i][j] = solve(i - 1, j - 1, s1, s2, dp) ? 1 : 0;\n            return dp[i][j] != 0;\n        }\n        if (s1[i] == '*') {\n            dp[i][j] = (solve(i - 1, j, s1, s2, dp) || solve(i, j - 1, s1, s2, dp)) ? 1 : 0;\n            return dp[i][j] != 0;\n        }\n        dp[i][j] = 0;\n        return false;\n    }\npublic:\n    bool wildcardMatching(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<int>> dp(n, vector<int>(m, -1));\n        return solve(n - 1, m - 1, s1, s2, dp);\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\n    bool isAllStars(const string& s, int i) {\n        for (int k = 0; k <= i; k++) if (s[k] != '*') return false;\n        return true;\n    }\n    bool solve(int i, int j, const string& s1, const string& s2, vector<vector<int>>& dp) {\n        if (i < 0 && j < 0) return true;\n        if (i < 0 && j >= 0) return false;\n        if (j < 0 && i >= 0) return isAllStars(s1, i);\n        if (dp[i][j] != -1) return dp[i][j];\n        if (s1[i] == s2[j] || s1[i] == '?') {\n            dp[i][j] = solve(i - 1, j - 1, s1, s2, dp) ? 1 : 0;\n            return dp[i][j] != 0;\n        }\n        if (s1[i] == '*') {\n            dp[i][j] = (solve(i - 1, j, s1, s2, dp) || solve(i, j - 1, s1, s2, dp)) ? 1 : 0;\n            return dp[i][j] != 0;\n        }\n        dp[i][j] = 0;\n        return false;\n    }\npublic:\n    bool wildcardMatching(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<int>> dp(n, vector<int>(m, -1));\n        return solve(n - 1, m - 1, s1, s2, dp);\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.wildcardMatching(\"ab*cd\", \"abdefcd\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M) + O(N + M) stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M) + O(N + M) stack"
+        }
+      ],
+      "complexityExplanation": "Notice `isAllStars` runs in `O(N)` only along base row `j < 0`.",
+      "advantages": [
+        "Computes each `(patternIdx, textIdx)` state once."
+      ],
+      "limitations": [
+        "Recursion stack can reach `O(N + M)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Matching 'ab*cd' vs 'abdefcd'",
+          "headers": [
+            "(i, j)",
+            "S1[i] vs S2[j]",
+            "Transition",
+            "Match?"
+          ],
+          "rows": [
+            [
+              "(1,1)",
+              "b == b",
+              "diag",
+              "true"
+            ],
+            [
+              "(2,4)",
+              "* vs def",
+              "stay * eating f,e,d",
+              "true"
+            ],
+            [
+              "(4,6)",
+              "d == d",
+              "diag",
+              "true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1,1)",
+              "variables": {
+                "(i, j)": "(1,1)",
+                "S1[i] vs S2[j]": "b == b",
+                "Transition": "diag",
+                "Match?": "true"
+              },
+              "dataStructureState": "(i, j): (1,1) | S1[i] vs S2[j]: b == b | Transition: diag | Match?: true",
+              "action": "diag",
+              "explanation": "true",
+              "currentResult": "true"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(2,4)",
+              "variables": {
+                "(i, j)": "(2,4)",
+                "S1[i] vs S2[j]": "* vs def",
+                "Transition": "stay * eating f,e,d",
+                "Match?": "true"
+              },
+              "dataStructureState": "(i, j): (2,4) | S1[i] vs S2[j]: * vs def | Transition: stay * eating f,e,d | Match?: true",
+              "action": "stay * eating f,e,d",
+              "explanation": "true",
+              "currentResult": "true"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(4,6)",
+              "variables": {
+                "(i, j)": "(4,6)",
+                "S1[i] vs S2[j]": "d == d",
+                "Transition": "diag",
+                "Match?": "true"
+              },
+              "dataStructureState": "(i, j): (4,6) | S1[i] vs S2[j]: d == d | Transition: diag | Match?: true",
+              "action": "diag",
+              "explanation": "true",
+              "currentResult": "true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "1-Shifted Bottom-Up Tabulation",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Build `dp[n+1][m+1]` initializing `dp[0][0] = true` and `dp[i][0] = dp[i-1][0] && (s1[i-1] == '*')`.",
+      "correctnessExplanation": "Eliminates recursion and computes `dp[i][0]` in `O(1)` per row instead of re-scanning `isAllStars`.",
+      "algorithmSteps": [
+        "Set `dp[0][0] = true`.",
+        "For `i = 1..n`: `dp[i][0] = dp[i - 1][0] && (s1[i - 1] == '*')`.",
+        "Fill `dp[i][j]` for matches/`?` and `*`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    bool wildcardMatching(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<bool>> dp(n + 1, vector<bool>(m + 1, false));\n        dp[0][0] = true;\n        for (int i = 1; i <= n; i++) dp[i][0] = dp[i - 1][0] && (s1[i - 1] == '*');\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1] || s1[i - 1] == '?') dp[i][j] = dp[i - 1][j - 1];\n                else if (s1[i - 1] == '*') dp[i][j] = dp[i - 1][j] || dp[i][j - 1];\n                else dp[i][j] = false;\n            }\n        }\n        return dp[n][m];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool wildcardMatching(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<bool>> dp(n + 1, vector<bool>(m + 1, false));\n        dp[0][0] = true;\n        for (int i = 1; i <= n; i++) dp[i][0] = dp[i - 1][0] && (s1[i - 1] == '*');\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1] || s1[i - 1] == '?') dp[i][j] = dp[i - 1][j - 1];\n                else if (s1[i - 1] == '*') dp[i][j] = dp[i - 1][j] || dp[i][j - 1];\n                else dp[i][j] = false;\n            }\n        }\n        return dp[n][m];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.wildcardMatching(\"ab*cd\", \"abdefcd\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Nested quadratic fill without repeated `isAllStars` loop.",
+      "advantages": [
+        "Eliminates recursion and computes `dp[i][0]` in `O(1)` per row instead of re-scanning `isAllStars`."
+      ],
+      "limitations": [
+        "Full 2D grid allocation."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Tabulation dp[i][0] Prefix Stars",
+          "headers": [
+            "Pattern prefix",
+            "dp[i][0]"
+          ],
+          "rows": [
+            [
+              "\"\"",
+              "T"
+            ],
+            [
+              "\"*\"",
+              "T"
+            ],
+            [
+              "\"*a\"",
+              "F"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "\"\"",
+              "variables": {
+                "Pattern prefix": "\"\"",
+                "dp[i][0]": "T"
+              },
+              "dataStructureState": "Pattern prefix: \"\" | dp[i][0]: T",
+              "action": "\"\"",
+              "explanation": "T",
+              "currentResult": "T"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "\"*\"",
+              "variables": {
+                "Pattern prefix": "\"*\"",
+                "dp[i][0]": "T"
+              },
+              "dataStructureState": "Pattern prefix: \"*\" | dp[i][0]: T",
+              "action": "\"*\"",
+              "explanation": "T",
+              "currentResult": "T"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "\"*a\"",
+              "variables": {
+                "Pattern prefix": "\"*a\"",
+                "dp[i][0]": "F"
+              },
+              "dataStructureState": "Pattern prefix: \"*a\" | dp[i][0]: F",
+              "action": "\"*a\"",
+              "explanation": "F",
+              "currentResult": "F"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "O(M) Space Optimization",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Roll `prev` and `cur` 1D boolean vectors across pattern characters, maintaining `cur[0] = prev[0] && (s1[i-1] == '*')`.",
+      "correctnessExplanation": "Shrinks memory to `O(M)` while avoiding quadratic base checks.",
+      "algorithmSteps": [
+        "Initialize `prev[0] = true`.",
+        "For `i = 1..n`: set `cur[0] = prev[0] && (s1[i-1] == '*')`, compute `cur[1..m]`, then `prev = cur`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    bool wildcardMatching(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<bool> prev(m + 1, false), cur(m + 1, false);\n        prev[0] = true;\n        for (int i = 1; i <= n; i++) {\n            cur[0] = prev[0] && (s1[i - 1] == '*');\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1] || s1[i - 1] == '?') cur[j] = prev[j - 1];\n                else if (s1[i - 1] == '*') cur[j] = prev[j] || cur[j - 1];\n                else cur[j] = false;\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    bool wildcardMatching(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<bool> prev(m + 1, false), cur(m + 1, false);\n        prev[0] = true;\n        for (int i = 1; i <= n; i++) {\n            cur[0] = prev[0] && (s1[i - 1] == '*');\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1] || s1[i - 1] == '?') cur[j] = prev[j - 1];\n                else if (s1[i - 1] == '*') cur[j] = prev[j] || cur[j - 1];\n                else cur[j] = false;\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.wildcardMatching(\"*a*b\", \"aaab\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1",
+      "codeExplanation": [
+        "Pay close attention to which row `*` reads: match empty (`prev[j]`, skip pattern char) OR eat one char (`cur[j - 1]`, stay on `*` in current row!)."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M)"
+        }
+      ],
+      "complexityExplanation": "Only two 1D boolean arrays retained.",
+      "advantages": [
+        "Shrinks memory to `O(M)` while avoiding quadratic base checks."
+      ],
+      "limitations": [
+        "Note a greedy two-pointer backtrack also solves wildcards in `O(1)` space and `O(N * M)` worst-case time."
+      ],
+      "dryRuns": [
+        {
+          "id": "d3",
+          "title": "Rolling Wildcard Match ('*a*b' vs 'aaab')",
+          "headers": [
+            "Pattern char",
+            "cur[0..4]"
+          ],
+          "rows": [
+            [
+              "*",
+              "[T, T, T, T, T]"
+            ],
+            [
+              "a",
+              "[F, T, T, T, F]"
+            ],
+            [
+              "*",
+              "[F, T, T, T, T]"
+            ],
+            [
+              "b",
+              "[F, F, F, F, T] -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "*",
+              "variables": {
+                "Pattern char": "*",
+                "cur[0..4]": "[T, T, T, T, T]"
+              },
+              "dataStructureState": "Pattern char: * | cur[0..4]: [T, T, T, T, T]",
+              "action": "*",
+              "explanation": "[T, T, T, T, T]",
+              "currentResult": "[T, T, T, T, T]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "a",
+              "variables": {
+                "Pattern char": "a",
+                "cur[0..4]": "[F, T, T, T, F]"
+              },
+              "dataStructureState": "Pattern char: a | cur[0..4]: [F, T, T, T, F]",
+              "action": "a",
+              "explanation": "[F, T, T, T, F]",
+              "currentResult": "[F, T, T, T, F]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "*",
+              "variables": {
+                "Pattern char": "*",
+                "cur[0..4]": "[F, T, T, T, T]"
+              },
+              "dataStructureState": "Pattern char: * | cur[0..4]: [F, T, T, T, T]",
+              "action": "*",
+              "explanation": "[F, T, T, T, T]",
+              "currentResult": "[F, T, T, T, T]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "b",
+              "variables": {
+                "Pattern char": "b",
+                "cur[0..4]": "[F, F, F, F, T] -> true"
+              },
+              "dataStructureState": "Pattern char: b | cur[0..4]: [F, F, F, F, T] -> true",
+              "action": "b",
+              "explanation": "[F, F, F, F, T] -> true",
+              "currentResult": "[F, F, F, F, T] -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Top-Down Memoization",
+      "time": "O(N * M)",
+      "space": "O(N * M) + O(N + M) stack",
+      "advantage": "Computes each `(patternIdx, textIdx)` state once",
+      "limitation": "Recursion stack can reach `O(N + M)`"
+    },
+    {
+      "approach": "Better",
+      "technique": "1-Shifted Bottom-Up Tabulation",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Eliminates recursion and computes `dp[i][0]` in `O(1)` per row instead of re-scanning `isAllStars`",
+      "limitation": "Full 2D grid allocation"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "O(M) Space Optimization",
+      "time": "O(N * M)",
+      "space": "O(M)",
+      "advantage": "Shrinks memory to `O(M)` while avoiding quadratic base checks",
+      "limitation": "Note a greedy two-pointer backtrack also solves wildcards in `O(1)` space and `O(N * M)` worst-case time"
+    }
+  ],
+  "keyTakeaway": "At `'*'`, transition is `prev[j]` (match 0 chars) `||` `cur[j-1]` (consume 1 text char); column `0` tracks all-stars prefix.",
+  "patternClues": "Pattern with '?' and '*'; Match entire text string",
+  "edgeCases": [
+    "Empty text with `\"***\"` -> `true`",
+    "Empty pattern with non-empty text -> `false`"
+  ],
+  "commonMistakes": [
+    "Setting `cur[0] = false` when leading `'*'` matches empty text",
+    "Reading `prev[j-1]` instead of `cur[j-1]` for `*` extension"
+  ],
+  "interviewTips": [
+    "Using `prev[0] && (s1[i - 1] == '*')` avoids re-scanning `1..i` in `isAllStars` every row."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Wildcard DP, All-Stars Base Case, Space Optimization",
+    "oneLineStatement": "Given a pattern `S1` containing lowercase letters, `'?'` (matches any single char), and `'*'` (matches any sequence of `0` or more chars), and a text string `S2`, return `1` (`true`) if `S1` matches `S2` completely.",
+    "keyObservation": "At `'*'`, transition is `prev[j]` (match 0 chars) `||` `cur[j-1]` (consume 1 text char); column `0` tracks all-stars prefix.",
+    "bestApproach": "O(M) Space Optimization",
+    "shortAlgorithm": "Initialize `prev[0] = true`. -> For `i = 1..n`: set `cur[0] = prev[0] && (s1[i-1] == '*')`, compute `cur[1..m]`, then `prev = cur`.",
+    "importantCode": "class Solution {\npublic:\n    bool wildcardMatching(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<bool> prev(m + 1, false), cur(m + 1, false);\n        prev[0] = true;\n        for (int i = 1; i <= n; i++) {\n            cur[0] = prev[0] && (s1[i - 1] == '*');\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1] || s1[i - 1] == '?') cur[j] = prev[j - 1];\n                else if (s1[i - 1] == '*') cur[j] = prev[j] || cur[j - 1];\n                else cur[j] = false;\n            }\n            prev = cur;\n        }\n        return prev[m];\n    }\n};",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(M)",
+    "edgeCases": [
+      "Empty text with `\"***\"` -> `true`",
+      "Empty pattern with non-empty text -> `false`"
+    ],
+    "commonMistake": "Setting `cur[0] = false` when leading `'*'` matches empty text",
+    "oneLineTakeaway": "Roll 1D `prev/cur` checking exact/`?` diagonally and `*` via `prev[j] || cur[j-1]`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

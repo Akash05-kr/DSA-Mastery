@@ -1,0 +1,461 @@
+{
+  "id": 87,
+  "sourceNo": "21",
+  "slug": "aggressive-cows",
+  "title": "Aggressive Cows",
+  "originalTitle": "21. Aggressive Cows",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on Answer Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search on Answer",
+    "Greedy Placement"
+  ],
+  "sourcePageStart": 265,
+  "sourcePageEnd": 267,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 265–267",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given stall positions along a line and `k` aggressive cows, assign each cow to a stall so that the **minimum distance** between any two cows is as large as possible.",
+  "whatToCalculate": "Maximum possible value of the minimum pairwise distance between placed cows.",
+  "inputFormat": "Array `stalls` of N integer coordinates (possibly unsorted) and integer `cows` (k).",
+  "outputFormat": "Maximum achievable minimum distance `d` (0 if `cows <= 1` or `cows > N`).",
+  "constraints": [
+    "N >= 2, cows >= 2 typically",
+    "Stalls may be unsorted; sorting takes O(N log N)",
+    "Coordinates can span up to 10^9 so use `long long` for differences"
+  ],
+  "observations": [
+    "If minimum distance `d` is achievable, every smaller distance `< d` is also achievable.",
+    "Greedy placement from the leftmost stall maximizes remaining room for subsequent cows."
+  ],
+  "examples": [
+    {
+      "input": "stalls = [0, 3, 4, 7, 10, 9], cows = 4",
+      "output": "3",
+      "explanation": "Sort to [0, 3, 4, 7, 9, 10]. Place cows at 0, 3, 7, 10 -> minimum gap = 3."
+    }
+  ],
+  "intuition": [
+    "Choosing which `k` stalls out of `N` directly is combinatorial, so we flip the question: **given a candidate minimum distance `d`, can we place `k` cows?**",
+    "Greedily placing the first cow at `stalls[0]` and each next cow at the first stall at least `d` away is always optimal.",
+    "Because feasibility is monotonic (true for small `d`, false past the optimum), binary search over `d` in `[1, max - min]` finds the exact threshold."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear Search on Distance (Supplementary)",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Try every distance d = 1, 2, ... until greedy placement fails.",
+      "correctnessExplanation": "Monotonicity guarantees the last passing distance is the maximum feasible minimum distance.",
+      "algorithmSteps": [
+        "Sort stalls.",
+        "For d from 1 to stalls.back() - stalls.front(): test canPlace(d).",
+        "Return the largest passing d."
+      ],
+      "cppCode": "int canPlace(const vector<int>& stalls, int cows, long long d) {\n    int count = 1;\n    int lastPos = stalls[0];\n    for (size_t i = 1; i < stalls.size(); i++) {\n        if ((long long)stalls[i] - lastPos >= d) {\n            count++;\n            lastPos = stalls[i];\n            if (count >= cows) return true;\n        }\n    }\n    return false;\n}\n\nlong long aggressiveCowsBrute(vector<int> stalls, int cows) {\n    if (cows <= 1 || (int)stalls.size() < cows) return 0;\n    sort(stalls.begin(), stalls.end());\n    long long maxDist = (long long)stalls.back() - stalls.front();\n    long long ans = 0;\n    for (long long d = 1; d <= maxDist; d++) {\n        if (canPlace(stalls, cows, d)) ans = d;\n        else break;\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint canPlace(const vector<int>& stalls, int cows, long long d) {\n    int count = 1;\n    int lastPos = stalls[0];\n    for (size_t i = 1; i < stalls.size(); i++) {\n        if ((long long)stalls[i] - lastPos >= d) {\n            count++;\n            lastPos = stalls[i];\n            if (count >= cows) return true;\n        }\n    }\n    return false;\n}\n\nlong long aggressiveCowsBrute(vector<int> stalls, int cows) {\n    if (cows <= 1 || (int)stalls.size() < cows) return 0;\n    sort(stalls.begin(), stalls.end());\n    long long maxDist = (long long)stalls.back() - stalls.front();\n    long long ans = 0;\n    for (long long d = 1; d <= maxDist; d++) {\n        if (canPlace(stalls, cows, d)) ans = d;\n        else break;\n    }\n    return ans;\n}\n\nint main() {\n    cout << aggressiveCowsBrute({0, 3, 4, 7, 10, 9}, 4) << \"\\n\";\n    cout << aggressiveCowsBrute({4, 2, 1, 3, 6}, 2) << \"\\n\";\n    cout << aggressiveCowsBrute({1, 2}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n5\n0",
+      "codeExplanation": [
+        "`stalls` is taken by value so the caller's vector is not mutated unexpectedly."
+      ],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N + N * maxDist)",
+      "spaceComplexity": "O(N) copy / O(1) in-place",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * (max - min))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Testing every integer distance up to 10^9 times out on large coordinates.",
+      "advantages": [
+        "Simple baseline to verify correctness."
+      ],
+      "limitations": [
+        "Too slow when coordinate span is large."
+      ],
+      "dryRuns": [
+        {
+          "id": "p87-a1-d1",
+          "title": "stalls=[1,2,3,4,6], cows=2",
+          "headers": [
+            "d",
+            "Placed",
+            "Check",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "5",
+              "5 >= 2",
+              "feasible, best = 1"
+            ],
+            [
+              "2",
+              "3",
+              "3 >= 2",
+              "feasible, best = 2"
+            ],
+            [
+              "3",
+              "2",
+              "2 >= 2",
+              "feasible, best = 3"
+            ],
+            [
+              "4",
+              "2",
+              "2 >= 2",
+              "feasible, best = 4"
+            ],
+            [
+              "5",
+              "2",
+              "2 >= 2",
+              "feasible, best = 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "d": "1",
+                "Placed": "5",
+                "Check": "5 >= 2",
+                "Decision": "feasible, best = 1"
+              },
+              "dataStructureState": "d: 1 | Placed: 5 | Check: 5 >= 2 | Decision: feasible, best = 1",
+              "action": "5 >= 2",
+              "explanation": "feasible, best = 1",
+              "currentResult": "feasible, best = 1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "d": "2",
+                "Placed": "3",
+                "Check": "3 >= 2",
+                "Decision": "feasible, best = 2"
+              },
+              "dataStructureState": "d: 2 | Placed: 3 | Check: 3 >= 2 | Decision: feasible, best = 2",
+              "action": "3 >= 2",
+              "explanation": "feasible, best = 2",
+              "currentResult": "feasible, best = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "d": "3",
+                "Placed": "2",
+                "Check": "2 >= 2",
+                "Decision": "feasible, best = 3"
+              },
+              "dataStructureState": "d: 3 | Placed: 2 | Check: 2 >= 2 | Decision: feasible, best = 3",
+              "action": "2 >= 2",
+              "explanation": "feasible, best = 3",
+              "currentResult": "feasible, best = 3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "d": "4",
+                "Placed": "2",
+                "Check": "2 >= 2",
+                "Decision": "feasible, best = 4"
+              },
+              "dataStructureState": "d: 4 | Placed: 2 | Check: 2 >= 2 | Decision: feasible, best = 4",
+              "action": "2 >= 2",
+              "explanation": "feasible, best = 4",
+              "currentResult": "feasible, best = 4"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "d": "5",
+                "Placed": "2",
+                "Check": "2 >= 2",
+                "Decision": "feasible, best = 5"
+              },
+              "dataStructureState": "d: 5 | Placed: 2 | Check: 2 >= 2 | Decision: feasible, best = 5",
+              "action": "2 >= 2",
+              "explanation": "feasible, best = 5",
+              "currentResult": "feasible, best = 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-87-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "3\n5\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary Search on Answer + Greedy Placement",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Binary search the minimum distance d in [1, stalls[n-1] - stalls[0]] using greedy feasibility.",
+      "correctnessExplanation": "Always placing a cow at the earliest valid stall leaves maximum coordinate span for remaining cows.",
+      "algorithmSteps": [
+        "Sort stalls.",
+        "Set low = 1, high = stalls.back() - stalls.front().",
+        "While low <= high: check canPlace(mid); if true record ans = mid and go right (low = mid + 1); else high = mid - 1."
+      ],
+      "cppCode": "bool canPlace(const vector<int>& stalls, int cows, long long d) {\n    int count = 1;\n    int lastPos = stalls[0];\n    for (size_t i = 1; i < stalls.size(); i++) {\n        if ((long long)stalls[i] - lastPos >= d) {\n            count++;\n            lastPos = stalls[i];\n            if (count >= cows) return true;\n        }\n    }\n    return false;\n}\n\nlong long aggressiveCows(vector<int> stalls, int cows) {\n    if (cows <= 1 || (int)stalls.size() < cows) return 0;\n    sort(stalls.begin(), stalls.end());\n    long long low = 1;\n    long long high = (long long)stalls.back() - stalls.front();\n    long long ans = 0;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (canPlace(stalls, cows, mid)) {\n            ans = mid;\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool canPlace(const vector<int>& stalls, int cows, long long d) {\n    int count = 1;\n    int lastPos = stalls[0];\n    for (size_t i = 1; i < stalls.size(); i++) {\n        if ((long long)stalls[i] - lastPos >= d) {\n            count++;\n            lastPos = stalls[i];\n            if (count >= cows) return true;\n        }\n    }\n    return false;\n}\n\nlong long aggressiveCows(vector<int> stalls, int cows) {\n    if (cows <= 1 || (int)stalls.size() < cows) return 0;\n    sort(stalls.begin(), stalls.end());\n    long long low = 1;\n    long long high = (long long)stalls.back() - stalls.front();\n    long long ans = 0;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (canPlace(stalls, cows, mid)) {\n            ans = mid;\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return ans;\n}\n\nint main() {\n    cout << aggressiveCows({0, 3, 4, 7, 10, 9}, 4) << \"\\n\";\n    cout << aggressiveCows({4, 2, 1, 3, 6}, 2) << \"\\n\";\n    cout << aggressiveCows({1, 2}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n5\n0",
+      "codeExplanation": [
+        "Use `long long` for `stalls[i] - lastPos` and `high` to prevent signed overflow on extreme coordinates."
+      ],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N + N log(maxDist))",
+      "spaceComplexity": "O(1) auxiliary",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N + N log(max - min))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Sorting takes O(N log N); binary search performs O(log(maxDist)) O(N) greedy scans.",
+      "advantages": [
+        "Handles stall coordinates up to 10^9 in ~30 iterations."
+      ],
+      "limitations": [
+        "Requires sorting stalls first."
+      ],
+      "dryRuns": [
+        {
+          "id": "p87-a2-d1",
+          "title": "stalls=[0,3,4,7,9,10], cows=4",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "Feasibility",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "5",
+              "placed 2 < 4 (infeasible)",
+              "hi=4"
+            ],
+            [
+              "1",
+              "4",
+              "2",
+              "placed 4 >= 4 (feasible)",
+              "ans=2, lo=3"
+            ],
+            [
+              "3",
+              "4",
+              "3",
+              "placed 4 >= 4 (feasible)",
+              "ans=3, lo=4"
+            ],
+            [
+              "4",
+              "4",
+              "4",
+              "placed 3 < 4 (infeasible)",
+              "hi=3"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "final ans = 3",
+              "return 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "10",
+                "mid": "5",
+                "Feasibility": "placed 2 < 4 (infeasible)",
+                "Decision": "hi=4"
+              },
+              "dataStructureState": "low: 1 | high: 10 | mid: 5 | Feasibility: placed 2 < 4 (infeasible) | Decision: hi=4",
+              "action": "placed 2 < 4 (infeasible)",
+              "explanation": "hi=4",
+              "currentResult": "hi=4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "low": "1",
+                "high": "4",
+                "mid": "2",
+                "Feasibility": "placed 4 >= 4 (feasible)",
+                "Decision": "ans=2, lo=3"
+              },
+              "dataStructureState": "low: 1 | high: 4 | mid: 2 | Feasibility: placed 4 >= 4 (feasible) | Decision: ans=2, lo=3",
+              "action": "placed 4 >= 4 (feasible)",
+              "explanation": "ans=2, lo=3",
+              "currentResult": "ans=2, lo=3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "4",
+                "mid": "3",
+                "Feasibility": "placed 4 >= 4 (feasible)",
+                "Decision": "ans=3, lo=4"
+              },
+              "dataStructureState": "low: 3 | high: 4 | mid: 3 | Feasibility: placed 4 >= 4 (feasible) | Decision: ans=3, lo=4",
+              "action": "placed 4 >= 4 (feasible)",
+              "explanation": "ans=3, lo=4",
+              "currentResult": "ans=3, lo=4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "4",
+                "mid": "4",
+                "Feasibility": "placed 3 < 4 (infeasible)",
+                "Decision": "hi=3"
+              },
+              "dataStructureState": "low: 4 | high: 4 | mid: 4 | Feasibility: placed 3 < 4 (infeasible) | Decision: hi=3",
+              "action": "placed 3 < 4 (infeasible)",
+              "explanation": "hi=3",
+              "currentResult": "hi=3"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "end",
+              "variables": {
+                "low": "end",
+                "high": "-",
+                "mid": "-",
+                "Feasibility": "final ans = 3",
+                "Decision": "return 3"
+              },
+              "dataStructureState": "low: end | high: - | mid: - | Feasibility: final ans = 3 | Decision: return 3",
+              "action": "final ans = 3",
+              "explanation": "return 3",
+              "currentResult": "return 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-87-2",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "3\n5\n0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute (Supp.)",
+      "technique": "Linear scan on d",
+      "time": "O(N * maxDist)",
+      "space": "O(1)",
+      "advantage": "Direct",
+      "limitation": "TLE for large coordinate ranges"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary Search on Answer",
+      "time": "O(N log N + N log(maxDist))",
+      "space": "O(1)",
+      "advantage": "Logarithmic search over answer space",
+      "limitation": "Needs sorted stalls"
+    }
+  ],
+  "keyTakeaway": "Sort stalls, then binary search the minimum gap d with greedy left-to-right cow placement.",
+  "patternClues": "Maximize the minimum distance / separation across K placed items.",
+  "edgeCases": [
+    "Unsorted stalls input",
+    "cows > stalls.size()",
+    "cows == 2 (answer is max - min)",
+    "Large coordinate difference overflowing int"
+  ],
+  "commonMistakes": [
+    "Forgetting to sort stalls before checking gaps",
+    "Searching indices instead of distance space",
+    "Using `high = mid - 1` when `canPlace` is true (this is maximization, so move `low = mid + 1`)"
+  ],
+  "interviewTips": [
+    "State clearly why greedy placement from stalls[0] is optimal via an exchange argument."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Binary Search on Answer (Maximize Minimum)",
+    "oneLineStatement": "Place k cows in stalls to maximize the minimum distance between any two cows.",
+    "keyObservation": "Feasibility(d) is monotonic: if gap d works, all gaps < d work.",
+    "bestApproach": "Sort + Binary Search on distance [1, max-min]",
+    "shortAlgorithm": "Sort stalls -> BS mid in [1, max-min] -> if canPlace(mid) ans=mid, lo=mid+1 else hi=mid-1",
+    "importantCode": "bool canPlace(const vector<int>& stalls, int cows, long long d) {\n    int count = 1;\n    int lastPos = stalls[0];\n    for (size_t i = 1; i < stalls.size(); i++) {\n        if ((long long)stalls[i] - lastPos >= d) {\n            count++;\n            lastPos = stalls[i];\n            if (count >= cows) return true;\n        }\n    }\n    return false;\n}\n\nlong long aggressiveCows(vector<int> stalls, int cows) {\n    if (cows <= 1 || (int)stalls.size() < cows) return 0;\n    sort(stalls.begin(), stalls.end());\n    long long low = 1;\n    long long high = (long long)stalls.back() - stalls.front();\n    long long ans = 0;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (canPlace(stalls, cows, mid)) {\n            ans = mid;\n            low = mid + 1;\n        } else {\n            high = mid - 1;\n        }\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N log N + N log(maxDist))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Unsorted stalls",
+      "cows > N",
+      "2 cows",
+      "Large coordinates"
+    ],
+    "commonMistake": "Forgetting to sort stalls or moving high instead of low when feasible.",
+    "oneLineTakeaway": "Maximize minimum separation = sort + binary search on distance + greedy placement."
+  },
+  "relatedProblems": [
+    88,
+    89,
+    90,
+    91
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added guards for `cows <= 1` and `stalls.size() < cows`, fixed signed/unsigned loop comparison, and widened distance arithmetic to `long long`."
+  ]
+}

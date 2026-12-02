@@ -1,0 +1,291 @@
+{
+  "id": 230,
+  "sourceNo": "5",
+  "slug": "binary-subarray-with-sum",
+  "title": "Binary Subarray With Sum",
+  "originalTitle": "5. Binary Subarray With Sum",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "Exact-K via `atMost(K) - atMost(K - 1)`",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "atMost(K) - atMost(K - 1) Trick"
+  ],
+  "sourcePageStart": 876,
+  "sourcePageEnd": 881,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 876–881",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a binary array `nums` (`0`s and `1`s) and integer `goal`, count how many non-empty contiguous subarrays sum to `goal`.",
+  "whatToCalculate": "Count of subarrays with sum == `goal`.",
+  "inputFormat": "Binary array `nums` and integer `goal`.",
+  "outputFormat": "Count of subarrays with sum == `goal`.",
+  "constraints": [
+    "Because all elements are `>= 0`, `atMost(goal) - atMost(goal - 1)` runs in `O(N)` time and `O(1)` space (beating `O(N)` prefix-sum map space!)",
+    "For EVERY valid window `[left..right]` with sum <= k, ALL `(right - left + 1)` suffixes ending at `right` also have sum <= k!"
+  ],
+  "observations": [
+    "`exact(K) = atMost(K) - atMost(K - 1)` with `count += right - left + 1` drops space from `O(N)` map to `O(1)`!"
+  ],
+  "examples": [
+    {
+      "input": "Binary array `nums` and integer `goal`.",
+      "output": "`[1,0,0,1,1,0], goal=2 -> 7` (source PDF omitted `[0,1,1,0]`); `[0,0,0,0,0,0], goal=0 -> 21`.",
+      "explanation": "`[1,0,0,1,1,0], goal=2 -> 7` (source PDF omitted `[0,1,1,0]`); `[0,0,0,0,0,0], goal=0 -> 21`."
+    }
+  ],
+  "intuition": [
+    "Shrinking a single sliding window directly on `sum == goal` misses leading/trailing zeros cleanly unless handled carefully. Instead, counting `sum <= k` is monotonic (`count += right - left + 1`), so `exact(goal) = atMost(goal) - atMost(goal - 1)` in `O(1)` space!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Prefix Sum + Hash Map",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Tally prefix sums in `unordered_map` and add `mp[sum - goal]` at each index.",
+      "correctnessExplanation": "Works even if the array contained negative numbers.",
+      "algorithmSteps": [
+        "Init `mp[0] = 1`; accumulate `mp[sum - goal]`."
+      ],
+      "cppCode": "int numSubarraysPrefixMap(const vector<int>& nums, int goal) {\n    unordered_map<int, int> mp;\n    mp[0] = 1;\n    int sum = 0, count = 0;\n    for (int x : nums) {\n        sum += x;\n        if (mp.count(sum - goal)) count += mp[sum - goal];\n        mp[sum]++;\n    }\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint numSubarraysPrefixMap(const vector<int>& nums, int goal) {\n    unordered_map<int, int> mp;\n    mp[0] = 1;\n    int sum = 0, count = 0;\n    for (int x : nums) {\n        sum += x;\n        if (mp.count(sum - goal)) count += mp[sum - goal];\n        mp[sum]++;\n    }\n    return count;\n}\n\nint main() {\n    cout << numSubarraysPrefixMap({1, 0, 1, 0, 1}, 2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N) avg",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) avg"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Stores up to N prefix sums.",
+      "advantages": [
+        "Works even if the array contained negative numbers."
+      ],
+      "limitations": [
+        "Uses O(N) auxiliary memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p230-a1-d1",
+          "title": "[1,0,1,0,1], goal=2",
+          "headers": [
+            "prefix sum",
+            "sum-goal=0/1 count",
+            "ans"
+          ],
+          "rows": [
+            [
+              "3",
+              "+1,+1,+2",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "prefix sum": "3",
+                "sum-goal=0/1 count": "+1,+1,+2",
+                "ans": "4"
+              },
+              "dataStructureState": "prefix sum: 3 | sum-goal=0/1 count: +1,+1,+2 | ans: 4",
+              "action": "+1,+1,+2",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "`atMost(goal) - atMost(goal - 1)` Window",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute subarrays with `sum <= goal` minus subarrays with `sum <= goal - 1`.",
+      "correctnessExplanation": "Monotonic window holds because adding `nums[right] >= 0` can never reduce window sum.",
+      "algorithmSteps": [
+        "Guard `if (k < 0) return 0;` inside `atMost`.",
+        "Expand `right`, shrink `while (sum > k)`, add `right - left + 1`."
+      ],
+      "cppCode": "int atMostBinarySum(const vector<int>& nums, int k) {\n    if (k < 0) return 0;\n    int left = 0, sum = 0, count = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        sum += nums[right];\n        while (sum > k) sum -= nums[left++];\n        count += (right - left + 1);\n    }\n    return count;\n}\n\nint numSubarraysWithSum(const vector<int>& nums, int goal) {\n    return atMostBinarySum(nums, goal) - atMostBinarySum(nums, goal - 1);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint atMostBinarySum(const vector<int>& nums, int k) {\n    if (k < 0) return 0;\n    int left = 0, sum = 0, count = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        sum += nums[right];\n        while (sum > k) sum -= nums[left++];\n        count += (right - left + 1);\n    }\n    return count;\n}\n\nint numSubarraysWithSum(const vector<int>& nums, int goal) {\n    return atMostBinarySum(nums, goal) - atMostBinarySum(nums, goal - 1);\n}\n\nint main() {\n    cout << numSubarraysWithSum({1, 0, 0, 1, 1, 0}, 2) << \"\\n\";\n    cout << numSubarraysWithSum({0, 0, 0, 0, 0, 0}, 0) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7\n21",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two linear sweeps using only integer counters.",
+      "advantages": [
+        "Monotonic window holds because adding `nums[right] >= 0` can never reduce window sum."
+      ],
+      "limitations": [
+        "ONLY works when all array elements are `>= 0` (negatives require Prefix Map!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p230-a2-d1",
+          "title": "[1,0,0,1,1,0], goal=2",
+          "headers": [
+            "Call",
+            "Count"
+          ],
+          "rows": [
+            [
+              "atMost(2)",
+              "16"
+            ],
+            [
+              "atMost(1)",
+              "9"
+            ],
+            [
+              "exact(2) = 16 - 9",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "atMost(2)",
+              "variables": {
+                "Call": "atMost(2)",
+                "Count": "16"
+              },
+              "dataStructureState": "Call: atMost(2) | Count: 16",
+              "action": "atMost(2)",
+              "explanation": "16",
+              "currentResult": "16"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "atMost(1)",
+              "variables": {
+                "Call": "atMost(1)",
+                "Count": "9"
+              },
+              "dataStructureState": "Call: atMost(1) | Count: 9",
+              "action": "atMost(1)",
+              "explanation": "9",
+              "currentResult": "9"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "exact(2) = 16 - 9",
+              "variables": {
+                "Call": "exact(2) = 16 - 9",
+                "Count": "7"
+              },
+              "dataStructureState": "Call: exact(2) = 16 - 9 | Count: 7",
+              "action": "exact(2) = 16 - 9",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7\n21",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Prefix Sum + Hash Map",
+      "time": "O(N) avg",
+      "space": "O(N)",
+      "advantage": "Works even if the array contained negative numbers",
+      "limitation": "Uses O(N) auxiliary memory"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "`atMost(goal) - atMost(goal - 1)` Window",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Monotonic window holds because adding `nums[right] >= 0` can never reduce window sum",
+      "limitation": "ONLY works when all array elements are `>= 0` (negatives require Prefix Map!)"
+    }
+  ],
+  "keyTakeaway": "`exact(K) = atMost(K) - atMost(K - 1)` with `count += right - left + 1` drops space from `O(N)` map to `O(1)`!",
+  "patternClues": "Count non-negative subarrays with exact sum K.",
+  "edgeCases": [
+    "goal == 0 with all-zeros `[0,0,0] -> 6`",
+    "Negative numbers -> CANNOT use `atMost`! Use Hash Map (#39)"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (k < 0) return 0;` in `atMost` when `goal == 0` (passes `k = -1` into `atMost`!)."
+  ],
+  "interviewTips": [
+    "Explicitly highlight the constraint dividing #39 (`Prefix Map` for arbitrary +/- numbers) and #230 (`atMost` O(1) space for `>= 0` numbers)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "atMost(K) - atMost(K - 1) Trick",
+    "oneLineStatement": "Given a binary array `nums` (`0`s and `1`s) and integer `goal`, count how many non-empty contiguous subarrays sum to `goal`.",
+    "keyObservation": "`exact(K) = atMost(K) - atMost(K - 1)` with `count += right - left + 1` drops space from `O(N)` map to `O(1)`!",
+    "bestApproach": "`atMost(goal) - atMost(goal - 1)` Window",
+    "shortAlgorithm": "Guard `if (k < 0) return 0;` inside `atMost`. -> Expand `right`, shrink `while (sum > k)`, add `right - left + 1`.",
+    "importantCode": "int atMostBinarySum(const vector<int>& nums, int k) {\n    if (k < 0) return 0;\n    int left = 0, sum = 0, count = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        sum += nums[right];\n        while (sum > k) sum -= nums[left++];\n        count += (right - left + 1);\n    }\n    return count;\n}\n\nint numSubarraysWithSum(const vector<int>& nums, int goal) {\n    return atMostBinarySum(nums, goal) - atMostBinarySum(nums, goal - 1);\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "goal == 0 with all-zeros `[0,0,0] -> 6`",
+      "Negative numbers -> CANNOT use `atMost`! Use Hash Map (#39)"
+    ],
+    "commonMistake": "Forgetting `if (k < 0) return 0;` in `atMost` when `goal == 0` (passes `k = -1` into `atMost`!).",
+    "oneLineTakeaway": "`atMost(goal) - atMost(goal - 1)` counts `(right - left + 1)` per step in O(1) space."
+  },
+  "relatedProblems": [
+    231,
+    235
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed source PDF Example 1 arithmetic error: `[1,0,0,1,1,0], goal = 2` has 7 valid subarrays (source listed 6, omitting `[0,1,1,0]` at indices `2..5`)."
+  ]
+}

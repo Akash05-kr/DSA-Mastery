@@ -1,0 +1,214 @@
+{
+  "id": 353,
+  "sourceNo": "34",
+  "slug": "g-40-number-of-ways-to-arrive-at-destination",
+  "title": "G-40: Number of Ways to Arrive at Destination",
+  "originalTitle": "34. G-40: Number of Ways to Arrive at Destination",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Shortest Path Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Dijkstra Shortest-Path DAG Counting DP"
+  ],
+  "sourcePageStart": 1520,
+  "sourcePageEnd": 1522,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1520–1522",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `n` intersections (`0..n-1`) connected by bidirectional weighted roads, return the **number of distinct paths** from `0` to `n - 1` achieving the **minimum travel time** modulo `10^9 + 7`.",
+  "whatToCalculate": "Count of shortest paths modulo `10^9 + 7`.",
+  "inputFormat": "`n` and bidirectional `[u, v, time]` roads.",
+  "outputFormat": "Count of shortest paths modulo `10^9 + 7`.",
+  "constraints": [
+    "MUST use `long long` (`LLONG_MAX`) for `dist` — accumulated path times exceed 32-bit `INT_MAX`!",
+    "MUST guard `if (dis > dist[node]) continue;` — otherwise a stale duplicate pop hits `dis + edW == dist[adjNode]` or delays and **double-counts `ways[adjNode]`**!"
+  ],
+  "observations": [
+    "64-bit Dijkstra with `ways[]`: `< dist` -> overwrite `ways[v]=ways[u]` & push; `== dist` -> `ways[v]=(ways[v]+ways[u])%MOD` (don't push!) + `if (dis > dist[u]) continue;`!"
+  ],
+  "examples": [
+    {
+      "input": "`n` and bidirectional `[u, v, time]` roads.",
+      "output": "7-node road network -> `4` shortest paths from `0` to `6` (total weight `7`).",
+      "explanation": "7-node road network -> `4` shortest paths from `0` to `6` (total weight `7`)."
+    }
+  ],
+  "intuition": [
+    "Maintains two parallel arrays in Dijkstra: `dist[v]` (shortest time) and `ways[v]` (how many ways achieve `dist[v]`). When finding a STRICTLY shorter time (`nd < dist[v]`), inherit `ways[v] = ways[u]` and push `{nd, v}`. When finding an EQUAL shortest time (`nd == dist[v]`), ADD `ways[v] = (ways[v] + ways[u]) % MOD` (do NOT push to `pq` again — `v` is already queued once!)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "64-Bit Dijkstra + Path-Count Accumulation (`O((V + E) log V)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Use `long long` distances and track `ways[v]`: reset `ways[v] = ways[u]` on improvement, add `ways[u]` mod `10^9+7` on exact tie, skipping stale heap pops.",
+      "correctnessExplanation": "Because all weights > 0, Dijkstra extracts nodes in strictly non-decreasing shortest time, ensuring `ways[node]` is 100% finalized before relaxing `node`'s outgoing edges.",
+      "algorithmSteps": [
+        "Init `dist(n, LLONG_MAX)`, `ways(n, 0)`, `dist[0] = 0`, `ways[0] = 1`.",
+        "On pop: `if (dis > dist[node]) continue;`.",
+        "If `dis + edW < dist[v]`: update `dist`, copy `ways[v] = ways[node]`, push.",
+        "Else if `dis + edW == dist[v]`: `ways[v] = (ways[v] + ways[node]) % MOD`."
+      ],
+      "cppCode": "int countPaths(int n, const vector<vector<int>>& roads) {\n    vector<vector<pair<int, int>>> adj(n);\n    for (const auto& it : roads) {\n        adj[it[0]].push_back({it[1], it[2]});\n        adj[it[1]].push_back({it[0], it[2]});\n    }\n    using State = pair<long long, int>;\n    priority_queue<State, vector<State>, greater<State>> pq;\n    vector<long long> dist(n, LLONG_MAX);\n    vector<int> ways(n, 0);\n    dist[0] = 0;\n    ways[0] = 1;\n    pq.push({0, 0});\n    const int MOD = 1e9 + 7;\n    while (!pq.empty()) {\n        auto [dis, node] = pq.top();\n        pq.pop();\n        if (dis > dist[node]) continue;\n        for (auto [adjNode, edW] : adj[node]) {\n            long long nd = dis + edW;\n            if (nd < dist[adjNode]) {\n                dist[adjNode] = nd;\n                ways[adjNode] = ways[node];\n                pq.push({nd, adjNode});\n            } else if (nd == dist[adjNode]) {\n                ways[adjNode] = (ways[adjNode] + ways[node]) % MOD;\n            }\n        }\n    }\n    return ways[n - 1] % MOD;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countPaths(int n, const vector<vector<int>>& roads) {\n    vector<vector<pair<int, int>>> adj(n);\n    for (const auto& it : roads) {\n        adj[it[0]].push_back({it[1], it[2]});\n        adj[it[1]].push_back({it[0], it[2]});\n    }\n    using State = pair<long long, int>;\n    priority_queue<State, vector<State>, greater<State>> pq;\n    vector<long long> dist(n, LLONG_MAX);\n    vector<int> ways(n, 0);\n    dist[0] = 0;\n    ways[0] = 1;\n    pq.push({0, 0});\n    const int MOD = 1e9 + 7;\n    while (!pq.empty()) {\n        auto [dis, node] = pq.top();\n        pq.pop();\n        if (dis > dist[node]) continue;\n        for (auto [adjNode, edW] : adj[node]) {\n            long long nd = dis + edW;\n            if (nd < dist[adjNode]) {\n                dist[adjNode] = nd;\n                ways[adjNode] = ways[node];\n                pq.push({nd, adjNode});\n            } else if (nd == dist[adjNode]) {\n                ways[adjNode] = (ways[adjNode] + ways[node]) % MOD;\n            }\n        }\n    }\n    return ways[n - 1] % MOD;\n}\n\nint main() {\n    vector<vector<int>> roads = {\n        {0,6,7},{0,1,2},{1,2,3},{1,3,3},{6,3,3},\n        {3,5,1},{6,5,1},{2,5,1},{0,4,5},{4,6,2}\n    };\n    cout << countPaths(7, roads) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O((V + E) log V)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Standard 64-bit Dijkstra; handles `w <= 10^9` sums up to `10^14`.",
+      "advantages": [
+        "Because all weights > 0, Dijkstra extracts nodes in strictly non-decreasing shortest time, ensuring `ways[node]` is 100% finalized before relaxing `node`'s outgoing edges."
+      ],
+      "limitations": [
+        "CRITICAL FIX: PDF omitted `if (dis > dist[node]) continue;` AND used VLA `adj[n]`; also note PDF claimed `O(E log V)` instead of `O((V+E) log V)`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p353-d1",
+          "title": "7-node network (min time to 6 = 7)",
+          "headers": [
+            "Route to 6",
+            "Total Time",
+            "ways[6]"
+          ],
+          "rows": [
+            [
+              "0 -> 6",
+              "7",
+              "1"
+            ],
+            [
+              "0 -> 4 -> 6",
+              "7",
+              "2"
+            ],
+            [
+              "0->1->2->5->6 & 0->1->3->5->6",
+              "7 each",
+              "4 ways total!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 -> 6",
+              "variables": {
+                "Route to 6": "0 -> 6",
+                "Total Time": "7",
+                "ways[6]": "1"
+              },
+              "dataStructureState": "Route to 6: 0 -> 6 | Total Time: 7 | ways[6]: 1",
+              "action": "7",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0 -> 4 -> 6",
+              "variables": {
+                "Route to 6": "0 -> 4 -> 6",
+                "Total Time": "7",
+                "ways[6]": "2"
+              },
+              "dataStructureState": "Route to 6: 0 -> 4 -> 6 | Total Time: 7 | ways[6]: 2",
+              "action": "7",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0->1->2->5->6 & 0->1->3->5->6",
+              "variables": {
+                "Route to 6": "0->1->2->5->6 & 0->1->3->5->6",
+                "Total Time": "7 each",
+                "ways[6]": "4 ways total!"
+              },
+              "dataStructureState": "Route to 6: 0->1->2->5->6 & 0->1->3->5->6 | Total Time: 7 each | ways[6]: 4 ways total!",
+              "action": "7 each",
+              "explanation": "4 ways total!",
+              "currentResult": "4 ways total!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "64-Bit Dijkstra + Path-Count Accumulation (`O((V + E) log V)`)",
+      "time": "O((V + E) log V)",
+      "space": "O(V + E)",
+      "advantage": "Because all weights > 0, Dijkstra extracts nodes in strictly non-decreasing shortest time, ensuring `ways[node]` is 100% finalized before relaxing `node`'s outgoing edges",
+      "limitation": "CRITICAL FIX: PDF omitted `if (dis > dist[node]) continue;` AND used VLA `adj[n]`; also note PDF claimed `O(E log V)` instead of `O((V+E) log V)`"
+    }
+  ],
+  "keyTakeaway": "64-bit Dijkstra with `ways[]`: `< dist` -> overwrite `ways[v]=ways[u]` & push; `== dist` -> `ways[v]=(ways[v]+ways[u])%MOD` (don't push!) + `if (dis > dist[u]) continue;`!",
+  "patternClues": "Count number of shortest-time paths in weighted graph.",
+  "edgeCases": [
+    "32-bit overflow if `dist` uses `int` instead of `long long`",
+    "Guaranteed non-zero positive weights prevent 0-weight tie loops"
+  ],
+  "commonMistakes": [
+    "Omitting `if (dis > dist[node]) continue;` (missing in PDF p. 1522!) — causes stale duplicate pops to double-add or corrupt `ways[adjNode]` when `dist[node]` improved earlier!",
+    "Pushing to `pq` inside the `else if (nd == dist[adjNode])` branch — blows up time to exponential duplicates!"
+  ],
+  "interviewTips": [
+    "Explicitly warn why `if (dis > dist[node]) continue;` is MANDATORY in Path-Counting Dijkstra — otherwise a later stale pop corrupts `ways`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Dijkstra Shortest-Path DAG Counting DP",
+    "oneLineStatement": "Given `n` intersections (`0..n-1`) connected by bidirectional weighted roads, return the **number of distinct paths** from `0` to `n - 1` achieving the **minimum travel time** modulo `10^9 + 7`.",
+    "keyObservation": "64-bit Dijkstra with `ways[]`: `< dist` -> overwrite `ways[v]=ways[u]` & push; `== dist` -> `ways[v]=(ways[v]+ways[u])%MOD` (don't push!) + `if (dis > dist[u]) continue;`!",
+    "bestApproach": "64-Bit Dijkstra + Path-Count Accumulation (`O((V + E) log V)`)",
+    "shortAlgorithm": "Init `dist(n, LLONG_MAX)`, `ways(n, 0)`, `dist[0] = 0`, `ways[0] = 1`. -> On pop: `if (dis > dist[node]) continue;`. -> If `dis + edW < dist[v]`: update `dist`, copy `ways[v] = ways[node]`, push. -> Else if `dis + edW == dist[v]`: `ways[v] = (ways[v] + ways[node]) % MOD`.",
+    "importantCode": "int countPaths(int n, const vector<vector<int>>& roads) {\n    vector<vector<pair<int, int>>> adj(n);\n    for (const auto& it : roads) {\n        adj[it[0]].push_back({it[1], it[2]});\n        adj[it[1]].push_back({it[0], it[2]});\n    }\n    using State = pair<long long, int>;\n    priority_queue<State, vector<State>, greater<State>> pq;\n    vector<long long> dist(n, LLONG_MAX);\n    vector<int> ways(n, 0);\n    dist[0] = 0;\n    ways[0] = 1;\n    pq.push({0, 0});\n    const int MOD = 1e9 + 7;\n    while (!pq.empty()) {\n        auto [dis, node] = pq.top();\n        pq.pop();\n        if (dis > dist[node]) continue;\n        for (auto [adjNode, edW] : adj[node]) {\n            long long nd = dis + edW;\n            if (nd < dist[adjNode]) {\n                dist[adjNode] = nd;\n                ways[adjNode] = ways[node];\n                pq.push({nd, adjNode});\n            } else if (nd == dist[adjNode]) {\n                ways[adjNode] = (ways[adjNode] + ways[node]) % MOD;\n            }\n        }\n    }\n    return ways[n - 1] % MOD;\n}",
+    "timeComplexity": "O((V + E) log V)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "32-bit overflow if `dist` uses `int` instead of `long long`",
+      "Guaranteed non-zero positive weights prevent 0-weight tie loops"
+    ],
+    "commonMistake": "Omitting `if (dis > dist[node]) continue;` (missing in PDF p. 1522!) — causes stale duplicate pops to double-add or corrupt `ways[adjNode]` when `dist[node]` improved earlier!",
+    "oneLineTakeaway": "64-bit Dijkstra tracking `ways[v]`: reset on `<`, add modulo `1e9+7` on `==` without re-pushing, guarded by stale pop skip."
+  },
+  "relatedProblems": [
+    348,
+    352
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "CRITICAL FIX: Added missing `if (dis > dist[node]) continue;` (prevents stale heap pops from double-counting `ways[adjNode]`), replaced VLA `adj[n]`, and corrected Complexity to `O((V+E) log V)`."
+  ]
+}

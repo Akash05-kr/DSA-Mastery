@@ -1,0 +1,247 @@
+{
+  "id": 290,
+  "sourceNo": "21",
+  "slug": "print-root-to-node-path-in-a-binary-tree",
+  "title": "Print Root to Node Path in a Binary Tree",
+  "originalTitle": "21. Print Root to Node Path in a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Tree DP & Path Problems",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "DFS Path Vector Backtracking"
+  ],
+  "sourcePageStart": 1206,
+  "sourcePageEnd": 1209,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1206–1209",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a Binary Tree and a `target` value, return the sequence of node values along the path from **root** to `target` (empty if absent).",
+  "whatToCalculate": "Root-to-target path vector.",
+  "inputFormat": "Root pointer `TreeNode* root` and integer `target`.",
+  "outputFormat": "Root-to-target path vector.",
+  "constraints": [
+    "Push `root->val` on entry; pop (`path.pop_back()`) only if NEITHER left nor right finds `target`",
+    "If `target` is absent, all pushes are popped leaving an empty vector"
+  ],
+  "observations": [
+    "Push on entry; `if (foundHere || foundLeft || foundRight) return true;` else `path.pop_back(); return false;`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and integer `target`.",
+      "output": "Tree `1 -> (2 -> (4, 5 -> right 7), 3)`, `target = 7` -> `1 2 5 7`.",
+      "explanation": "Tree `1 -> (2 -> (4, 5 -> right 7), 3)`, `target = 7` -> `1 2 5 7`."
+    }
+  ],
+  "intuition": [
+    "Maintain the active recursion call's root-to-current path in `vector<int>& path`. On hitting `target`, immediately return `true` UP the call stack WITHOUT popping so the path remains intact! Dead ends `pop_back()` cleanly."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Boolean DFS with `pop_back()` on Dead Ends (`O(N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Append current node, return `true` if target or found in either subtree; otherwise `pop_back()` and return `false`.",
+      "correctnessExplanation": "Short-circuit `||` freezes `path` at the exact ancestor chain the instant `target` is reached.",
+      "algorithmSteps": [
+        "If `!root` return `false`.",
+        "`path.push_back(root->val)`.",
+        "If `root->val == target` or left/right returns `true`, return `true`.",
+        "Else `path.pop_back()` and return `false`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool getPath(const TreeNode* root, vector<int>& path, int target) {\n    if (!root) return false;\n    path.push_back(root->val);\n    if (root->val == target) return true;\n    if (getPath(root->left, path, target) || getPath(root->right, path, target)) return true;\n    path.pop_back();\n    return false;\n}\n\nvector<int> rootToNodePath(const TreeNode* root, int target) {\n    vector<int> path;\n    getPath(root, path, target);\n    return path;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool getPath(const TreeNode* root, vector<int>& path, int target) {\n    if (!root) return false;\n    path.push_back(root->val);\n    if (root->val == target) return true;\n    if (getPath(root->left, path, target) || getPath(root->right, path, target)) return true;\n    path.pop_back();\n    return false;\n}\n\nvector<int> rootToNodePath(const TreeNode* root, int target) {\n    vector<int> path;\n    getPath(root, path, target);\n    return path;\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n7(7);\n    n1.left = &n2; n1.right = &n3;\n    n2.left = &n4; n2.right = &n5;\n    n5.right = &n7;\n    auto path = rootToNodePath(&n1, 7);\n    for (size_t i = 0; i < path.size(); i++) cout << (i ? \" \" : \"\") << path[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 5 7",
+      "codeExplanation": [],
+      "stlUsed": [
+        "vector"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Visits each node at most once; path + recursion stack bounded by height H.",
+      "advantages": [
+        "Short-circuit `||` freezes `path` at the exact ancestor chain the instant `target` is reached."
+      ],
+      "limitations": [
+        "Assumes node values uniquely identify target if searching by `int` value rather than `TreeNode*` pointer."
+      ],
+      "dryRuns": [
+        {
+          "id": "p290-d1",
+          "title": "target = 7",
+          "headers": [
+            "Node",
+            "path after push",
+            "Outcome"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1]",
+              "search left"
+            ],
+            [
+              "2",
+              "[1, 2]",
+              "search left"
+            ],
+            [
+              "4",
+              "[1, 2, 4]",
+              "dead end -> pop 4!"
+            ],
+            [
+              "5",
+              "[1, 2, 5]",
+              "search right"
+            ],
+            [
+              "7",
+              "[1, 2, 5, 7]",
+              "FOUND -> freeze & return true!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Node": "1",
+                "path after push": "[1]",
+                "Outcome": "search left"
+              },
+              "dataStructureState": "Node: 1 | path after push: [1] | Outcome: search left",
+              "action": "[1]",
+              "explanation": "search left",
+              "currentResult": "search left"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Node": "2",
+                "path after push": "[1, 2]",
+                "Outcome": "search left"
+              },
+              "dataStructureState": "Node: 2 | path after push: [1, 2] | Outcome: search left",
+              "action": "[1, 2]",
+              "explanation": "search left",
+              "currentResult": "search left"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "Node": "4",
+                "path after push": "[1, 2, 4]",
+                "Outcome": "dead end -> pop 4!"
+              },
+              "dataStructureState": "Node: 4 | path after push: [1, 2, 4] | Outcome: dead end -> pop 4!",
+              "action": "[1, 2, 4]",
+              "explanation": "dead end -> pop 4!",
+              "currentResult": "dead end -> pop 4!"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "Node": "5",
+                "path after push": "[1, 2, 5]",
+                "Outcome": "search right"
+              },
+              "dataStructureState": "Node: 5 | path after push: [1, 2, 5] | Outcome: search right",
+              "action": "[1, 2, 5]",
+              "explanation": "search right",
+              "currentResult": "search right"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "7",
+              "variables": {
+                "Node": "7",
+                "path after push": "[1, 2, 5, 7]",
+                "Outcome": "FOUND -> freeze & return true!"
+              },
+              "dataStructureState": "Node: 7 | path after push: [1, 2, 5, 7] | Outcome: FOUND -> freeze & return true!",
+              "action": "[1, 2, 5, 7]",
+              "explanation": "FOUND -> freeze & return true!",
+              "currentResult": "FOUND -> freeze & return true!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 5 7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Boolean DFS with `pop_back()` on Dead Ends (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Short-circuit `||` freezes `path` at the exact ancestor chain the instant `target` is reached",
+      "limitation": "Assumes node values uniquely identify target if searching by `int` value rather than `TreeNode*` pointer"
+    }
+  ],
+  "keyTakeaway": "Push on entry; `if (foundHere || foundLeft || foundRight) return true;` else `path.pop_back(); return false;`!",
+  "patternClues": "Find path from root to a target node in a Binary Tree.",
+  "edgeCases": [
+    "Target absent -> returns empty `{}` cleanly",
+    "Target at root -> `[root->val]`"
+  ],
+  "commonMistakes": [
+    "Popping after `return true` — destroys the answer!",
+    "Forgetting `pop_back()` on failure — leaks failed sibling branches into `path`!"
+  ],
+  "interviewTips": [
+    "Note how two Root-to-Node paths give a brute-force way to find LCA (#291) by comparing the last matching prefix element!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "vector"
+  ],
+  "quickRevision": {
+    "pattern": "DFS Path Vector Backtracking",
+    "oneLineStatement": "Given a Binary Tree and a `target` value, return the sequence of node values along the path from **root** to `target` (empty if absent).",
+    "keyObservation": "Push on entry; `if (foundHere || foundLeft || foundRight) return true;` else `path.pop_back(); return false;`!",
+    "bestApproach": "Boolean DFS with `pop_back()` on Dead Ends (`O(N)`)",
+    "shortAlgorithm": "If `!root` return `false`. -> `path.push_back(root->val)`. -> If `root->val == target` or left/right returns `true`, return `true`. -> Else `path.pop_back()` and return `false`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nbool getPath(const TreeNode* root, vector<int>& path, int target) {\n    if (!root) return false;\n    path.push_back(root->val);\n    if (root->val == target) return true;\n    if (getPath(root->left, path, target) || getPath(root->right, path, target)) return true;\n    path.pop_back();\n    return false;\n}\n\nvector<int> rootToNodePath(const TreeNode* root, int target) {\n    vector<int> path;\n    getPath(root, path, target);\n    return path;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Target absent -> returns empty `{}` cleanly",
+      "Target at root -> `[root->val]`"
+    ],
+    "commonMistake": "Popping after `return true` — destroys the answer!",
+    "oneLineTakeaway": "Preorder DFS pushes current node, short-circuits `true` on hit, and `pop_back()`s on dead branches."
+  },
+  "relatedProblems": [
+    291
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

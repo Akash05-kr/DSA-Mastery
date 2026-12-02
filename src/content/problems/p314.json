@@ -1,0 +1,417 @@
+{
+  "id": 314,
+  "sourceNo": "11",
+  "slug": "construct-bst-from-preorder-traversal",
+  "title": "Construct BST from Preorder Traversal",
+  "originalTitle": "11. Construct BST from Preorder Traversal",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Construction & Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Upper-Bound Recursive Preorder Builder (`O(N)`)"
+  ],
+  "sourcePageStart": 1321,
+  "sourcePageEnd": 1327,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1321–1327",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Construct the unique Binary Search Tree given its `preorder` traversal array.",
+  "whatToCalculate": "Root of reconstructed BST (verified by sorted inorder).",
+  "inputFormat": "Integer vector `preorder` of unique keys.",
+  "outputFormat": "Root of reconstructed BST (verified by sorted inorder).",
+  "constraints": [
+    "Remember Preorder visits `Root -> Left (< Root) -> Right (> Root)`",
+    "Because BST Inorder IS `sort(preorder)`, upper/lower range bounds eliminate both sorting (`O(N log N)`) and scanning (`O(N^2)`) -> strict `O(N)`!"
+  ],
+  "observations": [
+    "Carry shared `int& idx` + `long long` range `(minVal, maxVal)`: consume `pre[idx++]` when in range, passing `(min, key)` left & `(key, max)` right in `O(N)`!"
+  ],
+  "examples": [
+    {
+      "input": "Integer vector `preorder` of unique keys.",
+      "output": "`pre = [10, 5, 1, 7, 40, 50]` -> Inorder `1 5 7 10 40 50 `.",
+      "explanation": "`pre = [10, 5, 1, 7, 40, 50]` -> Inorder `1 5 7 10 40 50 `."
+    }
+  ],
+  "intuition": [
+    "Inserting elements one by one or linearly scanning for the first `pre[i] > root` costs `O(N^2)` on skewed BSTs.",
+    "Instead, walk a single shared cursor `idx` forward using BST range bounds `(minVal, maxVal)` (or just `upperBound`, since Preorder naturally visits left values before right!): if `pre[idx]` violates the subtree range, backtrack in `O(1)`, visiting each array element at most once!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Repeated Standard BST Insertion (`O(N^2)` Worst)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Insert each `pre[i]` from root downward one by one.",
+      "correctnessExplanation": "Preorder root-first insertion always creates the matching BST.",
+      "algorithmSteps": [
+        "Insert keys iteratively/recursively."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* insertBST(TreeNode* root, int key) {\n    if (!root) return new TreeNode(key);\n    if (key < root->val) root->left = insertBST(root->left, key);\n    else if (key > root->val) root->right = insertBST(root->right, key);\n    return root;\n}\n\nTreeNode* bstFromPreorderInsert(const vector<int>& pre) {\n    TreeNode* root = nullptr;\n    for (int key : pre) root = insertBST(root, key);\n    return root;\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* insertBST(TreeNode* root, int key) {\n    if (!root) return new TreeNode(key);\n    if (key < root->val) root->left = insertBST(root->left, key);\n    else if (key > root->val) root->right = insertBST(root->right, key);\n    return root;\n}\n\nTreeNode* bstFromPreorderInsert(const vector<int>& pre) {\n    TreeNode* root = nullptr;\n    for (int key : pre) root = insertBST(root, key);\n    return root;\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }\n\nint main() {\n    TreeNode* root = bstFromPreorderInsert({10, 5, 1, 7, 40, 50});\n    inorder(root);\n    cout << \"\\n\";\n    deleteTree(root);\n    return 0;\n}",
+      "expectedOutput": "1 5 7 10 40 50",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2) worst / O(N log N) avg",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2) worst / O(N log N) avg"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Skewed ascending/descending input inserts in quadratic total time.",
+      "advantages": [
+        "Preorder root-first insertion always creates the matching BST."
+      ],
+      "limitations": [
+        "Too slow (`O(N^2)`) when skewed."
+      ],
+      "dryRuns": [
+        {
+          "id": "p314-a1-d1",
+          "title": "pre=[10,5,1,7,40,50]",
+          "headers": [
+            "Inserted",
+            "Result"
+          ],
+          "rows": [
+            [
+              "10 -> 5 -> 1 -> 7 -> 40 -> 50",
+              "1 5 7 10 40 50"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10 -> 5 -> 1 -> 7 -> 40 -> 50",
+              "variables": {
+                "Inserted": "10 -> 5 -> 1 -> 7 -> 40 -> 50",
+                "Result": "1 5 7 10 40 50"
+              },
+              "dataStructureState": "Inserted: 10 -> 5 -> 1 -> 7 -> 40 -> 50 | Result: 1 5 7 10 40 50",
+              "action": "10 -> 5 -> 1 -> 7 -> 40 -> 50",
+              "explanation": "1 5 7 10 40 50",
+              "currentResult": "1 5 7 10 40 50"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 5 7 10 40 50",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Linear Scan for First Greater Element Split (`O(N^2)`)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Make `pre[low]` root, scan `i` until `pre[i] > pre[low]`, split left `[low+1..i-1]` and right `[i..high]`.",
+      "correctnessExplanation": "All elements `< root` precede the first `> root` in preorder.",
+      "algorithmSteps": [
+        "Linear scan for split index `i` and recurse."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* constructSplit(const vector<int>& pre, int low, int high) {\n    if (low > high) return nullptr;\n    TreeNode* root = new TreeNode(pre[low]);\n    int i = low + 1;\n    while (i <= high && pre[i] < root->val) i++;\n    root->left = constructSplit(pre, low + 1, i - 1);\n    root->right = constructSplit(pre, i, high);\n    return root;\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* constructSplit(const vector<int>& pre, int low, int high) {\n    if (low > high) return nullptr;\n    TreeNode* root = new TreeNode(pre[low]);\n    int i = low + 1;\n    while (i <= high && pre[i] < root->val) i++;\n    root->left = constructSplit(pre, low + 1, i - 1);\n    root->right = constructSplit(pre, i, high);\n    return root;\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }\n\nint main() {\n    vector<int> pre = {10, 5, 1, 7, 40, 50};\n    TreeNode* root = constructSplit(pre, 0, (int)pre.size() - 1);\n    inorder(root);\n    cout << \"\\n\";\n    deleteTree(root);\n    return 0;\n}",
+      "expectedOutput": "1 5 7 10 40 50",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2) worst",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2) worst"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Sorted preorder triggers full scan at each node.",
+      "advantages": [
+        "All elements `< root` precede the first `> root` in preorder."
+      ],
+      "limitations": [
+        "Quadratic on skewed inputs."
+      ],
+      "dryRuns": [
+        {
+          "id": "p314-a2-d1",
+          "title": "[10,5,1,7,40,50]",
+          "headers": [
+            "Root",
+            "Split i",
+            "Subranges"
+          ],
+          "rows": [
+            [
+              "10",
+              "i=4 (40)",
+              "[5,1,7] / [40,50]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "Root": "10",
+                "Split i": "i=4 (40)",
+                "Subranges": "[5,1,7] / [40,50]"
+              },
+              "dataStructureState": "Root: 10 | Split i: i=4 (40) | Subranges: [5,1,7] / [40,50]",
+              "action": "i=4 (40)",
+              "explanation": "[5,1,7] / [40,50]",
+              "currentResult": "[5,1,7] / [40,50]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 5 7 10 40 50",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Range-Bounded Shared Cursor `idx` (`O(N)` Time)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Carry shared `int& idx` and valid `(minVal, maxVal)` in `long long`; consume `pre[idx++]` iff inside bounds, passing `(min, key)` left and `(key, max)` right.",
+      "correctnessExplanation": "Every node creates 1 object and performs at most 2 failed bound checks across child slots -> amortized `O(N)`.",
+      "algorithmSteps": [
+        "Init `idx = 0` with `(LLONG_MIN, LLONG_MAX)`.",
+        "If `idx >= n` or `pre[idx]` outside `(minVal, maxVal)`, return `nullptr`.",
+        "Create `root(pre[idx++])`, recurse left `(minVal, key)` then right `(key, maxVal)`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* constructBound(const vector<int>& pre, int& idx, long long minVal, long long maxVal) {\n    if (idx >= (int)pre.size()) return nullptr;\n    int key = pre[idx];\n    if (key <= minVal || key >= maxVal) return nullptr;\n    TreeNode* root = new TreeNode(key);\n    idx++;\n    root->left = constructBound(pre, idx, minVal, key);\n    root->right = constructBound(pre, idx, key, maxVal);\n    return root;\n}\n\nTreeNode* bstFromPreorder(const vector<int>& pre) {\n    int idx = 0;\n    return constructBound(pre, idx, LLONG_MIN, LLONG_MAX);\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* constructBound(const vector<int>& pre, int& idx, long long minVal, long long maxVal) {\n    if (idx >= (int)pre.size()) return nullptr;\n    int key = pre[idx];\n    if (key <= minVal || key >= maxVal) return nullptr;\n    TreeNode* root = new TreeNode(key);\n    idx++;\n    root->left = constructBound(pre, idx, minVal, key);\n    root->right = constructBound(pre, idx, key, maxVal);\n    return root;\n}\n\nTreeNode* bstFromPreorder(const vector<int>& pre) {\n    int idx = 0;\n    return constructBound(pre, idx, LLONG_MIN, LLONG_MAX);\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }\n\nint main() {\n    TreeNode* root = bstFromPreorder({10, 5, 1, 7, 40, 50});\n    inorder(root);\n    cout << \"\\n\";\n    deleteTree(root);\n    return 0;\n}",
+      "expectedOutput": "1 5 7 10 40 50",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Each element in `pre` is consumed once; failing bound checks at most 2x per node (`<= 3N` steps total).",
+      "advantages": [
+        "Every node creates 1 object and performs at most 2 failed bound checks across child slots -> amortized `O(N)`."
+      ],
+      "limitations": [
+        "Used `long long` bounds so `INT_MIN` and `INT_MAX` keys build cleanly!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p314-a3-d1",
+          "title": "pre=[10,5,1,7,40,50]",
+          "headers": [
+            "idx (pre[idx])",
+            "Range (min, max)",
+            "Built Node / Backtrack"
+          ],
+          "rows": [
+            [
+              "0 (10)",
+              "(-inf, +inf)",
+              "create 10; go L(-inf,10)"
+            ],
+            [
+              "1 (5)",
+              "(-inf, 10)",
+              "create 5; go L(-inf,5)"
+            ],
+            [
+              "2 (1)",
+              "(-inf, 5)",
+              "create 1; 7 fails (-inf,1) & (1,5) -> backtrack"
+            ],
+            [
+              "3 (7)",
+              "(5, 10)",
+              "create 7; 40 fails (5,10) -> backtrack to R(10,+inf)"
+            ],
+            [
+              "4 (40) -> 5 (50)",
+              "(10, +inf)",
+              "create 40 -> 50 -> done!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (10)",
+              "variables": {
+                "idx (pre[idx])": "0 (10)",
+                "Range (min, max)": "(-inf, +inf)",
+                "Built Node / Backtrack": "create 10; go L(-inf,10)"
+              },
+              "dataStructureState": "idx (pre[idx]): 0 (10) | Range (min, max): (-inf, +inf) | Built Node / Backtrack: create 10; go L(-inf,10)",
+              "action": "(-inf, +inf)",
+              "explanation": "create 10; go L(-inf,10)",
+              "currentResult": "create 10; go L(-inf,10)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (5)",
+              "variables": {
+                "idx (pre[idx])": "1 (5)",
+                "Range (min, max)": "(-inf, 10)",
+                "Built Node / Backtrack": "create 5; go L(-inf,5)"
+              },
+              "dataStructureState": "idx (pre[idx]): 1 (5) | Range (min, max): (-inf, 10) | Built Node / Backtrack: create 5; go L(-inf,5)",
+              "action": "(-inf, 10)",
+              "explanation": "create 5; go L(-inf,5)",
+              "currentResult": "create 5; go L(-inf,5)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2 (1)",
+              "variables": {
+                "idx (pre[idx])": "2 (1)",
+                "Range (min, max)": "(-inf, 5)",
+                "Built Node / Backtrack": "create 1; 7 fails (-inf,1) & (1,5) -> backtrack"
+              },
+              "dataStructureState": "idx (pre[idx]): 2 (1) | Range (min, max): (-inf, 5) | Built Node / Backtrack: create 1; 7 fails (-inf,1) & (1,5) -> backtrack",
+              "action": "(-inf, 5)",
+              "explanation": "create 1; 7 fails (-inf,1) & (1,5) -> backtrack",
+              "currentResult": "create 1; 7 fails (-inf,1) & (1,5) -> backtrack"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3 (7)",
+              "variables": {
+                "idx (pre[idx])": "3 (7)",
+                "Range (min, max)": "(5, 10)",
+                "Built Node / Backtrack": "create 7; 40 fails (5,10) -> backtrack to R(10,+inf)"
+              },
+              "dataStructureState": "idx (pre[idx]): 3 (7) | Range (min, max): (5, 10) | Built Node / Backtrack: create 7; 40 fails (5,10) -> backtrack to R(10,+inf)",
+              "action": "(5, 10)",
+              "explanation": "create 7; 40 fails (5,10) -> backtrack to R(10,+inf)",
+              "currentResult": "create 7; 40 fails (5,10) -> backtrack to R(10,+inf)"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4 (40) -> 5 (50)",
+              "variables": {
+                "idx (pre[idx])": "4 (40) -> 5 (50)",
+                "Range (min, max)": "(10, +inf)",
+                "Built Node / Backtrack": "create 40 -> 50 -> done!"
+              },
+              "dataStructureState": "idx (pre[idx]): 4 (40) -> 5 (50) | Range (min, max): (10, +inf) | Built Node / Backtrack: create 40 -> 50 -> done!",
+              "action": "(10, +inf)",
+              "explanation": "create 40 -> 50 -> done!",
+              "currentResult": "create 40 -> 50 -> done!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 5 7 10 40 50",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Repeated Standard BST Insertion (`O(N^2)` Worst)",
+      "time": "O(N^2) worst / O(N log N) avg",
+      "space": "O(N)",
+      "advantage": "Preorder root-first insertion always creates the matching BST",
+      "limitation": "Too slow (`O(N^2)`) when skewed"
+    },
+    {
+      "approach": "Better",
+      "technique": "Linear Scan for First Greater Element Split (`O(N^2)`)",
+      "time": "O(N^2) worst",
+      "space": "O(N)",
+      "advantage": "All elements `< root` precede the first `> root` in preorder",
+      "limitation": "Quadratic on skewed inputs"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Range-Bounded Shared Cursor `idx` (`O(N)` Time)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Every node creates 1 object and performs at most 2 failed bound checks across child slots -> amortized `O(N)`",
+      "limitation": "Used `long long` bounds so `INT_MIN` and `INT_MAX` keys build cleanly!"
+    }
+  ],
+  "keyTakeaway": "Carry shared `int& idx` + `long long` range `(minVal, maxVal)`: consume `pre[idx++]` when in range, passing `(min, key)` left & `(key, max)` right in `O(N)`!",
+  "patternClues": "Construct BST solely from its Preorder array in O(N).",
+  "edgeCases": [
+    "Strictly increasing `[1,2,3,4]` (right-skewed) -> `O(N)`",
+    "Strictly decreasing `[4,3,2,1]` (left-skewed) -> `O(N)`"
+  ],
+  "commonMistakes": [
+    "Passing `idx` by value instead of `int& idx` — rebuilds duplicate/wrong nodes on right subtree!",
+    "Using `INT_MIN`/`INT_MAX` with `int` (`<=`/`>=`) breaks if array itself contains `INT_MIN`/`INT_MAX` (use `long long`!)."
+  ],
+  "interviewTips": [
+    "Mention why you don't even need `minVal` in Preorder (just `upperBound`!), though keeping `(minVal, maxVal)` mirrors Validate BST (#312) cleanly."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Upper-Bound Recursive Preorder Builder (`O(N)`)",
+    "oneLineStatement": "Construct the unique Binary Search Tree given its `preorder` traversal array.",
+    "keyObservation": "Carry shared `int& idx` + `long long` range `(minVal, maxVal)`: consume `pre[idx++]` when in range, passing `(min, key)` left & `(key, max)` right in `O(N)`!",
+    "bestApproach": "Range-Bounded Shared Cursor `idx` (`O(N)` Time)",
+    "shortAlgorithm": "Init `idx = 0` with `(LLONG_MIN, LLONG_MAX)`. -> If `idx >= n` or `pre[idx]` outside `(minVal, maxVal)`, return `nullptr`. -> Create `root(pre[idx++])`, recurse left `(minVal, key)` then right `(key, maxVal)`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* constructBound(const vector<int>& pre, int& idx, long long minVal, long long maxVal) {\n    if (idx >= (int)pre.size()) return nullptr;\n    int key = pre[idx];\n    if (key <= minVal || key >= maxVal) return nullptr;\n    TreeNode* root = new TreeNode(key);\n    idx++;\n    root->left = constructBound(pre, idx, minVal, key);\n    root->right = constructBound(pre, idx, key, maxVal);\n    return root;\n}\n\nTreeNode* bstFromPreorder(const vector<int>& pre) {\n    int idx = 0;\n    return constructBound(pre, idx, LLONG_MIN, LLONG_MAX);\n}\n\nvoid inorder(const TreeNode* r) { if (!r) return; inorder(r->left); cout << r->val << \" \"; inorder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Strictly increasing `[1,2,3,4]` (right-skewed) -> `O(N)`",
+      "Strictly decreasing `[4,3,2,1]` (left-skewed) -> `O(N)`"
+    ],
+    "commonMistake": "Passing `idx` by value instead of `int& idx` — rebuilds duplicate/wrong nodes on right subtree!",
+    "oneLineTakeaway": "Shared cursor `int& idx` + `(min, max)` range recursion constructs BST from Preorder in `O(N)`."
+  },
+  "relatedProblems": [
+    312,
+    298
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Promoted range bounds in Approach 3 to `long long` (`LLONG_MIN`, `LLONG_MAX`) and added `deleteTree` cleanup cleanly."
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "id": 151,
+  "sourceNo": "29",
+  "slug": "clone-linked-list-with-random-and-next-pointer",
+  "title": "Clone Linked List with Random and Next Pointer",
+  "originalTitle": "28. Clone Linked List with Random and Next Pointer",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Hard Linked List Pointer Rewiring",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Interleaving Copy Nodes"
+  ],
+  "sourcePageStart": 533,
+  "sourcePageEnd": 538,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 533–538",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Create a deep copy of a linked list where each node contains both a `next` pointer and a `random` pointer pointing to any node in the list or `nullptr`.",
+  "whatToCalculate": "Head pointer of the independent deep-copied list (original list restored intact).",
+  "inputFormat": "Head pointer `head` of linked list with `next` and `random` links.",
+  "outputFormat": "Head pointer of the independent deep-copied list (original list restored intact).",
+  "constraints": [
+    "Original list must NOT remain modified after cloning",
+    "Every copied node sits at `origNode->next` during Pass 2, replacing a hash map lookup in O(1) space!"
+  ],
+  "observations": [
+    "Interleave copies after originals (`copy = orig->next`), wire `copy->random = orig->random->next`, then separate and restore."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` of linked list with `next` and `random` links.",
+      "output": "`[7,21] -> [14,7] -> [21,28] -> [28,14]` -> identical deep copy with `orig != cloned`.",
+      "explanation": "`[7,21] -> [14,7] -> [21,28] -> [28,14]` -> identical deep copy with `orig != cloned`."
+    }
+  ],
+  "intuition": [
+    "Pass 1 interleaves each `copy` right after its original (`orig -> copy -> origNext`).",
+    "Pass 2 wires `copy->random = orig->random->next`.",
+    "Pass 3 untangles the interleaved lists using a stack `dummy`, restoring the original `next` links cleanly."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Hash Map (`orig* -> copy*`)",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Allocate all copy nodes in a map `mp[orig] = copy`, then copy `next` and `random` links in Pass 2.",
+      "correctnessExplanation": "`mp[node]` maps any original pointer in O(1) average time to its clone.",
+      "algorithmSteps": [
+        "Pass 1: allocate `mp[cur] = new Node(cur->data)`.",
+        "Pass 2: wire `next = mp[cur->next]` and `random = mp[cur->random]`.",
+        "Return `mp[head]`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* random;\n    Node(int x) : data(x), next(nullptr), random(nullptr) {}\n};\n\nvoid printRandomLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << \"[\" << cur->data << \", rand=\";\n        if (cur->random) cout << cur->random->data;\n        else cout << \"null\";\n        cout << \"]\" << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* buildRandomSample() {\n    Node* head = new Node(7);\n    head->next = new Node(14);\n    head->next->next = new Node(21);\n    head->next->next->next = new Node(28);\n    head->random = head->next->next;\n    head->next->random = head;\n    head->next->next->random = head->next->next->next;\n    head->next->next->next->random = head->next;\n    return head;\n}\n\nNode* cloneRandomHashMap(Node* head) {\n    if (!head) return nullptr;\n    unordered_map<Node*, Node*> mp;\n    for (Node* cur = head; cur; cur = cur->next) mp[cur] = new Node(cur->data);\n    for (Node* cur = head; cur; cur = cur->next) {\n        mp[cur]->next = cur->next ? mp[cur->next] : nullptr;\n        mp[cur]->random = cur->random ? mp[cur->random] : nullptr;\n    }\n    return mp[head];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* random;\n    Node(int x) : data(x), next(nullptr), random(nullptr) {}\n};\n\nvoid printRandomLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << \"[\" << cur->data << \", rand=\";\n        if (cur->random) cout << cur->random->data;\n        else cout << \"null\";\n        cout << \"]\" << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* buildRandomSample() {\n    Node* head = new Node(7);\n    head->next = new Node(14);\n    head->next->next = new Node(21);\n    head->next->next->next = new Node(28);\n    head->random = head->next->next;\n    head->next->random = head;\n    head->next->next->random = head->next->next->next;\n    head->next->next->next->random = head->next;\n    return head;\n}\n\nNode* cloneRandomHashMap(Node* head) {\n    if (!head) return nullptr;\n    unordered_map<Node*, Node*> mp;\n    for (Node* cur = head; cur; cur = cur->next) mp[cur] = new Node(cur->data);\n    for (Node* cur = head; cur; cur = cur->next) {\n        mp[cur]->next = cur->next ? mp[cur->next] : nullptr;\n        mp[cur]->random = cur->random ? mp[cur->random] : nullptr;\n    }\n    return mp[head];\n}\n\nint main() {\n    Node* orig = buildRandomSample();\n    Node* cloned = cloneRandomHashMap(orig);\n    printRandomLL(orig);\n    printRandomLL(cloned);\n    cout << \"Distinct heads? \" << (orig != cloned) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "[7, rand=21] -> [14, rand=7] -> [21, rand=28] -> [28, rand=14]\n[7, rand=21] -> [14, rand=7] -> [21, rand=28] -> [28, rand=14]\nDistinct heads? 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N) average",
+      "spaceComplexity": "O(N) map",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) average"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) map"
+        }
+      ],
+      "complexityExplanation": "Two passes plus hash table.",
+      "advantages": [
+        "`mp[node]` maps any original pointer in O(1) average time to its clone."
+      ],
+      "limitations": [
+        "Uses O(N) auxiliary hash map."
+      ],
+      "dryRuns": [
+        {
+          "id": "p151-a1-d1",
+          "title": "7 -> 14 -> 21",
+          "headers": [
+            "Pass",
+            "Map State",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "7->7', 14->14', 21->21'",
+              "nodes created"
+            ],
+            [
+              "2",
+              "7'->random = mp[21] = 21'",
+              "deep copy built"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "Map State": "7->7', 14->14', 21->21'",
+                "Result": "nodes created"
+              },
+              "dataStructureState": "Pass: 1 | Map State: 7->7', 14->14', 21->21' | Result: nodes created",
+              "action": "7->7', 14->14', 21->21'",
+              "explanation": "nodes created",
+              "currentResult": "nodes created"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Pass": "2",
+                "Map State": "7'->random = mp[21] = 21'",
+                "Result": "deep copy built"
+              },
+              "dataStructureState": "Pass: 2 | Map State: 7'->random = mp[21] = 21' | Result: deep copy built",
+              "action": "7'->random = mp[21] = 21'",
+              "explanation": "deep copy built",
+              "currentResult": "deep copy built"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, rand=21] -> [14, rand=7] -> [21, rand=28] -> [28, rand=14]\n[7, rand=21] -> [14, rand=7] -> [21, rand=28] -> [28, rand=14]\nDistinct heads? 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "3-Pass Interleave, Connect Random & Separate (O(1) Aux)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Insert copy right after each original node so `copy = orig->next`, copy random pointers via `orig->random->next`, then detach both lists.",
+      "correctnessExplanation": "Interleaving encodes the `orig -> copy` mapping directly inside `orig->next` without an external hash map.",
+      "algorithmSteps": [
+        "Pass 1: splice `copy` after each `cur`.",
+        "Pass 2: set `cur->next->random = cur->random ? cur->random->next : nullptr`.",
+        "Pass 3: extract `res->next = cur->next` and restore `cur->next = cur->next->next`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* random;\n    Node(int x) : data(x), next(nullptr), random(nullptr) {}\n};\n\nvoid printRandomLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << \"[\" << cur->data << \", rand=\";\n        if (cur->random) cout << cur->random->data;\n        else cout << \"null\";\n        cout << \"]\" << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* buildRandomSample() {\n    Node* head = new Node(7);\n    head->next = new Node(14);\n    head->next->next = new Node(21);\n    head->next->next->next = new Node(28);\n    head->random = head->next->next;\n    head->next->random = head;\n    head->next->next->random = head->next->next->next;\n    head->next->next->next->random = head->next;\n    return head;\n}\n\nNode* cloneRandomOptimal(Node* head) {\n    if (!head) return nullptr;\n    // 1. Interleave copy nodes immediately after each original node\n    for (Node* cur = head; cur != nullptr; ) {\n        Node* nxt = cur->next;\n        Node* copy = new Node(cur->data);\n        copy->next = nxt;\n        cur->next = copy;\n        cur = nxt;\n    }\n    // 2. Wire random pointers of copied nodes via cur->random->next\n    for (Node* cur = head; cur != nullptr; cur = cur->next->next) {\n        Node* copy = cur->next;\n        copy->random = cur->random ? cur->random->next : nullptr;\n    }\n    // 3. Separate copied list and restore original next pointers\n    Node dummy(0);\n    Node* res = &dummy;\n    for (Node* cur = head; cur != nullptr; ) {\n        Node* copy = cur->next;\n        cur->next = copy->next;\n        res->next = copy;\n        res = res->next;\n        cur = cur->next;\n    }\n    return dummy.next;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* random;\n    Node(int x) : data(x), next(nullptr), random(nullptr) {}\n};\n\nvoid printRandomLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << \"[\" << cur->data << \", rand=\";\n        if (cur->random) cout << cur->random->data;\n        else cout << \"null\";\n        cout << \"]\" << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* buildRandomSample() {\n    Node* head = new Node(7);\n    head->next = new Node(14);\n    head->next->next = new Node(21);\n    head->next->next->next = new Node(28);\n    head->random = head->next->next;\n    head->next->random = head;\n    head->next->next->random = head->next->next->next;\n    head->next->next->next->random = head->next;\n    return head;\n}\n\nNode* cloneRandomOptimal(Node* head) {\n    if (!head) return nullptr;\n    // 1. Interleave copy nodes immediately after each original node\n    for (Node* cur = head; cur != nullptr; ) {\n        Node* nxt = cur->next;\n        Node* copy = new Node(cur->data);\n        copy->next = nxt;\n        cur->next = copy;\n        cur = nxt;\n    }\n    // 2. Wire random pointers of copied nodes via cur->random->next\n    for (Node* cur = head; cur != nullptr; cur = cur->next->next) {\n        Node* copy = cur->next;\n        copy->random = cur->random ? cur->random->next : nullptr;\n    }\n    // 3. Separate copied list and restore original next pointers\n    Node dummy(0);\n    Node* res = &dummy;\n    for (Node* cur = head; cur != nullptr; ) {\n        Node* copy = cur->next;\n        cur->next = copy->next;\n        res->next = copy;\n        res = res->next;\n        cur = cur->next;\n    }\n    return dummy.next;\n}\n\nint main() {\n    Node* orig = buildRandomSample();\n    Node* cloned = cloneRandomOptimal(orig);\n    printRandomLL(orig);\n    printRandomLL(cloned);\n    cout << \"Distinct heads? \" << (orig != cloned) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "[7, rand=21] -> [14, rand=7] -> [21, rand=28] -> [28, rand=14]\n[7, rand=21] -> [14, rand=7] -> [21, rand=28] -> [28, rand=14]\nDistinct heads? 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(3N) = O(N)",
+      "spaceComplexity": "O(1) auxiliary (excl. output)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(3N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) auxiliary (excl. output)"
+        }
+      ],
+      "complexityExplanation": "Three linear passes with zero extra containers.",
+      "advantages": [
+        "Interleaving encodes the `orig -> copy` mapping directly inside `orig->next` without an external hash map."
+      ],
+      "limitations": [
+        "Must carefully restore original `next` links without null dereferences."
+      ],
+      "dryRuns": [
+        {
+          "id": "p151-a2-d1",
+          "title": "7(r=21)->14(r=7)->21->28",
+          "headers": [
+            "Pass",
+            "List Structure",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1. Interleave",
+              "7->7'->14->14'->21->21'->28->28'",
+              "insert copy after each node"
+            ],
+            [
+              "2. Randoms",
+              "7'->random = 7->random->next (21')",
+              "copy randoms in O(1) space"
+            ],
+            [
+              "3. Separate",
+              "orig: 7->14->21->28 | copy: 7'->14'->21'->28'",
+              "restore original + return copy"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1. Interleave",
+              "variables": {
+                "Pass": "1. Interleave",
+                "List Structure": "7->7'->14->14'->21->21'->28->28'",
+                "Action": "insert copy after each node"
+              },
+              "dataStructureState": "Pass: 1. Interleave | List Structure: 7->7'->14->14'->21->21'->28->28' | Action: insert copy after each node",
+              "action": "7->7'->14->14'->21->21'->28->28'",
+              "explanation": "insert copy after each node",
+              "currentResult": "insert copy after each node"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2. Randoms",
+              "variables": {
+                "Pass": "2. Randoms",
+                "List Structure": "7'->random = 7->random->next (21')",
+                "Action": "copy randoms in O(1) space"
+              },
+              "dataStructureState": "Pass: 2. Randoms | List Structure: 7'->random = 7->random->next (21') | Action: copy randoms in O(1) space",
+              "action": "7'->random = 7->random->next (21')",
+              "explanation": "copy randoms in O(1) space",
+              "currentResult": "copy randoms in O(1) space"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3. Separate",
+              "variables": {
+                "Pass": "3. Separate",
+                "List Structure": "orig: 7->14->21->28 | copy: 7'->14'->21'->28'",
+                "Action": "restore original + return copy"
+              },
+              "dataStructureState": "Pass: 3. Separate | List Structure: orig: 7->14->21->28 | copy: 7'->14'->21'->28' | Action: restore original + return copy",
+              "action": "orig: 7->14->21->28 | copy: 7'->14'->21'->28'",
+              "explanation": "restore original + return copy",
+              "currentResult": "restore original + return copy"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[7, rand=21] -> [14, rand=7] -> [21, rand=28] -> [28, rand=14]\n[7, rand=21] -> [14, rand=7] -> [21, rand=28] -> [28, rand=14]\nDistinct heads? 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Hash Map (`orig* -> copy*`)",
+      "time": "O(N) average",
+      "space": "O(N) map",
+      "advantage": "`mp[node]` maps any original pointer in O(1) average time to its clone",
+      "limitation": "Uses O(N) auxiliary hash map"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "3-Pass Interleave, Connect Random & Separate (O(1) Aux)",
+      "time": "O(3N) = O(N)",
+      "space": "O(1) auxiliary (excl. output)",
+      "advantage": "Interleaving encodes the `orig -> copy` mapping directly inside `orig->next` without an external hash map",
+      "limitation": "Must carefully restore original `next` links without null dereferences"
+    }
+  ],
+  "keyTakeaway": "Interleave copies after originals (`copy = orig->next`), wire `copy->random = orig->random->next`, then separate and restore.",
+  "patternClues": "Deep copy linked list with arbitrary `random` pointers.",
+  "edgeCases": [
+    "Empty list -> nullptr",
+    "`random == nullptr`",
+    "Self-loop `node->random == node`"
+  ],
+  "commonMistakes": [
+    "De-interleaving `random` and `next` simultaneously in Pass 2 — you CANNOT separate `next` until ALL `random` pointers are wired!",
+    "Leaking `new Node(-1)` dummy during separation."
+  ],
+  "interviewTips": [
+    "Explain both the Hash Map O(N)-space solution and the 3-pass O(1)-space interleaving trick, explicitly verifying `orig != cloned`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "Interleaving Copy Nodes",
+    "oneLineStatement": "Create a deep copy of a linked list where each node contains both a `next` pointer and a `random` pointer pointing to any node in the list or `nullptr`.",
+    "keyObservation": "Interleave copies after originals (`copy = orig->next`), wire `copy->random = orig->random->next`, then separate and restore.",
+    "bestApproach": "3-Pass Interleave, Connect Random & Separate (O(1) Aux)",
+    "shortAlgorithm": "Pass 1: splice `copy` after each `cur`. -> Pass 2: set `cur->next->random = cur->random ? cur->random->next : nullptr`. -> Pass 3: extract `res->next = cur->next` and restore `cur->next = cur->next->next`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node* random;\n    Node(int x) : data(x), next(nullptr), random(nullptr) {}\n};\n\nvoid printRandomLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << \"[\" << cur->data << \", rand=\";\n        if (cur->random) cout << cur->random->data;\n        else cout << \"null\";\n        cout << \"]\" << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* buildRandomSample() {\n    Node* head = new Node(7);\n    head->next = new Node(14);\n    head->next->next = new Node(21);\n    head->next->next->next = new Node(28);\n    head->random = head->next->next;\n    head->next->random = head;\n    head->next->next->random = head->next->next->next;\n    head->next->next->next->random = head->next;\n    return head;\n}\n\nNode* cloneRandomOptimal(Node* head) {\n    if (!head) return nullptr;\n    // 1. Interleave copy nodes immediately after each original node\n    for (Node* cur = head; cur != nullptr; ) {\n        Node* nxt = cur->next;\n        Node* copy = new Node(cur->data);\n        copy->next = nxt;\n        cur->next = copy;\n        cur = nxt;\n    }\n    // 2. Wire random pointers of copied nodes via cur->random->next\n    for (Node* cur = head; cur != nullptr; cur = cur->next->next) {\n        Node* copy = cur->next;\n        copy->random = cur->random ? cur->random->next : nullptr;\n    }\n    // 3. Separate copied list and restore original next pointers\n    Node dummy(0);\n    Node* res = &dummy;\n    for (Node* cur = head; cur != nullptr; ) {\n        Node* copy = cur->next;\n        cur->next = copy->next;\n        res->next = copy;\n        res = res->next;\n        cur = cur->next;\n    }\n    return dummy.next;\n}",
+    "timeComplexity": "O(3N) = O(N)",
+    "spaceComplexity": "O(1) auxiliary (excl. output)",
+    "edgeCases": [
+      "Empty list -> nullptr",
+      "`random == nullptr`",
+      "Self-loop `node->random == node`"
+    ],
+    "commonMistake": "De-interleaving `random` and `next` simultaneously in Pass 2 — you CANNOT separate `next` until ALL `random` pointers are wired!",
+    "oneLineTakeaway": "Interleave copies -> wire `cur->random->next` -> untangle both lists."
+  },
+  "relatedProblems": [
+    140
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced leaked `new Node(-1)` dummy in `getDeepCopyList` with stack dummy and unified null-safe checks."
+  ]
+}

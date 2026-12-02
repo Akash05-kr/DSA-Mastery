@@ -1,0 +1,313 @@
+{
+  "id": 149,
+  "sourceNo": "27",
+  "slug": "rotate-a-linked-list",
+  "title": "Rotate a Linked List",
+  "originalTitle": "26. Rotate a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Hard Linked List Pointer Rewiring",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Circularize & Break Ring"
+  ],
+  "sourcePageStart": 524,
+  "sourcePageEnd": 527,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 524–527",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Rotate a singly linked list to the right by `k` places (shifting each element right by `k`, wrapping around from the tail to head).",
+  "whatToCalculate": "Rotated list `head`.",
+  "inputFormat": "Head pointer `head` and non-negative integer `k`.",
+  "outputFormat": "Rotated list `head`.",
+  "constraints": [
+    "Compute `len` and reduce `k %= len` first — if `k == 0`, return `head` immediately without touching links!",
+    "Rotating right by `k` places moves the `(len - k)`-th 1-based node to become the new tail"
+  ],
+  "observations": [
+    "`k %= len`; if `k == 0` return `head`; else circularize `tail->next = head` and break after `len - k` nodes."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` and non-negative integer `k`.",
+      "output": "`1 -> 2 -> 3 -> 4 -> 5`, `k = 2` -> `4 -> 5 -> 1 -> 2 -> 3`.",
+      "explanation": "`1 -> 2 -> 3 -> 4 -> 5`, `k = 2` -> `4 -> 5 -> 1 -> 2 -> 3`."
+    }
+  ],
+  "intuition": [
+    "Find the `tail` and total `len` in one pass. If `k % len == 0`, no rotation is needed; otherwise close the list into a ring (`tail->next = head`), walk `len - k - 1` steps to `newTail`, break `newTail->next = nullptr`, and return `newHead`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Repeat Single-Step Tail-to-Head Rotation",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Reduce `k %= len`, then repeat moving the last node to the front `k` times.",
+      "correctnessExplanation": "Directly simulates single right rotations.",
+      "algorithmSteps": [
+        "Find `len` and reduce `k %= len`.",
+        "Repeat `k` times: stop at second-to-last, attach tail before `head`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* rotateRightBrute(Node* head, int k) {\n    if (!head || !head->next || k <= 0) return head;\n    int len = 0;\n    for (Node* t = head; t; t = t->next) len++;\n    k %= len;\n    while (k--) {\n        Node* temp = head;\n        while (temp->next->next != nullptr) temp = temp->next;\n        Node* end = temp->next;\n        temp->next = nullptr;\n        end->next = head;\n        head = end;\n    }\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* rotateRightBrute(Node* head, int k) {\n    if (!head || !head->next || k <= 0) return head;\n    int len = 0;\n    for (Node* t = head; t; t = t->next) len++;\n    k %= len;\n    while (k--) {\n        Node* temp = head;\n        while (temp->next->next != nullptr) temp = temp->next;\n        Node* end = temp->next;\n        temp->next = nullptr;\n        end->next = head;\n        head = end;\n    }\n    return head;\n}\n\nint main() {\n    printLL(rotateRightBrute(buildLL({1, 2, 3, 4, 5}), 2));\n    return 0;\n}",
+      "expectedOutput": "4 -> 5 -> 1 -> 2 -> 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O((k % N) * N) = O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O((k % N) * N) = O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each of k%N rotations scans to the tail.",
+      "advantages": [
+        "Directly simulates single right rotations."
+      ],
+      "limitations": [
+        "Quadratic when `k % len ~ N/2`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p149-a1-d1",
+          "title": "1..5, k=2",
+          "headers": [
+            "Iter",
+            "List State"
+          ],
+          "rows": [
+            [
+              "1",
+              "5->1->2->3->4"
+            ],
+            [
+              "2",
+              "4->5->1->2->3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Iter": "1",
+                "List State": "5->1->2->3->4"
+              },
+              "dataStructureState": "Iter: 1 | List State: 5->1->2->3->4",
+              "action": "1",
+              "explanation": "5->1->2->3->4",
+              "currentResult": "5->1->2->3->4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Iter": "2",
+                "List State": "4->5->1->2->3"
+              },
+              "dataStructureState": "Iter: 2 | List State: 4->5->1->2->3",
+              "action": "2",
+              "explanation": "4->5->1->2->3",
+              "currentResult": "4->5->1->2->3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 -> 5 -> 1 -> 2 -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Make Ring + Cut at `(len - k)`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Connect `tail->next = head`, advance to `(len - k)`-th node, cut circle, return `newHead`.",
+      "correctnessExplanation": "Closing the ring shifts the break point cleanly in O(1) cut time after measuring `len`.",
+      "algorithmSteps": [
+        "Guard `!head || !head->next || k <= 0`.",
+        "Walk to `tail` counting `len`.",
+        "`k %= len`; if `k == 0` return `head`.",
+        "Connect `tail->next = head`, advance `len - k - 1` steps to `newTail`, break `newTail->next = nullptr`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* rotateRight(Node* head, int k) {\n    if (!head || !head->next || k <= 0) return head;\n    int len = 1;\n    Node* tail = head;\n    while (tail->next != nullptr) { tail = tail->next; len++; }\n    k %= len;\n    if (k == 0) return head;\n    tail->next = head; // Make circular\n    int stepsToNewTail = len - k;\n    Node* newTail = head;\n    for (int i = 1; i < stepsToNewTail; i++) newTail = newTail->next;\n    Node* newHead = newTail->next;\n    newTail->next = nullptr;\n    return newHead;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* rotateRight(Node* head, int k) {\n    if (!head || !head->next || k <= 0) return head;\n    int len = 1;\n    Node* tail = head;\n    while (tail->next != nullptr) { tail = tail->next; len++; }\n    k %= len;\n    if (k == 0) return head;\n    tail->next = head; // Make circular\n    int stepsToNewTail = len - k;\n    Node* newTail = head;\n    for (int i = 1; i < stepsToNewTail; i++) newTail = newTail->next;\n    Node* newHead = newTail->next;\n    newTail->next = nullptr;\n    return newHead;\n}\n\nint main() {\n    printLL(rotateRight(buildLL({1, 2, 3, 4, 5}), 2));\n    printLL(rotateRight(buildLL({1, 2, 3}), 6));\n    return 0;\n}",
+      "expectedOutput": "4 -> 5 -> 1 -> 2 -> 3\n1 -> 2 -> 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "At most two traversals: find tail + locate cut point.",
+      "advantages": [
+        "Closing the ring shifts the break point cleanly in O(1) cut time after measuring `len`."
+      ],
+      "limitations": [
+        "Remember to skip circularizing when `k % len == 0`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p149-a2-d1",
+          "title": "1->2->3->4->5, k=2",
+          "headers": [
+            "Step",
+            "Pointer",
+            "Result"
+          ],
+          "rows": [
+            [
+              "Find len",
+              "tail=5, len=5",
+              "k%5 = 2"
+            ],
+            [
+              "Circularize",
+              "5->1->2->3->4->5",
+              "stepsToNewTail = 3"
+            ],
+            [
+              "Break at 3",
+              "newTail=3, newHead=4",
+              "4->5->1->2->3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Find len",
+              "variables": {
+                "Step": "Find len",
+                "Pointer": "tail=5, len=5",
+                "Result": "k%5 = 2"
+              },
+              "dataStructureState": "Step: Find len | Pointer: tail=5, len=5 | Result: k%5 = 2",
+              "action": "tail=5, len=5",
+              "explanation": "k%5 = 2",
+              "currentResult": "k%5 = 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Circularize",
+              "variables": {
+                "Step": "Circularize",
+                "Pointer": "5->1->2->3->4->5",
+                "Result": "stepsToNewTail = 3"
+              },
+              "dataStructureState": "Step: Circularize | Pointer: 5->1->2->3->4->5 | Result: stepsToNewTail = 3",
+              "action": "5->1->2->3->4->5",
+              "explanation": "stepsToNewTail = 3",
+              "currentResult": "stepsToNewTail = 3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Break at 3",
+              "variables": {
+                "Step": "Break at 3",
+                "Pointer": "newTail=3, newHead=4",
+                "Result": "4->5->1->2->3"
+              },
+              "dataStructureState": "Step: Break at 3 | Pointer: newTail=3, newHead=4 | Result: 4->5->1->2->3",
+              "action": "newTail=3, newHead=4",
+              "explanation": "4->5->1->2->3",
+              "currentResult": "4->5->1->2->3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 -> 5 -> 1 -> 2 -> 3\n1 -> 2 -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Repeat Single-Step Tail-to-Head Rotation",
+      "time": "O((k % N) * N) = O(N^2)",
+      "space": "O(1)",
+      "advantage": "Directly simulates single right rotations",
+      "limitation": "Quadratic when `k % len ~ N/2`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Make Ring + Cut at `(len - k)`",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Closing the ring shifts the break point cleanly in O(1) cut time after measuring `len`",
+      "limitation": "Remember to skip circularizing when `k % len == 0`"
+    }
+  ],
+  "keyTakeaway": "`k %= len`; if `k == 0` return `head`; else circularize `tail->next = head` and break after `len - k` nodes.",
+  "patternClues": "Rotate linked list right by k places (handle `k >= len`).",
+  "edgeCases": [
+    "k == 0 or k % len == 0",
+    "k >> len",
+    "0 or 1 node"
+  ],
+  "commonMistakes": [
+    "Rotating `k` times without `k %= len` when `k = 2 * 10^9` (TLE!).",
+    "Walking `k` steps instead of `len - k` steps from head (rotates LEFT instead of RIGHT!)."
+  ],
+  "interviewTips": [
+    "Always check direction: right rotation puts last `k` nodes in front, so break at `len - k` from start."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Circularize & Break Ring",
+    "oneLineStatement": "Rotate a singly linked list to the right by `k` places (shifting each element right by `k`, wrapping around from the tail to head).",
+    "keyObservation": "`k %= len`; if `k == 0` return `head`; else circularize `tail->next = head` and break after `len - k` nodes.",
+    "bestApproach": "Make Ring + Cut at `(len - k)`",
+    "shortAlgorithm": "Guard `!head || !head->next || k <= 0`. -> Walk to `tail` counting `len`. -> `k %= len`; if `k == 0` return `head`. -> Connect `tail->next = head`, advance `len - k - 1` steps to `newTail`, break `newTail->next = nullptr`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* rotateRight(Node* head, int k) {\n    if (!head || !head->next || k <= 0) return head;\n    int len = 1;\n    Node* tail = head;\n    while (tail->next != nullptr) { tail = tail->next; len++; }\n    k %= len;\n    if (k == 0) return head;\n    tail->next = head; // Make circular\n    int stepsToNewTail = len - k;\n    Node* newTail = head;\n    for (int i = 1; i < stepsToNewTail; i++) newTail = newTail->next;\n    Node* newHead = newTail->next;\n    newTail->next = nullptr;\n    return newHead;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "k == 0 or k % len == 0",
+      "k >> len",
+      "0 or 1 node"
+    ],
+    "commonMistake": "Rotating `k` times without `k %= len` when `k = 2 * 10^9` (TLE!).",
+    "oneLineTakeaway": "Circularize tail->head, walk `len - (k % len)` steps, and sever link."
+  },
+  "relatedProblems": [
+    138
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `k %= len; if (k == 0) return head;` optimization and full test `main()` (source lacked `main()` and traversed needlessly on `k % len == 0`)."
+  ],
+  "flag": "No code detected - verify"
+}

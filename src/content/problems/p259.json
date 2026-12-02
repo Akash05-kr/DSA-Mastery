@@ -1,0 +1,246 @@
+{
+  "id": 259,
+  "sourceNo": "6",
+  "slug": "n-meetings-in-one-room",
+  "title": "N Meetings in One Room",
+  "originalTitle": "6. N Meetings in One Room",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Interval Scheduling",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Earliest Finish Time Greedy"
+  ],
+  "sourcePageStart": 1056,
+  "sourcePageEnd": 1058,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1056–1058",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `N` meetings `(start[i], end[i])` sharing one conference room (strictly non-overlapping: next meeting starts strictly after `lastEnd`), find the maximum number of meetings and print their 1-based schedule order.",
+  "whatToCalculate": "1-based indices of scheduled meetings.",
+  "inputFormat": "Arrays `start` and `end`.",
+  "outputFormat": "1-based indices of scheduled meetings.",
+  "constraints": [
+    "Activity Selection greedy theorem: ALWAYS pick the meeting that **ends earliest** (`end[i]` ascending) to leave maximum remaining timeline for future meetings!"
+  ],
+  "observations": [
+    "Sort by ascending **end time** and greedily take meetings with `start > lastEnd`."
+  ],
+  "examples": [
+    {
+      "input": "Arrays `start` and `end`.",
+      "output": "`start={1,3,0,5,8,5}, end={2,4,5,7,9,9}` -> `1 2 4 5` (4 meetings).",
+      "explanation": "`start={1,3,0,5,8,5}, end={2,4,5,7,9,9}` -> `1 2 4 5` (4 meetings)."
+    }
+  ],
+  "intuition": [
+    "Sorting by start time or duration fails on long early meetings or short overlapping bridges. Sorting by ascending finish time guarantees the earliest free slot for all remaining meetings."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort by Earliest End Time (`O(N log N)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort `(end, start, 1-based id)` tuples ascending and greedily pick meetings with `start > lastEnd`.",
+      "correctnessExplanation": "Exchange argument: replacing the first meeting with the earliest-ending one never reduces remaining capacity.",
+      "algorithmSteps": [
+        "Build tuples `{end[i], start[i], i + 1}`.",
+        "Sort ascending by finish time.",
+        "Pick whenever `start > lastEnd` and update `lastEnd = end`."
+      ],
+      "cppCode": "vector<int> maxMeetings(const vector<int>& start, const vector<int>& end) {\n    int n = (int)start.size();\n    vector<tuple<int, int, int>> meetings;\n    meetings.reserve(n);\n    for (int i = 0; i < n; i++) meetings.push_back({end[i], start[i], i + 1});\n    sort(meetings.begin(), meetings.end());\n    vector<int> order;\n    int lastEnd = INT_MIN;\n    for (const auto& [e, s, id] : meetings) {\n        if (s > lastEnd) {\n            order.push_back(id);\n            lastEnd = e;\n        }\n    }\n    return order;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> maxMeetings(const vector<int>& start, const vector<int>& end) {\n    int n = (int)start.size();\n    vector<tuple<int, int, int>> meetings;\n    meetings.reserve(n);\n    for (int i = 0; i < n; i++) meetings.push_back({end[i], start[i], i + 1});\n    sort(meetings.begin(), meetings.end());\n    vector<int> order;\n    int lastEnd = INT_MIN;\n    for (const auto& [e, s, id] : meetings) {\n        if (s > lastEnd) {\n            order.push_back(id);\n            lastEnd = e;\n        }\n    }\n    return order;\n}\n\nint main() {\n    auto res = maxMeetings({1, 3, 0, 5, 8, 5}, {2, 4, 5, 7, 9, 9});\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 4 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Sorting `(end, start, id)` dominates linear scan.",
+      "advantages": [
+        "Exchange argument: replacing the first meeting with the earliest-ending one never reduces remaining capacity."
+      ],
+      "limitations": [
+        "Check whether start == lastEnd is allowed (GFG N-Meetings disallows `==`; LC Non-overlapping Intervals allows `==`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p259-d1",
+          "title": "Sorted by end",
+          "headers": [
+            "(start, end, id)",
+            "lastEnd",
+            "Pick?"
+          ],
+          "rows": [
+            [
+              "(1, 2, id 1)",
+              "-inf",
+              "1 > -inf -> pick 1, lastEnd=2"
+            ],
+            [
+              "(3, 4, id 2)",
+              "2",
+              "3 > 2 -> pick 2, lastEnd=4"
+            ],
+            [
+              "(0, 5, id 3)",
+              "4",
+              "0 <= 4 -> skip"
+            ],
+            [
+              "(5, 7, id 4)",
+              "4",
+              "5 > 4 -> pick 4, lastEnd=7"
+            ],
+            [
+              "(8, 9, id 5)",
+              "7",
+              "8 > 7 -> pick 5, lastEnd=9"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(1, 2, id 1)",
+              "variables": {
+                "(start, end, id)": "(1, 2, id 1)",
+                "lastEnd": "-inf",
+                "Pick?": "1 > -inf -> pick 1, lastEnd=2"
+              },
+              "dataStructureState": "(start, end, id): (1, 2, id 1) | lastEnd: -inf | Pick?: 1 > -inf -> pick 1, lastEnd=2",
+              "action": "-inf",
+              "explanation": "1 > -inf -> pick 1, lastEnd=2",
+              "currentResult": "1 > -inf -> pick 1, lastEnd=2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(3, 4, id 2)",
+              "variables": {
+                "(start, end, id)": "(3, 4, id 2)",
+                "lastEnd": "2",
+                "Pick?": "3 > 2 -> pick 2, lastEnd=4"
+              },
+              "dataStructureState": "(start, end, id): (3, 4, id 2) | lastEnd: 2 | Pick?: 3 > 2 -> pick 2, lastEnd=4",
+              "action": "2",
+              "explanation": "3 > 2 -> pick 2, lastEnd=4",
+              "currentResult": "3 > 2 -> pick 2, lastEnd=4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(0, 5, id 3)",
+              "variables": {
+                "(start, end, id)": "(0, 5, id 3)",
+                "lastEnd": "4",
+                "Pick?": "0 <= 4 -> skip"
+              },
+              "dataStructureState": "(start, end, id): (0, 5, id 3) | lastEnd: 4 | Pick?: 0 <= 4 -> skip",
+              "action": "4",
+              "explanation": "0 <= 4 -> skip",
+              "currentResult": "0 <= 4 -> skip"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(5, 7, id 4)",
+              "variables": {
+                "(start, end, id)": "(5, 7, id 4)",
+                "lastEnd": "4",
+                "Pick?": "5 > 4 -> pick 4, lastEnd=7"
+              },
+              "dataStructureState": "(start, end, id): (5, 7, id 4) | lastEnd: 4 | Pick?: 5 > 4 -> pick 4, lastEnd=7",
+              "action": "4",
+              "explanation": "5 > 4 -> pick 4, lastEnd=7",
+              "currentResult": "5 > 4 -> pick 4, lastEnd=7"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "(8, 9, id 5)",
+              "variables": {
+                "(start, end, id)": "(8, 9, id 5)",
+                "lastEnd": "7",
+                "Pick?": "8 > 7 -> pick 5, lastEnd=9"
+              },
+              "dataStructureState": "(start, end, id): (8, 9, id 5) | lastEnd: 7 | Pick?: 8 > 7 -> pick 5, lastEnd=9",
+              "action": "7",
+              "explanation": "8 > 7 -> pick 5, lastEnd=9",
+              "currentResult": "8 > 7 -> pick 5, lastEnd=9"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Sort by Earliest End Time (`O(N log N)`)",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Exchange argument: replacing the first meeting with the earliest-ending one never reduces remaining capacity",
+      "limitation": "Check whether start == lastEnd is allowed (GFG N-Meetings disallows `==`; LC Non-overlapping Intervals allows `==`)"
+    }
+  ],
+  "keyTakeaway": "Sort by ascending **end time** and greedily take meetings with `start > lastEnd`.",
+  "patternClues": "Maximum non-overlapping activities in 1 room.",
+  "edgeCases": [
+    "All overlapping -> 1 meeting",
+    "Adjacent `end == nextStart` (check problem strict vs inclusive inequality!)"
+  ],
+  "commonMistakes": [
+    "Sorting by *start time* or *shortest duration* (both counterexamples exist!) or initializing `lastEnd = -1` when negative timestamps could appear (`INT_MIN` is safer)."
+  ],
+  "interviewTips": [
+    "Contrast N Meetings (`>` strict, pick earliest end) vs Non-overlapping Intervals (`>=` allowed, remove `start < prevEnd` #269)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Earliest Finish Time Greedy",
+    "oneLineStatement": "Given `N` meetings `(start[i], end[i])` sharing one conference room (strictly non-overlapping: next meeting starts strictly after `lastEnd`), find the maximum number of meetings and print their 1-based schedule order.",
+    "keyObservation": "Sort by ascending **end time** and greedily take meetings with `start > lastEnd`.",
+    "bestApproach": "Sort by Earliest End Time (`O(N log N)`)",
+    "shortAlgorithm": "Build tuples `{end[i], start[i], i + 1}`. -> Sort ascending by finish time. -> Pick whenever `start > lastEnd` and update `lastEnd = end`.",
+    "importantCode": "vector<int> maxMeetings(const vector<int>& start, const vector<int>& end) {\n    int n = (int)start.size();\n    vector<tuple<int, int, int>> meetings;\n    meetings.reserve(n);\n    for (int i = 0; i < n; i++) meetings.push_back({end[i], start[i], i + 1});\n    sort(meetings.begin(), meetings.end());\n    vector<int> order;\n    int lastEnd = INT_MIN;\n    for (const auto& [e, s, id] : meetings) {\n        if (s > lastEnd) {\n            order.push_back(id);\n            lastEnd = e;\n        }\n    }\n    return order;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "All overlapping -> 1 meeting",
+      "Adjacent `end == nextStart` (check problem strict vs inclusive inequality!)"
+    ],
+    "commonMistake": "Sorting by *start time* or *shortest duration* (both counterexamples exist!) or initializing `lastEnd = -1` when negative timestamps could appear (`INT_MIN` is safer).",
+    "oneLineTakeaway": "Sort by end time ascending, pick `start > lastEnd`."
+  },
+  "relatedProblems": [
+    269
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Initialized `lastEnd = INT_MIN` cleanly (handles timestamp 0 or negative starts) and removed trailing space."
+  ]
+}

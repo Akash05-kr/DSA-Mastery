@@ -1,0 +1,208 @@
+{
+  "id": 310,
+  "sourceNo": "7",
+  "slug": "delete-a-node-in-binary-search-tree",
+  "title": "Delete a Node in Binary Search Tree",
+  "originalTitle": "7. Delete a Node in Binary Search Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Queries & Updates",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "3-Case Recursive BST Deletion (Inorder Successor Swap)"
+  ],
+  "sourcePageStart": 1299,
+  "sourcePageEnd": 1303,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1299–1303",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Delete a node with value `key` from a Binary Search Tree while keeping the BST invariant valid across all three structural cases (`0`, `1`, or `2` children).",
+  "whatToCalculate": "Modified BST root.",
+  "inputFormat": "Root pointer `TreeNode* root` and `key`.",
+  "outputFormat": "Modified BST root.",
+  "constraints": [
+    "Case 1 & 2 (0 or 1 child): bypass and `delete` node, returning the remaining child (`nullptr` for leaf)",
+    "Case 3 (2 children): copy **Inorder Successor** (`findMin(root->right)`) value into `root` (or Inorder Predecessor `findMax(root->left)`), then delete that leaf/half-leaf successor recursively"
+  ],
+  "observations": [
+    "3 cases: 0/1 child -> bypass & `delete root`; 2 children -> overwrite with `findMin(root->right)->val`, then delete that duplicate from `root->right`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and `key`.",
+      "output": "BST `[5, 3, 6, 2, 4, null, 7]`, delete `3` -> `3` replaced by `4`, `4` deleted -> Inorder `2 4 5 6 7 `.",
+      "explanation": "BST `[5, 3, 6, 2, 4, null, 7]`, delete `3` -> `3` replaced by `4`, `4` deleted -> Inorder `2 4 5 6 7 `."
+    }
+  ],
+  "intuition": [
+    "Deleting a node with 0 or 1 child is a simple pointer splice (`return root->right` or `return root->left`).",
+    "When BOTH children exist, we cannot lose two subtrees! Replacing `root->val` with the **smallest node in `root->right`** (`succ`) preserves `LeftSubtree < succ < RestOfRightSubtree`, and since `succ` has NO left child (`succ->left == nullptr`), deleting `succ` from `root->right` triggers simple Case 1/2 immediately!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive 3-Case BST Deletion with Successor Replacement (`O(H)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Locate `key`; if 0/1 child bypass & `delete`; if 2 children copy `findMin(root->right)->val` and delete it from `root->right`.",
+      "correctnessExplanation": "Inorder successor is guaranteed > everything in left subtree, < everything else in right subtree, and has zero left children.",
+      "algorithmSteps": [
+        "Recurse `left` if `key < root->val`, `right` if `key > root->val`.",
+        "On match: if `!left` return `right` (free `root`); if `!right` return `left` (free `root`).",
+        "If 2 children: `succ = findMin(root->right)`, `root->val = succ->val`, `root->right = deleteNode(root->right, succ->val)`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* findMin(TreeNode* root) {\n    while (root->left != nullptr) root = root->left;\n    return root;\n}\n\nTreeNode* deleteNode(TreeNode* root, int key) {\n    if (!root) return nullptr;\n    if (key < root->val) {\n        root->left = deleteNode(root->left, key);\n    } else if (key > root->val) {\n        root->right = deleteNode(root->right, key);\n    } else {\n        if (!root->left) {\n            TreeNode* temp = root->right;\n            delete root;\n            return temp;\n        }\n        if (!root->right) {\n            TreeNode* temp = root->left;\n            delete root;\n            return temp;\n        }\n        TreeNode* succ = findMin(root->right);\n        root->val = succ->val;\n        root->right = deleteNode(root->right, succ->val);\n    }\n    return root;\n}\n\nvoid printInOrder(const TreeNode* r) { if (!r) return; printInOrder(r->left); cout << r->val << \" \"; printInOrder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* findMin(TreeNode* root) {\n    while (root->left != nullptr) root = root->left;\n    return root;\n}\n\nTreeNode* deleteNode(TreeNode* root, int key) {\n    if (!root) return nullptr;\n    if (key < root->val) {\n        root->left = deleteNode(root->left, key);\n    } else if (key > root->val) {\n        root->right = deleteNode(root->right, key);\n    } else {\n        if (!root->left) {\n            TreeNode* temp = root->right;\n            delete root;\n            return temp;\n        }\n        if (!root->right) {\n            TreeNode* temp = root->left;\n            delete root;\n            return temp;\n        }\n        TreeNode* succ = findMin(root->right);\n        root->val = succ->val;\n        root->right = deleteNode(root->right, succ->val);\n    }\n    return root;\n}\n\nvoid printInOrder(const TreeNode* r) { if (!r) return; printInOrder(r->left); cout << r->val << \" \"; printInOrder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }\n\nint main() {\n    TreeNode* root = new TreeNode(5);\n    root->left = new TreeNode(3); root->right = new TreeNode(6);\n    root->left->left = new TreeNode(2); root->left->right = new TreeNode(4);\n    root->right->right = new TreeNode(7);\n    root = deleteNode(root, 3);\n    printInOrder(root);\n    cout << \"\\n\";\n    deleteTree(root);\n    return 0;\n}",
+      "expectedOutput": "2 4 5 6 7",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Descends one root-to-leaf spine (`O(H)` recursive calls).",
+      "advantages": [
+        "Inorder successor is guaranteed > everything in left subtree, < everything else in right subtree, and has zero left children."
+      ],
+      "limitations": [
+        "Alternative iterative pointer-reattachment attaches `root->right` directly onto the rightmost leaf of `root->left` (`O(1)` space without copying node values)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p310-d1",
+          "title": "Delete 3 from [5,3,6,2,4,null,7]",
+          "headers": [
+            "Node",
+            "Case",
+            "Action"
+          ],
+          "rows": [
+            [
+              "5",
+              "3 < 5",
+              "recurse left"
+            ],
+            [
+              "3",
+              "2 children (2, 4)",
+              "succ = findMin(right) = 4; val:=4; delete(4)"
+            ],
+            [
+              "4",
+              "0 children (leaf)",
+              "delete 4 -> return null; Inorder: 2 4 5 6 7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "Node": "5",
+                "Case": "3 < 5",
+                "Action": "recurse left"
+              },
+              "dataStructureState": "Node: 5 | Case: 3 < 5 | Action: recurse left",
+              "action": "3 < 5",
+              "explanation": "recurse left",
+              "currentResult": "recurse left"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Node": "3",
+                "Case": "2 children (2, 4)",
+                "Action": "succ = findMin(right) = 4; val:=4; delete(4)"
+              },
+              "dataStructureState": "Node: 3 | Case: 2 children (2, 4) | Action: succ = findMin(right) = 4; val:=4; delete(4)",
+              "action": "2 children (2, 4)",
+              "explanation": "succ = findMin(right) = 4; val:=4; delete(4)",
+              "currentResult": "succ = findMin(right) = 4; val:=4; delete(4)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "Node": "4",
+                "Case": "0 children (leaf)",
+                "Action": "delete 4 -> return null; Inorder: 2 4 5 6 7"
+              },
+              "dataStructureState": "Node: 4 | Case: 0 children (leaf) | Action: delete 4 -> return null; Inorder: 2 4 5 6 7",
+              "action": "0 children (leaf)",
+              "explanation": "delete 4 -> return null; Inorder: 2 4 5 6 7",
+              "currentResult": "delete 4 -> return null; Inorder: 2 4 5 6 7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 4 5 6 7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Recursive 3-Case BST Deletion with Successor Replacement (`O(H)`)",
+      "time": "O(H)",
+      "space": "O(H)",
+      "advantage": "Inorder successor is guaranteed > everything in left subtree, < everything else in right subtree, and has zero left children",
+      "limitation": "Alternative iterative pointer-reattachment attaches `root->right` directly onto the rightmost leaf of `root->left` (`O(1)` space without copying node values)"
+    }
+  ],
+  "keyTakeaway": "3 cases: 0/1 child -> bypass & `delete root`; 2 children -> overwrite with `findMin(root->right)->val`, then delete that duplicate from `root->right`!",
+  "patternClues": "Delete a key from a Binary Search Tree.",
+  "edgeCases": [
+    "Deleting root node of entire tree -> caller assigns `root = deleteNode(root, key)`",
+    "Key not in BST -> reaches `nullptr`, tree unchanged"
+  ],
+  "commonMistakes": [
+    "Forgetting to capture `TreeNode* temp = root->right` BEFORE `delete root` (use-after-free UB!).",
+    "Forgetting to `delete` the node or leaking the deleted node in C++."
+  ],
+  "interviewTips": [
+    "Also mention Striver's iterative pointer-splice alternative (`findLastRight(left)->right = right`) when node structs carry heavy extra fields that shouldn't be copied!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "3-Case Recursive BST Deletion (Inorder Successor Swap)",
+    "oneLineStatement": "Delete a node with value `key` from a Binary Search Tree while keeping the BST invariant valid across all three structural cases (`0`, `1`, or `2` children).",
+    "keyObservation": "3 cases: 0/1 child -> bypass & `delete root`; 2 children -> overwrite with `findMin(root->right)->val`, then delete that duplicate from `root->right`!",
+    "bestApproach": "Recursive 3-Case BST Deletion with Successor Replacement (`O(H)`)",
+    "shortAlgorithm": "Recurse `left` if `key < root->val`, `right` if `key > root->val`. -> On match: if `!left` return `right` (free `root`); if `!right` return `left` (free `root`). -> If 2 children: `succ = findMin(root->right)`, `root->val = succ->val`, `root->right = deleteNode(root->right, succ->val)`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nTreeNode* findMin(TreeNode* root) {\n    while (root->left != nullptr) root = root->left;\n    return root;\n}\n\nTreeNode* deleteNode(TreeNode* root, int key) {\n    if (!root) return nullptr;\n    if (key < root->val) {\n        root->left = deleteNode(root->left, key);\n    } else if (key > root->val) {\n        root->right = deleteNode(root->right, key);\n    } else {\n        if (!root->left) {\n            TreeNode* temp = root->right;\n            delete root;\n            return temp;\n        }\n        if (!root->right) {\n            TreeNode* temp = root->left;\n            delete root;\n            return temp;\n        }\n        TreeNode* succ = findMin(root->right);\n        root->val = succ->val;\n        root->right = deleteNode(root->right, succ->val);\n    }\n    return root;\n}\n\nvoid printInOrder(const TreeNode* r) { if (!r) return; printInOrder(r->left); cout << r->val << \" \"; printInOrder(r->right); }\nvoid deleteTree(TreeNode* r) { if (!r) return; deleteTree(r->left); deleteTree(r->right); delete r; }",
+    "timeComplexity": "O(H)",
+    "spaceComplexity": "O(H)",
+    "edgeCases": [
+      "Deleting root node of entire tree -> caller assigns `root = deleteNode(root, key)`",
+      "Key not in BST -> reaches `nullptr`, tree unchanged"
+    ],
+    "commonMistake": "Forgetting to capture `TreeNode* temp = root->right` BEFORE `delete root` (use-after-free UB!).",
+    "oneLineTakeaway": "Recursive 3-case deletion: 0/1 child splices out; 2 children swaps with `findMin(root->right)` and deletes leaf/half-leaf successor."
+  },
+  "relatedProblems": [
+    306,
+    309
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

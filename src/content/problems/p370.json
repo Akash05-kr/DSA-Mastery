@@ -1,0 +1,215 @@
+{
+  "id": 370,
+  "sourceNo": "51",
+  "slug": "strongly-connected-components-kosarajus-algorithm-g-54",
+  "title": "Strongly Connected Components – Kosaraju’s Algorithm (G-54)",
+  "originalTitle": "51. Strongly Connected Components – Kosaraju’s Algorithm (G-54)",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Tarjan's Bridges & Articulation + Kosaraju SCC",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Kosaraju's 3-Pass Finish-Time + Transpose SCC"
+  ],
+  "sourcePageStart": 1595,
+  "sourcePageEnd": 1600,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1595–1600",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the number of **Strongly Connected Components (SCCs)** in a directed graph — maximal vertex groups where every node can reach every other node in the same group — using **Kosaraju's Algorithm**.",
+  "whatToCalculate": "Integer count of Strongly Connected Components.",
+  "inputFormat": "`V` vertices (`0..V-1`) and directed `adj`.",
+  "outputFormat": "Integer count of Strongly Connected Components.",
+  "constraints": [
+    "Directed edges ONLY (in undirected graphs, SCCs are just connected components!)",
+    "3 crisp steps: (1) DFS sort by finishing time `st`; (2) Transpose `u -> v` into `v -> u`; (3) DFS popped stack order on transposed graph (`each new call = 1 SCC`)"
+  ],
+  "observations": [
+    "Kosaraju 3 steps (`O(V+E)`): (1) DFS -> finishing stack `st`, (2) Transpose `adjT` (`v->u`), (3) Pop `st` -> DFS on `adjT` (count starts)!"
+  ],
+  "examples": [
+    {
+      "input": "`V` vertices (`0..V-1`) and directed `adj`.",
+      "output": "`edges = [[1,0],[0,2],[2,1],[0,3],[3,4]]`: `{0,1,2}`, `{3}`, `{4}` -> `3` SCCs.",
+      "explanation": "`edges = [[1,0],[0,2],[2,1],[0,3],[3,4]]`: `{0,1,2}`, `{3}`, `{4}` -> `3` SCCs."
+    }
+  ],
+  "intuition": [
+    "If we compress every SCC into a single supernode, the entire directed graph becomes a **condensation DAG** (`SCC1 -> SCC2 -> SCC3`).",
+    "Step 1 puts nodes from source-like `SCC1` at the TOP of stack `st`. Reversing ALL edges in Step 2 flips `SCC1 <- SCC2 <- SCC3` so starting DFS from `SCC1` on the transposed graph is TRAPPED cleanly inside `SCC1` without leaking into `SCC2`! Repeating down `st` isolates each SCC one by one in linear `O(V + E)` time."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Kosaraju's 3-Step Transpose SCC (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Collect finish times in `stack`, reverse all edges into `adjT`, and run DFS on unvisited popped nodes in `adjT`, incrementing `scc` per call.",
+      "correctnessExplanation": "Highest finishing times come from source SCCs; transposing turns them into sink SCCs unable to leak outward during DFS.",
+      "algorithmSteps": [
+        "Pass 1: DFS on `adj` pushing finished nodes to `st`.",
+        "Pass 2: Build transposed `adjT[v].push_back(u)` and reset `vis`.",
+        "Pass 3: Pop `st`; for each `!vis[node]`, `scc++` and run `dfsTranspose` on `adjT`."
+      ],
+      "cppCode": "void dfsFinish(int node, vector<int>& vis, const vector<vector<int>>& adj, stack<int>& st) {\n    vis[node] = 1;\n    for (int it : adj[node]) {\n        if (!vis[it]) dfsFinish(it, vis, adj, st);\n    }\n    st.push(node);\n}\n\nvoid dfsTranspose(int node, vector<int>& vis, const vector<vector<int>>& adjT) {\n    vis[node] = 1;\n    for (int it : adjT[node]) {\n        if (!vis[it]) dfsTranspose(it, vis, adjT);\n    }\n}\n\nint kosarajuSCC(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0);\n    stack<int> st;\n    // Step 1: Order nodes by decreasing finish time (DAG condensation source order)\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) dfsFinish(i, vis, adj, st);\n    }\n    // Step 2: Transpose all directed edges u -> v to v -> u\n    vector<vector<int>> adjT(V);\n    for (int i = 0; i < V; i++) {\n        vis[i] = 0;\n        for (int it : adj[i]) adjT[it].push_back(i);\n    }\n    // Step 3: Peel SCCs cleanly from reversed graph\n    int scc = 0;\n    while (!st.empty()) {\n        int node = st.top();\n        st.pop();\n        if (!vis[node]) {\n            scc++;\n            dfsTranspose(node, vis, adjT);\n        }\n    }\n    return scc;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfsFinish(int node, vector<int>& vis, const vector<vector<int>>& adj, stack<int>& st) {\n    vis[node] = 1;\n    for (int it : adj[node]) {\n        if (!vis[it]) dfsFinish(it, vis, adj, st);\n    }\n    st.push(node);\n}\n\nvoid dfsTranspose(int node, vector<int>& vis, const vector<vector<int>>& adjT) {\n    vis[node] = 1;\n    for (int it : adjT[node]) {\n        if (!vis[it]) dfsTranspose(it, vis, adjT);\n    }\n}\n\nint kosarajuSCC(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0);\n    stack<int> st;\n    // Step 1: Order nodes by decreasing finish time (DAG condensation source order)\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) dfsFinish(i, vis, adj, st);\n    }\n    // Step 2: Transpose all directed edges u -> v to v -> u\n    vector<vector<int>> adjT(V);\n    for (int i = 0; i < V; i++) {\n        vis[i] = 0;\n        for (int it : adj[i]) adjT[it].push_back(i);\n    }\n    // Step 3: Peel SCCs cleanly from reversed graph\n    int scc = 0;\n    while (!st.empty()) {\n        int node = st.top();\n        st.pop();\n        if (!vis[node]) {\n            scc++;\n            dfsTranspose(node, vis, adjT);\n        }\n    }\n    return scc;\n}\n\nint main() {\n    int V = 5;\n    vector<vector<int>> edges = {{1,0},{0,2},{2,1},{0,3},{3,4}};\n    vector<vector<int>> adj(V);\n    for (const auto& e : edges) adj[e[0]].push_back(e[1]);\n    cout << kosarajuSCC(V, adj) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Two DFS traversals plus linear edge transpose.",
+      "advantages": [
+        "Highest finishing times come from source SCCs; transposing turns them into sink SCCs unable to leak outward during DFS."
+      ],
+      "limitations": [
+        "Tarjan's single-pass SCC algorithm avoids building the transposed graph `adjT` if memory is tight."
+      ],
+      "dryRuns": [
+        {
+          "id": "p370-d1",
+          "title": "0->2->1->0, 0->3->4",
+          "headers": [
+            "Phase",
+            "Action",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1. Finish Stack st",
+              "top = 0 (source SCC {0,1,2})",
+              "st (bottom->top): [4, 3, 1, 2, 0]"
+            ],
+            [
+              "2. Transpose adjT",
+              "reverse edges: {0,1,2}<-3<-4",
+              "edges point INTO {0,1,2}, none out!"
+            ],
+            [
+              "3. DFS adjT from st",
+              "pop 0 -> visits {0,2,1}; pop 3 -> {3}; pop 4 -> {4}",
+              "scc = 3!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1. Finish Stack st",
+              "variables": {
+                "Phase": "1. Finish Stack st",
+                "Action": "top = 0 (source SCC {0,1,2})",
+                "Result": "st (bottom->top): [4, 3, 1, 2, 0]"
+              },
+              "dataStructureState": "Phase: 1. Finish Stack st | Action: top = 0 (source SCC {0,1,2}) | Result: st (bottom->top): [4, 3, 1, 2, 0]",
+              "action": "top = 0 (source SCC {0,1,2})",
+              "explanation": "st (bottom->top): [4, 3, 1, 2, 0]",
+              "currentResult": "st (bottom->top): [4, 3, 1, 2, 0]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2. Transpose adjT",
+              "variables": {
+                "Phase": "2. Transpose adjT",
+                "Action": "reverse edges: {0,1,2}<-3<-4",
+                "Result": "edges point INTO {0,1,2}, none out!"
+              },
+              "dataStructureState": "Phase: 2. Transpose adjT | Action: reverse edges: {0,1,2}<-3<-4 | Result: edges point INTO {0,1,2}, none out!",
+              "action": "reverse edges: {0,1,2}<-3<-4",
+              "explanation": "edges point INTO {0,1,2}, none out!",
+              "currentResult": "edges point INTO {0,1,2}, none out!"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3. DFS adjT from st",
+              "variables": {
+                "Phase": "3. DFS adjT from st",
+                "Action": "pop 0 -> visits {0,2,1}; pop 3 -> {3}; pop 4 -> {4}",
+                "Result": "scc = 3!"
+              },
+              "dataStructureState": "Phase: 3. DFS adjT from st | Action: pop 0 -> visits {0,2,1}; pop 3 -> {3}; pop 4 -> {4} | Result: scc = 3!",
+              "action": "pop 0 -> visits {0,2,1}; pop 3 -> {3}; pop 4 -> {4}",
+              "explanation": "scc = 3!",
+              "currentResult": "scc = 3!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Kosaraju's 3-Step Transpose SCC (`O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "advantage": "Highest finishing times come from source SCCs; transposing turns them into sink SCCs unable to leak outward during DFS",
+      "limitation": "Tarjan's single-pass SCC algorithm avoids building the transposed graph `adjT` if memory is tight"
+    }
+  ],
+  "keyTakeaway": "Kosaraju 3 steps (`O(V+E)`): (1) DFS -> finishing stack `st`, (2) Transpose `adjT` (`v->u`), (3) Pop `st` -> DFS on `adjT` (count starts)!",
+  "patternClues": "Count or group Strongly Connected Components (SCCs) in a directed graph.",
+  "edgeCases": [
+    "Single DAG with `V` nodes and no back-edges -> `V` trivial SCCs",
+    "Single full cycle -> `1` SCC"
+  ],
+  "commonMistakes": [
+    "Iterating DFS Step 3 from `0..V-1` instead of popping `st` — ruins finish-time order and merges distinct SCCs together!",
+    "Running Step 3 on original `adj` instead of reversed `adjT`!"
+  ],
+  "interviewTips": [
+    "Explain the condensation-DAG intuition ('source SCC becomes trapped sink SCC after reversing edges') — interviewers love that 10-second proof!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Kosaraju's 3-Pass Finish-Time + Transpose SCC",
+    "oneLineStatement": "Count the number of **Strongly Connected Components (SCCs)** in a directed graph — maximal vertex groups where every node can reach every other node in the same group — using **Kosaraju's Algorithm**.",
+    "keyObservation": "Kosaraju 3 steps (`O(V+E)`): (1) DFS -> finishing stack `st`, (2) Transpose `adjT` (`v->u`), (3) Pop `st` -> DFS on `adjT` (count starts)!",
+    "bestApproach": "Kosaraju's 3-Step Transpose SCC (`O(V + E)`)",
+    "shortAlgorithm": "Pass 1: DFS on `adj` pushing finished nodes to `st`. -> Pass 2: Build transposed `adjT[v].push_back(u)` and reset `vis`. -> Pass 3: Pop `st`; for each `!vis[node]`, `scc++` and run `dfsTranspose` on `adjT`.",
+    "importantCode": "void dfsFinish(int node, vector<int>& vis, const vector<vector<int>>& adj, stack<int>& st) {\n    vis[node] = 1;\n    for (int it : adj[node]) {\n        if (!vis[it]) dfsFinish(it, vis, adj, st);\n    }\n    st.push(node);\n}\n\nvoid dfsTranspose(int node, vector<int>& vis, const vector<vector<int>>& adjT) {\n    vis[node] = 1;\n    for (int it : adjT[node]) {\n        if (!vis[it]) dfsTranspose(it, vis, adjT);\n    }\n}\n\nint kosarajuSCC(int V, const vector<vector<int>>& adj) {\n    vector<int> vis(V, 0);\n    stack<int> st;\n    // Step 1: Order nodes by decreasing finish time (DAG condensation source order)\n    for (int i = 0; i < V; i++) {\n        if (!vis[i]) dfsFinish(i, vis, adj, st);\n    }\n    // Step 2: Transpose all directed edges u -> v to v -> u\n    vector<vector<int>> adjT(V);\n    for (int i = 0; i < V; i++) {\n        vis[i] = 0;\n        for (int it : adj[i]) adjT[it].push_back(i);\n    }\n    // Step 3: Peel SCCs cleanly from reversed graph\n    int scc = 0;\n    while (!st.empty()) {\n        int node = st.top();\n        st.pop();\n        if (!vis[node]) {\n            scc++;\n            dfsTranspose(node, vis, adjT);\n        }\n    }\n    return scc;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Single DAG with `V` nodes and no back-edges -> `V` trivial SCCs",
+      "Single full cycle -> `1` SCC"
+    ],
+    "commonMistake": "Iterating DFS Step 3 from `0..V-1` instead of popping `st` — ruins finish-time order and merges distinct SCCs together!",
+    "oneLineTakeaway": "Kosaraju: finishing-time stack DFS + edge transpose + popped-order DFS on `adjT` -> SCC count in `O(V+E)`."
+  },
+  "relatedProblems": [
+    339,
+    368,
+    369
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLAs (`vector<int> adj[V], adjT[V]`) cleanly with `vector<vector<int>>`."
+  ]
+}

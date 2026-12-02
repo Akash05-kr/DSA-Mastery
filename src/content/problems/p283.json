@@ -1,0 +1,218 @@
+{
+  "id": 283,
+  "sourceNo": "14",
+  "slug": "zig-zag-traversal-of-binary-tree",
+  "title": "Zig Zag Traversal Of Binary Tree",
+  "originalTitle": "14. Zig Zag Traversal Of Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Direction-Toggled Level Vector"
+  ],
+  "sourcePageStart": 1172,
+  "sourcePageEnd": 1175,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1172–1175",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Return the **Zig-Zag Level Order Traversal** as nested per-level vectors (`vector<vector<int>>`), alternating Left-to-Right (Level 0) and Right-to-Left (Level 1).",
+  "whatToCalculate": "`vector<vector<int>>` containing nodes alternating direction per level.",
+  "inputFormat": "Root pointer `TreeNode* root`.",
+  "outputFormat": "`vector<vector<int>>` containing nodes alternating direction per level.",
+  "constraints": [
+    "Keep BFS queue expansion left-to-right at every level",
+    "Use `index = leftToRight ? i : size - 1 - i` into pre-allocated `level(size)`"
+  ],
+  "observations": [
+    "BFS queue stays left-to-right; write into `level[leftToRight ? i : size - 1 - i]` and toggle `leftToRight` each depth."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root`.",
+      "output": "`1 -> (2 -> (4, 5), 3 -> right 6)` -> `[1] [3, 2] [4, 5, 6] `.",
+      "explanation": "`1 -> (2 -> (4, 5), 3 -> right 6)` -> `[1] [3, 2] [4, 5, 6] `."
+    }
+  ],
+  "intuition": [
+    "Maintain standard BFS queue order (`left` then `right`) so every level appears in true left-to-right positional order inside the queue, and reverse insertion index via `leftToRight ? i : size - 1 - i` only when filling the output row!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Queue BFS with Pre-Sized Index Placement",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Process `size = q.size()` nodes per level, storing at `i` or `size - 1 - i` depending on `leftToRight`.",
+      "correctnessExplanation": "O(1) placement avoids extra vector reversal calls while keeping queue child order intact.",
+      "algorithmSteps": [
+        "If `!root` return `{}`.",
+        "Queue push `root`, `leftToRight = true`.",
+        "Each level: pop `size` items into `level[idx]`, push `left`/`right`, flip `leftToRight`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nvector<vector<int>> zigzagLevelOrder(TreeNode* root) {\n    vector<vector<int>> ans;\n    if (!root) return ans;\n    queue<TreeNode*> q;\n    q.push(root);\n    bool leftToRight = true;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        vector<int> level(size);\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front();\n            q.pop();\n            int index = leftToRight ? i : size - 1 - i;\n            level[index] = node->val;\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n        ans.push_back(move(level));\n        leftToRight = !leftToRight;\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nvector<vector<int>> zigzagLevelOrder(TreeNode* root) {\n    vector<vector<int>> ans;\n    if (!root) return ans;\n    queue<TreeNode*> q;\n    q.push(root);\n    bool leftToRight = true;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        vector<int> level(size);\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front();\n            q.pop();\n            int index = leftToRight ? i : size - 1 - i;\n            level[index] = node->val;\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n        ans.push_back(move(level));\n        leftToRight = !leftToRight;\n    }\n    return ans;\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5; n3.right = &n6;\n    for (const auto& lvl : zigzagLevelOrder(&n1)) {\n        cout << \"[\";\n        for (size_t i = 0; i < lvl.size(); i++) cout << (i ? \", \" : \"\") << lvl[i];\n        cout << \"] \";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "[1] [3, 2] [4, 5, 6]",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue",
+        "vector"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Every node enters queue once and writes directly to its final slot.",
+      "advantages": [
+        "O(1) placement avoids extra vector reversal calls while keeping queue child order intact."
+      ],
+      "limitations": [
+        "LeetCode 103 exact specification."
+      ],
+      "dryRuns": [
+        {
+          "id": "p283-d1",
+          "title": "1->(2->(4,5), 3->6)",
+          "headers": [
+            "Level",
+            "leftToRight",
+            "Queue Pop",
+            "level[]"
+          ],
+          "rows": [
+            [
+              "0",
+              "true",
+              "1",
+              "[1]"
+            ],
+            [
+              "1",
+              "false",
+              "2, 3",
+              "[3, 2]"
+            ],
+            [
+              "2",
+              "true",
+              "4, 5, 6",
+              "[4, 5, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Level": "0",
+                "leftToRight": "true",
+                "Queue Pop": "1",
+                "level[]": "[1]"
+              },
+              "dataStructureState": "Level: 0 | leftToRight: true | Queue Pop: 1 | level[]: [1]",
+              "action": "1",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Level": "1",
+                "leftToRight": "false",
+                "Queue Pop": "2, 3",
+                "level[]": "[3, 2]"
+              },
+              "dataStructureState": "Level: 1 | leftToRight: false | Queue Pop: 2, 3 | level[]: [3, 2]",
+              "action": "2, 3",
+              "explanation": "[3, 2]",
+              "currentResult": "[3, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Level": "2",
+                "leftToRight": "true",
+                "Queue Pop": "4, 5, 6",
+                "level[]": "[4, 5, 6]"
+              },
+              "dataStructureState": "Level: 2 | leftToRight: true | Queue Pop: 4, 5, 6 | level[]: [4, 5, 6]",
+              "action": "4, 5, 6",
+              "explanation": "[4, 5, 6]",
+              "currentResult": "[4, 5, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1] [3, 2] [4, 5, 6]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Queue BFS with Pre-Sized Index Placement",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "O(1) placement avoids extra vector reversal calls while keeping queue child order intact",
+      "limitation": "LeetCode 103 exact specification"
+    }
+  ],
+  "keyTakeaway": "BFS queue stays left-to-right; write into `level[leftToRight ? i : size - 1 - i]` and toggle `leftToRight` each depth.",
+  "patternClues": "Return per-level zig-zag / spiral traversal vectors.",
+  "edgeCases": [
+    "Empty tree -> `{}`",
+    "Single node -> `[[1]]`"
+  ],
+  "commonMistakes": [
+    "Attempting to use a stack with reversed child order carelessly without swapping child push order per level — `level[idx]` with a single queue is far less bug-prone."
+  ],
+  "interviewTips": [
+    "Mention why pre-allocating `vector<int> level(size)` avoids an `O(N)` total `reverse()` call cleanly."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "vector"
+  ],
+  "quickRevision": {
+    "pattern": "Direction-Toggled Level Vector",
+    "oneLineStatement": "Return the **Zig-Zag Level Order Traversal** as nested per-level vectors (`vector<vector<int>>`), alternating Left-to-Right (Level 0) and Right-to-Left (Level 1).",
+    "keyObservation": "BFS queue stays left-to-right; write into `level[leftToRight ? i : size - 1 - i]` and toggle `leftToRight` each depth.",
+    "bestApproach": "Queue BFS with Pre-Sized Index Placement",
+    "shortAlgorithm": "If `!root` return `{}`. -> Queue push `root`, `leftToRight = true`. -> Each level: pop `size` items into `level[idx]`, push `left`/`right`, flip `leftToRight`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\n\nvector<vector<int>> zigzagLevelOrder(TreeNode* root) {\n    vector<vector<int>> ans;\n    if (!root) return ans;\n    queue<TreeNode*> q;\n    q.push(root);\n    bool leftToRight = true;\n    while (!q.empty()) {\n        int size = (int)q.size();\n        vector<int> level(size);\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = q.front();\n            q.pop();\n            int index = leftToRight ? i : size - 1 - i;\n            level[index] = node->val;\n            if (node->left) q.push(node->left);\n            if (node->right) q.push(node->right);\n        }\n        ans.push_back(move(level));\n        leftToRight = !leftToRight;\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Empty tree -> `{}`",
+      "Single node -> `[[1]]`"
+    ],
+    "commonMistake": "Attempting to use a stack with reversed child order carelessly without swapping child push order per level — `level[idx]` with a single queue is far less bug-prone.",
+    "oneLineTakeaway": "Queue BFS writing into `level[leftToRight ? i : size - 1 - i]` with `O(N)` time/space."
+  },
+  "relatedProblems": [
+    274
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

@@ -1,0 +1,631 @@
+{
+  "id": 85,
+  "sourceNo": "19",
+  "slug": "capacity-to-ship-packages-within-d-days",
+  "title": "Capacity to Ship Packages Within D Days",
+  "originalTitle": "19. Capacity to Ship Packages within D Days",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary search on capacity with a greedy day-counting check"
+  ],
+  "sourcePageStart": 259,
+  "sourcePageEnd": 262,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 259–262; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Packages with given weights must be shipped **in the given order**, one ship load per day, never exceeding the ship's capacity. Find the minimum capacity so that all packages ship within `D` days.",
+  "whatToCalculate": "minimum ship capacity",
+  "inputFormat": "weights in order, D (days)",
+  "outputFormat": "minimum ship capacity",
+  "constraints": [
+    "The capacity must be at least `max(weights)` (a package cannot be split) and at most `sum(weights)` (everything in one day).",
+    "More capacity never needs more days: the days needed are non-increasing in the capacity (**monotone**).",
+    "`sum(weights)` can exceed `int` (the source uses `accumulate(..., 0)`, an `int` sum): use 64-bit sums."
+  ],
+  "observations": [
+    "daysNeeded(cap) is monotone: binary search the smallest capacity in [max, sum] with daysNeeded <= D (64-bit sum)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`weights = [5,4,5,2,3,4,5,6]`, D = 5 -> **9**.",
+      "explanation": "`weights = [5,4,5,2,3,4,5,6]`, D = 5 -> **9**."
+    }
+  ],
+  "intuition": [
+    "Brute force: try capacities `max(weights), max(weights)+1, ...` and simulate the shipping for each: O(N x (sum - max)).",
+    "Binary search on the capacity in `[max(weights), sum(weights)]`: simulate greedily (load packages in order; start a new day when the next one does not fit) to count the days; if `days <= D` the capacity works (try smaller), otherwise it is too small.",
+    "The simulation is the feasibility check; the rest is the standard \"first feasible value\" binary search."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Try every capacity from max to sum",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Simulate the shipping for each capacity until it fits in `D` days.",
+      "correctnessExplanation": "Simulate the shipping for each capacity until it fits in `D` days.",
+      "algorithmSteps": [
+        "For `cap = max(w), max(w) + 1, ...`: if `daysNeeded(cap) <= D` return `cap`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n// days to ship everything in order with capacity cap\nint daysNeeded(const vector<int>& weights, long long cap) {\n    int days = 1;\n    long long load = 0;\n    for (int w : weights) {\n        if (load + w > cap) { days++; load = w; }  // the next package does not fit: new day\n        else load += w;\n    }\n    return days;\n}\n\nlong long shipLinear(const vector<int>& weights, int D) {  // weights non-empty\n    long long cap = *max_element(weights.begin(), weights.end());\n    while (daysNeeded(weights, cap) > D) cap++;  // the first capacity that works is the minimum\n    return cap;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n// days to ship everything in order with capacity cap\nint daysNeeded(const vector<int>& weights, long long cap) {\n    int days = 1;\n    long long load = 0;\n    for (int w : weights) {\n        if (load + w > cap) { days++; load = w; }  // the next package does not fit: new day\n        else load += w;\n    }\n    return days;\n}\n\nlong long shipLinear(const vector<int>& weights, int D) {  // weights non-empty\n    long long cap = *max_element(weights.begin(), weights.end());\n    while (daysNeeded(weights, cap) > D) cap++;  // the first capacity that works is the minimum\n    return cap;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{5, 4, 5, 2, 3, 4, 5, 6}, 5}, {{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 5}, {{3, 2, 2, 4, 1, 4}, 3}, {{1, 2, 3, 1, 1}, 4},\n                                            {{10}, 1}, {{1, 1, 1, 1}, 4}, {{1, 1, 1, 1}, 1}, {{9, 8, 7}, 1}};\n    for (const auto& [w, D] : tests) cout << show(w) << \", D = \" << D << \" -> \" << shipLinear(w, D) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[5, 4, 5, 2, 3, 4, 5, 6], D = 5 -> 9\n[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], D = 5 -> 15\n[3, 2, 2, 4, 1, 4], D = 3 -> 6\n[1, 2, 3, 1, 1], D = 4 -> 3\n[10], D = 1 -> 10\n[1, 1, 1, 1], D = 4 -> 1\n[1, 1, 1, 1], D = 1 -> 4\n[9, 8, 7], D = 1 -> 24",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N x (sum - max))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N x (sum - max))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Up to sum - max candidate capacities, each simulated in O(N).",
+      "advantages": [],
+      "limitations": [
+        "Hopeless for sums around 10^9."
+      ],
+      "dryRuns": [
+        {
+          "id": "p85-a1-dry1",
+          "title": "weights = [5, 4, 5, 2, 3, 4, 5, 6], D = 5",
+          "headers": [
+            "capacity",
+            "days needed",
+            "days <= D ?"
+          ],
+          "rows": [
+            [
+              "6",
+              "7",
+              "no"
+            ],
+            [
+              "7",
+              "6",
+              "no"
+            ],
+            [
+              "8",
+              "6",
+              "no"
+            ],
+            [
+              "9",
+              "5",
+              "yes: answer"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "6",
+              "variables": {
+                "capacity": "6",
+                "days needed": "7",
+                "days <= D ?": "no"
+              },
+              "dataStructureState": "capacity: 6 | days needed: 7 | days <= D ?: no",
+              "action": "7",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "7",
+              "variables": {
+                "capacity": "7",
+                "days needed": "6",
+                "days <= D ?": "no"
+              },
+              "dataStructureState": "capacity: 7 | days needed: 6 | days <= D ?: no",
+              "action": "6",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "8",
+              "variables": {
+                "capacity": "8",
+                "days needed": "6",
+                "days <= D ?": "no"
+              },
+              "dataStructureState": "capacity: 8 | days needed: 6 | days <= D ?: no",
+              "action": "6",
+              "explanation": "no",
+              "currentResult": "no"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "9",
+              "variables": {
+                "capacity": "9",
+                "days needed": "5",
+                "days <= D ?": "yes: answer"
+              },
+              "dataStructureState": "capacity: 9 | days needed: 5 | days <= D ?: yes: answer",
+              "action": "5",
+              "explanation": "yes: answer",
+              "currentResult": "yes: answer"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-85-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[5, 4, 5, 2, 3, 4, 5, 6], D = 5 -> 9\n[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], D = 5 -> 15\n[3, 2, 2, 4, 1, 4], D = 3 -> 6\n[1, 2, 3, 1, 1], D = 4 -> 3\n[10], D = 1 -> 10\n[1, 1, 1, 1], D = 4 -> 1\n[1, 1, 1, 1], D = 1 -> 4\n[9, 8, 7], D = 1 -> 24",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary search on the capacity",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Search `[max, sum]`; keep the half where the smallest feasible capacity must lie.",
+      "correctnessExplanation": "daysNeeded(cap) is non-increasing in cap. Binary search converges to the smallest capacity with daysNeeded <= D; the lower bound max(w) guarantees every package fits.",
+      "algorithmSteps": [
+        "`low = max(w)`, `high = sum(w)` (64-bit).",
+        "While `low < high`: `mid`; if `daysNeeded(mid) <= D` then `high = mid`, else `low = mid + 1`.",
+        "Return `low`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n// days to ship everything in order with capacity cap\nint daysNeeded(const vector<int>& weights, long long cap) {\n    int days = 1;\n    long long load = 0;\n    for (int w : weights) {\n        if (load + w > cap) { days++; load = w; }  // the next package does not fit: new day\n        else load += w;\n    }\n    return days;\n}\n\nlong long shipWithinDays(const vector<int>& weights, int D) { // weights non-empty\n    long long low = *max_element(weights.begin(), weights.end());\n    // 0LL: a 64-bit sum (int would overflow)\n    long long high = accumulate(weights.begin(), weights.end(), 0LL);\n    while (low < high) {\n        long long mid = low + (high - low) / 2;\n        // mid works: the answer is mid or smaller\n        if (daysNeeded(weights, mid) <= D) high = mid;\n        else low = mid + 1;  // mid is too small\n    }\n    return low;\n}\n\nlong long shipLinear(const vector<int>& weights, int D) {  // reference for the cross-check\n    long long cap = *max_element(weights.begin(), weights.end());\n    while (daysNeeded(weights, cap) > D) cap++;\n    return cap;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n// days to ship everything in order with capacity cap\nint daysNeeded(const vector<int>& weights, long long cap) {\n    int days = 1;\n    long long load = 0;\n    for (int w : weights) {\n        if (load + w > cap) { days++; load = w; }  // the next package does not fit: new day\n        else load += w;\n    }\n    return days;\n}\n\nlong long shipWithinDays(const vector<int>& weights, int D) { // weights non-empty\n    long long low = *max_element(weights.begin(), weights.end());\n    // 0LL: a 64-bit sum (int would overflow)\n    long long high = accumulate(weights.begin(), weights.end(), 0LL);\n    while (low < high) {\n        long long mid = low + (high - low) / 2;\n        // mid works: the answer is mid or smaller\n        if (daysNeeded(weights, mid) <= D) high = mid;\n        else low = mid + 1;  // mid is too small\n    }\n    return low;\n}\n\nlong long shipLinear(const vector<int>& weights, int D) {  // reference for the cross-check\n    long long cap = *max_element(weights.begin(), weights.end());\n    while (daysNeeded(weights, cap) > D) cap++;\n    return cap;\n}\n\nint main() {\n    vector<pair<vector<int>, int>> tests = {{{5, 4, 5, 2, 3, 4, 5, 6}, 5}, {{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, 5}, {{3, 2, 2, 4, 1, 4}, 3}, {{1, 2, 3, 1, 1}, 4},\n                                            {{10}, 1}, {{1, 1, 1, 1}, 4}, {{1, 1, 1, 1}, 1}, {{9, 8, 7}, 1}};\n    for (const auto& [w, D] : tests) cout << show(w) << \", D = \" << D << \" -> \" << shipWithinDays(w, D) << \"\\n\";\n    vector<int> big(50000, 50000);  // total weight 2.5e9 does not fit in int\n    cout << \"50000 x 50000, D = 1 -> \" << shipWithinDays(big, 1) << \"\\n\";\n    cout << \"50000 x 50000, D = 50000 -> \" << shipWithinDays(big, 50000) << \"\\n\";\n    mt19937 rng(37);\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        vector<int> w(1 + rng() % 8);\n        for (int& x : w) x = 1 + rng() % 15;\n        int D = 1 + rng() % 6;\n        if (shipWithinDays(w, D) != shipLinear(w, D)) ok = false;\n    }\n    cout << \"random cross-check vs linear search (3000 cases): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[5, 4, 5, 2, 3, 4, 5, 6], D = 5 -> 9\n[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], D = 5 -> 15\n[3, 2, 2, 4, 1, 4], D = 3 -> 6\n[1, 2, 3, 1, 1], D = 4 -> 3\n[10], D = 1 -> 10\n[1, 1, 1, 1], D = 4 -> 1\n[1, 1, 1, 1], D = 1 -> 4\n[9, 8, 7], D = 1 -> 24\n50000 x 50000, D = 1 -> 2500000000\n50000 x 50000, D = 50000 -> 50000\nrandom cross-check vs linear search (3000 cases): all agree",
+      "codeExplanation": [
+        "The loop is `while (low < high)` with `high = mid` (not `mid - 1`): `mid` may itself be the answer.",
+        "`accumulate(..., 0LL)` forces a 64-bit sum; with `0` the template type is `int`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log(sum - max))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log(sum - max))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The capacity range has size sum - max, so about log2(sum - max) <= 35 iterations; each iteration is one O(N) simulation. Constant extra memory.",
+      "advantages": [
+        "daysNeeded(cap) is non-increasing in cap. Binary search converges to the smallest capacity with daysNeeded <= D; the lower bound max(w) guarantees every package fits."
+      ],
+      "limitations": [
+        "Needs monotone feasibility; each check is a pass over all packages."
+      ],
+      "dryRuns": [
+        {
+          "id": "p85-a2-dry1",
+          "title": "weights = [5, 4, 5, 2, 3, 4, 5, 6], D = 5",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "days needed",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "6",
+              "34",
+              "20",
+              "2",
+              "2 <= 5: hi = 20"
+            ],
+            [
+              "6",
+              "20",
+              "13",
+              "4",
+              "4 <= 5: hi = 13"
+            ],
+            [
+              "6",
+              "13",
+              "9",
+              "5",
+              "5 <= 5: hi = 9"
+            ],
+            [
+              "6",
+              "9",
+              "7",
+              "6",
+              "6 > 5: lo = 8"
+            ],
+            [
+              "8",
+              "9",
+              "8",
+              "6",
+              "6 > 5: lo = 9"
+            ],
+            [
+              "9",
+              "9",
+              "-",
+              "-",
+              "lo == hi: capacity 9"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "34",
+                "mid": "20",
+                "days needed": "2",
+                "Decision": "2 <= 5: hi = 20"
+              },
+              "dataStructureState": "low: 6 | high: 34 | mid: 20 | days needed: 2 | Decision: 2 <= 5: hi = 20",
+              "action": "2",
+              "explanation": "2 <= 5: hi = 20",
+              "currentResult": "2 <= 5: hi = 20"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "20",
+                "mid": "13",
+                "days needed": "4",
+                "Decision": "4 <= 5: hi = 13"
+              },
+              "dataStructureState": "low: 6 | high: 20 | mid: 13 | days needed: 4 | Decision: 4 <= 5: hi = 13",
+              "action": "4",
+              "explanation": "4 <= 5: hi = 13",
+              "currentResult": "4 <= 5: hi = 13"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "13",
+                "mid": "9",
+                "days needed": "5",
+                "Decision": "5 <= 5: hi = 9"
+              },
+              "dataStructureState": "low: 6 | high: 13 | mid: 9 | days needed: 5 | Decision: 5 <= 5: hi = 9",
+              "action": "5",
+              "explanation": "5 <= 5: hi = 9",
+              "currentResult": "5 <= 5: hi = 9"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "9",
+                "mid": "7",
+                "days needed": "6",
+                "Decision": "6 > 5: lo = 8"
+              },
+              "dataStructureState": "low: 6 | high: 9 | mid: 7 | days needed: 6 | Decision: 6 > 5: lo = 8",
+              "action": "6",
+              "explanation": "6 > 5: lo = 8",
+              "currentResult": "6 > 5: lo = 8"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "8",
+              "variables": {
+                "low": "8",
+                "high": "9",
+                "mid": "8",
+                "days needed": "6",
+                "Decision": "6 > 5: lo = 9"
+              },
+              "dataStructureState": "low: 8 | high: 9 | mid: 8 | days needed: 6 | Decision: 6 > 5: lo = 9",
+              "action": "6",
+              "explanation": "6 > 5: lo = 9",
+              "currentResult": "6 > 5: lo = 9"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "9",
+              "variables": {
+                "low": "9",
+                "high": "9",
+                "mid": "-",
+                "days needed": "-",
+                "Decision": "lo == hi: capacity 9"
+              },
+              "dataStructureState": "low: 9 | high: 9 | mid: - | days needed: - | Decision: lo == hi: capacity 9",
+              "action": "-",
+              "explanation": "lo == hi: capacity 9",
+              "currentResult": "lo == hi: capacity 9"
+            }
+          ]
+        },
+        {
+          "id": "p85-a2-dry2",
+          "title": "weights = [5, 4, 5, 2, 3, 4, 5, 6], D = 5",
+          "headers": [
+            "package",
+            "Test",
+            "Action",
+            "load",
+            "day"
+          ],
+          "rows": [
+            [
+              "5",
+              "0 + 5 <= 9",
+              "same day",
+              "5",
+              "1"
+            ],
+            [
+              "4",
+              "5 + 4 <= 9",
+              "same day",
+              "9",
+              "1"
+            ],
+            [
+              "5",
+              "0 + 5 > 9",
+              "new day #2",
+              "5",
+              "2"
+            ],
+            [
+              "2",
+              "5 + 2 <= 9",
+              "same day",
+              "7",
+              "2"
+            ],
+            [
+              "3",
+              "0 + 3 > 9",
+              "new day #3",
+              "3",
+              "3"
+            ],
+            [
+              "4",
+              "3 + 4 <= 9",
+              "same day",
+              "7",
+              "3"
+            ],
+            [
+              "5",
+              "0 + 5 > 9",
+              "new day #4",
+              "5",
+              "4"
+            ],
+            [
+              "6",
+              "0 + 6 > 9",
+              "new day #5",
+              "6",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "package": "5",
+                "Test": "0 + 5 <= 9",
+                "Action": "same day",
+                "load": "5",
+                "day": "1"
+              },
+              "dataStructureState": "package: 5 | Test: 0 + 5 <= 9 | Action: same day | load: 5 | day: 1",
+              "action": "5",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "package": "4",
+                "Test": "5 + 4 <= 9",
+                "Action": "same day",
+                "load": "9",
+                "day": "1"
+              },
+              "dataStructureState": "package: 4 | Test: 5 + 4 <= 9 | Action: same day | load: 9 | day: 1",
+              "action": "9",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "package": "5",
+                "Test": "0 + 5 > 9",
+                "Action": "new day #2",
+                "load": "5",
+                "day": "2"
+              },
+              "dataStructureState": "package: 5 | Test: 0 + 5 > 9 | Action: new day #2 | load: 5 | day: 2",
+              "action": "5",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "package": "2",
+                "Test": "5 + 2 <= 9",
+                "Action": "same day",
+                "load": "7",
+                "day": "2"
+              },
+              "dataStructureState": "package: 2 | Test: 5 + 2 <= 9 | Action: same day | load: 7 | day: 2",
+              "action": "7",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "package": "3",
+                "Test": "0 + 3 > 9",
+                "Action": "new day #3",
+                "load": "3",
+                "day": "3"
+              },
+              "dataStructureState": "package: 3 | Test: 0 + 3 > 9 | Action: new day #3 | load: 3 | day: 3",
+              "action": "3",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "4",
+              "variables": {
+                "package": "4",
+                "Test": "3 + 4 <= 9",
+                "Action": "same day",
+                "load": "7",
+                "day": "3"
+              },
+              "dataStructureState": "package: 4 | Test: 3 + 4 <= 9 | Action: same day | load: 7 | day: 3",
+              "action": "7",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "5",
+              "variables": {
+                "package": "5",
+                "Test": "0 + 5 > 9",
+                "Action": "new day #4",
+                "load": "5",
+                "day": "4"
+              },
+              "dataStructureState": "package: 5 | Test: 0 + 5 > 9 | Action: new day #4 | load: 5 | day: 4",
+              "action": "5",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "6",
+              "variables": {
+                "package": "6",
+                "Test": "0 + 6 > 9",
+                "Action": "new day #5",
+                "load": "6",
+                "day": "5"
+              },
+              "dataStructureState": "package: 6 | Test: 0 + 6 > 9 | Action: new day #5 | load: 6 | day: 5",
+              "action": "6",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-85-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[5, 4, 5, 2, 3, 4, 5, 6], D = 5 -> 9\n[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], D = 5 -> 15\n[3, 2, 2, 4, 1, 4], D = 3 -> 6\n[1, 2, 3, 1, 1], D = 4 -> 3\n[10], D = 1 -> 10\n[1, 1, 1, 1], D = 4 -> 1\n[1, 1, 1, 1], D = 1 -> 4\n[9, 8, 7], D = 1 -> 24\n50000 x 50000, D = 1 -> 2500000000\n50000 x 50000, D = 50000 -> 50000\nrandom cross-check vs linear search (3000 cases): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Try every capacity from max to sum",
+      "time": "O(N x (sum - max))",
+      "space": "O(1)",
+      "advantage": "Simulate the shipping for each capacity until it fits in `D` days",
+      "limitation": "Hopeless for sums around 10^9"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search on the capacity",
+      "time": "O(N log(sum - max))",
+      "space": "O(1)",
+      "advantage": "daysNeeded(cap) is non-increasing in cap",
+      "limitation": "Needs monotone feasibility; each check is a pass over all packages"
+    }
+  ],
+  "keyTakeaway": "daysNeeded(cap) is monotone: binary search the smallest capacity in [max, sum] with daysNeeded <= D (64-bit sum).",
+  "patternClues": "\"Minimum capacity / largest sum such that it can be done within D days / parts\", ordered partitions.",
+  "edgeCases": [
+    "D = 1 (answer = sum)",
+    "D >= n (answer = max)",
+    "single package",
+    "huge total weight"
+  ],
+  "commonMistakes": [
+    "Starting the capacity range at 1 (a package may not fit).",
+    "`int` overflow in the sum (`accumulate` with an int initial value).",
+    "Splitting a package or reordering packages.",
+    "`high = mid - 1` in the `low < high` form."
+  ],
+  "interviewTips": [
+    "Name the monotone check (\"days needed\") and the range [max, sum]."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary search on capacity with a greedy day-counting check",
+    "oneLineStatement": "Packages with given weights must be shipped **in the given order**, one ship load per day, never exceeding the ship's capacity. Find the minimum capacity so that all packages ship within `D` days.",
+    "keyObservation": "daysNeeded(cap) is monotone: binary search the smallest capacity in [max, sum] with daysNeeded <= D (64-bit sum).",
+    "bestApproach": "Binary search on the capacity",
+    "shortAlgorithm": "`low = max(w)`, `high = sum(w)` (64-bit). -> While `low < high`: `mid`; if `daysNeeded(mid) <= D` then `high = mid`, else `low = mid + 1`. -> Return `low`.",
+    "importantCode": "long long shipWithinDays(const vector<int>& weights, int D) {\n    long long low = *max_element(weights.begin(), weights.end());\n    long long high = accumulate(weights.begin(), weights.end(), 0LL);\n    while (low < high) {\n        long long mid = low + (high - low) / 2;\n        if (daysNeeded(weights, mid) <= D) high = mid;\n        else low = mid + 1;\n    }\n    return low;\n}",
+    "timeComplexity": "O(N log(sum - max))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "D = 1 (answer = sum)",
+      "D >= n (answer = max)",
+      "single package",
+      "huge total weight"
+    ],
+    "commonMistake": "Starting the capacity range at 1 (a package may not fit).",
+    "oneLineTakeaway": "while (low < high) { if (daysNeeded(mid) <= D) high = mid; else low = mid + 1; } return low;"
+  },
+  "relatedProblems": [
+    84
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source computes `int high = accumulate(weights.begin(), weights.end(), 0);`: an `int` sum. For 50,000 packages of weight 50,000 (total 2.5e9) it overflows (UBSan: `2147450000 + 50000`), `high` becomes negative and the source returned **50,000** for `D = 1` instead of **2,500,000,000**. The sum and the result are 64-bit here.",
+    "The source describes the brute force without code (the code here is a supplementary baseline). Hinglish text translated."
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "id": 129,
+  "sourceNo": "7",
+  "slug": "delete-last-node-of-a-doubly-linked-list",
+  "title": "Delete Last Node of a Doubly Linked List",
+  "originalTitle": "7. Delete Last Node of a Doubly Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Doubly Linked List Basics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bidirectional Pointers"
+  ],
+  "sourcePageStart": 445,
+  "sourcePageEnd": 447,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 445–447",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Delete the last node of a Doubly Linked List and return the updated head.",
+  "whatToCalculate": "Updated `head` pointer.",
+  "inputFormat": "Head pointer `head` of DLL.",
+  "outputFormat": "Updated `head` pointer.",
+  "constraints": [
+    "Handle empty list and single-node list before accessing `tail->prev`",
+    "Disconnect `newTail->next = nullptr` before deleting `tail`"
+  ],
+  "observations": [
+    "Use `tail->prev` to sever `newTail->next = nullptr` cleanly after checking 0/1-node cases."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` of DLL.",
+      "output": "`1 <-> 3 <-> 4 <-> 1` -> `1 <-> 3 <-> 4`.",
+      "explanation": "`1 <-> 3 <-> 4 <-> 1` -> `1 <-> 3 <-> 4`."
+    }
+  ],
+  "intuition": [
+    "Unlike singly linked lists where we must stop at `tail->prev`, in a DLL we can walk directly to `tail` and access its predecessor via `tail->prev`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Walk to Tail & Unlink via `tail->prev`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Locate `tail`, set `tail->prev->next = nullptr`, and `delete tail`.",
+      "correctnessExplanation": "`tail->prev` directly identifies the new tail node.",
+      "algorithmSteps": [
+        "Guard `head == nullptr` and `head->next == nullptr`.",
+        "Walk to `tail` (`tail->next == nullptr`).",
+        "Set `tail->prev->next = nullptr` and `delete tail`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteTailDLL(Node* head) {\n    if (!head) return nullptr;\n    if (!head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* tail = head;\n    while (tail->next != nullptr) tail = tail->next;\n    Node* newTail = tail->prev;\n    newTail->next = nullptr;\n    tail->prev = nullptr;\n    delete tail;\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteTailDLL(Node* head) {\n    if (!head) return nullptr;\n    if (!head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* tail = head;\n    while (tail->next != nullptr) tail = tail->next;\n    Node* newTail = tail->prev;\n    newTail->next = nullptr;\n    tail->prev = nullptr;\n    delete tail;\n    return head;\n}\n\nint main() {\n    Node* head = buildDLL({1, 3, 4, 1});\n    head = deleteTailDLL(head);\n    printDLL(head);\n    return 0;\n}",
+      "expectedOutput": "1 <-> 3 <-> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N) without tail pointer, O(1) with tail pointer",
+      "spaceComplexity": "O(1) auxiliary",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) without tail pointer, O(1) with tail pointer"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) auxiliary"
+        }
+      ],
+      "complexityExplanation": "Single scan to tail node.",
+      "advantages": [
+        "`tail->prev` directly identifies the new tail node."
+      ],
+      "limitations": [
+        "Requires scanning if tail pointer isn't cached."
+      ],
+      "dryRuns": [
+        {
+          "id": "p129-d1",
+          "title": "1 <-> 3 <-> 4 <-> 1",
+          "headers": [
+            "tail",
+            "newTail",
+            "Action"
+          ],
+          "rows": [
+            [
+              "1",
+              "4",
+              "4->next = nullptr; delete tail(1)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "tail": "1",
+                "newTail": "4",
+                "Action": "4->next = nullptr; delete tail(1)"
+              },
+              "dataStructureState": "tail: 1 | newTail: 4 | Action: 4->next = nullptr; delete tail(1)",
+              "action": "4",
+              "explanation": "4->next = nullptr; delete tail(1)",
+              "currentResult": "4->next = nullptr; delete tail(1)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 <-> 3 <-> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Walk to Tail & Unlink via `tail->prev`",
+      "time": "O(N) without tail pointer, O(1) with tail pointer",
+      "space": "O(1) auxiliary",
+      "advantage": "`tail->prev` directly identifies the new tail node",
+      "limitation": "Requires scanning if tail pointer isn't cached"
+    }
+  ],
+  "keyTakeaway": "Use `tail->prev` to sever `newTail->next = nullptr` cleanly after checking 0/1-node cases.",
+  "patternClues": "Remove last node of Doubly Linked List.",
+  "edgeCases": [
+    "Empty DLL -> nullptr",
+    "Single-node DLL -> nullptr"
+  ],
+  "commonMistakes": [
+    "Deleting `tail` without nulling `newTail->next` (leaves dangling pointer)."
+  ],
+  "interviewTips": [
+    "In a DLL with a maintained `tail` pointer, tail deletion takes O(1) time without traversal."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bidirectional Pointers",
+    "oneLineStatement": "Delete the last node of a Doubly Linked List and return the updated head.",
+    "keyObservation": "Use `tail->prev` to sever `newTail->next = nullptr` cleanly after checking 0/1-node cases.",
+    "bestApproach": "Walk to Tail & Unlink via `tail->prev`",
+    "shortAlgorithm": "Guard `head == nullptr` and `head->next == nullptr`. -> Walk to `tail` (`tail->next == nullptr`). -> Set `tail->prev->next = nullptr` and `delete tail`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* deleteTailDLL(Node* head) {\n    if (!head) return nullptr;\n    if (!head->next) {\n        delete head;\n        return nullptr;\n    }\n    Node* tail = head;\n    while (tail->next != nullptr) tail = tail->next;\n    Node* newTail = tail->prev;\n    newTail->next = nullptr;\n    tail->prev = nullptr;\n    delete tail;\n    return head;\n}",
+    "timeComplexity": "O(N) without tail pointer, O(1) with tail pointer",
+    "spaceComplexity": "O(1) auxiliary",
+    "edgeCases": [
+      "Empty DLL -> nullptr",
+      "Single-node DLL -> nullptr"
+    ],
+    "commonMistake": "Deleting `tail` without nulling `newTail->next` (leaves dangling pointer).",
+    "oneLineTakeaway": "Walk to `tail`, set `tail->prev->next = nullptr`, delete `tail`."
+  },
+  "relatedProblems": [
+    124,
+    128
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

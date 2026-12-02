@@ -1,0 +1,291 @@
+{
+  "id": 235,
+  "sourceNo": "10",
+  "slug": "subarray-with-k-different-integers",
+  "title": "Subarray with K Different Integers",
+  "originalTitle": "10. Subarray with K Different Integers",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "Exact-K via `atMost(K) - atMost(K - 1)`",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "atMost(K) - atMost(K - 1) Distinct Count"
+  ],
+  "sourcePageStart": 909,
+  "sourcePageEnd": 914,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 909–914",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the number of contiguous subarrays of `nums` that contain **exactly** `k` distinct integers.",
+  "whatToCalculate": "Count of subarrays with exactly `k` distinct ints.",
+  "inputFormat": "Integer array `nums` and integer `k`.",
+  "outputFormat": "Count of subarrays with exactly `k` distinct ints.",
+  "constraints": [
+    "Counting exact `K` directly with 2 pointers fails because shrinking `left` misses valid prefixes; decompose into `atMost(k) - atMost(k - 1)` cleanly!",
+    "Using an explicit `distinct` counter avoids calling `freq.erase(...)` inside the hot loop"
+  ],
+  "observations": [
+    "`exact(K) = atMost(K) - atMost(K - 1)` with `distinct` counter (`++ == 0` / `-- == 0`) runs in O(N)."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums` and integer `k`.",
+      "output": "`[1, 2, 1, 2, 3], k=2 -> 7`; `[1, 2, 1, 3, 4], k=3 -> 3`.",
+      "explanation": "`[1, 2, 1, 2, 3], k=2 -> 7`; `[1, 2, 1, 3, 4], k=3 -> 3`."
+    }
+  ],
+  "intuition": [
+    "Count subarrays with `<= k` distinct integers using standard sliding window (`count += right - left + 1`), then subtract `atMost(k - 1)` to isolate strictly `== k` distinct integers."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Subarray Distinct Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each start `i`, track distinct count up to `j` incrementing on `== k` and breaking past `k`.",
+      "correctnessExplanation": "Direct enumeration.",
+      "algorithmSteps": [
+        "Loop `i`, `j` checking map size."
+      ],
+      "cppCode": "int subarraysKDistinctBrute(const vector<int>& nums, int k) {\n    int n = (int)nums.size(), cnt = 0;\n    for (int i = 0; i < n; i++) {\n        unordered_map<int, int> freq;\n        for (int j = i; j < n; j++) {\n            freq[nums[j]]++;\n            if ((int)freq.size() == k) cnt++;\n            if ((int)freq.size() > k) break;\n        }\n    }\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint subarraysKDistinctBrute(const vector<int>& nums, int k) {\n    int n = (int)nums.size(), cnt = 0;\n    for (int i = 0; i < n; i++) {\n        unordered_map<int, int> freq;\n        for (int j = i; j < n; j++) {\n            freq[nums[j]]++;\n            if ((int)freq.size() == k) cnt++;\n            if ((int)freq.size() > k) break;\n        }\n    }\n    return cnt;\n}\n\nint main() {\n    cout << subarraysKDistinctBrute({1, 2, 1, 2, 3}, 2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(k)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(k)"
+        }
+      ],
+      "complexityExplanation": "Quadratic loops.",
+      "advantages": [
+        "Direct enumeration."
+      ],
+      "limitations": [
+        "TLE for `N = 20000`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p235-a1-d1",
+          "title": "[1,2,1,2,3], k=2",
+          "headers": [
+            "Good Subarrays",
+            "Count"
+          ],
+          "rows": [
+            [
+              "[1,2],[2,1],[1,2],[2,3],[1,2,1],[2,1,2],[1,2,1,2]",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1,2],[2,1],[1,2],[2,3],[1,2,1],[2,1,2],[1,2,1,2]",
+              "variables": {
+                "Good Subarrays": "[1,2],[2,1],[1,2],[2,3],[1,2,1],[2,1,2],[1,2,1,2]",
+                "Count": "7"
+              },
+              "dataStructureState": "Good Subarrays: [1,2],[2,1],[1,2],[2,3],[1,2,1],[2,1,2],[1,2,1,2] | Count: 7",
+              "action": "[1,2],[2,1],[1,2],[2,3],[1,2,1],[2,1,2],[1,2,1,2]",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "`atMostK(k) - atMostK(k - 1)` Sliding Window",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Subtract subarrays with `<= k - 1` distinct integers from those with `<= k` distinct integers.",
+      "correctnessExplanation": "At each `right`, shrinking `while (distinct > k)` yields `right - left + 1` valid subarrays ending at `right`.",
+      "algorithmSteps": [
+        "Guard `if (k <= 0) return 0;`.",
+        "Track `distinct` count on `freq[x]++ == 0` and `--freq[x] == 0`.",
+        "Add `right - left + 1` per step; return `atMost(k) - atMost(k - 1)`."
+      ],
+      "cppCode": "int atMostKDistinct(const vector<int>& nums, int k) {\n    if (k <= 0) return 0;\n    unordered_map<int, int> freq;\n    int left = 0, distinct = 0, count = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (freq[nums[right]]++ == 0) distinct++;\n        while (distinct > k) {\n            if (--freq[nums[left]] == 0) distinct--;\n            left++;\n        }\n        count += (right - left + 1);\n    }\n    return count;\n}\n\nint subarraysWithKDistinct(const vector<int>& nums, int k) {\n    return atMostKDistinct(nums, k) - atMostKDistinct(nums, k - 1);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint atMostKDistinct(const vector<int>& nums, int k) {\n    if (k <= 0) return 0;\n    unordered_map<int, int> freq;\n    int left = 0, distinct = 0, count = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (freq[nums[right]]++ == 0) distinct++;\n        while (distinct > k) {\n            if (--freq[nums[left]] == 0) distinct--;\n            left++;\n        }\n        count += (right - left + 1);\n    }\n    return count;\n}\n\nint subarraysWithKDistinct(const vector<int>& nums, int k) {\n    return atMostKDistinct(nums, k) - atMostKDistinct(nums, k - 1);\n}\n\nint main() {\n    cout << subarraysWithKDistinct({1, 2, 1, 2, 3}, 2) << \"\\n\";\n    cout << subarraysWithKDistinct({1, 2, 1, 3, 4}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "7\n3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(N) avg",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) avg"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Two linear sliding passes.",
+      "advantages": [
+        "At each `right`, shrinking `while (distinct > k)` yields `right - left + 1` valid subarrays ending at `right`."
+      ],
+      "limitations": [
+        "One-pass 3-pointer alternative (`leftNear`, `leftFar`) also achieves single pass."
+      ],
+      "dryRuns": [
+        {
+          "id": "p235-a2-d1",
+          "title": "[1, 2, 1, 2, 3], k=2",
+          "headers": [
+            "Call",
+            "Total Subarrays"
+          ],
+          "rows": [
+            [
+              "atMost(2)",
+              "12"
+            ],
+            [
+              "atMost(1)",
+              "5"
+            ],
+            [
+              "exact(2) = 12 - 5",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "atMost(2)",
+              "variables": {
+                "Call": "atMost(2)",
+                "Total Subarrays": "12"
+              },
+              "dataStructureState": "Call: atMost(2) | Total Subarrays: 12",
+              "action": "atMost(2)",
+              "explanation": "12",
+              "currentResult": "12"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "atMost(1)",
+              "variables": {
+                "Call": "atMost(1)",
+                "Total Subarrays": "5"
+              },
+              "dataStructureState": "Call: atMost(1) | Total Subarrays: 5",
+              "action": "atMost(1)",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "exact(2) = 12 - 5",
+              "variables": {
+                "Call": "exact(2) = 12 - 5",
+                "Total Subarrays": "7"
+              },
+              "dataStructureState": "Call: exact(2) = 12 - 5 | Total Subarrays: 7",
+              "action": "exact(2) = 12 - 5",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7\n3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested Subarray Distinct Scan",
+      "time": "O(N^2)",
+      "space": "O(k)",
+      "advantage": "Direct enumeration",
+      "limitation": "TLE for `N = 20000`"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "`atMostK(k) - atMostK(k - 1)` Sliding Window",
+      "time": "O(N) avg",
+      "space": "O(N)",
+      "advantage": "At each `right`, shrinking `while (distinct > k)` yields `right - left + 1` valid subarrays ending at `right`",
+      "limitation": "One-pass 3-pointer alternative (`leftNear`, `leftFar`) also achieves single pass"
+    }
+  ],
+  "keyTakeaway": "`exact(K) = atMost(K) - atMost(K - 1)` with `distinct` counter (`++ == 0` / `-- == 0`) runs in O(N).",
+  "patternClues": "Count subarrays with exact K distinct values.",
+  "edgeCases": [
+    "k == 1 -> atMost(0) = 0",
+    "k > unique elements -> 0"
+  ],
+  "commonMistakes": [
+    "Attempting to count exact `K` in one 2-pointer loop without either 3 pointers or `atMost(K) - atMost(K-1)`."
+  ],
+  "interviewTips": [
+    "Notice how `freq[x]++ == 0` and `--freq[x] == 0` keeps `distinct` exact without costly hash node `erase()` calls!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "atMost(K) - atMost(K - 1) Distinct Count",
+    "oneLineStatement": "Count the number of contiguous subarrays of `nums` that contain **exactly** `k` distinct integers.",
+    "keyObservation": "`exact(K) = atMost(K) - atMost(K - 1)` with `distinct` counter (`++ == 0` / `-- == 0`) runs in O(N).",
+    "bestApproach": "`atMostK(k) - atMostK(k - 1)` Sliding Window",
+    "shortAlgorithm": "Guard `if (k <= 0) return 0;`. -> Track `distinct` count on `freq[x]++ == 0` and `--freq[x] == 0`. -> Add `right - left + 1` per step; return `atMost(k) - atMost(k - 1)`.",
+    "importantCode": "int atMostKDistinct(const vector<int>& nums, int k) {\n    if (k <= 0) return 0;\n    unordered_map<int, int> freq;\n    int left = 0, distinct = 0, count = 0;\n    for (int right = 0; right < (int)nums.size(); right++) {\n        if (freq[nums[right]]++ == 0) distinct++;\n        while (distinct > k) {\n            if (--freq[nums[left]] == 0) distinct--;\n            left++;\n        }\n        count += (right - left + 1);\n    }\n    return count;\n}\n\nint subarraysWithKDistinct(const vector<int>& nums, int k) {\n    return atMostKDistinct(nums, k) - atMostKDistinct(nums, k - 1);\n}",
+    "timeComplexity": "O(N) avg",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "k == 1 -> atMost(0) = 0",
+      "k > unique elements -> 0"
+    ],
+    "commonMistake": "Attempting to count exact `K` in one 2-pointer loop without either 3 pointers or `atMost(K) - atMost(K-1)`.",
+    "oneLineTakeaway": "`atMost(k) - atMost(k-1)` with `distinct` counter computes exact K distinct subarrays."
+  },
+  "relatedProblems": [
+    230,
+    234
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `k <= 0` guard cleanly (fixing `atMost(0)` when `k = 1`)."
+  ]
+}

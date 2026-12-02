@@ -1,0 +1,752 @@
+{
+  "id": 44,
+  "sourceNo": "17",
+  "slug": "find-the-majority-element-that-occurs-more-than-n-2-times",
+  "title": "Find the Majority Element That Occurs More Than N/2 Times",
+  "originalTitle": "17. Find the Majority Element that occurs more than N/2 times",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 2: Hashing, Prefix Sums, Classic Patterns",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Boyer-Moore majority voting (cancel pairs of different elements)"
+  ],
+  "sourcePageStart": 94,
+  "sourcePageEnd": 96,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 94–96; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the element that occurs **strictly more than** `floor(N/2)` times, or report that none exists.",
+  "whatToCalculate": "the majority element, or -1 if there is none",
+  "inputFormat": "array of N integers",
+  "outputFormat": "the majority element, or -1 if there is none",
+  "constraints": [
+    "At most one element can be a strict majority.",
+    "\"More than N/2\" is strict: in `[1, 1, 2, 2]` nobody qualifies.",
+    "Returning -1 for \"none\" is ambiguous when -1 can be a real element (use a flag or `optional` in that case)."
+  ],
+  "observations": [
+    "Boyer-Moore: different elements cancel; the majority element survives. Verify unless a majority is guaranteed."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[2, 2, 1, 1, 1, 2, 2]` -> **2** (4 occurrences out of 7).",
+      "explanation": "`[2, 2, 1, 1, 1, 2, 2]` -> **2** (4 occurrences out of 7)."
+    }
+  ],
+  "intuition": [
+    "Brute force counts every element: O(N^2). A hash map of counts brings it to O(N) average (O(N log N) with `map`).",
+    "**Boyer-Moore voting:** keep a candidate and a counter. A matching element adds a vote, a different one removes a vote, and when the counter hits 0 the next element becomes the candidate. A true majority element has more votes than everything else combined, so it cannot be cancelled out and must be the final candidate.",
+    "The final candidate is only a **guess** if a majority might not exist, so verify it with one more count, unless the problem guarantees a majority."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Count every element with a nested loop",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "For each element count its occurrences; return it if the count exceeds N/2.",
+      "correctnessExplanation": "For each element count its occurrences; return it if the count exceeds N/2.",
+      "algorithmSteps": [
+        "For each `i`: `cnt` = occurrences of `v[i]`.",
+        "If `cnt > n / 2`, return `v[i]`.",
+        "Otherwise return -1."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint majorityBrute(const vector<int>& v) {\n    int n = (int)v.size();\n    for (int i = 0; i < n; i++) {\n        int cnt = 0;\n        for (int j = 0; j < n; j++)\n            if (v[j] == v[i]) cnt++;  // count v[i] by linear search\n        if (cnt > n / 2) return v[i];  // strictly more than floor(n/2)\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint majorityBrute(const vector<int>& v) {\n    int n = (int)v.size();\n    for (int i = 0; i < n; i++) {\n        int cnt = 0;\n        for (int j = 0; j < n; j++)\n            if (v[j] == v[i]) cnt++;  // count v[i] by linear search\n        if (cnt > n / 2) return v[i];  // strictly more than floor(n/2)\n    }\n    return -1;\n}\n\nint main() {\n    vector<vector<int>> tests = {{2, 2, 1, 1, 1, 2, 2}, {3, 2, 3}, {1}, {}, {1, 2, 3}, {1, 1, 2, 2}, {5, 5, 5, 5}, {-4, -4, 2}, {1, 2, 1, 2, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << majorityBrute(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 2, 1, 1, 1, 2, 2] -> 2\n[3, 2, 3] -> 3\n[1] -> 1\n[] -> -1\n[1, 2, 3] -> -1\n[1, 1, 2, 2] -> -1\n[5, 5, 5, 5] -> 5\n[-4, -4, 2] -> -4\n[1, 2, 1, 2, 1] -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N) (the first element is the majority)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each of up to N elements triggers a scan of N elements.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p44-a1-dry1",
+          "title": "v = [2, 2, 1, 1, 1, 2, 2]",
+          "headers": [
+            "i",
+            "v[i]",
+            "count",
+            "Test"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "4",
+              "4 > 3 ?  yes: return 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "v[i]": "2",
+                "count": "4",
+                "Test": "4 > 3 ?  yes: return 2"
+              },
+              "dataStructureState": "i: 0 | v[i]: 2 | count: 4 | Test: 4 > 3 ?  yes: return 2",
+              "action": "4",
+              "explanation": "4 > 3 ?  yes: return 2",
+              "currentResult": "4 > 3 ?  yes: return 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-44-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 2, 1, 1, 1, 2, 2] -> 2\n[3, 2, 3] -> 3\n[1] -> 1\n[] -> -1\n[1, 2, 3] -> -1\n[1, 1, 2, 2] -> -1\n[5, 5, 5, 5] -> 5\n[-4, -4, 2] -> -4\n[1, 2, 1, 2, 1] -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Hash map of counts",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Count occurrences in a `map` and return the key whose count exceeds N/2.",
+      "correctnessExplanation": "Count occurrences in a `map` and return the key whose count exceeds N/2.",
+      "algorithmSteps": [
+        "Build `map<int,int> counts`.",
+        "Scan the map; return the key with `count > n / 2`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint majorityMap(const vector<int>& v) {\n    int n = (int)v.size();\n    map<int, int> counts;\n    for (int x : v) counts[x]++;  // O(log D) per insertion, D = distinct values\n    for (const auto& entry : counts)\n        if (entry.second > n / 2) return entry.first;\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint majorityMap(const vector<int>& v) {\n    int n = (int)v.size();\n    map<int, int> counts;\n    for (int x : v) counts[x]++;  // O(log D) per insertion, D = distinct values\n    for (const auto& entry : counts)\n        if (entry.second > n / 2) return entry.first;\n    return -1;\n}\n\nint main() {\n    vector<vector<int>> tests = {{2, 2, 1, 1, 1, 2, 2}, {3, 2, 3}, {1}, {}, {1, 2, 3}, {1, 1, 2, 2}, {5, 5, 5, 5}, {-4, -4, 2}, {1, 2, 1, 2, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << majorityMap(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 2, 1, 1, 1, 2, 2] -> 2\n[3, 2, 3] -> 3\n[1] -> 1\n[] -> -1\n[1, 2, 3] -> -1\n[1, 1, 2, 2] -> -1\n[5, 5, 5, 5] -> 5\n[-4, -4, 2] -> -4\n[1, 2, 1, 2, 1] -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N) (O(N) average with unordered_map)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(D)"
+        }
+      ],
+      "complexityExplanation": "N insertions at O(log D) each (D <= N distinct values), then a scan of the map. With `unordered_map` the counting is O(N) on average.",
+      "advantages": [],
+      "limitations": [
+        "O(N) extra space."
+      ],
+      "dryRuns": [
+        {
+          "id": "p44-a2-dry1",
+          "title": "v = [2, 2, 1, 1, 1, 2, 2]",
+          "headers": [
+            "Step",
+            "map (value:count)"
+          ],
+          "rows": [
+            [
+              "count 2",
+              "{2:1}"
+            ],
+            [
+              "count 2",
+              "{2:2}"
+            ],
+            [
+              "count 1",
+              "{1:1, 2:2}"
+            ],
+            [
+              "count 1",
+              "{1:2, 2:2}"
+            ],
+            [
+              "count 1",
+              "{1:3, 2:2}"
+            ],
+            [
+              "count 2",
+              "{1:3, 2:3}"
+            ],
+            [
+              "count 2",
+              "{1:3, 2:4}"
+            ],
+            [
+              "scan",
+              "1: 3 > 3 ?  no"
+            ],
+            [
+              "scan",
+              "2: 4 > 3 ?  yes: return 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "count 2",
+              "variables": {
+                "Step": "count 2",
+                "map (value:count)": "{2:1}"
+              },
+              "dataStructureState": "Step: count 2 | map (value:count): {2:1}",
+              "action": "count 2",
+              "explanation": "{2:1}",
+              "currentResult": "{2:1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "count 2",
+              "variables": {
+                "Step": "count 2",
+                "map (value:count)": "{2:2}"
+              },
+              "dataStructureState": "Step: count 2 | map (value:count): {2:2}",
+              "action": "count 2",
+              "explanation": "{2:2}",
+              "currentResult": "{2:2}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "count 1",
+              "variables": {
+                "Step": "count 1",
+                "map (value:count)": "{1:1, 2:2}"
+              },
+              "dataStructureState": "Step: count 1 | map (value:count): {1:1, 2:2}",
+              "action": "count 1",
+              "explanation": "{1:1, 2:2}",
+              "currentResult": "{1:1, 2:2}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "count 1",
+              "variables": {
+                "Step": "count 1",
+                "map (value:count)": "{1:2, 2:2}"
+              },
+              "dataStructureState": "Step: count 1 | map (value:count): {1:2, 2:2}",
+              "action": "count 1",
+              "explanation": "{1:2, 2:2}",
+              "currentResult": "{1:2, 2:2}"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "count 1",
+              "variables": {
+                "Step": "count 1",
+                "map (value:count)": "{1:3, 2:2}"
+              },
+              "dataStructureState": "Step: count 1 | map (value:count): {1:3, 2:2}",
+              "action": "count 1",
+              "explanation": "{1:3, 2:2}",
+              "currentResult": "{1:3, 2:2}"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "count 2",
+              "variables": {
+                "Step": "count 2",
+                "map (value:count)": "{1:3, 2:3}"
+              },
+              "dataStructureState": "Step: count 2 | map (value:count): {1:3, 2:3}",
+              "action": "count 2",
+              "explanation": "{1:3, 2:3}",
+              "currentResult": "{1:3, 2:3}"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "count 2",
+              "variables": {
+                "Step": "count 2",
+                "map (value:count)": "{1:3, 2:4}"
+              },
+              "dataStructureState": "Step: count 2 | map (value:count): {1:3, 2:4}",
+              "action": "count 2",
+              "explanation": "{1:3, 2:4}",
+              "currentResult": "{1:3, 2:4}"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "scan",
+              "variables": {
+                "Step": "scan",
+                "map (value:count)": "1: 3 > 3 ?  no"
+              },
+              "dataStructureState": "Step: scan | map (value:count): 1: 3 > 3 ?  no",
+              "action": "scan",
+              "explanation": "1: 3 > 3 ?  no",
+              "currentResult": "1: 3 > 3 ?  no"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "scan",
+              "variables": {
+                "Step": "scan",
+                "map (value:count)": "2: 4 > 3 ?  yes: return 2"
+              },
+              "dataStructureState": "Step: scan | map (value:count): 2: 4 > 3 ?  yes: return 2",
+              "action": "scan",
+              "explanation": "2: 4 > 3 ?  yes: return 2",
+              "currentResult": "2: 4 > 3 ?  yes: return 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-44-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 2, 1, 1, 1, 2, 2] -> 2\n[3, 2, 3] -> 3\n[1] -> 1\n[] -> -1\n[1, 2, 3] -> -1\n[1, 1, 2, 2] -> -1\n[5, 5, 5, 5] -> 5\n[-4, -4, 2] -> -4\n[1, 2, 1, 2, 1] -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Boyer-Moore majority vote",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain a candidate and a counter to cancel different pairs, then verify the candidate with one counting pass.",
+      "correctnessExplanation": "Every cancellation removes one majority vote and one non-majority vote. A majority element has more than half of all votes, so after all cancellations at least one of its votes remains, which means it is the surviving candidate.",
+      "algorithmSteps": [
+        "Set `cnt = 0`.",
+        "For each `x`: if `cnt == 0`, candidate = `x`, `cnt = 1`; else if `x == candidate`, `cnt++`; else `cnt--`.",
+        "Count the candidate's occurrences; return it if that count exceeds `n / 2`, else -1."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint majorityBoyerMoore(const vector<int>& v) {\n    int cnt = 0, candidate = 0;\n    for (int x : v) {\n        if (cnt == 0) { candidate = x; cnt = 1; }  // adopt a new candidate\n        else if (x == candidate) cnt++;  // a vote for the candidate\n        else cnt--;  // a vote against: cancels one vote\n    }\n    int occurrences = 0;  // verification pass (skip only if a majority is guaranteed)\n    for (int x : v) if (x == candidate) occurrences++;\n    return occurrences > (int)v.size() / 2 ? candidate : -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint majorityBoyerMoore(const vector<int>& v) {\n    int cnt = 0, candidate = 0;\n    for (int x : v) {\n        if (cnt == 0) { candidate = x; cnt = 1; }  // adopt a new candidate\n        else if (x == candidate) cnt++;  // a vote for the candidate\n        else cnt--;  // a vote against: cancels one vote\n    }\n    int occurrences = 0;  // verification pass (skip only if a majority is guaranteed)\n    for (int x : v) if (x == candidate) occurrences++;\n    return occurrences > (int)v.size() / 2 ? candidate : -1;\n}\n\nint main() {\n    vector<vector<int>> tests = {{2, 2, 1, 1, 1, 2, 2}, {3, 2, 3}, {1}, {}, {1, 2, 3}, {1, 1, 2, 2}, {5, 5, 5, 5}, {-4, -4, 2}, {1, 2, 1, 2, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << majorityBoyerMoore(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 2, 1, 1, 1, 2, 2] -> 2\n[3, 2, 3] -> 3\n[1] -> 1\n[] -> -1\n[1, 2, 3] -> -1\n[1, 1, 2, 2] -> -1\n[5, 5, 5, 5] -> 5\n[-4, -4, 2] -> -4\n[1, 2, 1, 2, 1] -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two simple passes (vote, then verify): 2N steps, two variables.",
+      "advantages": [
+        "Every cancellation removes one majority vote and one non-majority vote. A majority element has more than half of all votes, so after all cancellations at least one of its votes remains, which means it is the surviving candidate."
+      ],
+      "limitations": [
+        "The vote pass alone does not prove a majority exists; the verification pass is needed unless the input guarantees one."
+      ],
+      "dryRuns": [
+        {
+          "id": "p44-a3-dry1",
+          "title": "v = [2, 2, 1, 1, 1, 2, 2]",
+          "headers": [
+            "i",
+            "v[i]",
+            "Action",
+            "cnt",
+            "candidate"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "cnt == 0: new candidate 2, cnt = 1",
+              "1",
+              "2"
+            ],
+            [
+              "1",
+              "2",
+              "2 == candidate: cnt++",
+              "2",
+              "2"
+            ],
+            [
+              "2",
+              "1",
+              "1 != candidate: cnt--",
+              "1",
+              "2"
+            ],
+            [
+              "3",
+              "1",
+              "1 != candidate: cnt--",
+              "0",
+              "2"
+            ],
+            [
+              "4",
+              "1",
+              "cnt == 0: new candidate 1, cnt = 1",
+              "1",
+              "1"
+            ],
+            [
+              "5",
+              "2",
+              "2 != candidate: cnt--",
+              "0",
+              "1"
+            ],
+            [
+              "6",
+              "2",
+              "cnt == 0: new candidate 2, cnt = 1",
+              "1",
+              "2"
+            ],
+            [
+              "verify",
+              "-",
+              "count of 2 = 4; 4 > 3 ?",
+              "-",
+              "2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "v[i]": "2",
+                "Action": "cnt == 0: new candidate 2, cnt = 1",
+                "cnt": "1",
+                "candidate": "2"
+              },
+              "dataStructureState": "i: 0 | v[i]: 2 | Action: cnt == 0: new candidate 2, cnt = 1 | cnt: 1 | candidate: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "v[i]": "2",
+                "Action": "2 == candidate: cnt++",
+                "cnt": "2",
+                "candidate": "2"
+              },
+              "dataStructureState": "i: 1 | v[i]: 2 | Action: 2 == candidate: cnt++ | cnt: 2 | candidate: 2",
+              "action": "2",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "v[i]": "1",
+                "Action": "1 != candidate: cnt--",
+                "cnt": "1",
+                "candidate": "2"
+              },
+              "dataStructureState": "i: 2 | v[i]: 1 | Action: 1 != candidate: cnt-- | cnt: 1 | candidate: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "v[i]": "1",
+                "Action": "1 != candidate: cnt--",
+                "cnt": "0",
+                "candidate": "2"
+              },
+              "dataStructureState": "i: 3 | v[i]: 1 | Action: 1 != candidate: cnt-- | cnt: 0 | candidate: 2",
+              "action": "0",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "v[i]": "1",
+                "Action": "cnt == 0: new candidate 1, cnt = 1",
+                "cnt": "1",
+                "candidate": "1"
+              },
+              "dataStructureState": "i: 4 | v[i]: 1 | Action: cnt == 0: new candidate 1, cnt = 1 | cnt: 1 | candidate: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "v[i]": "2",
+                "Action": "2 != candidate: cnt--",
+                "cnt": "0",
+                "candidate": "1"
+              },
+              "dataStructureState": "i: 5 | v[i]: 2 | Action: 2 != candidate: cnt-- | cnt: 0 | candidate: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "6",
+              "variables": {
+                "i": "6",
+                "v[i]": "2",
+                "Action": "cnt == 0: new candidate 2, cnt = 1",
+                "cnt": "1",
+                "candidate": "2"
+              },
+              "dataStructureState": "i: 6 | v[i]: 2 | Action: cnt == 0: new candidate 2, cnt = 1 | cnt: 1 | candidate: 2",
+              "action": "1",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "verify",
+              "variables": {
+                "i": "verify",
+                "v[i]": "-",
+                "Action": "count of 2 = 4; 4 > 3 ?",
+                "cnt": "-",
+                "candidate": "2"
+              },
+              "dataStructureState": "i: verify | v[i]: - | Action: count of 2 = 4; 4 > 3 ? | cnt: - | candidate: 2",
+              "action": "-",
+              "explanation": "2",
+              "currentResult": "2"
+            }
+          ]
+        },
+        {
+          "id": "p44-a3-dry2-1",
+          "title": "No majority exists (v = [1, 2, 3]): the candidate is wrong, verification catches it",
+          "headers": [
+            "i",
+            "v[i]",
+            "Action",
+            "cnt",
+            "candidate"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "cnt == 0: new candidate 1, cnt = 1",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "2 != candidate: cnt--",
+              "0",
+              "1"
+            ],
+            [
+              "2",
+              "3",
+              "cnt == 0: new candidate 3, cnt = 1",
+              "1",
+              "3"
+            ],
+            [
+              "verify",
+              "-",
+              "count of 3 = 1; 1 > 1 ?",
+              "-",
+              "none (return -1)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "v[i]": "1",
+                "Action": "cnt == 0: new candidate 1, cnt = 1",
+                "cnt": "1",
+                "candidate": "1"
+              },
+              "dataStructureState": "i: 0 | v[i]: 1 | Action: cnt == 0: new candidate 1, cnt = 1 | cnt: 1 | candidate: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "v[i]": "2",
+                "Action": "2 != candidate: cnt--",
+                "cnt": "0",
+                "candidate": "1"
+              },
+              "dataStructureState": "i: 1 | v[i]: 2 | Action: 2 != candidate: cnt-- | cnt: 0 | candidate: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "v[i]": "3",
+                "Action": "cnt == 0: new candidate 3, cnt = 1",
+                "cnt": "1",
+                "candidate": "3"
+              },
+              "dataStructureState": "i: 2 | v[i]: 3 | Action: cnt == 0: new candidate 3, cnt = 1 | cnt: 1 | candidate: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "verify",
+              "variables": {
+                "i": "verify",
+                "v[i]": "-",
+                "Action": "count of 3 = 1; 1 > 1 ?",
+                "cnt": "-",
+                "candidate": "none (return -1)"
+              },
+              "dataStructureState": "i: verify | v[i]: - | Action: count of 3 = 1; 1 > 1 ? | cnt: - | candidate: none (return -1)",
+              "action": "-",
+              "explanation": "none (return -1)",
+              "currentResult": "none (return -1)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-44-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 2, 1, 1, 1, 2, 2] -> 2\n[3, 2, 3] -> 3\n[1] -> 1\n[] -> -1\n[1, 2, 3] -> -1\n[1, 1, 2, 2] -> -1\n[5, 5, 5, 5] -> 5\n[-4, -4, 2] -> -4\n[1, 2, 1, 2, 1] -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Count every element with a nested loop",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "For each element count its occurrences; return it if the count exceeds N/2",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Better",
+      "technique": "Hash map of counts",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Count occurrences in a `map` and return the key whose count exceeds N/2",
+      "limitation": "O(N) extra space"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Boyer-Moore majority vote",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Every cancellation removes one majority vote and one non-majority vote",
+      "limitation": "The vote pass alone does not prove a majority exists; the verification pass is needed unless the input guarantees one"
+    }
+  ],
+  "keyTakeaway": "Boyer-Moore: different elements cancel; the majority element survives. Verify unless a majority is guaranteed.",
+  "patternClues": "\"Element appearing more than N/2 times\", \"majority element\", cancellation voting.",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "exactly N/2 occurrences (no majority)",
+    "negative majority value",
+    "all equal"
+  ],
+  "commonMistakes": [
+    "Skipping the verification pass when a majority may not exist.",
+    "Using `>= n/2` instead of `> n/2`.",
+    "Returning -1 as \"none\" when -1 is a valid element.",
+    "Uninitialised candidate variable (the source declares `int el;`)."
+  ],
+  "interviewTips": [
+    "Explain the cancelling argument in one sentence. State that verification is skipped only if the problem guarantees a majority."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Boyer-Moore majority voting (cancel pairs of different elements)",
+    "oneLineStatement": "Find the element that occurs **strictly more than** `floor(N/2)` times, or report that none exists.",
+    "keyObservation": "Boyer-Moore: different elements cancel; the majority element survives. Verify unless a majority is guaranteed.",
+    "bestApproach": "Boyer-Moore majority vote",
+    "shortAlgorithm": "Set `cnt = 0`. -> For each `x`: if `cnt == 0`, candidate = `x`, `cnt = 1`; else if `x == candidate`, `cnt++`; else `cnt--`. -> Count the candidate's occurrences; return it if that count exceeds `n / 2`, else -1.",
+    "importantCode": "int majorityBoyerMoore(const vector<int>& v) {\n    int cnt = 0, candidate = 0;\n    for (int x : v) {\n        if (cnt == 0) { candidate = x; cnt = 1; }\n        else if (x == candidate) cnt++;\n        else cnt--;\n    }\n    int occ = 0;\n    for (int x : v) if (x == candidate) occ++;\n    return occ > (int)v.size() / 2 ? candidate : -1;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "exactly N/2 occurrences (no majority)",
+      "negative majority value"
+    ],
+    "commonMistake": "Skipping the verification pass when a majority may not exist.",
+    "oneLineTakeaway": "cnt==0 ? new candidate : (same ? cnt++ : cnt--); then verify."
+  },
+  "relatedProblems": [
+    43
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source Boyer-Moore declares `int el;` uninitialised; it is harmless there only because `el` is not read for an empty array. Initialised to 0 here.",
+    "Source returns -1 for \"no majority\"; this is ambiguous if -1 can be an element (documented).",
+    "Source passes the vector by value (`vector<int> v`), copying it; passed by `const&` here."
+  ]
+}

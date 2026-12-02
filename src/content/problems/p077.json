@@ -1,0 +1,649 @@
+{
+  "id": 77,
+  "sourceNo": "11",
+  "slug": "find-out-how-many-times-the-array-has-been-rotated",
+  "title": "Find Out How Many Times the Array Has Been Rotated",
+  "originalTitle": "11. Find out how many times the array has been rotated",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 2: Single Element, Peak, Roots, Answers on a Search Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Index of the minimum = rotation count (compare mid with the right end)"
+  ],
+  "sourcePageStart": 232,
+  "sourcePageEnd": 233,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 232–233; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "A sorted array of **distinct** integers was rotated at an unknown pivot. Find how many times it has been rotated, defined as the index of the smallest element in the current array.",
+  "whatToCalculate": "rotation count = index of the minimum",
+  "inputFormat": "rotated sorted array of distinct integers",
+  "outputFormat": "rotation count = index of the minimum",
+  "constraints": [
+    "The rotation count equals the index of the minimum: `[4,5,6,7,0,1,2,3]` has its minimum 0 at index 4, so it was rotated 4 times (left rotations of the sorted array).",
+    "An array that is still sorted has count 0 (the minimum is at index 0). The empty array is defined as 0 here.",
+    "Distinct values are required: with duplicates the binary search below can return a wrong index."
+  ],
+  "observations": [
+    "Rotation count = index of the minimum; binary search comparing mid with the right end."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[3, 4, 5, 1, 2]` -> **3** (the minimum 1 is at index 3).",
+      "explanation": "`[3, 4, 5, 1, 2]` -> **3** (the minimum 1 is at index 3)."
+    }
+  ],
+  "intuition": [
+    "This is \"minimum of a rotated array\" (entry #76) but returning the **index** instead of the value.",
+    "Brute force: scan for the index of the smallest element. One pass: the rotation point is the first place where the order breaks (`a[i] > a[i+1]`) and the count is `i + 1`; if no break exists the array is sorted (count 0).",
+    "Optimal: compare `a[mid]` with `a[high]`: if greater the minimum is right of `mid` (`low = mid + 1`), otherwise it is at `mid` or to its left (`high = mid`). When `low == high` that index is the answer."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Scan for the index of the minimum",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Track the position of the smallest element seen.",
+      "correctnessExplanation": "Track the position of the smallest element seen.",
+      "algorithmSteps": [
+        "`minIdx = 0`.",
+        "For `i = 1 .. n-1`: if `a[i] < a[minIdx]`, `minIdx = i`.",
+        "Return `minIdx`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint rotationsBrute(const vector<int>& a) {\n    int n = (int)a.size(), minIdx = 0;\n    for (int i = 1; i < n; i++)\n        if (a[i] < a[minIdx]) minIdx = i;  // remember where the smallest value is\n    return minIdx;  // 0 for empty or single-element input\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint rotationsBrute(const vector<int>& a) {\n    int n = (int)a.size(), minIdx = 0;\n    for (int i = 1; i < n; i++)\n        if (a[i] < a[minIdx]) minIdx = i;  // remember where the smallest value is\n    return minIdx;  // 0 for empty or single-element input\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 5, 6, 7, 0, 1, 2, 3}, {3, 4, 5, 1, 2}, {1, 2, 3, 4, 5}, {2, 1}, {1}, {}, {5, 1, 2, 3, 4}, {2, 3, 4, 5, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << rotationsBrute(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 5, 6, 7, 0, 1, 2, 3] -> 4\n[3, 4, 5, 1, 2] -> 3\n[1, 2, 3, 4, 5] -> 0\n[2, 1] -> 1\n[1] -> 0\n[] -> 0\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass over all N elements.",
+      "advantages": [],
+      "limitations": [
+        "Linear."
+      ],
+      "dryRuns": [
+        {
+          "id": "p77-a1-dry1",
+          "title": "a = [3, 4, 5, 1, 2]",
+          "headers": [
+            "i",
+            "a[i]",
+            "smallest so far",
+            "its index"
+          ],
+          "rows": [
+            [
+              "1",
+              "4",
+              "3",
+              "0"
+            ],
+            [
+              "2",
+              "5",
+              "3",
+              "0"
+            ],
+            [
+              "3",
+              "1",
+              "1",
+              "3"
+            ],
+            [
+              "4",
+              "2",
+              "1",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "a[i]": "4",
+                "smallest so far": "3",
+                "its index": "0"
+              },
+              "dataStructureState": "i: 1 | a[i]: 4 | smallest so far: 3 | its index: 0",
+              "action": "3",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "a[i]": "5",
+                "smallest so far": "3",
+                "its index": "0"
+              },
+              "dataStructureState": "i: 2 | a[i]: 5 | smallest so far: 3 | its index: 0",
+              "action": "3",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "a[i]": "1",
+                "smallest so far": "1",
+                "its index": "3"
+              },
+              "dataStructureState": "i: 3 | a[i]: 1 | smallest so far: 1 | its index: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "a[i]": "2",
+                "smallest so far": "1",
+                "its index": "3"
+              },
+              "dataStructureState": "i: 4 | a[i]: 2 | smallest so far: 1 | its index: 3",
+              "action": "1",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-77-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 5, 6, 7, 0, 1, 2, 3] -> 4\n[3, 4, 5, 1, 2] -> 3\n[1, 2, 3, 4, 5] -> 0\n[2, 1] -> 1\n[1] -> 0\n[] -> 0\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "One pass: find the first break",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "The array is ascending until the rotation point; the first `a[i] > a[i+1]` marks it.",
+      "correctnessExplanation": "The array is ascending until the rotation point; the first `a[i] > a[i+1]` marks it.",
+      "algorithmSteps": [
+        "For `i = 0 .. n-2`: if `a[i] > a[i+1]`, return `i + 1`.",
+        "Return 0 (no break: not rotated)."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint rotationsOnePass(const vector<int>& a) {\n    for (int i = 0; i + 1 < (int)a.size(); i++)\n        if (a[i] > a[i + 1]) return i + 1;  // the order breaks here: a[i + 1] is the minimum\n    return 0;  // never broke: the array is sorted\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint rotationsOnePass(const vector<int>& a) {\n    for (int i = 0; i + 1 < (int)a.size(); i++)\n        if (a[i] > a[i + 1]) return i + 1;  // the order breaks here: a[i + 1] is the minimum\n    return 0;  // never broke: the array is sorted\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 5, 6, 7, 0, 1, 2, 3}, {3, 4, 5, 1, 2}, {1, 2, 3, 4, 5}, {2, 1}, {1}, {}, {5, 1, 2, 3, 4}, {2, 3, 4, 5, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << rotationsOnePass(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 5, 6, 7, 0, 1, 2, 3] -> 4\n[3, 4, 5, 1, 2] -> 3\n[1, 2, 3, 4, 5] -> 0\n[2, 1] -> 1\n[1] -> 0\n[] -> 0\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(1) (break at the start)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Stops at the first break, but a sorted array or a late break still scans all N elements.",
+      "advantages": [],
+      "limitations": [
+        "Still linear in the worst case."
+      ],
+      "dryRuns": [
+        {
+          "id": "p77-a2-dry1",
+          "title": "a = [3, 4, 5, 1, 2]",
+          "headers": [
+            "i",
+            "Test",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "3 > 4",
+              "no break"
+            ],
+            [
+              "1",
+              "4 > 5",
+              "no break"
+            ],
+            [
+              "2",
+              "5 > 1",
+              "break found: rotation count = i + 1 = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Test": "3 > 4",
+                "Decision": "no break"
+              },
+              "dataStructureState": "i: 0 | Test: 3 > 4 | Decision: no break",
+              "action": "3 > 4",
+              "explanation": "no break",
+              "currentResult": "no break"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Test": "4 > 5",
+                "Decision": "no break"
+              },
+              "dataStructureState": "i: 1 | Test: 4 > 5 | Decision: no break",
+              "action": "4 > 5",
+              "explanation": "no break",
+              "currentResult": "no break"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Test": "5 > 1",
+                "Decision": "break found: rotation count = i + 1 = 3"
+              },
+              "dataStructureState": "i: 2 | Test: 5 > 1 | Decision: break found: rotation count = i + 1 = 3",
+              "action": "5 > 1",
+              "explanation": "break found: rotation count = i + 1 = 3",
+              "currentResult": "break found: rotation count = i + 1 = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-77-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 5, 6, 7, 0, 1, 2, 3] -> 4\n[3, 4, 5, 1, 2] -> 3\n[1, 2, 3, 4, 5] -> 0\n[2, 1] -> 1\n[1] -> 0\n[] -> 0\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Binary search against the right end",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "If `a[mid] > a[high]` the minimum is to the right of `mid`; otherwise it is at `mid` or left. The final index is the count.",
+      "correctnessExplanation": "Invariant: the minimum lies in [low, high]. a[mid] > a[high] means the sequence drops between mid and high; otherwise [mid..high] is ascending.",
+      "algorithmSteps": [
+        "Return 0 for an empty array. `low = 0`, `high = n - 1`.",
+        "While `low < high`: if `a[mid] > a[high]`, `low = mid + 1`; else `high = mid`.",
+        "Return `low`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint rotationCount(const vector<int>& a) {\n    int n = (int)a.size();\n    if (n == 0) return 0;  // define the empty array as \"not rotated\"\n    int low = 0, high = n - 1;\n    while (low < high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] > a[high]) low = mid + 1;  // the minimum is strictly right of mid\n        else high = mid;  // a[mid..high] is sorted: minimum at mid or left\n    }\n    return low;  // index of the minimum = number of rotations\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint rotationCount(const vector<int>& a) {\n    int n = (int)a.size();\n    if (n == 0) return 0;  // define the empty array as \"not rotated\"\n    int low = 0, high = n - 1;\n    while (low < high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] > a[high]) low = mid + 1;  // the minimum is strictly right of mid\n        else high = mid;  // a[mid..high] is sorted: minimum at mid or left\n    }\n    return low;  // index of the minimum = number of rotations\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 5, 6, 7, 0, 1, 2, 3}, {3, 4, 5, 1, 2}, {1, 2, 3, 4, 5}, {2, 1}, {1}, {}, {5, 1, 2, 3, 4}, {2, 3, 4, 5, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << rotationCount(a) << \"\\n\";\n    mt19937 rng(21);  // randomised cross-check against the index of min_element\n    bool ok = true;\n    for (int trial = 0; trial < 3000 && ok; trial++) {\n        set<int> s;\n        int n = 1 + rng() % 12;\n        while ((int)s.size() < n) s.insert((int)(rng() % 40) - 10);\n        vector<int> a(s.begin(), s.end());\n        rotate(a.begin(), a.begin() + rng() % a.size(), a.end());\n        if (rotationCount(a) != (int)(min_element(a.begin(), a.end()) - a.begin())) ok = false;\n    }\n    cout << \"random cross-check vs min_element (3000 rotated arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 5, 6, 7, 0, 1, 2, 3] -> 4\n[3, 4, 5, 1, 2] -> 3\n[1, 2, 3, 4, 5] -> 0\n[2, 1] -> 1\n[1] -> 0\n[] -> 0\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 4\nrandom cross-check vs min_element (3000 rotated arrays): all agree",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The range roughly halves each iteration, so O(log N) iterations of O(1) work.",
+      "advantages": [
+        "Invariant: the minimum lies in [low, high]. a[mid] > a[high] means the sequence drops between mid and high; otherwise [mid..high] is ascending."
+      ],
+      "limitations": [
+        "Needs distinct elements; duplicates can hide the minimum (see entry #76)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p77-a3-dry1",
+          "title": "a = [4, 5, 6, 7, 0, 1, 2, 3]",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "a[high]",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "7",
+              "3",
+              "7",
+              "3",
+              "7 > 3: low = 4"
+            ],
+            [
+              "4",
+              "7",
+              "5",
+              "1",
+              "3",
+              "1 <= 3: high = 5"
+            ],
+            [
+              "4",
+              "5",
+              "4",
+              "0",
+              "1",
+              "0 <= 1: high = 4"
+            ],
+            [
+              "4",
+              "4",
+              "-",
+              "-",
+              "-",
+              "low == high: rotation count = 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "7",
+                "mid": "3",
+                "a[mid]": "7",
+                "a[high]": "3",
+                "Decision": "7 > 3: low = 4"
+              },
+              "dataStructureState": "low: 0 | high: 7 | mid: 3 | a[mid]: 7 | a[high]: 3 | Decision: 7 > 3: low = 4",
+              "action": "3",
+              "explanation": "7 > 3: low = 4",
+              "currentResult": "7 > 3: low = 4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "7",
+                "mid": "5",
+                "a[mid]": "1",
+                "a[high]": "3",
+                "Decision": "1 <= 3: high = 5"
+              },
+              "dataStructureState": "low: 4 | high: 7 | mid: 5 | a[mid]: 1 | a[high]: 3 | Decision: 1 <= 3: high = 5",
+              "action": "3",
+              "explanation": "1 <= 3: high = 5",
+              "currentResult": "1 <= 3: high = 5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "5",
+                "mid": "4",
+                "a[mid]": "0",
+                "a[high]": "1",
+                "Decision": "0 <= 1: high = 4"
+              },
+              "dataStructureState": "low: 4 | high: 5 | mid: 4 | a[mid]: 0 | a[high]: 1 | Decision: 0 <= 1: high = 4",
+              "action": "1",
+              "explanation": "0 <= 1: high = 4",
+              "currentResult": "0 <= 1: high = 4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "low": "4",
+                "high": "4",
+                "mid": "-",
+                "a[mid]": "-",
+                "a[high]": "-",
+                "Decision": "low == high: rotation count = 4"
+              },
+              "dataStructureState": "low: 4 | high: 4 | mid: - | a[mid]: - | a[high]: - | Decision: low == high: rotation count = 4",
+              "action": "-",
+              "explanation": "low == high: rotation count = 4",
+              "currentResult": "low == high: rotation count = 4"
+            }
+          ]
+        },
+        {
+          "id": "p77-a3-dry2-1",
+          "title": "Not rotated: [1, 2, 3, 4, 5] (count 0)",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "a[mid]",
+            "a[high]",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "4",
+              "2",
+              "3",
+              "5",
+              "3 <= 5: high = 2"
+            ],
+            [
+              "0",
+              "2",
+              "1",
+              "2",
+              "3",
+              "2 <= 3: high = 1"
+            ],
+            [
+              "0",
+              "1",
+              "0",
+              "1",
+              "2",
+              "1 <= 2: high = 0"
+            ],
+            [
+              "0",
+              "0",
+              "-",
+              "-",
+              "-",
+              "low == high: rotation count = 0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "4",
+                "mid": "2",
+                "a[mid]": "3",
+                "a[high]": "5",
+                "Decision": "3 <= 5: high = 2"
+              },
+              "dataStructureState": "low: 0 | high: 4 | mid: 2 | a[mid]: 3 | a[high]: 5 | Decision: 3 <= 5: high = 2",
+              "action": "5",
+              "explanation": "3 <= 5: high = 2",
+              "currentResult": "3 <= 5: high = 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "2",
+                "mid": "1",
+                "a[mid]": "2",
+                "a[high]": "3",
+                "Decision": "2 <= 3: high = 1"
+              },
+              "dataStructureState": "low: 0 | high: 2 | mid: 1 | a[mid]: 2 | a[high]: 3 | Decision: 2 <= 3: high = 1",
+              "action": "3",
+              "explanation": "2 <= 3: high = 1",
+              "currentResult": "2 <= 3: high = 1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "1",
+                "mid": "0",
+                "a[mid]": "1",
+                "a[high]": "2",
+                "Decision": "1 <= 2: high = 0"
+              },
+              "dataStructureState": "low: 0 | high: 1 | mid: 0 | a[mid]: 1 | a[high]: 2 | Decision: 1 <= 2: high = 0",
+              "action": "2",
+              "explanation": "1 <= 2: high = 0",
+              "currentResult": "1 <= 2: high = 0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "0",
+                "mid": "-",
+                "a[mid]": "-",
+                "a[high]": "-",
+                "Decision": "low == high: rotation count = 0"
+              },
+              "dataStructureState": "low: 0 | high: 0 | mid: - | a[mid]: - | a[high]: - | Decision: low == high: rotation count = 0",
+              "action": "-",
+              "explanation": "low == high: rotation count = 0",
+              "currentResult": "low == high: rotation count = 0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-77-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 5, 6, 7, 0, 1, 2, 3] -> 4\n[3, 4, 5, 1, 2] -> 3\n[1, 2, 3, 4, 5] -> 0\n[2, 1] -> 1\n[1] -> 0\n[] -> 0\n[5, 1, 2, 3, 4] -> 1\n[2, 3, 4, 5, 1] -> 4\nrandom cross-check vs min_element (3000 rotated arrays): all agree",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Scan for the index of the minimum",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Track the position of the smallest element seen",
+      "limitation": "Linear"
+    },
+    {
+      "approach": "Better",
+      "technique": "One pass: find the first break",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "The array is ascending until the rotation point; the first `a[i] > a[i+1]` marks it",
+      "limitation": "Still linear in the worst case"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary search against the right end",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "Invariant: the minimum lies in [low, high]",
+      "limitation": "Needs distinct elements; duplicates can hide the minimum (see entry #76)"
+    }
+  ],
+  "keyTakeaway": "Rotation count = index of the minimum; binary search comparing mid with the right end.",
+  "patternClues": "\"How many times is the sorted array rotated\", \"find the rotation / pivot index\".",
+  "edgeCases": [
+    "already sorted (0)",
+    "single element",
+    "two elements",
+    "empty array"
+  ],
+  "commonMistakes": [
+    "Using duplicates.",
+    "Forgetting the not-rotated case (should return 0).",
+    "Counting rotations in the other direction without saying so."
+  ],
+  "interviewTips": [
+    "Relate it to the minimum search of the previous entry and state the definition of the count."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Index of the minimum = rotation count (compare mid with the right end)",
+    "oneLineStatement": "A sorted array of **distinct** integers was rotated at an unknown pivot. Find how many times it has been rotated, defined as the index of the smallest element in the current array.",
+    "keyObservation": "Rotation count = index of the minimum; binary search comparing mid with the right end.",
+    "bestApproach": "Binary search against the right end",
+    "shortAlgorithm": "Return 0 for an empty array. `low = 0`, `high = n - 1`. -> While `low < high`: if `a[mid] > a[high]`, `low = mid + 1`; else `high = mid`. -> Return `low`.",
+    "importantCode": "int rotationCount(const vector<int>& a) {\n    int n = (int)a.size();\n    if (n == 0) return 0;\n    int low = 0, high = n - 1;\n    while (low < high) {\n        int mid = low + (high - low) / 2;\n        if (a[mid] > a[high]) low = mid + 1;\n        else high = mid;\n    }\n    return low;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "already sorted (0)",
+      "single element",
+      "two elements",
+      "empty array"
+    ],
+    "commonMistake": "Using duplicates.",
+    "oneLineTakeaway": "while (low < high) { if (a[mid] > a[high]) low = mid + 1; else high = mid; } return low;"
+  },
+  "relatedProblems": [
+    76
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "No logic errors found; the source states the distinct-values assumption itself. Hinglish text translated; the direction convention (count = index of the minimum) is stated explicitly here."
+  ]
+}

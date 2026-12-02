@@ -1,0 +1,213 @@
+{
+  "id": 350,
+  "sourceNo": "31",
+  "slug": "g-37-path-with-minimum-effort",
+  "title": "G-37: Path With Minimum Effort",
+  "originalTitle": "31. G-37: Path With Minimum Effort",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Grid Shortest Path & Dijkstra Variants",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Min-Max Bottleneck Path Dijkstra"
+  ],
+  "sourcePageStart": 1511,
+  "sourcePageEnd": 1513,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1511–1513",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `n x m` height matrix, travel from `(0, 0)` to `(n-1, m-1)` (4-directionally) minimizing the **path effort**, defined as the **maximum absolute difference in heights** `|h[u] - h[v]|` along any single step on the path.",
+  "whatToCalculate": "Minimum possible maximum-edge effort.",
+  "inputFormat": "`n x m` integer matrix `heights`.",
+  "outputFormat": "Minimum possible maximum-edge effort.",
+  "constraints": [
+    "Dijkstra generalizes seamlessly to ANY monotonically non-decreasing path cost — replace sum `dist[u] + wt` with bottleneck `max(diff, abs(h[r][c] - h[nr][nc]))`!",
+    "Can return `diff` immediately upon POPPING `(n-1, m-1)` (because Min-Heap pops lowest-effort paths first!), NOT upon pushing!"
+  ],
+  "observations": [
+    "Swap `+ wt` in Dijkstra for `max(diff, abs(h1 - h2))`, and ALWAYS return ONLY when `(n-1, m-1)` is **popped** (never on push)!"
+  ],
+  "examples": [
+    {
+      "input": "`n x m` integer matrix `heights`.",
+      "output": "`[[1,2,2],[3,8,2],[5,3,5]]`: path `1 -> 3 -> 5 -> 3 -> 5` has max step diff `2` -> `2`.",
+      "explanation": "`[[1,2,2],[3,8,2],[5,3,5]]`: path `1 -> 3 -> 5 -> 3 -> 5` has max step diff `2` -> `2`."
+    }
+  ],
+  "intuition": [
+    "Because taking `max(currentEffort, edgeDiff)` can never decrease along a path, Dijkstra's greedy extract-min property STILL holds! Popping `(n-1, m-1)` from the Min-Heap guarantees no other path can reach `(n-1, m-1)` with smaller maximum jump."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Min-Max Bottleneck Dijkstra on Grid (`O(NM log(NM))`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Min-Heap `{effort, {r, c}}` relaxes `newEffort = max(diff, |h[r][c] - h[nr][nc]|)`, returning immediately upon popping `(n-1, m-1)`.",
+      "correctnessExplanation": "Path cost is non-decreasing (`max`), preserving Dijkstra optimality; popping from Min-Heap certifies minimum bottleneck.",
+      "algorithmSteps": [
+        "Init `dist(n, m, INF)`, `dist[0][0] = 0`, push `{0, {0,0}}`.",
+        "Pop `{diff, (r,c)}`; skip stale; return `diff` iff `(n-1, m-1)`.",
+        "For 4 neighbors: compute `newEffort = max(diff, absDiff)`; update & push if `< dist[nr][nc]`."
+      ],
+      "cppCode": "int minimumEffortPath(const vector<vector<int>>& heights) {\n    int n = (int)heights.size(), m = (int)heights[0].size();\n    using State = pair<int, pair<int, int>>; // {maxDiffSoFar, {r, c}}\n    priority_queue<State, vector<State>, greater<State>> pq;\n    vector<vector<int>> dist(n, vector<int>(m, 1e9));\n    dist[0][0] = 0;\n    pq.push({0, {0, 0}});\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!pq.empty()) {\n        auto [diff, cell] = pq.top();\n        pq.pop();\n        auto [r, c] = cell;\n        if (diff > dist[r][c]) continue;\n        if (r == n - 1 && c == m - 1) return diff;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m) {\n                int newEffort = max(diff, abs(heights[r][c] - heights[nr][nc]));\n                if (newEffort < dist[nr][nc]) {\n                    dist[nr][nc] = newEffort;\n                    pq.push({newEffort, {nr, nc}});\n                }\n            }\n        }\n    }\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minimumEffortPath(const vector<vector<int>>& heights) {\n    int n = (int)heights.size(), m = (int)heights[0].size();\n    using State = pair<int, pair<int, int>>; // {maxDiffSoFar, {r, c}}\n    priority_queue<State, vector<State>, greater<State>> pq;\n    vector<vector<int>> dist(n, vector<int>(m, 1e9));\n    dist[0][0] = 0;\n    pq.push({0, {0, 0}});\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!pq.empty()) {\n        auto [diff, cell] = pq.top();\n        pq.pop();\n        auto [r, c] = cell;\n        if (diff > dist[r][c]) continue;\n        if (r == n - 1 && c == m - 1) return diff;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m) {\n                int newEffort = max(diff, abs(heights[r][c] - heights[nr][nc]));\n                if (newEffort < dist[nr][nc]) {\n                    dist[nr][nc] = newEffort;\n                    pq.push({newEffort, {nr, nc}});\n                }\n            }\n        }\n    }\n    return 0;\n}\n\nint main() {\n    cout << minimumEffortPath({{1,2,2},{3,8,2},{5,3,5}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N * M * log(N * M))",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M * log(N * M))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Each grid cell updated at most once per lower effort.",
+      "advantages": [
+        "Path cost is non-decreasing (`max`), preserving Dijkstra optimality; popping from Min-Heap certifies minimum bottleneck."
+      ],
+      "limitations": [
+        "Binary Search on effort + BFS (`O(NM log(maxH))`) is an alternative that avoids priority queue completely!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p350-d1",
+          "title": "[[1,2,2],[3,8,2],[5,3,5]]",
+          "headers": [
+            "Popped (effort, cell)",
+            "Relaxed Neighbors",
+            "Best Effort"
+          ],
+          "rows": [
+            [
+              "(0, (0,0))",
+              "(0,1):1, (1,0):2",
+              "pq: (1,(0,1)), (2,(1,0))"
+            ],
+            [
+              "(1, (0,1)) -> (1, (0,2))",
+              "(1,2):1, (1,1):6",
+              "reaches (1,2) with 1!"
+            ],
+            [
+              "(2, (2,2)) via (0,2)->(1,2)->(2,2) or 1-3-5-3-5",
+              "max(|2-5|=3) vs 1-3-5-3-5=2",
+              "POP (2, (2,2)) -> 2!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0, (0,0))",
+              "variables": {
+                "Popped (effort, cell)": "(0, (0,0))",
+                "Relaxed Neighbors": "(0,1):1, (1,0):2",
+                "Best Effort": "pq: (1,(0,1)), (2,(1,0))"
+              },
+              "dataStructureState": "Popped (effort, cell): (0, (0,0)) | Relaxed Neighbors: (0,1):1, (1,0):2 | Best Effort: pq: (1,(0,1)), (2,(1,0))",
+              "action": "(0,1):1, (1,0):2",
+              "explanation": "pq: (1,(0,1)), (2,(1,0))",
+              "currentResult": "pq: (1,(0,1)), (2,(1,0))"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(1, (0,1)) -> (1, (0,2))",
+              "variables": {
+                "Popped (effort, cell)": "(1, (0,1)) -> (1, (0,2))",
+                "Relaxed Neighbors": "(1,2):1, (1,1):6",
+                "Best Effort": "reaches (1,2) with 1!"
+              },
+              "dataStructureState": "Popped (effort, cell): (1, (0,1)) -> (1, (0,2)) | Relaxed Neighbors: (1,2):1, (1,1):6 | Best Effort: reaches (1,2) with 1!",
+              "action": "(1,2):1, (1,1):6",
+              "explanation": "reaches (1,2) with 1!",
+              "currentResult": "reaches (1,2) with 1!"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(2, (2,2)) via (0,2)->(1,2)->(2,2) or 1-3-5-3-5",
+              "variables": {
+                "Popped (effort, cell)": "(2, (2,2)) via (0,2)->(1,2)->(2,2) or 1-3-5-3-5",
+                "Relaxed Neighbors": "max(|2-5|=3) vs 1-3-5-3-5=2",
+                "Best Effort": "POP (2, (2,2)) -> 2!"
+              },
+              "dataStructureState": "Popped (effort, cell): (2, (2,2)) via (0,2)->(1,2)->(2,2) or 1-3-5-3-5 | Relaxed Neighbors: max(|2-5|=3) vs 1-3-5-3-5=2 | Best Effort: POP (2, (2,2)) -> 2!",
+              "action": "max(|2-5|=3) vs 1-3-5-3-5=2",
+              "explanation": "POP (2, (2,2)) -> 2!",
+              "currentResult": "POP (2, (2,2)) -> 2!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Min-Max Bottleneck Dijkstra on Grid (`O(NM log(NM))`)",
+      "time": "O(N * M * log(N * M))",
+      "space": "O(N * M)",
+      "advantage": "Path cost is non-decreasing (`max`), preserving Dijkstra optimality; popping from Min-Heap certifies minimum bottleneck",
+      "limitation": "Binary Search on effort + BFS (`O(NM log(maxH))`) is an alternative that avoids priority queue completely!"
+    }
+  ],
+  "keyTakeaway": "Swap `+ wt` in Dijkstra for `max(diff, abs(h1 - h2))`, and ALWAYS return ONLY when `(n-1, m-1)` is **popped** (never on push)!",
+  "patternClues": "Minimize the maximum step weight (bottleneck path) in a grid.",
+  "edgeCases": [
+    "1x1 grid -> returns `0` immediately upon popping `(0, 0)`",
+    "Equal-height cells -> effort `0`"
+  ],
+  "commonMistakes": [
+    "Returning `newEffort` early on PUSH instead of POP — another unpopped path may later push a strictly smaller effort to `(n-1, m-1)`!",
+    "Mixing up Dijkstra (`pq`) with plain BFS (`queue`), which fails whenever effort jumps non-uniformly!"
+  ],
+  "interviewTips": [
+    "Always mention Binary Search on Answer (`0..10^6`) + BFS (`O(NM log maxH)`) as a cool dual solution (`#367` Swim in Rising Water uses exact same bottleneck logic!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Min-Max Bottleneck Path Dijkstra",
+    "oneLineStatement": "Given an `n x m` height matrix, travel from `(0, 0)` to `(n-1, m-1)` (4-directionally) minimizing the **path effort**, defined as the **maximum absolute difference in heights** `|h[u] - h[v]|` along any single step on the path.",
+    "keyObservation": "Swap `+ wt` in Dijkstra for `max(diff, abs(h1 - h2))`, and ALWAYS return ONLY when `(n-1, m-1)` is **popped** (never on push)!",
+    "bestApproach": "Min-Max Bottleneck Dijkstra on Grid (`O(NM log(NM))`)",
+    "shortAlgorithm": "Init `dist(n, m, INF)`, `dist[0][0] = 0`, push `{0, {0,0}}`. -> Pop `{diff, (r,c)}`; skip stale; return `diff` iff `(n-1, m-1)`. -> For 4 neighbors: compute `newEffort = max(diff, absDiff)`; update & push if `< dist[nr][nc]`.",
+    "importantCode": "int minimumEffortPath(const vector<vector<int>>& heights) {\n    int n = (int)heights.size(), m = (int)heights[0].size();\n    using State = pair<int, pair<int, int>>; // {maxDiffSoFar, {r, c}}\n    priority_queue<State, vector<State>, greater<State>> pq;\n    vector<vector<int>> dist(n, vector<int>(m, 1e9));\n    dist[0][0] = 0;\n    pq.push({0, {0, 0}});\n    int dr[4] = {-1, 0, 1, 0}, dc[4] = {0, 1, 0, -1};\n    while (!pq.empty()) {\n        auto [diff, cell] = pq.top();\n        pq.pop();\n        auto [r, c] = cell;\n        if (diff > dist[r][c]) continue;\n        if (r == n - 1 && c == m - 1) return diff;\n        for (int i = 0; i < 4; i++) {\n            int nr = r + dr[i], nc = c + dc[i];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < m) {\n                int newEffort = max(diff, abs(heights[r][c] - heights[nr][nc]));\n                if (newEffort < dist[nr][nc]) {\n                    dist[nr][nc] = newEffort;\n                    pq.push({newEffort, {nr, nc}});\n                }\n            }\n        }\n    }\n    return 0;\n}",
+    "timeComplexity": "O(N * M * log(N * M))",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "1x1 grid -> returns `0` immediately upon popping `(0, 0)`",
+      "Equal-height cells -> effort `0`"
+    ],
+    "commonMistake": "Returning `newEffort` early on PUSH instead of POP — another unpopped path may later push a strictly smaller effort to `(n-1, m-1)`!",
+    "oneLineTakeaway": "Bottleneck Dijkstra: Min-Heap minimizing `max(effort, |dh|)` returns on popping `(n-1, m-1)` in `O(NM log(NM))`."
+  },
+  "relatedProblems": [
+    348,
+    367
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `if (diff > dist[r][c]) continue;` guard against stale duplicate pops cleanly."
+  ]
+}

@@ -1,0 +1,683 @@
+{
+  "id": 30,
+  "sourceNo": "4",
+  "slug": "remove-duplicates-in-place-from-sorted-array",
+  "title": "Remove Duplicates In-Place from a Sorted Array",
+  "originalTitle": "4. Remove Duplicates in-place from Sorted Array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 1: Basics, Rotations, Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two pointers: slow = write position, fast = scanner"
+  ],
+  "sourcePageStart": 45,
+  "sourcePageEnd": 47,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 45–47; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a **sorted** array, remove duplicates in place so each value appears once at the front; return `k`, the number of unique values. Elements after the first `k` do not matter.",
+  "whatToCalculate": "k, and nums[0..k-1] holds the unique values in order",
+  "inputFormat": "sorted array nums",
+  "outputFormat": "k, and nums[0..k-1] holds the unique values in order",
+  "constraints": [
+    "Because the array is sorted, equal values are **adjacent**: a value is new exactly when it differs from the last unique value we kept.",
+    "Everything after index `k - 1` is unspecified (the source writes \"aage kuch bhi ho\", meaning \"anything beyond that is fine\").",
+    "In place means O(1) extra memory."
+  ],
+  "observations": [
+    "Sorted means duplicates are adjacent: compare with the last unique value and overwrite forward."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]` -> `k = 5`, array begins `[0, 1, 2, 3, 4]`.",
+      "explanation": "`[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]` -> `k = 5`, array begins `[0, 1, 2, 3, 4]`."
+    }
+  ],
+  "intuition": [
+    "A set remembers which values were seen and works on unsorted data, but it costs O(N) extra space and ignores the sortedness hint.",
+    "Sortedness means we only have to compare with the **previous unique value**. Use two pointers: `i` marks the last unique slot, `j` scans ahead; when `nums[j] != nums[i]`, advance `i` and copy `nums[j]` there."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Hash set of seen values",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Walk the array; copy a value to the front only the first time it is seen.",
+      "correctnessExplanation": "Walk the array; copy a value to the front only the first time it is seen.",
+      "algorithmSteps": [
+        "Create an empty set `seen` and `index = 0`.",
+        "For each `num`: if it is not in `seen`, insert it and write `nums[index++] = num`.",
+        "Return `index`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint removeDuplicatesSet(vector<int>& nums) {\n    unordered_set<int> seen;\n    int index = 0;  // next write position\n    for (int num : nums) {\n        if (seen.insert(num).second)  // insert() reports whether num was new\n            nums[index++] = num;  // writes never overtake the read position\n    }\n    return index;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint removeDuplicatesSet(vector<int>& nums) {\n    unordered_set<int> seen;\n    int index = 0;  // next write position\n    for (int num : nums) {\n        if (seen.insert(num).second)  // insert() reports whether num was new\n            nums[index++] = num;  // writes never overtake the read position\n    }\n    return index;\n}\n\nint main() {\n    vector<vector<int>> tests = {{0, 0, 1, 1, 1, 2, 2, 3, 3, 4}, {}, {1}, {1, 1, 1}, {1, 2, 3}, {-3, -3, 0, 0, 5}};\n    for (auto a : tests) {\n        string before = show(a);\n        int k = removeDuplicatesSet(a);\n        a.resize(k);\n        cout << before << \" -> k = \" << k << \", first k: \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4] -> k = 5, first k: [0, 1, 2, 3, 4]\n[] -> k = 0, first k: []\n[1] -> k = 1, first k: [1]\n[1, 1, 1] -> k = 1, first k: [1]\n[1, 2, 3] -> k = 3, first k: [1, 2, 3]\n[-3, -3, 0, 0, 5] -> k = 3, first k: [-3, 0, 5]",
+      "codeExplanation": [
+        "`seen.insert(num).second` is true only when `num` was not already present, which combines the lookup and the insertion."
+      ],
+      "stlUsed": [
+        "`unordered_set::insert` returns `pair<iterator, bool>`."
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N) average (O(N^2) worst with pathological hashing)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each element does one hash insert (O(1) average); the set can hold up to N distinct values.",
+      "advantages": [],
+      "limitations": [
+        "Uses O(N) extra memory and does not exploit sortedness (it works on unsorted input too, keeping first occurrences)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p30-a1-dry1",
+          "title": "nums = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+          "headers": [
+            "num",
+            "already in set?",
+            "Action",
+            "k so far",
+            "nums"
+          ],
+          "rows": [
+            [
+              "0",
+              "no",
+              "insert 0, nums[0] = 0",
+              "1",
+              "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "0",
+              "yes",
+              "skip",
+              "1",
+              "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "1",
+              "no",
+              "insert 1, nums[1] = 1",
+              "2",
+              "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "1",
+              "yes",
+              "skip",
+              "2",
+              "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "1",
+              "yes",
+              "skip",
+              "2",
+              "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "2",
+              "no",
+              "insert 2, nums[2] = 2",
+              "3",
+              "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "2",
+              "yes",
+              "skip",
+              "3",
+              "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "3",
+              "no",
+              "insert 3, nums[3] = 3",
+              "4",
+              "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "3",
+              "yes",
+              "skip",
+              "4",
+              "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "4",
+              "no",
+              "insert 4, nums[4] = 4",
+              "5",
+              "[0, 1, 2, 3, 4, 2, 2, 3, 3, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "num": "0",
+                "already in set?": "no",
+                "Action": "insert 0, nums[0] = 0",
+                "k so far": "1",
+                "nums": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 0 | already in set?: no | Action: insert 0, nums[0] = 0 | k so far: 1 | nums: [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "1",
+              "explanation": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "num": "0",
+                "already in set?": "yes",
+                "Action": "skip",
+                "k so far": "1",
+                "nums": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 0 | already in set?: yes | Action: skip | k so far: 1 | nums: [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "1",
+              "explanation": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "num": "1",
+                "already in set?": "no",
+                "Action": "insert 1, nums[1] = 1",
+                "k so far": "2",
+                "nums": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 1 | already in set?: no | Action: insert 1, nums[1] = 1 | k so far: 2 | nums: [0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "2",
+              "explanation": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "num": "1",
+                "already in set?": "yes",
+                "Action": "skip",
+                "k so far": "2",
+                "nums": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 1 | already in set?: yes | Action: skip | k so far: 2 | nums: [0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "2",
+              "explanation": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "num": "1",
+                "already in set?": "yes",
+                "Action": "skip",
+                "k so far": "2",
+                "nums": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 1 | already in set?: yes | Action: skip | k so far: 2 | nums: [0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "2",
+              "explanation": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "2",
+              "variables": {
+                "num": "2",
+                "already in set?": "no",
+                "Action": "insert 2, nums[2] = 2",
+                "k so far": "3",
+                "nums": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 2 | already in set?: no | Action: insert 2, nums[2] = 2 | k so far: 3 | nums: [0, 1, 2, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "3",
+              "explanation": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "2",
+              "variables": {
+                "num": "2",
+                "already in set?": "yes",
+                "Action": "skip",
+                "k so far": "3",
+                "nums": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 2 | already in set?: yes | Action: skip | k so far: 3 | nums: [0, 1, 2, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "3",
+              "explanation": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "3",
+              "variables": {
+                "num": "3",
+                "already in set?": "no",
+                "Action": "insert 3, nums[3] = 3",
+                "k so far": "4",
+                "nums": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 3 | already in set?: no | Action: insert 3, nums[3] = 3 | k so far: 4 | nums: [0, 1, 2, 3, 1, 2, 2, 3, 3, 4]",
+              "action": "4",
+              "explanation": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "3",
+              "variables": {
+                "num": "3",
+                "already in set?": "yes",
+                "Action": "skip",
+                "k so far": "4",
+                "nums": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 3 | already in set?: yes | Action: skip | k so far: 4 | nums: [0, 1, 2, 3, 1, 2, 2, 3, 3, 4]",
+              "action": "4",
+              "explanation": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "4",
+              "variables": {
+                "num": "4",
+                "already in set?": "no",
+                "Action": "insert 4, nums[4] = 4",
+                "k so far": "5",
+                "nums": "[0, 1, 2, 3, 4, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "num: 4 | already in set?: no | Action: insert 4, nums[4] = 4 | k so far: 5 | nums: [0, 1, 2, 3, 4, 2, 2, 3, 3, 4]",
+              "action": "5",
+              "explanation": "[0, 1, 2, 3, 4, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 3, 4, 2, 2, 3, 3, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-30-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4] -> k = 5, first k: [0, 1, 2, 3, 4]\n[] -> k = 0, first k: []\n[1] -> k = 1, first k: [1]\n[1, 1, 1] -> k = 1, first k: [1]\n[1, 2, 3] -> k = 3, first k: [1, 2, 3]\n[-3, -3, 0, 0, 5] -> k = 3, first k: [-3, 0, 5]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two pointers",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Keep `i` at the last unique element; scan with `j`; copy each new value to `i + 1`.",
+      "correctnessExplanation": "Invariant: nums[0..i] always holds the distinct values seen so far, in order; sortedness guarantees a value different from nums[i] cannot have appeared earlier.",
+      "algorithmSteps": [
+        "If the array is empty, return 0.",
+        "Set `i = 0`.",
+        "For `j = 1` to `n - 1`: if `nums[j] != nums[i]`, do `i++` and `nums[i] = nums[j]`.",
+        "Return `i + 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint removeDuplicates(vector<int>& nums) {\n    if (nums.empty()) return 0;\n    int i = 0;  // index of the last unique value\n    for (int j = 1; j < (int)nums.size(); j++) {\n        if (nums[j] != nums[i]) {  // a new value (sorted: equal ones are adjacent)\n            i++;\n            nums[i] = nums[j];  // place it right after the last unique value\n        }\n    }\n    return i + 1;  // count of unique values\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint removeDuplicates(vector<int>& nums) {\n    if (nums.empty()) return 0;\n    int i = 0;  // index of the last unique value\n    for (int j = 1; j < (int)nums.size(); j++) {\n        if (nums[j] != nums[i]) {  // a new value (sorted: equal ones are adjacent)\n            i++;\n            nums[i] = nums[j];  // place it right after the last unique value\n        }\n    }\n    return i + 1;  // count of unique values\n}\n\nint main() {\n    vector<vector<int>> tests = {{0, 0, 1, 1, 1, 2, 2, 3, 3, 4}, {}, {1}, {1, 1, 1}, {1, 2, 3}, {-3, -3, 0, 0, 5}};\n    for (auto a : tests) {\n        string before = show(a);\n        int k = removeDuplicates(a);\n        a.resize(k);\n        cout << before << \" -> k = \" << k << \", first k: \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4] -> k = 5, first k: [0, 1, 2, 3, 4]\n[] -> k = 0, first k: []\n[1] -> k = 1, first k: [1]\n[1, 1, 1] -> k = 1, first k: [1]\n[1, 2, 3] -> k = 3, first k: [1, 2, 3]\n[-3, -3, 0, 0, 5] -> k = 3, first k: [-3, 0, 5]",
+      "codeExplanation": [
+        "`(int)nums.size()` avoids a signed/unsigned comparison warning.",
+        "The slots after `i` still contain old values (not blanks): the source's dry run draws them as `_`, but they are simply ignored."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "The pointer `j` visits each element exactly once and `i` only moves forward, so there are N - 1 iterations with O(1) work each. No extra storage.",
+      "advantages": [
+        "Invariant: nums[0..i] always holds the distinct values seen so far, in order; sortedness guarantees a value different from nums[i] cannot have appeared earlier."
+      ],
+      "limitations": [
+        "Requires sorted input (for unsorted arrays use a set or sort first)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p30-a2-dry1",
+          "title": "nums = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+          "headers": [
+            "j",
+            "nums[j]",
+            "Last unique",
+            "Comparison",
+            "Action",
+            "nums"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "nums[0] = 0",
+              "0 == 0: duplicate",
+              "skip",
+              "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "2",
+              "1",
+              "nums[0] = 0",
+              "1 != 0: different",
+              "i = 1, nums[1] = 1",
+              "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "3",
+              "1",
+              "nums[1] = 1",
+              "1 == 1: duplicate",
+              "skip",
+              "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "4",
+              "1",
+              "nums[1] = 1",
+              "1 == 1: duplicate",
+              "skip",
+              "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "5",
+              "2",
+              "nums[1] = 1",
+              "2 != 1: different",
+              "i = 2, nums[2] = 2",
+              "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "6",
+              "2",
+              "nums[2] = 2",
+              "2 == 2: duplicate",
+              "skip",
+              "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "7",
+              "3",
+              "nums[2] = 2",
+              "3 != 2: different",
+              "i = 3, nums[3] = 3",
+              "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "8",
+              "3",
+              "nums[3] = 3",
+              "3 == 3: duplicate",
+              "skip",
+              "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+            ],
+            [
+              "9",
+              "4",
+              "nums[3] = 3",
+              "4 != 3: different",
+              "i = 4, nums[4] = 4",
+              "[0, 1, 2, 3, 4, 2, 2, 3, 3, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "j": "1",
+                "nums[j]": "0",
+                "Last unique": "nums[0] = 0",
+                "Comparison": "0 == 0: duplicate",
+                "Action": "skip",
+                "nums": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 1 | nums[j]: 0 | Last unique: nums[0] = 0 | Comparison: 0 == 0: duplicate | Action: skip | nums: [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "skip",
+              "explanation": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "j": "2",
+                "nums[j]": "1",
+                "Last unique": "nums[0] = 0",
+                "Comparison": "1 != 0: different",
+                "Action": "i = 1, nums[1] = 1",
+                "nums": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 2 | nums[j]: 1 | Last unique: nums[0] = 0 | Comparison: 1 != 0: different | Action: i = 1, nums[1] = 1 | nums: [0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "i = 1, nums[1] = 1",
+              "explanation": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "j": "3",
+                "nums[j]": "1",
+                "Last unique": "nums[1] = 1",
+                "Comparison": "1 == 1: duplicate",
+                "Action": "skip",
+                "nums": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 3 | nums[j]: 1 | Last unique: nums[1] = 1 | Comparison: 1 == 1: duplicate | Action: skip | nums: [0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "skip",
+              "explanation": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "j": "4",
+                "nums[j]": "1",
+                "Last unique": "nums[1] = 1",
+                "Comparison": "1 == 1: duplicate",
+                "Action": "skip",
+                "nums": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 4 | nums[j]: 1 | Last unique: nums[1] = 1 | Comparison: 1 == 1: duplicate | Action: skip | nums: [0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "skip",
+              "explanation": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 1, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "j": "5",
+                "nums[j]": "2",
+                "Last unique": "nums[1] = 1",
+                "Comparison": "2 != 1: different",
+                "Action": "i = 2, nums[2] = 2",
+                "nums": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 5 | nums[j]: 2 | Last unique: nums[1] = 1 | Comparison: 2 != 1: different | Action: i = 2, nums[2] = 2 | nums: [0, 1, 2, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "i = 2, nums[2] = 2",
+              "explanation": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "j": "6",
+                "nums[j]": "2",
+                "Last unique": "nums[2] = 2",
+                "Comparison": "2 == 2: duplicate",
+                "Action": "skip",
+                "nums": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 6 | nums[j]: 2 | Last unique: nums[2] = 2 | Comparison: 2 == 2: duplicate | Action: skip | nums: [0, 1, 2, 1, 1, 2, 2, 3, 3, 4]",
+              "action": "skip",
+              "explanation": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 1, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "j": "7",
+                "nums[j]": "3",
+                "Last unique": "nums[2] = 2",
+                "Comparison": "3 != 2: different",
+                "Action": "i = 3, nums[3] = 3",
+                "nums": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 7 | nums[j]: 3 | Last unique: nums[2] = 2 | Comparison: 3 != 2: different | Action: i = 3, nums[3] = 3 | nums: [0, 1, 2, 3, 1, 2, 2, 3, 3, 4]",
+              "action": "i = 3, nums[3] = 3",
+              "explanation": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "j": "8",
+                "nums[j]": "3",
+                "Last unique": "nums[3] = 3",
+                "Comparison": "3 == 3: duplicate",
+                "Action": "skip",
+                "nums": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 8 | nums[j]: 3 | Last unique: nums[3] = 3 | Comparison: 3 == 3: duplicate | Action: skip | nums: [0, 1, 2, 3, 1, 2, 2, 3, 3, 4]",
+              "action": "skip",
+              "explanation": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 3, 1, 2, 2, 3, 3, 4]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "9",
+              "variables": {
+                "j": "9",
+                "nums[j]": "4",
+                "Last unique": "nums[3] = 3",
+                "Comparison": "4 != 3: different",
+                "Action": "i = 4, nums[4] = 4",
+                "nums": "[0, 1, 2, 3, 4, 2, 2, 3, 3, 4]"
+              },
+              "dataStructureState": "j: 9 | nums[j]: 4 | Last unique: nums[3] = 3 | Comparison: 4 != 3: different | Action: i = 4, nums[4] = 4 | nums: [0, 1, 2, 3, 4, 2, 2, 3, 3, 4]",
+              "action": "i = 4, nums[4] = 4",
+              "explanation": "[0, 1, 2, 3, 4, 2, 2, 3, 3, 4]",
+              "currentResult": "[0, 1, 2, 3, 4, 2, 2, 3, 3, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-30-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[0, 0, 1, 1, 1, 2, 2, 3, 3, 4] -> k = 5, first k: [0, 1, 2, 3, 4]\n[] -> k = 0, first k: []\n[1] -> k = 1, first k: [1]\n[1, 1, 1] -> k = 1, first k: [1]\n[1, 2, 3] -> k = 3, first k: [1, 2, 3]\n[-3, -3, 0, 0, 5] -> k = 3, first k: [-3, 0, 5]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Hash set of seen values",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Walk the array; copy a value to the front only the first time it is seen",
+      "limitation": "Uses O(N) extra memory and does not exploit sortedness (it works on unsorted input too, keeping first occurrences)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two pointers",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: nums[0..i] always holds the distinct values seen so far, in order; sortedness guarantees a value different from nums[i] cannot have appeared earlier",
+      "limitation": "Requires sorted input (for unsorted arrays use a set or sort first)"
+    }
+  ],
+  "keyTakeaway": "Sorted means duplicates are adjacent: compare with the last unique value and overwrite forward.",
+  "patternClues": "\"In place\", \"sorted array\", \"remove duplicates\", \"return the new length\".",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "all equal",
+    "no duplicates",
+    "negative values"
+  ],
+  "commonMistakes": [
+    "Using the set approach and claiming O(1) space.",
+    "Comparing `nums[j]` with `nums[j-1]` and copying incorrectly after earlier overwrites (compare with `nums[i]`).",
+    "Forgetting the empty-array case."
+  ],
+  "interviewTips": [
+    "Draw the two pointers: slow (write position) and fast (scanner). Say \"k = i + 1\"."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`unordered_set::insert` returns `pair<iterator, bool>`."
+  ],
+  "quickRevision": {
+    "pattern": "Two pointers: slow = write position, fast = scanner",
+    "oneLineStatement": "Given a **sorted** array, remove duplicates in place so each value appears once at the front; return `k`, the number of unique values. Elements after the first `k` do not matter.",
+    "keyObservation": "Sorted means duplicates are adjacent: compare with the last unique value and overwrite forward.",
+    "bestApproach": "Two pointers",
+    "shortAlgorithm": "If the array is empty, return 0. -> Set `i = 0`. -> For `j = 1` to `n - 1`: if `nums[j] != nums[i]`, do `i++` and `nums[i] = nums[j]`. -> Return `i + 1`.",
+    "importantCode": "int removeDuplicates(vector<int>& nums) {\n    if (nums.empty()) return 0;\n    int i = 0;\n    for (int j = 1; j < (int)nums.size(); j++)\n        if (nums[j] != nums[i]) nums[++i] = nums[j];\n    return i + 1;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "all equal",
+      "no duplicates"
+    ],
+    "commonMistake": "Using the set approach and claiming O(1) space.",
+    "oneLineTakeaway": "Slow pointer writes each new value; fast pointer scans."
+  },
+  "relatedProblems": [
+    29
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source dry run skips `j = 6` and `j = 8` and shows blanks (`_`) for slots that actually keep their old values. The dry run here is complete and shows the real array.",
+    "Source loop compares `int j` with `nums.size()` (signed/unsigned warning); cast added."
+  ]
+}

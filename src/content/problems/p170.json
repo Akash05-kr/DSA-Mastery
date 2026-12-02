@@ -1,0 +1,217 @@
+{
+  "id": 170,
+  "sourceNo": "19",
+  "slug": "word-search-leetcode",
+  "title": "Word Search (LeetCode)",
+  "originalTitle": "19. Word Search (LeetCode)",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Partitioning & Grid Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "In-Place Grid DFS + Backtrack"
+  ],
+  "sourcePageStart": 612,
+  "sourcePageEnd": 615,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 612–615",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `M x N` character grid and string `word`, return `true` if `word` can be traced sequentially through horizontally/vertically adjacent cells without reusing any cell twice.",
+  "whatToCalculate": "`true` or `false`.",
+  "inputFormat": "2D `board` and string `word`.",
+  "outputFormat": "`true` or `false`.",
+  "constraints": [
+    "Temporarily mark visited cell (`board[r][c] = '#'`) instead of allocating an `M x N` `visited` grid, then restore `saved` on backtrack!",
+    "Check `idx == word.size()` BEFORE bounds check so a 1x1 board matches a 1-char word cleanly"
+  ],
+  "observations": [
+    "Mark current grid cell `'#'`, explore 4 neighbors (effectively branching <= 3 ways after step 1), restore cell on backtrack."
+  ],
+  "examples": [
+    {
+      "input": "2D `board` and string `word`.",
+      "output": "`ABCCED` -> `true`, `SEE` -> `true`, `ABCB` -> `false`.",
+      "explanation": "`ABCCED` -> `true`, `SEE` -> `true`, `ABCB` -> `false`."
+    }
+  ],
+  "intuition": [
+    "Launch 4-directional DFS from every cell matching `word[0]`. Mark the active path cell in-place with `'#'` so it cannot be reused, and restore the original letter before returning `false`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "In-Place Visited Grid Backtracking",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Try matching `word` from every starting cell, temporarily overwriting visited cells with `'#'`.",
+      "correctnessExplanation": "In-place marking saves O(M*N) visited storage while ensuring each simple path visits any cell at most once.",
+      "algorithmSteps": [
+        "Check `word[0]` match before starting DFS.",
+        "In DFS: `idx == word.size() -> true`.",
+        "Bounds & char check -> mark `'#'` -> explore 4 neighbors -> restore saved char."
+      ],
+      "cppCode": "bool dfsWord(vector<vector<char>>& board, const string& word, int r, int c, int idx) {\n    if (idx == (int)word.size()) return true;\n    int rows = (int)board.size(), cols = (int)board[0].size();\n    if (r < 0 || c < 0 || r >= rows || c >= cols || board[r][c] != word[idx]) return false;\n    char saved = board[r][c];\n    board[r][c] = '#';\n    bool found = dfsWord(board, word, r + 1, c, idx + 1) ||\n                 dfsWord(board, word, r - 1, c, idx + 1) ||\n                 dfsWord(board, word, r, c + 1, idx + 1) ||\n                 dfsWord(board, word, r, c - 1, idx + 1);\n    board[r][c] = saved;\n    return found;\n}\n\nbool exist(vector<vector<char>>& board, const string& word) {\n    if (word.empty()) return true;\n    if (board.empty() || board[0].empty()) return false;\n    for (int i = 0; i < (int)board.size(); i++) {\n        for (int j = 0; j < (int)board[0].size(); j++) {\n            if (board[i][j] == word[0] && dfsWord(board, word, i, j, 0)) return true;\n        }\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool dfsWord(vector<vector<char>>& board, const string& word, int r, int c, int idx) {\n    if (idx == (int)word.size()) return true;\n    int rows = (int)board.size(), cols = (int)board[0].size();\n    if (r < 0 || c < 0 || r >= rows || c >= cols || board[r][c] != word[idx]) return false;\n    char saved = board[r][c];\n    board[r][c] = '#';\n    bool found = dfsWord(board, word, r + 1, c, idx + 1) ||\n                 dfsWord(board, word, r - 1, c, idx + 1) ||\n                 dfsWord(board, word, r, c + 1, idx + 1) ||\n                 dfsWord(board, word, r, c - 1, idx + 1);\n    board[r][c] = saved;\n    return found;\n}\n\nbool exist(vector<vector<char>>& board, const string& word) {\n    if (word.empty()) return true;\n    if (board.empty() || board[0].empty()) return false;\n    for (int i = 0; i < (int)board.size(); i++) {\n        for (int j = 0; j < (int)board[0].size(); j++) {\n            if (board[i][j] == word[0] && dfsWord(board, word, i, j, 0)) return true;\n        }\n    }\n    return false;\n}\n\nint main() {\n    vector<vector<char>> board = {\n        {'A','B','C','E'},\n        {'S','F','C','S'},\n        {'A','D','E','E'}\n    };\n    cout << boolalpha << exist(board, \"ABCCED\") << \"\\n\";\n    cout << boolalpha << exist(board, \"SEE\") << \"\\n\";\n    cout << boolalpha << exist(board, \"ABCB\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true\ntrue\nfalse",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(M * N * 3^L)",
+      "spaceComplexity": "O(L) recursion stack",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(M * N * 3^L)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(L) recursion stack"
+        }
+      ],
+      "complexityExplanation": "After step 0, at most 3 unvisited neighbors remain per step (up to length L).",
+      "advantages": [
+        "In-place marking saves O(M*N) visited storage while ensuring each simple path visits any cell at most once."
+      ],
+      "limitations": [
+        "Modifies `board` temporarily during search."
+      ],
+      "dryRuns": [
+        {
+          "id": "p170-d1",
+          "title": "word = \"ABCCED\"",
+          "headers": [
+            "(r, c)",
+            "idx",
+            "char",
+            "Action"
+          ],
+          "rows": [
+            [
+              "(0,0)",
+              "0",
+              "A",
+              "mark #, go (0,1)"
+            ],
+            [
+              "(0,1)->(0,2)->(1,2)",
+              "1..3",
+              "B->C->C",
+              "mark #, go (2,2)"
+            ],
+            [
+              "(2,2)->(2,1)",
+              "4..5",
+              "E->D",
+              "idx==6 -> true!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0,0)",
+              "variables": {
+                "(r, c)": "(0,0)",
+                "idx": "0",
+                "char": "A",
+                "Action": "mark #, go (0,1)"
+              },
+              "dataStructureState": "(r, c): (0,0) | idx: 0 | char: A | Action: mark #, go (0,1)",
+              "action": "A",
+              "explanation": "mark #, go (0,1)",
+              "currentResult": "mark #, go (0,1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(0,1)->(0,2)->(1,2)",
+              "variables": {
+                "(r, c)": "(0,1)->(0,2)->(1,2)",
+                "idx": "1..3",
+                "char": "B->C->C",
+                "Action": "mark #, go (2,2)"
+              },
+              "dataStructureState": "(r, c): (0,1)->(0,2)->(1,2) | idx: 1..3 | char: B->C->C | Action: mark #, go (2,2)",
+              "action": "B->C->C",
+              "explanation": "mark #, go (2,2)",
+              "currentResult": "mark #, go (2,2)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(2,2)->(2,1)",
+              "variables": {
+                "(r, c)": "(2,2)->(2,1)",
+                "idx": "4..5",
+                "char": "E->D",
+                "Action": "idx==6 -> true!"
+              },
+              "dataStructureState": "(r, c): (2,2)->(2,1) | idx: 4..5 | char: E->D | Action: idx==6 -> true!",
+              "action": "E->D",
+              "explanation": "idx==6 -> true!",
+              "currentResult": "idx==6 -> true!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\ntrue\nfalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "In-Place Visited Grid Backtracking",
+      "time": "O(M * N * 3^L)",
+      "space": "O(L) recursion stack",
+      "advantage": "In-place marking saves O(M*N) visited storage while ensuring each simple path visits any cell at most once",
+      "limitation": "Modifies `board` temporarily during search"
+    }
+  ],
+  "keyTakeaway": "Mark current grid cell `'#'`, explore 4 neighbors (effectively branching <= 3 ways after step 1), restore cell on backtrack.",
+  "patternClues": "Find word path in 2D character grid without cell reuse.",
+  "edgeCases": [
+    "1x1 board matching 1-char word",
+    "Empty word -> true",
+    "Backtracking restores board properly for subsequent starts"
+  ],
+  "commonMistakes": [
+    "Forgetting to restore `board[r][c] = saved` when returning `false`.",
+    "Checking bounds BEFORE `idx == word.size()` (fails when word is length 1 and board is 1x1!)."
+  ],
+  "interviewTips": [
+    "Mention why branching factor is actually `4 * 3^(L-1)` (you never step immediately back onto your parent `#`), plus optional frequency pre-check pruning."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "In-Place Grid DFS + Backtrack",
+    "oneLineStatement": "Given an `M x N` character grid and string `word`, return `true` if `word` can be traced sequentially through horizontally/vertically adjacent cells without reusing any cell twice.",
+    "keyObservation": "Mark current grid cell `'#'`, explore 4 neighbors (effectively branching <= 3 ways after step 1), restore cell on backtrack.",
+    "bestApproach": "In-Place Visited Grid Backtracking",
+    "shortAlgorithm": "Check `word[0]` match before starting DFS. -> In DFS: `idx == word.size() -> true`. -> Bounds & char check -> mark `'#'` -> explore 4 neighbors -> restore saved char.",
+    "importantCode": "bool dfsWord(vector<vector<char>>& board, const string& word, int r, int c, int idx) {\n    if (idx == (int)word.size()) return true;\n    int rows = (int)board.size(), cols = (int)board[0].size();\n    if (r < 0 || c < 0 || r >= rows || c >= cols || board[r][c] != word[idx]) return false;\n    char saved = board[r][c];\n    board[r][c] = '#';\n    bool found = dfsWord(board, word, r + 1, c, idx + 1) ||\n                 dfsWord(board, word, r - 1, c, idx + 1) ||\n                 dfsWord(board, word, r, c + 1, idx + 1) ||\n                 dfsWord(board, word, r, c - 1, idx + 1);\n    board[r][c] = saved;\n    return found;\n}\n\nbool exist(vector<vector<char>>& board, const string& word) {\n    if (word.empty()) return true;\n    if (board.empty() || board[0].empty()) return false;\n    for (int i = 0; i < (int)board.size(); i++) {\n        for (int j = 0; j < (int)board[0].size(); j++) {\n            if (board[i][j] == word[0] && dfsWord(board, word, i, j, 0)) return true;\n        }\n    }\n    return false;\n}",
+    "timeComplexity": "O(M * N * 3^L)",
+    "spaceComplexity": "O(L) recursion stack",
+    "edgeCases": [
+      "1x1 board matching 1-char word",
+      "Empty word -> true",
+      "Backtracking restores board properly for subsequent starts"
+    ],
+    "commonMistake": "Forgetting to restore `board[r][c] = saved` when returning `false`.",
+    "oneLineTakeaway": "Start at `word[0]`, mark `'#'` in-place, DFS 4 neighbors, restore character."
+  },
+  "relatedProblems": [
+    172
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `board[i][j] == word[0]` pre-filter and empty board/word guards cleanly."
+  ]
+}

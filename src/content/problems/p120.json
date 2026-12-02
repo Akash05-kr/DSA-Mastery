@@ -1,0 +1,265 @@
+{
+  "id": 120,
+  "sourceNo": "22",
+  "slug": "shortest-palindromic-substring",
+  "title": "Shortest Palindromic Substring",
+  "originalTitle": "22. Shortest Palindromic Substring",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Palindromes",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Greedy Observation"
+  ],
+  "sourcePageStart": 410,
+  "sourcePageEnd": 412,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 410–412",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the shortest non-empty palindromic substring of `s` (breaking ties by lexicographically smallest).",
+  "whatToCalculate": "Shortest lexicographically smallest palindromic substring.",
+  "inputFormat": "Non-empty string `s`.",
+  "outputFormat": "Shortest lexicographically smallest palindromic substring.",
+  "constraints": [
+    "Every single character is a palindrome of length 1",
+    "Therefore the minimum non-empty palindrome length is always 1"
+  ],
+  "observations": [
+    "Every single character is a length-1 palindrome, so the answer is always the minimum character in `s`."
+  ],
+  "examples": [
+    {
+      "input": "Non-empty string `s`.",
+      "output": "`\"abab\"` -> `\"a\"`; `\"geeksforgeeks\"` -> `\"e\"`.",
+      "explanation": "`\"abab\"` -> `\"a\"`; `\"geeksforgeeks\"` -> `\"e\"`."
+    }
+  ],
+  "intuition": [
+    "Since every 1-character substring is itself a palindrome, no length >= 2 palindrome can ever be shorter.",
+    "Among all length-1 substrings, the lexicographically smallest is simply the minimum character in `s`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Expand All Centers",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Generate all palindromic substrings and pick shortest (tie-break lexicographically).",
+      "correctnessExplanation": "Exhaustively enumerates all palindromes.",
+      "algorithmSteps": [
+        "Expand odd/even centers.",
+        "Track shortest, lexicographically smallest."
+      ],
+      "cppCode": "string shortestPalindromeBrute(const string& s) {\n    if (s.empty()) return \"\";\n    int n = (int)s.size();\n    string best;\n    auto consider = [&](const string& cand) {\n        if (cand.empty()) return;\n        if (best.empty() || cand.size() < best.size() || (cand.size() == best.size() && cand < best))\n            best = cand;\n    };\n    for (int i = 0; i < n; i++) {\n        for (int parity = 0; parity < 2; parity++) {\n            int l = i, r = i + parity;\n            while (l >= 0 && r < n && s[l] == s[r]) {\n                consider(s.substr(l, r - l + 1));\n                l--; r++;\n            }\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring shortestPalindromeBrute(const string& s) {\n    if (s.empty()) return \"\";\n    int n = (int)s.size();\n    string best;\n    auto consider = [&](const string& cand) {\n        if (cand.empty()) return;\n        if (best.empty() || cand.size() < best.size() || (cand.size() == best.size() && cand < best))\n            best = cand;\n    };\n    for (int i = 0; i < n; i++) {\n        for (int parity = 0; parity < 2; parity++) {\n            int l = i, r = i + parity;\n            while (l >= 0 && r < n && s[l] == s[r]) {\n                consider(s.substr(l, r - l + 1));\n                l--; r++;\n            }\n        }\n    }\n    return best;\n}\n\nint main() {\n    cout << shortestPalindromeBrute(\"abab\") << \"\\n\";\n    cout << shortestPalindromeBrute(\"geeksforgeeks\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "a\ne",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N) temp",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) temp"
+        }
+      ],
+      "complexityExplanation": "Checks all centers.",
+      "advantages": [
+        "Exhaustively enumerates all palindromes."
+      ],
+      "limitations": [
+        "Needlessly slow when length 1 always wins."
+      ],
+      "dryRuns": [
+        {
+          "id": "p120-a1-d1",
+          "title": "s = \"abab\"",
+          "headers": [
+            "Centers",
+            "Length-1 Found",
+            "Best"
+          ],
+          "rows": [
+            [
+              "0",
+              "\"a\",\"b\"",
+              "\"a\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Centers": "0",
+                "Length-1 Found": "\"a\",\"b\"",
+                "Best": "\"a\""
+              },
+              "dataStructureState": "Centers: 0 | Length-1 Found: \"a\",\"b\" | Best: \"a\"",
+              "action": "\"a\",\"b\"",
+              "explanation": "\"a\"",
+              "currentResult": "\"a\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "a\ne",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Minimum Character Observation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Return the lexicographically smallest single character of `s`.",
+      "correctnessExplanation": "Every single character is a palindrome of length 1.",
+      "algorithmSteps": [
+        "Guard empty string.",
+        "Find `min_element(s.begin(), s.end())` and return it as a 1-char string."
+      ],
+      "cppCode": "string shortestPalindrome(const string& s) {\n    if (s.empty()) return \"\";\n    char minChar = *min_element(s.begin(), s.end());\n    return string(1, minChar);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring shortestPalindrome(const string& s) {\n    if (s.empty()) return \"\";\n    char minChar = *min_element(s.begin(), s.end());\n    return string(1, minChar);\n}\n\nint main() {\n    cout << shortestPalindrome(\"abab\") << \"\\n\";\n    cout << shortestPalindrome(\"geeksforgeeks\") << \"\\n\";\n    cout << shortestPalindrome(\"zyzz\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "a\ne\ny",
+      "codeExplanation": [],
+      "stlUsed": [
+        "min_element"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single scan with `min_element`.",
+      "advantages": [
+        "Every single character is a palindrome of length 1."
+      ],
+      "limitations": [
+        "Note: distinct from LeetCode 214 (prepend chars to make palindrome)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p120-a2-d1",
+          "title": "s = \"zyzz\"",
+          "headers": [
+            "Step",
+            "Scan chars",
+            "Min char"
+          ],
+          "rows": [
+            [
+              "1",
+              "'z','y','z','z'",
+              "\"y\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Scan chars": "'z','y','z','z'",
+                "Min char": "\"y\""
+              },
+              "dataStructureState": "Step: 1 | Scan chars: 'z','y','z','z' | Min char: \"y\"",
+              "action": "'z','y','z','z'",
+              "explanation": "\"y\"",
+              "currentResult": "\"y\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "a\ne\ny",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Expand All Centers",
+      "time": "O(N^2)",
+      "space": "O(N) temp",
+      "advantage": "Exhaustively enumerates all palindromes",
+      "limitation": "Needlessly slow when length 1 always wins"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Minimum Character Observation",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Every single character is a palindrome of length 1",
+      "limitation": "Note: distinct from LeetCode 214 (prepend chars to make palindrome)"
+    }
+  ],
+  "keyTakeaway": "Every single character is a length-1 palindrome, so the answer is always the minimum character in `s`.",
+  "patternClues": "Shortest non-empty palindromic substring.",
+  "edgeCases": [
+    "Empty string",
+    "Single character",
+    "All identical characters"
+  ],
+  "commonMistakes": [
+    "Source brute force accidentally built reversed half strings (`ans1 += s[l]`), and Approach 2 read `s[0]` without an empty check."
+  ],
+  "interviewTips": [
+    "Always check whether trivial length-1 cases dominate min-length substring questions!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "min_element"
+  ],
+  "quickRevision": {
+    "pattern": "Greedy Observation",
+    "oneLineStatement": "Find the shortest non-empty palindromic substring of `s` (breaking ties by lexicographically smallest).",
+    "keyObservation": "Every single character is a length-1 palindrome, so the answer is always the minimum character in `s`.",
+    "bestApproach": "Minimum Character Observation",
+    "shortAlgorithm": "Guard empty string. -> Find `min_element(s.begin(), s.end())` and return it as a 1-char string.",
+    "importantCode": "string shortestPalindrome(const string& s) {\n    if (s.empty()) return \"\";\n    char minChar = *min_element(s.begin(), s.end());\n    return string(1, minChar);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty string",
+      "Single character",
+      "All identical characters"
+    ],
+    "commonMistake": "Source brute force accidentally built reversed half strings (`ans1 += s[l]`), and Approach 2 read `s[0]` without an empty check.",
+    "oneLineTakeaway": "Shortest non-empty palindrome has length 1 -> return `min_element(s)`."
+  },
+  "relatedProblems": [
+    111
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed source Approach 1 `ans1 += s[l]` bug (was storing half-palindrome instead of `s.substr`), and added empty-string guard in Approach 2."
+  ]
+}

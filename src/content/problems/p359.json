@@ -1,0 +1,249 @@
+{
+  "id": 359,
+  "sourceNo": "40",
+  "slug": "prims-algorithm-minimum-spanning-tree-g-45",
+  "title": "Prim’s Algorithm – Minimum Spanning Tree: G-45",
+  "originalTitle": "40. Prim’s Algorithm – Minimum Spanning Tree: G-45",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Minimum Spanning Trees (MST)",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Prim's Cut-Greedy Min-Heap Expansion"
+  ],
+  "sourcePageStart": 1540,
+  "sourcePageEnd": 1543,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1540–1543",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a connected undirected weighted graph with `V` vertices (`0..V-1`), compute the sum of edge weights in its **Minimum Spanning Tree (MST)** using **Prim's Algorithm**.",
+  "whatToCalculate": "Minimum total MST edge weight sum.",
+  "inputFormat": "`V` and weighted undirected `adj`.",
+  "outputFormat": "Minimum total MST edge weight sum.",
+  "constraints": [
+    "NEVER mark `vis[adjNode] = 1` when pushing into `pq` — mark `vis[node] = 1` ONLY UPON **POPPING** the minimum edge! (Pushing a heavier edge early might get beaten by a cheaper edge to `adjNode` later!)",
+    "Note Prim's pushes `{edgeWeight, node}`, NOT accumulated distance `{dist + edgeWeight, node}` (unlike Dijkstra!)"
+  ],
+  "observations": [
+    "Prim's = Min-Heap `{edgeWeight, node}` (NO `dist+wt` sum!): mark `vis[node] = 1` and add `wt` ONLY upon **popping**!"
+  ],
+  "examples": [
+    {
+      "input": "`V` and weighted undirected `adj`.",
+      "output": "`edges = [[0,1,2],[0,2,1],[1,2,1],[2,3,2],[3,4,1],[4,2,2]]` -> MST edges `(0-2:1), (2-1:1), (2-3:2), (3-4:1)` -> sum `5`.",
+      "explanation": "`edges = [[0,1,2],[0,2,1],[1,2,1],[2,3,2],[3,4,1],[4,2,2]]` -> MST edges `(0-2:1), (2-1:1), (2-3:2), (3-4:1)` -> sum `5`."
+    }
+  ],
+  "intuition": [
+    "Start growing a single MST tree at `{0, node=0}`. Repeatedly extract the lightest edge `{wt, node}` crossing from the current MST (`vis == 1`) to an outside vertex (`vis == 0`): mark `vis[node] = 1`, add `wt`, and push all edges from `node` to still-unvisited vertices. Cut property guarantees every popped edge belongs to an MST!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Prim's Min-Heap MST (`O(E log E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain Min-Heap `{wt, node}`; on pop, skip if `vis[node]`, else mark `vis[node]=1`, add `wt`, and push unvisited neighbor edges.",
+      "correctnessExplanation": "Cut Property: the lightest edge crossing `(Visited, Unvisited)` is always safe to add to an MST.",
+      "algorithmSteps": [
+        "Init `vis(V, 0)`, push `{0, 0}`, `sum = 0`.",
+        "Pop `{wt, node}`; if `vis[node]` continue; set `vis[node] = 1`, `sum += wt`.",
+        "Push `{edW, adjNode}` for every `!vis[adjNode]` neighbor."
+      ],
+      "cppCode": "int primMST(int V, const vector<vector<pair<int, int>>>& adj) {\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    vector<int> vis(V, 0);\n    pq.push({0, 0}); // {edgeWeight, node}\n    int sum = 0;\n    while (!pq.empty()) {\n        auto [wt, node] = pq.top();\n        pq.pop();\n        if (vis[node]) continue; // Already part of MST\n        vis[node] = 1;\n        sum += wt;\n        for (auto [adjNode, edW] : adj[node]) {\n            if (!vis[adjNode]) pq.push({edW, adjNode});\n        }\n    }\n    return sum;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint primMST(int V, const vector<vector<pair<int, int>>>& adj) {\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    vector<int> vis(V, 0);\n    pq.push({0, 0}); // {edgeWeight, node}\n    int sum = 0;\n    while (!pq.empty()) {\n        auto [wt, node] = pq.top();\n        pq.pop();\n        if (vis[node]) continue; // Already part of MST\n        vis[node] = 1;\n        sum += wt;\n        for (auto [adjNode, edW] : adj[node]) {\n            if (!vis[adjNode]) pq.push({edW, adjNode});\n        }\n    }\n    return sum;\n}\n\nint main() {\n    int V = 5;\n    vector<vector<int>> edges = {{0,1,2},{0,2,1},{1,2,1},{2,3,2},{3,4,1},{4,2,2}};\n    vector<vector<pair<int, int>>> adj(V);\n    for (const auto& e : edges) {\n        adj[e[0]].push_back({e[1], e[2]});\n        adj[e[1]].push_back({e[0], e[2]});\n    }\n    cout << primMST(V, adj) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(E log E)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(E log E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Up to `E` edges enter `pq`; each vertex is accepted once.",
+      "advantages": [
+        "Cut Property: the lightest edge crossing `(Visited, Unvisited)` is always safe to add to an MST."
+      ],
+      "limitations": [
+        "If MST edges themselves are requested, push `{wt, node, parent}` into `pq` and record `{parent, node}` whenever `parent != -1`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p359-d1",
+          "title": "5 vertices, 6 edges",
+          "headers": [
+            "Popped (wt, node)",
+            "Accepted? (sum)",
+            "Pushed Unvisited Edges"
+          ],
+          "rows": [
+            [
+              "(0, 0)",
+              "Yes (sum=0)",
+              "(2,1), (1,2)"
+            ],
+            [
+              "(1, 2)",
+              "Yes (sum=1)",
+              "(1,1), (2,3), (2,4)"
+            ],
+            [
+              "(1, 1)",
+              "Yes (sum=2)",
+              "-"
+            ],
+            [
+              "(2, 1) stale",
+              "vis[1]==1 -> SKIP!",
+              "-"
+            ],
+            [
+              "(2, 3) -> (1, 4)",
+              "Yes (sum=4 -> 5!)",
+              "Done -> 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0, 0)",
+              "variables": {
+                "Popped (wt, node)": "(0, 0)",
+                "Accepted? (sum)": "Yes (sum=0)",
+                "Pushed Unvisited Edges": "(2,1), (1,2)"
+              },
+              "dataStructureState": "Popped (wt, node): (0, 0) | Accepted? (sum): Yes (sum=0) | Pushed Unvisited Edges: (2,1), (1,2)",
+              "action": "Yes (sum=0)",
+              "explanation": "(2,1), (1,2)",
+              "currentResult": "(2,1), (1,2)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(1, 2)",
+              "variables": {
+                "Popped (wt, node)": "(1, 2)",
+                "Accepted? (sum)": "Yes (sum=1)",
+                "Pushed Unvisited Edges": "(1,1), (2,3), (2,4)"
+              },
+              "dataStructureState": "Popped (wt, node): (1, 2) | Accepted? (sum): Yes (sum=1) | Pushed Unvisited Edges: (1,1), (2,3), (2,4)",
+              "action": "Yes (sum=1)",
+              "explanation": "(1,1), (2,3), (2,4)",
+              "currentResult": "(1,1), (2,3), (2,4)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(1, 1)",
+              "variables": {
+                "Popped (wt, node)": "(1, 1)",
+                "Accepted? (sum)": "Yes (sum=2)",
+                "Pushed Unvisited Edges": "-"
+              },
+              "dataStructureState": "Popped (wt, node): (1, 1) | Accepted? (sum): Yes (sum=2) | Pushed Unvisited Edges: -",
+              "action": "Yes (sum=2)",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(2, 1) stale",
+              "variables": {
+                "Popped (wt, node)": "(2, 1) stale",
+                "Accepted? (sum)": "vis[1]==1 -> SKIP!",
+                "Pushed Unvisited Edges": "-"
+              },
+              "dataStructureState": "Popped (wt, node): (2, 1) stale | Accepted? (sum): vis[1]==1 -> SKIP! | Pushed Unvisited Edges: -",
+              "action": "vis[1]==1 -> SKIP!",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "(2, 3) -> (1, 4)",
+              "variables": {
+                "Popped (wt, node)": "(2, 3) -> (1, 4)",
+                "Accepted? (sum)": "Yes (sum=4 -> 5!)",
+                "Pushed Unvisited Edges": "Done -> 5"
+              },
+              "dataStructureState": "Popped (wt, node): (2, 3) -> (1, 4) | Accepted? (sum): Yes (sum=4 -> 5!) | Pushed Unvisited Edges: Done -> 5",
+              "action": "Yes (sum=4 -> 5!)",
+              "explanation": "Done -> 5",
+              "currentResult": "Done -> 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Prim's Min-Heap MST (`O(E log E)`)",
+      "time": "O(E log E)",
+      "space": "O(V + E)",
+      "advantage": "Cut Property: the lightest edge crossing `(Visited, Unvisited)` is always safe to add to an MST",
+      "limitation": "If MST edges themselves are requested, push `{wt, node, parent}` into `pq` and record `{parent, node}` whenever `parent != -1`"
+    }
+  ],
+  "keyTakeaway": "Prim's = Min-Heap `{edgeWeight, node}` (NO `dist+wt` sum!): mark `vis[node] = 1` and add `wt` ONLY upon **popping**!",
+  "patternClues": "Minimum Spanning Tree (MST) weight sum via Prim's greedy cut.",
+  "edgeCases": [
+    "Requires connected graph (or run Prim per unvisited component for Forest)",
+    "Duplicate heavier edges to visited nodes skipped via `if (vis[node]) continue;`"
+  ],
+  "commonMistakes": [
+    "Marking `vis[adjNode] = 1` when pushing to heap — prevents discovering a lighter edge to `adjNode` later!",
+    "Storing cumulative path distance instead of single edge weight `edW` (that computes Shortest Path Tree / Dijkstra, NOT MST!)."
+  ],
+  "interviewTips": [
+    "Contrast Prim vs Dijkstra in one crisp sentence: Dijkstra pushes `dist[u] + w`, Prim pushes just `w` and checks `if (vis[node]) continue;` on pop!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Prim's Cut-Greedy Min-Heap Expansion",
+    "oneLineStatement": "Given a connected undirected weighted graph with `V` vertices (`0..V-1`), compute the sum of edge weights in its **Minimum Spanning Tree (MST)** using **Prim's Algorithm**.",
+    "keyObservation": "Prim's = Min-Heap `{edgeWeight, node}` (NO `dist+wt` sum!): mark `vis[node] = 1` and add `wt` ONLY upon **popping**!",
+    "bestApproach": "Prim's Min-Heap MST (`O(E log E)`)",
+    "shortAlgorithm": "Init `vis(V, 0)`, push `{0, 0}`, `sum = 0`. -> Pop `{wt, node}`; if `vis[node]` continue; set `vis[node] = 1`, `sum += wt`. -> Push `{edW, adjNode}` for every `!vis[adjNode]` neighbor.",
+    "importantCode": "int primMST(int V, const vector<vector<pair<int, int>>>& adj) {\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    vector<int> vis(V, 0);\n    pq.push({0, 0}); // {edgeWeight, node}\n    int sum = 0;\n    while (!pq.empty()) {\n        auto [wt, node] = pq.top();\n        pq.pop();\n        if (vis[node]) continue; // Already part of MST\n        vis[node] = 1;\n        sum += wt;\n        for (auto [adjNode, edW] : adj[node]) {\n            if (!vis[adjNode]) pq.push({edW, adjNode});\n        }\n    }\n    return sum;\n}",
+    "timeComplexity": "O(E log E)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Requires connected graph (or run Prim per unvisited component for Forest)",
+      "Duplicate heavier edges to visited nodes skipped via `if (vis[node]) continue;`"
+    ],
+    "commonMistake": "Marking `vis[adjNode] = 1` when pushing to heap — prevents discovering a lighter edge to `adjNode` later!",
+    "oneLineTakeaway": "Min-Heap `{edgeWt, node}`: mark `vis` and accumulate `wt` strictly upon popping unvisited vertices (`O(E log E)`)."
+  },
+  "relatedProblems": [
+    358,
+    361
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLA `vector<vector<int>> adj[V]` with `vector<vector<pair<int, int>>>`."
+  ]
+}

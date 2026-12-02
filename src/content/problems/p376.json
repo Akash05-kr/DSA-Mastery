@@ -1,0 +1,214 @@
+{
+  "id": 376,
+  "sourceNo": "6",
+  "slug": "dynamic-programming-house-robber-dp-6",
+  "title": "Dynamic Programming: House Robber (DP 6)",
+  "originalTitle": "Dynamic Programming: House Robber (DP 6)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Circular Street DP Reduction",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Circular DP",
+    "Two Linear Passes",
+    "Space Optimization"
+  ],
+  "sourcePageStart": 1629,
+  "sourcePageEnd": 1631,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1629–1631",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Houses arranged in a **circle** contain money `arr[i]`. Adjacent houses trigger an alarm if both are robbed, and house `0` is adjacent to house `n - 1`. Return the maximum money you can rob.",
+  "whatToCalculate": "Maximum circular non-adjacent sum.",
+  "inputFormat": "Integer array `arr` of size `n`.",
+  "outputFormat": "Maximum circular non-adjacent sum.",
+  "constraints": [
+    "`1 <= n <= 10^5`; `0 <= arr[i] <= 10^4`."
+  ],
+  "observations": [
+    "Break circular adjacency by taking `max(linear(0..n-2), linear(1..n-1))`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `arr` of size `n`.",
+      "output": "**Input**: `arr = [1, 5, 1, 2, 6]`\n**Output**: `11` (`5 + 6 = 11`).",
+      "explanation": "**Input**: `arr = [1, 5, 1, 2, 6]`\n**Output**: `11` (`5 + 6 = 11`)."
+    }
+  ],
+  "intuition": [
+    "House `0` and house `n - 1` cannot both be chosen simultaneously. Splitting into **two linear House Robber subproblems**—`arr[1..n-1]` (excluding first) and `arr[0..n-2]` (excluding last)—covers every valid circular subset."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Two-Pass Linear DP Split (O(1) Space)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Run linear `O(1)`-space House Robber on index ranges `[1..n-1]` and `[0..n-2]` and take the larger result.",
+      "correctnessExplanation": "Directly reduces circular dependency into two independent linear intervals with zero extra array copying if indexed via `(l, r)`.",
+      "algorithmSteps": [
+        "Handle base cases `n == 0 -> 0` and `n == 1 -> arr[0]`.",
+        "Define linear helper `robRange(arr, l, r)` computing max non-adjacent sum using `prev` and `prev2`.",
+        "Return `max(robRange(arr, 0, n - 2), robRange(arr, 1, n - 1))`."
+      ],
+      "cppCode": "long long solveRange(const vector<int>& arr, int l, int r) {\n    long long prev = arr[l], prev2 = 0;\n    for (int i = l + 1; i <= r; i++) {\n        long long pick = arr[i] + prev2;\n        long long nonPick = prev;\n        long long cur = max(pick, nonPick);\n        prev2 = prev;\n        prev = cur;\n    }\n    return prev;\n}\n\nlong long robStreet(int n, const vector<int>& arr) {\n    if (n == 0) return 0;\n    if (n == 1) return arr[0];\n    return max(solveRange(arr, 1, n - 1), solveRange(arr, 0, n - 2));\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long solveRange(const vector<int>& arr, int l, int r) {\n    long long prev = arr[l], prev2 = 0;\n    for (int i = l + 1; i <= r; i++) {\n        long long pick = arr[i] + prev2;\n        long long nonPick = prev;\n        long long cur = max(pick, nonPick);\n        prev2 = prev;\n        prev = cur;\n    }\n    return prev;\n}\n\nlong long robStreet(int n, const vector<int>& arr) {\n    if (n == 0) return 0;\n    if (n == 1) return arr[0];\n    return max(solveRange(arr, 1, n - 1), solveRange(arr, 0, n - 2));\n}\n\nint main() {\n    vector<int> arr{1, 5, 1, 2, 6};\n    cout << robStreet(arr.size(), arr) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "11",
+      "codeExplanation": [
+        "When `n == 1`, excluding first or last yields an empty array—always return `arr[0]` immediately!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two linear index-bounded passes avoid even slicing copies.",
+      "advantages": [
+        "Directly reduces circular dependency into two independent linear intervals with zero extra array copying if indexed via `(l, r)`."
+      ],
+      "limitations": [
+        "Requires `n == 1` guard before excluding index `0` or `n - 1`."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Split Intervals for [1, 5, 1, 2, 6]",
+          "headers": [
+            "Linear Slice",
+            "Array Values",
+            "Optimal Pick",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "[1..n-1] (skip 0)",
+              "[5, 1, 2, 6]",
+              "5 + 6",
+              "11"
+            ],
+            [
+              "[0..n-2] (skip n-1)",
+              "[1, 5, 1, 2]",
+              "5 + 2",
+              "7"
+            ],
+            [
+              "Max",
+              "-",
+              "-",
+              "11"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1..n-1] (skip 0)",
+              "variables": {
+                "Linear Slice": "[1..n-1] (skip 0)",
+                "Array Values": "[5, 1, 2, 6]",
+                "Optimal Pick": "5 + 6",
+                "Sum": "11"
+              },
+              "dataStructureState": "Linear Slice: [1..n-1] (skip 0) | Array Values: [5, 1, 2, 6] | Optimal Pick: 5 + 6 | Sum: 11",
+              "action": "5 + 6",
+              "explanation": "11",
+              "currentResult": "11"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "[0..n-2] (skip n-1)",
+              "variables": {
+                "Linear Slice": "[0..n-2] (skip n-1)",
+                "Array Values": "[1, 5, 1, 2]",
+                "Optimal Pick": "5 + 2",
+                "Sum": "7"
+              },
+              "dataStructureState": "Linear Slice: [0..n-2] (skip n-1) | Array Values: [1, 5, 1, 2] | Optimal Pick: 5 + 2 | Sum: 7",
+              "action": "5 + 2",
+              "explanation": "7",
+              "currentResult": "7"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Max",
+              "variables": {
+                "Linear Slice": "Max",
+                "Array Values": "-",
+                "Optimal Pick": "-",
+                "Sum": "11"
+              },
+              "dataStructureState": "Linear Slice: Max | Array Values: - | Optimal Pick: - | Sum: 11",
+              "action": "-",
+              "explanation": "11",
+              "currentResult": "11"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "11",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Two-Pass Linear DP Split (O(1) Space)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "advantage": "Directly reduces circular dependency into two independent linear intervals with zero extra array copying if indexed via `(l, r)`",
+      "limitation": "Requires `n == 1` guard before excluding index `0` or `n - 1`"
+    }
+  ],
+  "keyTakeaway": "Break circular adjacency by taking `max(linear(0..n-2), linear(1..n-1))`.",
+  "patternClues": "Circular street / first and last adjacent; House Robber II",
+  "edgeCases": [
+    "`n = 1` (no exclusion conflict)",
+    "`n = 2` -> `max(arr[0], arr[1])`"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (n == 1) return arr[0];`",
+    "Overwriting `long long` sums with `int`"
+  ],
+  "interviewTips": [
+    "Pass `(l, r)` bounds instead of copying `arr1` and `arr2` vectors for true `O(1)` extra memory."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Circular DP, Two Linear Passes, Space Optimization",
+    "oneLineStatement": "Houses arranged in a **circle** contain money `arr[i]`. Adjacent houses trigger an alarm if both are robbed, and house `0` is adjacent to house `n - 1`. Return the maximum money you can rob.",
+    "keyObservation": "Break circular adjacency by taking `max(linear(0..n-2), linear(1..n-1))`.",
+    "bestApproach": "Two-Pass Linear DP Split (O(1) Space)",
+    "shortAlgorithm": "Handle base cases `n == 0 -> 0` and `n == 1 -> arr[0]`. -> Define linear helper `robRange(arr, l, r)` computing max non-adjacent sum using `prev` and `prev2`. -> Return `max(robRange(arr, 0, n - 2), robRange(arr, 1, n - 1))`.",
+    "importantCode": "long long solveRange(const vector<int>& arr, int l, int r) {\n    long long prev = arr[l], prev2 = 0;\n    for (int i = l + 1; i <= r; i++) {\n        long long pick = arr[i] + prev2;\n        long long nonPick = prev;\n        long long cur = max(pick, nonPick);\n        prev2 = prev;\n        prev = cur;\n    }\n    return prev;\n}\n\nlong long robStreet(int n, const vector<int>& arr) {\n    if (n == 0) return 0;\n    if (n == 1) return arr[0];\n    return max(solveRange(arr, 1, n - 1), solveRange(arr, 0, n - 2));\n}",
+    "timeComplexity": "O(n)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "`n = 1` (no exclusion conflict)",
+      "`n = 2` -> `max(arr[0], arr[1])`"
+    ],
+    "commonMistake": "Forgetting `if (n == 1) return arr[0];`",
+    "oneLineTakeaway": "Solve linear House Robber twice (without first element, without last element) and take the max."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

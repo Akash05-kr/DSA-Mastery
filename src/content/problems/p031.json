@@ -1,0 +1,439 @@
+{
+  "id": 31,
+  "sourceNo": "5",
+  "slug": "left-rotate-the-array-by-one",
+  "title": "Left Rotate the Array by One",
+  "originalTitle": "5. Left Rotate the Array by One",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 1: Basics, Rotations, Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Save one element, shift the rest, place it back"
+  ],
+  "sourcePageStart": 48,
+  "sourcePageEnd": 48,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 48–48; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Rotate an array left by one position: every element moves one step left and the first element goes to the end.",
+  "whatToCalculate": "the rotated array",
+  "inputFormat": "array of N integers",
+  "outputFormat": "the rotated array",
+  "constraints": [
+    "`[1, 2, 3, 4, 5]` -> `[2, 3, 4, 5, 1]`.",
+    "Arrays of size 0 or 1 are unchanged (the source would read `arr[0]` of an empty array).",
+    "The source copies into `int temp[n]`, a variable-length array (a GCC extension, not standard C++); a `vector` is used here."
+  ],
+  "observations": [
+    "Save the first element, shift everything left by one, drop the saved value at the end."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 2, 3, 4, 5]` -> `[2, 3, 4, 5, 1]`.",
+      "explanation": "`[1, 2, 3, 4, 5]` -> `[2, 3, 4, 5, 1]`."
+    }
+  ],
+  "intuition": [
+    "Only one element leaves its place in a special way (the first); everybody else just moves one step left.",
+    "So save the first element in one variable, shift everything left, and write the saved value at the end. No second array needed."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Copy into an extra array",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Build the rotated array in a temporary array, then copy back.",
+      "correctnessExplanation": "Build the rotated array in a temporary array, then copy back.",
+      "algorithmSteps": [
+        "If `n < 2`, return.",
+        "For `i = 1` to `n - 1`: `temp[i - 1] = arr[i]`.",
+        "Set `temp[n - 1] = arr[0]` and copy `temp` back."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid rotateLeftByOneExtra(vector<int>& arr) {\n    int n = (int)arr.size();\n    if (n < 2) return;  // nothing to rotate (also avoids reading arr[0] of an empty array)\n    vector<int> temp(n);\n    for (int i = 1; i < n; i++) temp[i - 1] = arr[i];  // everyone moves one step left\n    temp[n - 1] = arr[0];  // the first element goes last\n    arr = temp;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid rotateLeftByOneExtra(vector<int>& arr) {\n    int n = (int)arr.size();\n    if (n < 2) return;  // nothing to rotate (also avoids reading arr[0] of an empty array)\n    vector<int> temp(n);\n    for (int i = 1; i < n; i++) temp[i - 1] = arr[i];  // everyone moves one step left\n    temp[n - 1] = arr[0];  // the first element goes last\n    arr = temp;\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 3, 4, 5}, {7}, {}, {1, 2}, {9, 8, 7}};\n    for (auto a : tests) {\n        string before = show(a);\n        rotateLeftByOneExtra(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3, 4, 5] -> [2, 3, 4, 5, 1]\n[7] -> [7]\n[] -> []\n[1, 2] -> [2, 1]\n[9, 8, 7] -> [8, 7, 9]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One pass to fill `temp` and one to copy back: 2N operations. `temp` holds N elements.",
+      "advantages": [],
+      "limitations": [
+        "Needs N extra memory for something that only needs one saved value."
+      ],
+      "dryRuns": [
+        {
+          "id": "p31-a1-dry1",
+          "title": "arr = [1, 2, 3, 4, 5]",
+          "headers": [
+            "Action",
+            "temp"
+          ],
+          "rows": [
+            [
+              "copy arr[1] to temp[0]",
+              "[2, _, _, _, _]"
+            ],
+            [
+              "copy arr[2] to temp[1]",
+              "[2, 3, _, _, _]"
+            ],
+            [
+              "copy arr[3] to temp[2]",
+              "[2, 3, 4, _, _]"
+            ],
+            [
+              "copy arr[4] to temp[3]",
+              "[2, 3, 4, 5, _]"
+            ],
+            [
+              "put first element arr[0] = 1 at temp[4]",
+              "[2, 3, 4, 5, 1]"
+            ],
+            [
+              "copy temp back into arr",
+              "[2, 3, 4, 5, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "copy arr[1] to temp[0]",
+              "variables": {
+                "Action": "copy arr[1] to temp[0]",
+                "temp": "[2, _, _, _, _]"
+              },
+              "dataStructureState": "Action: copy arr[1] to temp[0] | temp: [2, _, _, _, _]",
+              "action": "copy arr[1] to temp[0]",
+              "explanation": "[2, _, _, _, _]",
+              "currentResult": "[2, _, _, _, _]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "copy arr[2] to temp[1]",
+              "variables": {
+                "Action": "copy arr[2] to temp[1]",
+                "temp": "[2, 3, _, _, _]"
+              },
+              "dataStructureState": "Action: copy arr[2] to temp[1] | temp: [2, 3, _, _, _]",
+              "action": "copy arr[2] to temp[1]",
+              "explanation": "[2, 3, _, _, _]",
+              "currentResult": "[2, 3, _, _, _]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "copy arr[3] to temp[2]",
+              "variables": {
+                "Action": "copy arr[3] to temp[2]",
+                "temp": "[2, 3, 4, _, _]"
+              },
+              "dataStructureState": "Action: copy arr[3] to temp[2] | temp: [2, 3, 4, _, _]",
+              "action": "copy arr[3] to temp[2]",
+              "explanation": "[2, 3, 4, _, _]",
+              "currentResult": "[2, 3, 4, _, _]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "copy arr[4] to temp[3]",
+              "variables": {
+                "Action": "copy arr[4] to temp[3]",
+                "temp": "[2, 3, 4, 5, _]"
+              },
+              "dataStructureState": "Action: copy arr[4] to temp[3] | temp: [2, 3, 4, 5, _]",
+              "action": "copy arr[4] to temp[3]",
+              "explanation": "[2, 3, 4, 5, _]",
+              "currentResult": "[2, 3, 4, 5, _]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "put first element arr[0] = 1 at temp[4]",
+              "variables": {
+                "Action": "put first element arr[0] = 1 at temp[4]",
+                "temp": "[2, 3, 4, 5, 1]"
+              },
+              "dataStructureState": "Action: put first element arr[0] = 1 at temp[4] | temp: [2, 3, 4, 5, 1]",
+              "action": "put first element arr[0] = 1 at temp[4]",
+              "explanation": "[2, 3, 4, 5, 1]",
+              "currentResult": "[2, 3, 4, 5, 1]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "copy temp back into arr",
+              "variables": {
+                "Action": "copy temp back into arr",
+                "temp": "[2, 3, 4, 5, 1]"
+              },
+              "dataStructureState": "Action: copy temp back into arr | temp: [2, 3, 4, 5, 1]",
+              "action": "copy temp back into arr",
+              "explanation": "[2, 3, 4, 5, 1]",
+              "currentResult": "[2, 3, 4, 5, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-31-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3, 4, 5] -> [2, 3, 4, 5, 1]\n[7] -> [7]\n[] -> []\n[1, 2] -> [2, 1]\n[9, 8, 7] -> [8, 7, 9]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "In-place shift with one saved element",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Store `arr[0]` in a variable, shift elements left, write the saved value into the last slot.",
+      "correctnessExplanation": "Shifting front to back reads `arr[i+1]` before it is overwritten in the next iteration, so only `arr[0]` needs saving.",
+      "algorithmSteps": [
+        "If `n < 2`, return.",
+        "Save `first = arr[0]`.",
+        "For `i = 0` to `n - 2`: `arr[i] = arr[i + 1]`.",
+        "Set `arr[n - 1] = first`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid rotateLeftByOne(vector<int>& arr) {\n    int n = (int)arr.size();\n    if (n < 2) return;\n    int first = arr[0];  // the only value that would be overwritten and lost\n    for (int i = 0; i < n - 1; i++)\n        // shift left, front to back (each slot is read before it is overwritten)\n        arr[i] = arr[i + 1];\n    arr[n - 1] = first;  // the old first element becomes the last\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid rotateLeftByOne(vector<int>& arr) {\n    int n = (int)arr.size();\n    if (n < 2) return;\n    int first = arr[0];  // the only value that would be overwritten and lost\n    for (int i = 0; i < n - 1; i++)\n        // shift left, front to back (each slot is read before it is overwritten)\n        arr[i] = arr[i + 1];\n    arr[n - 1] = first;  // the old first element becomes the last\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, 3, 4, 5}, {7}, {}, {1, 2}, {9, 8, 7}};\n    for (auto a : tests) {\n        string before = show(a);\n        rotateLeftByOne(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, 3, 4, 5] -> [2, 3, 4, 5, 1]\n[7] -> [7]\n[] -> []\n[1, 2] -> [2, 1]\n[9, 8, 7] -> [8, 7, 9]",
+      "codeExplanation": [
+        "The shift must go **front to back** for a left rotation; back to front would overwrite values before they are copied."
+      ],
+      "stlUsed": [
+        "`rotate(first, middle, last)` and `std::rotate(a.begin(), a.begin() + 1, a.end())` do this in the STL."
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N - 1 shifts plus two assignments, with a single extra variable.",
+      "advantages": [
+        "Shifting front to back reads `arr[i+1]` before it is overwritten in the next iteration, so only `arr[0]` needs saving."
+      ],
+      "limitations": [
+        "Rotating by K using this repeatedly costs O(N x K); see the next problem for better ways."
+      ],
+      "dryRuns": [
+        {
+          "id": "p31-a2-dry1",
+          "title": "arr = [1, 2, 3, 4, 5]",
+          "headers": [
+            "Step",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "save first",
+              "first = 1",
+              "[1, 2, 3, 4, 5]"
+            ],
+            [
+              "i = 0",
+              "arr[0] = arr[1]",
+              "[2, 2, 3, 4, 5]"
+            ],
+            [
+              "i = 1",
+              "arr[1] = arr[2]",
+              "[2, 3, 3, 4, 5]"
+            ],
+            [
+              "i = 2",
+              "arr[2] = arr[3]",
+              "[2, 3, 4, 4, 5]"
+            ],
+            [
+              "i = 3",
+              "arr[3] = arr[4]",
+              "[2, 3, 4, 5, 5]"
+            ],
+            [
+              "finish",
+              "arr[4] = first = 1",
+              "[2, 3, 4, 5, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "save first",
+              "variables": {
+                "Step": "save first",
+                "Action": "first = 1",
+                "Array": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Step: save first | Action: first = 1 | Array: [1, 2, 3, 4, 5]",
+              "action": "first = 1",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "i = 0",
+              "variables": {
+                "Step": "i = 0",
+                "Action": "arr[0] = arr[1]",
+                "Array": "[2, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Step: i = 0 | Action: arr[0] = arr[1] | Array: [2, 2, 3, 4, 5]",
+              "action": "arr[0] = arr[1]",
+              "explanation": "[2, 2, 3, 4, 5]",
+              "currentResult": "[2, 2, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "i = 1",
+              "variables": {
+                "Step": "i = 1",
+                "Action": "arr[1] = arr[2]",
+                "Array": "[2, 3, 3, 4, 5]"
+              },
+              "dataStructureState": "Step: i = 1 | Action: arr[1] = arr[2] | Array: [2, 3, 3, 4, 5]",
+              "action": "arr[1] = arr[2]",
+              "explanation": "[2, 3, 3, 4, 5]",
+              "currentResult": "[2, 3, 3, 4, 5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "i = 2",
+              "variables": {
+                "Step": "i = 2",
+                "Action": "arr[2] = arr[3]",
+                "Array": "[2, 3, 4, 4, 5]"
+              },
+              "dataStructureState": "Step: i = 2 | Action: arr[2] = arr[3] | Array: [2, 3, 4, 4, 5]",
+              "action": "arr[2] = arr[3]",
+              "explanation": "[2, 3, 4, 4, 5]",
+              "currentResult": "[2, 3, 4, 4, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "i = 3",
+              "variables": {
+                "Step": "i = 3",
+                "Action": "arr[3] = arr[4]",
+                "Array": "[2, 3, 4, 5, 5]"
+              },
+              "dataStructureState": "Step: i = 3 | Action: arr[3] = arr[4] | Array: [2, 3, 4, 5, 5]",
+              "action": "arr[3] = arr[4]",
+              "explanation": "[2, 3, 4, 5, 5]",
+              "currentResult": "[2, 3, 4, 5, 5]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "finish",
+              "variables": {
+                "Step": "finish",
+                "Action": "arr[4] = first = 1",
+                "Array": "[2, 3, 4, 5, 1]"
+              },
+              "dataStructureState": "Step: finish | Action: arr[4] = first = 1 | Array: [2, 3, 4, 5, 1]",
+              "action": "arr[4] = first = 1",
+              "explanation": "[2, 3, 4, 5, 1]",
+              "currentResult": "[2, 3, 4, 5, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-31-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, 3, 4, 5] -> [2, 3, 4, 5, 1]\n[7] -> [7]\n[] -> []\n[1, 2] -> [2, 1]\n[9, 8, 7] -> [8, 7, 9]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Copy into an extra array",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Build the rotated array in a temporary array, then copy back",
+      "limitation": "Needs N extra memory for something that only needs one saved value"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "In-place shift with one saved element",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Shifting front to back reads `arr[i+1]` before it is overwritten in the next iteration, so only `arr[0]` needs saving",
+      "limitation": "Rotating by K using this repeatedly costs O(N x K); see the next problem for better ways"
+    }
+  ],
+  "keyTakeaway": "Save the first element, shift everything left by one, drop the saved value at the end.",
+  "patternClues": "\"Rotate by one\", cyclic shift, queue-like behaviour.",
+  "edgeCases": [
+    "empty",
+    "single element",
+    "two elements"
+  ],
+  "commonMistakes": [
+    "Shifting in the wrong direction (overwrites data).",
+    "Not guarding the empty array.",
+    "Using a VLA (`int temp[n]`) in standard C++."
+  ],
+  "interviewTips": [
+    "Mention you only need to save one value, so the space is O(1)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`rotate(first, middle, last)` and `std::rotate(a.begin(), a.begin() + 1, a.end())` do this in the STL."
+  ],
+  "quickRevision": {
+    "pattern": "Save one element, shift the rest, place it back",
+    "oneLineStatement": "Rotate an array left by one position: every element moves one step left and the first element goes to the end.",
+    "keyObservation": "Save the first element, shift everything left by one, drop the saved value at the end.",
+    "bestApproach": "In-place shift with one saved element",
+    "shortAlgorithm": "If `n < 2`, return. -> Save `first = arr[0]`. -> For `i = 0` to `n - 2`: `arr[i] = arr[i + 1]`. -> Set `arr[n - 1] = first`.",
+    "importantCode": "void rotateLeftByOne(vector<int>& arr) {\n    int n = (int)arr.size();\n    if (n < 2) return;\n    int first = arr[0];\n    for (int i = 0; i < n - 1; i++) arr[i] = arr[i + 1];\n    arr[n - 1] = first;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty",
+      "single element",
+      "two elements"
+    ],
+    "commonMistake": "Shifting in the wrong direction (overwrites data).",
+    "oneLineTakeaway": "first = a[0]; a[i] = a[i+1]; a[n-1] = first."
+  },
+  "relatedProblems": [
+    30
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source uses `int temp[n]` (variable-length array, not standard C++) and reads `arr[0]` even when `n = 0`. Replaced with `vector` and a size guard.",
+    "Both source functions print the result inside the function; here the function rotates in place and `main` prints."
+  ]
+}

@@ -1,0 +1,518 @@
+{
+  "id": 27,
+  "sourceNo": "1",
+  "slug": "find-the-largest-element-in-an-array",
+  "title": "Find the Largest Element in an Array",
+  "originalTitle": "1. Find the Largest element in an array",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 1: Basics, Rotations, Merging",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Single pass with a running maximum"
+  ],
+  "sourcePageStart": 38,
+  "sourcePageEnd": 38,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 38–38; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array of integers, return its largest element.",
+  "whatToCalculate": "the maximum value",
+  "inputFormat": "non-empty array of N integers",
+  "outputFormat": "the maximum value",
+  "constraints": [
+    "The array must be non-empty: with no elements there is no largest element (both source versions read `arr[0]` / `arr[size-1]` and would be out of bounds).",
+    "Start `best` from the **first element**, not from 0: with all-negative input an initial 0 would wrongly win.",
+    "The source notes use C arrays (`int arr[], int n`); this handbook uses `vector<int>` so the size travels with the array and nothing is a variable-length array (a GCC extension, not standard C++).",
+    "From the source notes: an array declared inside `main` starts with garbage values while a global one starts as zeros; practical size limits are about 10^6 inside `main` and 10^7 as a global."
+  ],
+  "observations": [
+    "Walk once, keep the best so far; initialise from `arr[0]`, never from 0."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[2, 5, 1, 3, 0]` -> **5**.",
+      "explanation": "`[2, 5, 1, 3, 0]` -> **5**."
+    }
+  ],
+  "intuition": [
+    "Sorting puts the largest at the end, but sorting costs O(N log N) and reorders the data just to read one element.",
+    "Better: remember the biggest value seen so far and update it while walking the array once. Every element must be looked at at least once (any unseen element could be the maximum), so O(N) is optimal.",
+    "This \"keep a running best\" loop is the template for min, second-largest, maximum subarray (Kadane) and many more."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sort and take the last element",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Sort ascending; the largest value is the last element.",
+      "correctnessExplanation": "Sort ascending; the largest value is the last element.",
+      "algorithmSteps": [
+        "Sort a copy of the array.",
+        "Return the last element."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint largestBySort(vector<int> arr) {  // taken by value: the caller's array is not reordered\n    sort(arr.begin(), arr.end());  // O(N log N)\n    return arr.back();  // largest element (array must be non-empty)\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint largestBySort(vector<int> arr) {  // taken by value: the caller's array is not reordered\n    sort(arr.begin(), arr.end());  // O(N log N)\n    return arr.back();  // largest element (array must be non-empty)\n}\n\nint main() {\n    vector<vector<int>> tests = {{2, 5, 1, 3, 0}, {8, 10, 5, 7, 9}, {-7, -3, -9}, {42}, {3, 3, 3}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << largestBySort(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 5, 1, 3, 0] -> 5\n[8, 10, 5, 7, 9] -> 10\n[-7, -3, -9] -> -3\n[42] -> 42\n[3, 3, 3] -> 3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "`sort(first, last)`",
+        "`vector::back()`"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N) (the copy)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) with the copy (O(1) if sorting in place)"
+        }
+      ],
+      "complexityExplanation": "Sorting dominates with N log N comparisons. Taking the array by value costs O(N) extra memory (the source sorts the caller's array in place, O(1) extra space but it destroys the original order).",
+      "advantages": [],
+      "limitations": [
+        "Slower than needed and, if done in place, reorders the input."
+      ],
+      "dryRuns": [
+        {
+          "id": "p27-a1-dry1",
+          "title": "arr = [2, 5, 1, 3, 0]",
+          "headers": [
+            "Step",
+            "Action",
+            "Array"
+          ],
+          "rows": [
+            [
+              "1",
+              "copy and sort",
+              "[0, 1, 2, 3, 5]"
+            ],
+            [
+              "2",
+              "return the last element",
+              "arr.back() = 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Action": "copy and sort",
+                "Array": "[0, 1, 2, 3, 5]"
+              },
+              "dataStructureState": "Step: 1 | Action: copy and sort | Array: [0, 1, 2, 3, 5]",
+              "action": "copy and sort",
+              "explanation": "[0, 1, 2, 3, 5]",
+              "currentResult": "[0, 1, 2, 3, 5]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Action": "return the last element",
+                "Array": "arr.back() = 5"
+              },
+              "dataStructureState": "Step: 2 | Action: return the last element | Array: arr.back() = 5",
+              "action": "return the last element",
+              "explanation": "arr.back() = 5",
+              "currentResult": "arr.back() = 5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-27-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 5, 1, 3, 0] -> 5\n[8, 10, 5, 7, 9] -> 10\n[-7, -3, -9] -> -3\n[42] -> 42\n[3, 3, 3] -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Linear scan with a running maximum",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Keep `best`, initialised to the first element; update it whenever a larger element appears.",
+      "correctnessExplanation": "Invariant: after processing index i, `best` equals the maximum of `arr[0..i]`.",
+      "algorithmSteps": [
+        "Set `best = arr[0]`.",
+        "For `i = 1` to `n - 1`: if `arr[i] > best`, set `best = arr[i]`.",
+        "Return `best`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint largestScan(const vector<int>& arr) {  // arr must be non-empty\n    int best = arr[0];  // start from a real element, never from 0\n    for (size_t i = 1; i < arr.size(); i++)\n        if (arr[i] > best) best = arr[i];  // found something bigger\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint largestScan(const vector<int>& arr) {  // arr must be non-empty\n    int best = arr[0];  // start from a real element, never from 0\n    for (size_t i = 1; i < arr.size(); i++)\n        if (arr[i] > best) best = arr[i];  // found something bigger\n    return best;\n}\n\nint main() {\n    vector<vector<int>> tests = {{2, 5, 1, 3, 0}, {8, 10, 5, 7, 9}, {-7, -3, -9}, {42}, {3, 3, 3}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << largestScan(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[2, 5, 1, 3, 0] -> 5\n[8, 10, 5, 7, 9] -> 10\n[-7, -3, -9] -> -3\n[42] -> 42\n[3, 3, 3] -> 3",
+      "codeExplanation": [
+        "The source loop starts at `i = 0`, which just compares `arr[0]` with itself; starting at 1 saves one useless comparison.",
+        "The source names a variable `max`, shadowing `std::max`; it compiles but is easy to trip over."
+      ],
+      "stlUsed": [
+        "`max_element(first, last)` returns an iterator to the maximum."
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Exactly N - 1 comparisons, one variable of extra storage. Best, average and worst case are identical because every element must be inspected.",
+      "advantages": [
+        "Invariant: after processing index i, `best` equals the maximum of `arr[0..i]`."
+      ],
+      "limitations": [
+        "None for this task. (`*max_element(arr.begin(), arr.end())` does the same in the STL.)"
+      ],
+      "dryRuns": [
+        {
+          "id": "p27-a2-dry1",
+          "title": "arr = [2, 5, 1, 3, 0]",
+          "headers": [
+            "i",
+            "arr[i]",
+            "best (before)",
+            "Comparison",
+            "Action"
+          ],
+          "rows": [
+            [
+              "init",
+              "-",
+              "-",
+              "-",
+              "best = arr[0] = 2"
+            ],
+            [
+              "1",
+              "5",
+              "2",
+              "5 > 2 ? yes",
+              "best = 5"
+            ],
+            [
+              "2",
+              "1",
+              "5",
+              "1 > 5 ? no",
+              "best stays 5"
+            ],
+            [
+              "3",
+              "3",
+              "5",
+              "3 > 5 ? no",
+              "best stays 5"
+            ],
+            [
+              "4",
+              "0",
+              "5",
+              "0 > 5 ? no",
+              "best stays 5"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "-",
+              "return 5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init",
+              "variables": {
+                "i": "init",
+                "arr[i]": "-",
+                "best (before)": "-",
+                "Comparison": "-",
+                "Action": "best = arr[0] = 2"
+              },
+              "dataStructureState": "i: init | arr[i]: - | best (before): - | Comparison: - | Action: best = arr[0] = 2",
+              "action": "-",
+              "explanation": "best = arr[0] = 2",
+              "currentResult": "best = arr[0] = 2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "5",
+                "best (before)": "2",
+                "Comparison": "5 > 2 ? yes",
+                "Action": "best = 5"
+              },
+              "dataStructureState": "i: 1 | arr[i]: 5 | best (before): 2 | Comparison: 5 > 2 ? yes | Action: best = 5",
+              "action": "5 > 2 ? yes",
+              "explanation": "best = 5",
+              "currentResult": "best = 5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "arr[i]": "1",
+                "best (before)": "5",
+                "Comparison": "1 > 5 ? no",
+                "Action": "best stays 5"
+              },
+              "dataStructureState": "i: 2 | arr[i]: 1 | best (before): 5 | Comparison: 1 > 5 ? no | Action: best stays 5",
+              "action": "1 > 5 ? no",
+              "explanation": "best stays 5",
+              "currentResult": "best stays 5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "arr[i]": "3",
+                "best (before)": "5",
+                "Comparison": "3 > 5 ? no",
+                "Action": "best stays 5"
+              },
+              "dataStructureState": "i: 3 | arr[i]: 3 | best (before): 5 | Comparison: 3 > 5 ? no | Action: best stays 5",
+              "action": "3 > 5 ? no",
+              "explanation": "best stays 5",
+              "currentResult": "best stays 5"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "arr[i]": "0",
+                "best (before)": "5",
+                "Comparison": "0 > 5 ? no",
+                "Action": "best stays 5"
+              },
+              "dataStructureState": "i: 4 | arr[i]: 0 | best (before): 5 | Comparison: 0 > 5 ? no | Action: best stays 5",
+              "action": "0 > 5 ? no",
+              "explanation": "best stays 5",
+              "currentResult": "best stays 5"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "arr[i]": "-",
+                "best (before)": "-",
+                "Comparison": "-",
+                "Action": "return 5"
+              },
+              "dataStructureState": "i: end | arr[i]: - | best (before): - | Comparison: - | Action: return 5",
+              "action": "-",
+              "explanation": "return 5",
+              "currentResult": "return 5"
+            }
+          ]
+        },
+        {
+          "id": "p27-a2-dry2-1",
+          "title": "All-negative input (arr = [-7, -3, -9]): starting from the first element makes this work",
+          "headers": [
+            "i",
+            "arr[i]",
+            "best (before)",
+            "Comparison",
+            "Action"
+          ],
+          "rows": [
+            [
+              "init",
+              "-",
+              "-",
+              "-",
+              "best = arr[0] = -7"
+            ],
+            [
+              "1",
+              "-3",
+              "-7",
+              "-3 > -7 ? yes",
+              "best = -3"
+            ],
+            [
+              "2",
+              "-9",
+              "-3",
+              "-9 > -3 ? no",
+              "best stays -3"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "-",
+              "return -3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init",
+              "variables": {
+                "i": "init",
+                "arr[i]": "-",
+                "best (before)": "-",
+                "Comparison": "-",
+                "Action": "best = arr[0] = -7"
+              },
+              "dataStructureState": "i: init | arr[i]: - | best (before): - | Comparison: - | Action: best = arr[0] = -7",
+              "action": "-",
+              "explanation": "best = arr[0] = -7",
+              "currentResult": "best = arr[0] = -7"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "-3",
+                "best (before)": "-7",
+                "Comparison": "-3 > -7 ? yes",
+                "Action": "best = -3"
+              },
+              "dataStructureState": "i: 1 | arr[i]: -3 | best (before): -7 | Comparison: -3 > -7 ? yes | Action: best = -3",
+              "action": "-3 > -7 ? yes",
+              "explanation": "best = -3",
+              "currentResult": "best = -3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "arr[i]": "-9",
+                "best (before)": "-3",
+                "Comparison": "-9 > -3 ? no",
+                "Action": "best stays -3"
+              },
+              "dataStructureState": "i: 2 | arr[i]: -9 | best (before): -3 | Comparison: -9 > -3 ? no | Action: best stays -3",
+              "action": "-9 > -3 ? no",
+              "explanation": "best stays -3",
+              "currentResult": "best stays -3"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "end",
+              "variables": {
+                "i": "end",
+                "arr[i]": "-",
+                "best (before)": "-",
+                "Comparison": "-",
+                "Action": "return -3"
+              },
+              "dataStructureState": "i: end | arr[i]: - | best (before): - | Comparison: - | Action: return -3",
+              "action": "-",
+              "explanation": "return -3",
+              "currentResult": "return -3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-27-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[2, 5, 1, 3, 0] -> 5\n[8, 10, 5, 7, 9] -> 10\n[-7, -3, -9] -> -3\n[42] -> 42\n[3, 3, 3] -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Sort and take the last element",
+      "time": "O(N log N)",
+      "space": "O(N) (the copy)",
+      "advantage": "Sort ascending; the largest value is the last element",
+      "limitation": "Slower than needed and, if done in place, reorders the input"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Linear scan with a running maximum",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Invariant: after processing index i, `best` equals the maximum of `arr[0..i]`",
+      "limitation": "None for this task"
+    }
+  ],
+  "keyTakeaway": "Walk once, keep the best so far; initialise from `arr[0]`, never from 0.",
+  "patternClues": "\"Largest / smallest / maximum element\", the first step of every \"running best\" problem.",
+  "edgeCases": [
+    "single element",
+    "all negative",
+    "all equal",
+    "empty array (undefined, must be excluded)"
+  ],
+  "commonMistakes": [
+    "Initialising `best = 0` (wrong for all-negative arrays).",
+    "Calling it on an empty array.",
+    "Sorting just to get one value."
+  ],
+  "interviewTips": [
+    "Say \"every element must be seen once, so O(N) is the lower bound\" and mention `max_element`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`max_element(first, last)` returns an iterator to the maximum.",
+    "`sort(first, last)`",
+    "`vector::back()`"
+  ],
+  "quickRevision": {
+    "pattern": "Single pass with a running maximum",
+    "oneLineStatement": "Given an array of integers, return its largest element.",
+    "keyObservation": "Walk once, keep the best so far; initialise from `arr[0]`, never from 0.",
+    "bestApproach": "Linear scan with a running maximum",
+    "shortAlgorithm": "Set `best = arr[0]`. -> For `i = 1` to `n - 1`: if `arr[i] > best`, set `best = arr[i]`. -> Return `best`.",
+    "importantCode": "int largestScan(const vector<int>& arr) {\n    int best = arr[0];\n    for (size_t i = 1; i < arr.size(); i++)\n        if (arr[i] > best) best = arr[i];\n    return best;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "single element",
+      "all negative",
+      "all equal",
+      "empty array (undefined, must be excluded)"
+    ],
+    "commonMistake": "Initialising `best = 0` (wrong for all-negative arrays).",
+    "oneLineTakeaway": "One pass with `best = max(best, arr[i])`."
+  },
+  "relatedProblems": [
+    26
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source Approach 1 sorts the caller's array in place (a side effect the example output hides). The handbook version sorts a copy.",
+    "Both source versions silently read out of bounds on an empty array. Documented as a precondition (non-empty).",
+    "Source Approach 2 starts the loop at `i = 0` (one redundant comparison) and names a variable `max`, shadowing `std::max`."
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "id": 369,
+  "sourceNo": "50",
+  "slug": "articulation-point-in-graph-g-56",
+  "title": "Articulation Point in Graph: G-56",
+  "originalTitle": "50. Articulation Point in Graph: G-56",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Tarjan's Bridges & Articulation + Kosaraju SCC",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Tarjan Cut-Vertex DFS (`>= tin[node]` & Root `child > 1`)"
+  ],
+  "sourcePageStart": 1590,
+  "sourcePageEnd": 1594,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1590–1594",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all **Articulation Points (Cut Vertices)** in an undirected graph — vertices whose removal (with incident edges) disconnects the graph or increases connected components (`-1` if none).",
+  "whatToCalculate": "Sorted list of articulation points (`{-1}` if none).",
+  "inputFormat": "`n` vertices and undirected `adj`.",
+  "outputFormat": "Sorted list of articulation points (`{-1}` if none).",
+  "constraints": [
+    "Three critical differences from Bridges (#368): (1) non-root rule uses **`>=`**: `low[it] >= tin[node] && parent != -1`; (2) root rule: `parent == -1 && child > 1`; (3) back-edge MUST update with **`tin[it]`** (NEVER `low[it]`!) + deduplicate with `mark[node] = 1`!"
+  ],
+  "observations": [
+    "3 rules differing from Bridges: (1) **`>=`** (`low[it] >= tin[node]`), (2) **`parent == -1 && child > 1`**, (3) back-edge uses **`tin[it]`** only + `mark[node]`!"
+  ],
+  "examples": [
+    {
+      "input": "`n` vertices and undirected `adj`.",
+      "output": "`edges = [[0,1],[1,4],[2,4],[2,3],[3,4]]`: removing `1` splits `{0}` from `{2,3,4}`; removing `4` splits `{0,1}` from `{2,3}` -> articulation points `1 4`.",
+      "explanation": "`edges = [[0,1],[1,4],[2,4],[2,3],[3,4]]`: removing `1` splits `{0}` from `{2,3,4}`; removing `4` splits `{0,1}` from `{2,3}` -> articulation points `1 4`."
+    }
+  ],
+  "intuition": [
+    "If we delete vertex `node` (`!= root`), child subtree `it` stays connected to `node`'s ancestors ONLY if it can reach strictly *above* `node` (`low[it] < tin[node]`) — reaching `node` itself isn't enough because `node` is being deleted (`low[it] >= tin[node]`!).",
+    "For the DFS root (`parent == -1`), `low[it] >= tin[root]` holds trivially for every child, so the root is an articulation point iff it spawns **`child > 1` independent DFS subtrees**!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Tarjan's Cut-Vertex DFS with `mark[]` Deduplication (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain `tin`, `low`, `child` count, and `mark[]`; flag `node` if non-root & `low[it] >= tin[node]` OR root & `child > 1`, always taking `tin[it]` on back-edges.",
+      "correctnessExplanation": "Deduplicating via `mark[node] = 1` ensures a vertex with multiple severed child subtrees isn't emitted multiple times.",
+      "algorithmSteps": [
+        "Init `vis, tin, low, mark` and loop unvisited roots.",
+        "Non-root tree edge: `low[it] >= tin[node] && parent != -1` -> `mark[node] = 1`.",
+        "Back-edge: `low[node] = min(low[node], tin[it])`.",
+        "Root: `if (parent == -1 && child > 1) mark[node] = 1`."
+      ],
+      "cppCode": "void dfs(int node, int parent, int& timer, const vector<vector<int>>& adj,\n         vector<int>& vis, vector<int>& tin, vector<int>& low, vector<int>& mark) {\n    vis[node] = 1;\n    tin[node] = low[node] = timer++;\n    int child = 0;\n    for (int it : adj[node]) {\n        if (it == parent) continue;\n        if (!vis[it]) {\n            dfs(it, node, timer, adj, vis, tin, low, mark);\n            low[node] = min(low[node], low[it]);\n            if (low[it] >= tin[node] && parent != -1) {\n                mark[node] = 1;\n            }\n            child++;\n        } else {\n            // MUST use tin[it] (NOT low[it]!) for Articulation Points!\n            low[node] = min(low[node], tin[it]);\n        }\n    }\n    if (parent == -1 && child > 1) mark[node] = 1;\n}\n\nvector<int> articulationPoints(int n, const vector<vector<int>>& adj) {\n    vector<int> vis(n, 0), tin(n, 0), low(n, 0), mark(n, 0);\n    int timer = 1;\n    for (int i = 0; i < n; i++) {\n        if (!vis[i]) dfs(i, -1, timer, adj, vis, tin, low, mark);\n    }\n    vector<int> ans;\n    for (int i = 0; i < n; i++) {\n        if (mark[i]) ans.push_back(i);\n    }\n    return ans.empty() ? vector<int>{-1} : ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid dfs(int node, int parent, int& timer, const vector<vector<int>>& adj,\n         vector<int>& vis, vector<int>& tin, vector<int>& low, vector<int>& mark) {\n    vis[node] = 1;\n    tin[node] = low[node] = timer++;\n    int child = 0;\n    for (int it : adj[node]) {\n        if (it == parent) continue;\n        if (!vis[it]) {\n            dfs(it, node, timer, adj, vis, tin, low, mark);\n            low[node] = min(low[node], low[it]);\n            if (low[it] >= tin[node] && parent != -1) {\n                mark[node] = 1;\n            }\n            child++;\n        } else {\n            // MUST use tin[it] (NOT low[it]!) for Articulation Points!\n            low[node] = min(low[node], tin[it]);\n        }\n    }\n    if (parent == -1 && child > 1) mark[node] = 1;\n}\n\nvector<int> articulationPoints(int n, const vector<vector<int>>& adj) {\n    vector<int> vis(n, 0), tin(n, 0), low(n, 0), mark(n, 0);\n    int timer = 1;\n    for (int i = 0; i < n; i++) {\n        if (!vis[i]) dfs(i, -1, timer, adj, vis, tin, low, mark);\n    }\n    vector<int> ans;\n    for (int i = 0; i < n; i++) {\n        if (mark[i]) ans.push_back(i);\n    }\n    return ans.empty() ? vector<int>{-1} : ans;\n}\n\nint main() {\n    int n = 5;\n    vector<vector<int>> edges = {{0,1},{1,4},{2,4},{2,3},{3,4}};\n    vector<vector<int>> adj(n);\n    for (const auto& e : edges) { adj[e[0]].push_back(e[1]); adj[e[1]].push_back(e[0]); }\n    auto res = articulationPoints(n, adj);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Single Tarjan DFS pass over all vertices and edges.",
+      "advantages": [
+        "Deduplicating via `mark[node] = 1` ensures a vertex with multiple severed child subtrees isn't emitted multiple times."
+      ],
+      "limitations": [
+        "Notice WHY `low[node] = min(low[node], low[it])` on back-edges FAILS here: if `node` sits at the bottom of one cycle attached to a higher vertex above a cut-vertex, pulling `low[cutVertex]` across a deleted vertex falsely rescues it!"
+      ],
+      "dryRuns": [
+        {
+          "id": "p369-d1",
+          "title": "0-1-4-(cycle 4-2-3-4)",
+          "headers": [
+            "Node (tin)",
+            "child low vs tin",
+            "Articulation Point?"
+          ],
+          "rows": [
+            [
+              "0 (parent=-1)",
+              "only 1 DFS child (1)",
+              "No (child=1 <= 1)"
+            ],
+            [
+              "1 (tin=2)",
+              "child 4 has low[4]=3 >= 2!",
+              "YES (mark[1]=1)"
+            ],
+            [
+              "4 (tin=3)",
+              "child 2 reaches 4 (back-edge 3->4 gives low[2]=3 >= 3!)",
+              "YES (mark[4]=1) -> 1 4!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (parent=-1)",
+              "variables": {
+                "Node (tin)": "0 (parent=-1)",
+                "child low vs tin": "only 1 DFS child (1)",
+                "Articulation Point?": "No (child=1 <= 1)"
+              },
+              "dataStructureState": "Node (tin): 0 (parent=-1) | child low vs tin: only 1 DFS child (1) | Articulation Point?: No (child=1 <= 1)",
+              "action": "only 1 DFS child (1)",
+              "explanation": "No (child=1 <= 1)",
+              "currentResult": "No (child=1 <= 1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (tin=2)",
+              "variables": {
+                "Node (tin)": "1 (tin=2)",
+                "child low vs tin": "child 4 has low[4]=3 >= 2!",
+                "Articulation Point?": "YES (mark[1]=1)"
+              },
+              "dataStructureState": "Node (tin): 1 (tin=2) | child low vs tin: child 4 has low[4]=3 >= 2! | Articulation Point?: YES (mark[1]=1)",
+              "action": "child 4 has low[4]=3 >= 2!",
+              "explanation": "YES (mark[1]=1)",
+              "currentResult": "YES (mark[1]=1)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4 (tin=3)",
+              "variables": {
+                "Node (tin)": "4 (tin=3)",
+                "child low vs tin": "child 2 reaches 4 (back-edge 3->4 gives low[2]=3 >= 3!)",
+                "Articulation Point?": "YES (mark[4]=1) -> 1 4!"
+              },
+              "dataStructureState": "Node (tin): 4 (tin=3) | child low vs tin: child 2 reaches 4 (back-edge 3->4 gives low[2]=3 >= 3!) | Articulation Point?: YES (mark[4]=1) -> 1 4!",
+              "action": "child 2 reaches 4 (back-edge 3->4 gives low[2]=3 >= 3!)",
+              "explanation": "YES (mark[4]=1) -> 1 4!",
+              "currentResult": "YES (mark[4]=1) -> 1 4!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Tarjan's Cut-Vertex DFS with `mark[]` Deduplication (`O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "advantage": "Deduplicating via `mark[node] = 1` ensures a vertex with multiple severed child subtrees isn't emitted multiple times",
+      "limitation": "Notice WHY `low[node] = min(low[node], low[it])` on back-edges FAILS here: if `node` sits at the bottom of one cycle attached to a higher vertex above a cut-vertex, pulling `low[cutVertex]` across a deleted vertex falsely rescues it!"
+    }
+  ],
+  "keyTakeaway": "3 rules differing from Bridges: (1) **`>=`** (`low[it] >= tin[node]`), (2) **`parent == -1 && child > 1`**, (3) back-edge uses **`tin[it]`** only + `mark[node]`!",
+  "patternClues": "Find articulation points / cut vertices in undirected graph.",
+  "edgeCases": [
+    "Bridge-free biconnected cycle `0-1-2-0` -> returns `{-1}` cleanly",
+    "DFS root with 2 disjoint cycles sharing only root -> `child == 2 > 1` flags root properly!"
+  ],
+  "commonMistakes": [
+    "Updating back-edge with `low[it]` instead of `tin[it]` — breaks whenever `it` is itself an articulation point hiding a deeper back-edge above `it`!",
+    "Pushing `node` directly to `ans` inside the child loop instead of setting `mark[node] = 1` (prints duplicates when node splits >= 3 components!)."
+  ],
+  "interviewTips": [
+    "Memorize WHY `tin[it]` (not `low[it]`) in back-edges — favorite senior-level graph question!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Tarjan Cut-Vertex DFS (`>= tin[node]` & Root `child > 1`)",
+    "oneLineStatement": "Find all **Articulation Points (Cut Vertices)** in an undirected graph — vertices whose removal (with incident edges) disconnects the graph or increases connected components (`-1` if none).",
+    "keyObservation": "3 rules differing from Bridges: (1) **`>=`** (`low[it] >= tin[node]`), (2) **`parent == -1 && child > 1`**, (3) back-edge uses **`tin[it]`** only + `mark[node]`!",
+    "bestApproach": "Tarjan's Cut-Vertex DFS with `mark[]` Deduplication (`O(V + E)`)",
+    "shortAlgorithm": "Init `vis, tin, low, mark` and loop unvisited roots. -> Non-root tree edge: `low[it] >= tin[node] && parent != -1` -> `mark[node] = 1`. -> Back-edge: `low[node] = min(low[node], tin[it])`. -> Root: `if (parent == -1 && child > 1) mark[node] = 1`.",
+    "importantCode": "void dfs(int node, int parent, int& timer, const vector<vector<int>>& adj,\n         vector<int>& vis, vector<int>& tin, vector<int>& low, vector<int>& mark) {\n    vis[node] = 1;\n    tin[node] = low[node] = timer++;\n    int child = 0;\n    for (int it : adj[node]) {\n        if (it == parent) continue;\n        if (!vis[it]) {\n            dfs(it, node, timer, adj, vis, tin, low, mark);\n            low[node] = min(low[node], low[it]);\n            if (low[it] >= tin[node] && parent != -1) {\n                mark[node] = 1;\n            }\n            child++;\n        } else {\n            // MUST use tin[it] (NOT low[it]!) for Articulation Points!\n            low[node] = min(low[node], tin[it]);\n        }\n    }\n    if (parent == -1 && child > 1) mark[node] = 1;\n}\n\nvector<int> articulationPoints(int n, const vector<vector<int>>& adj) {\n    vector<int> vis(n, 0), tin(n, 0), low(n, 0), mark(n, 0);\n    int timer = 1;\n    for (int i = 0; i < n; i++) {\n        if (!vis[i]) dfs(i, -1, timer, adj, vis, tin, low, mark);\n    }\n    vector<int> ans;\n    for (int i = 0; i < n; i++) {\n        if (mark[i]) ans.push_back(i);\n    }\n    return ans.empty() ? vector<int>{-1} : ans;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Bridge-free biconnected cycle `0-1-2-0` -> returns `{-1}` cleanly",
+      "DFS root with 2 disjoint cycles sharing only root -> `child == 2 > 1` flags root properly!"
+    ],
+    "commonMistake": "Updating back-edge with `low[it]` instead of `tin[it]` — breaks whenever `it` is itself an articulation point hiding a deeper back-edge above `it`!",
+    "oneLineTakeaway": "Tarjan DFS with `low[it] >= tin[node]` (non-root), `child > 1` (root), `tin[it]` on back-edges, and `mark[]` dedup in `O(V+E)`."
+  },
+  "relatedProblems": [
+    368,
+    370
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced PDF's non-ISO VLAs (`int tin[n], low[n]`, `vector<int> adj[n]`) and fixed trailing print space."
+  ]
+}

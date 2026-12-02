@@ -1,0 +1,208 @@
+{
+  "id": 127,
+  "sourceNo": "5",
+  "slug": "introduction-to-doubly-linked-list",
+  "title": "Introduction to Doubly Linked List",
+  "originalTitle": "5. Introduction to Doubly Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Doubly Linked List Basics",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Bidirectional Pointers"
+  ],
+  "sourcePageStart": 441,
+  "sourcePageEnd": 442,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 441–442",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Understand the Doubly Linked List (DLL) node layout (`data`, `next`, `prev`), bidirectional traversal, and array-to-DLL construction.",
+  "whatToCalculate": "Forward and backward traversal output.",
+  "inputFormat": "Array of elements to construct a Doubly Linked List.",
+  "outputFormat": "Forward and backward traversal output.",
+  "constraints": [
+    "Head node has `prev == nullptr`; tail node has `next == nullptr`",
+    "Extra `prev` pointer per node enables O(1) deletion when node pointer is given"
+  ],
+  "observations": [
+    "Doubly linked lists trade 1 extra `prev` pointer per node for O(1) reverse links and node unlinking."
+  ],
+  "examples": [
+    {
+      "input": "Array of elements to construct a Doubly Linked List.",
+      "output": "`{10, 20, 30, 40}` -> Forward `10 <-> 20 <-> 30 <-> 40`, Backward `40 <-> 30 <-> 20 <-> 10`.",
+      "explanation": "`{10, 20, 30, 40}` -> Forward `10 <-> 20 <-> 30 <-> 40`, Backward `40 <-> 30 <-> 20 <-> 10`."
+    }
+  ],
+  "intuition": [
+    "Each node stores both `next` and `prev` pointers, trading one pointer of memory per node for O(1) backward navigation and O(1) arbitrary node removal (used in LRU Cache and browser history)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "DLL Array Conversion & Bidirectional Walk",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Chain nodes setting both `prev->next = cur` and `cur->prev = prev`.",
+      "correctnessExplanation": "Linking both pointers keeps forward and backward chains symmetric.",
+      "algorithmSteps": [
+        "Create `head` with `prev = nullptr`.",
+        "For each next element, create node with `prev = tail`, set `tail->next = node`, advance `tail`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nint main() {\n    vector<int> arr = {10, 20, 30, 40};\n    Node* head = buildDLL(arr);\n    cout << \"Forward:  \"; printDLL(head);\n    Node* tail = head;\n    while (tail && tail->next) tail = tail->next;\n    cout << \"Backward: \";\n    for (Node* cur = tail; cur; cur = cur->prev) {\n        cout << cur->data << (cur->prev ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "Forward:  10 <-> 20 <-> 30 <-> 40\nBackward: 40 <-> 30 <-> 20 <-> 10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N) for N nodes (O(1) aux)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) for N nodes (O(1) aux)"
+        }
+      ],
+      "complexityExplanation": "Single pass connects both directions.",
+      "advantages": [
+        "Linking both pointers keeps forward and backward chains symmetric."
+      ],
+      "limitations": [
+        "Uses 2 pointers per node instead of 1."
+      ],
+      "dryRuns": [
+        {
+          "id": "p127-d1",
+          "title": "{10, 20, 30}",
+          "headers": [
+            "Step",
+            "Node",
+            "Links"
+          ],
+          "rows": [
+            [
+              "1",
+              "10",
+              "prev=null, next->20"
+            ],
+            [
+              "2",
+              "20",
+              "prev->10, next->30"
+            ],
+            [
+              "3",
+              "30",
+              "prev->20, next=null"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Node": "10",
+                "Links": "prev=null, next->20"
+              },
+              "dataStructureState": "Step: 1 | Node: 10 | Links: prev=null, next->20",
+              "action": "10",
+              "explanation": "prev=null, next->20",
+              "currentResult": "prev=null, next->20"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Node": "20",
+                "Links": "prev->10, next->30"
+              },
+              "dataStructureState": "Step: 2 | Node: 20 | Links: prev->10, next->30",
+              "action": "20",
+              "explanation": "prev->10, next->30",
+              "currentResult": "prev->10, next->30"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "Node": "30",
+                "Links": "prev->20, next=null"
+              },
+              "dataStructureState": "Step: 3 | Node: 30 | Links: prev->20, next=null",
+              "action": "30",
+              "explanation": "prev->20, next=null",
+              "currentResult": "prev->20, next=null"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "Forward:  10 <-> 20 <-> 30 <-> 40\nBackward: 40 <-> 30 <-> 20 <-> 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "DLL Array Conversion & Bidirectional Walk",
+      "time": "O(N)",
+      "space": "O(N) for N nodes (O(1) aux)",
+      "advantage": "Linking both pointers keeps forward and backward chains symmetric",
+      "limitation": "Uses 2 pointers per node instead of 1"
+    }
+  ],
+  "keyTakeaway": "Doubly linked lists trade 1 extra `prev` pointer per node for O(1) reverse links and node unlinking.",
+  "patternClues": "Bidirectional linked structure / LRU cache foundation.",
+  "edgeCases": [
+    "Empty array -> nullptr",
+    "Single node: both `prev` and `next` are nullptr"
+  ],
+  "commonMistakes": [
+    "Forgetting to update BOTH `next` and `prev` pointers symmetrically on edits."
+  ],
+  "interviewTips": [
+    "Highlight real-world applications: LRU Cache, Undo/Redo, Browser Back/Forward."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bidirectional Pointers",
+    "oneLineStatement": "Understand the Doubly Linked List (DLL) node layout (`data`, `next`, `prev`), bidirectional traversal, and array-to-DLL construction.",
+    "keyObservation": "Doubly linked lists trade 1 extra `prev` pointer per node for O(1) reverse links and node unlinking.",
+    "bestApproach": "DLL Array Conversion & Bidirectional Walk",
+    "shortAlgorithm": "Create `head` with `prev = nullptr`. -> For each next element, create node with `prev = tail`, set `tail->next = node`, advance `tail`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node* prev;\n    Node(int d, Node* n = nullptr, Node* p = nullptr) : data(d), next(n), prev(p) {}\n};\n\nNode* buildDLL(const vector<int>& arr) {\n    Node* head = nullptr;\n    Node* prev = nullptr;\n    for (int x : arr) {\n        Node* node = new Node(x, nullptr, prev);\n        if (!head) head = node;\n        if (prev) prev->next = node;\n        prev = node;\n    }\n    return head;\n}\n\nvoid printDLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" <-> \" : \"\");\n    }\n    cout << \"\\n\";\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N) for N nodes (O(1) aux)",
+    "edgeCases": [
+      "Empty array -> nullptr",
+      "Single node: both `prev` and `next` are nullptr"
+    ],
+    "commonMistake": "Forgetting to update BOTH `next` and `prev` pointers symmetrically on edits.",
+    "oneLineTakeaway": "Each DLL node maintains symmetric `next` and `prev` links."
+  },
+  "relatedProblems": [
+    128,
+    129,
+    130
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source section was conceptual; added verified C++17 array-to-DLL + forward/backward traversal demo."
+  ]
+}

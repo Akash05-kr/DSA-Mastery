@@ -1,0 +1,228 @@
+{
+  "id": 266,
+  "sourceNo": "13",
+  "slug": "program-for-least-recently-used-lru-page-replacement-algorithm",
+  "title": "Program for Least Recently Used (LRU) Page Replacement Algorithm",
+  "originalTitle": "13. Program for Least Recently Used (LRU) Page Replacement Algorithm",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Page Replacement / Cache",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "HashMap + Doubly Linked List LRU"
+  ],
+  "sourcePageStart": 1087,
+  "sourcePageEnd": 1090,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1087–1090",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement Least Recently Used (LRU) Cache / Page Replacement supporting `O(1)` average `get(key)` and `put(key, value)` evicting the oldest unaccessed entry on overflow.",
+  "whatToCalculate": "Returned values on sample accesses.",
+  "inputFormat": "Capacity and `get`/`put` operations.",
+  "outputFormat": "Returned values on sample accesses.",
+  "constraints": [
+    "Identical O(1) design to #224: HashMap (`key -> Node*`) + Doubly Linked List (`head=MRU`, `tail=LRU`)"
+  ],
+  "observations": [
+    "LRU Page Replacement = HashMap + sentinel DLL (MRU at head, evict & `delete` `tail->prev`)."
+  ],
+  "examples": [
+    {
+      "input": "Capacity and `get`/`put` operations.",
+      "output": "`cap=2: put(1,1), put(2,2), get(1)->1, put(3,3) [evicts 2], get(2)->-1, put(4,4) [evicts 1], get(1)->-1, get(3)->3, get(4)->4`.",
+      "explanation": "`cap=2: put(1,1), put(2,2), get(1)->1, put(3,3) [evicts 2], get(2)->-1, put(4,4) [evicts 1], get(1)->-1, get(3)->3, get(4)->4`."
+    }
+  ],
+  "intuition": [
+    "Keep newly accessed/inserted pages at `head->next` and evict `tail->prev` whenever capacity is reached, deleting freed nodes properly."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "O(1) HashMap + Sentinel DLL",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Move hit entries to MRU `head->next` and evict & `delete` LRU `tail->prev` on capacity overflow.",
+      "correctnessExplanation": "Constant-time splice + hash map lookup satisfies OS/cache `O(1)` latency requirements.",
+      "algorithmSteps": [
+        "Dummy `head <-> tail`.",
+        "`get`: move found node to front.",
+        "`put`: update & promote existing, else evict & delete `tail->prev` if full and insert front."
+      ],
+      "cppCode": "class LRUCachePage {\n    struct Node {\n        int key, val;\n        Node *prev, *next;\n        Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}\n    };\n    int cap;\n    unordered_map<int, Node*> mp;\n    Node *head, *tail;\n\n    void addFront(Node* node) {\n        Node* nxt = head->next;\n        node->next = nxt; node->prev = head;\n        head->next = node; nxt->prev = node;\n    }\n    void removeNode(Node* node) {\n        node->prev->next = node->next;\n        node->next->prev = node->prev;\n    }\npublic:\n    LRUCachePage(int capacity) : cap(capacity) {\n        head = new Node(-1, -1);\n        tail = new Node(-1, -1);\n        head->next = tail; tail->prev = head;\n    }\n    ~LRUCachePage() {\n        for (Node* c = head; c; ) { Node* nxt = c->next; delete c; c = nxt; }\n    }\n    int get(int key) {\n        auto it = mp.find(key);\n        if (it == mp.end()) return -1;\n        Node* node = it->second;\n        removeNode(node);\n        addFront(node);\n        return node->val;\n    }\n    void put(int key, int value) {\n        if (cap <= 0) return;\n        auto it = mp.find(key);\n        if (it != mp.end()) {\n            Node* node = it->second;\n            node->val = value;\n            removeNode(node);\n            addFront(node);\n            return;\n        }\n        if ((int)mp.size() == cap) {\n            Node* lru = tail->prev;\n            mp.erase(lru->key);\n            removeNode(lru);\n            delete lru;\n        }\n        Node* node = new Node(key, value);\n        addFront(node);\n        mp[key] = node;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass LRUCachePage {\n    struct Node {\n        int key, val;\n        Node *prev, *next;\n        Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}\n    };\n    int cap;\n    unordered_map<int, Node*> mp;\n    Node *head, *tail;\n\n    void addFront(Node* node) {\n        Node* nxt = head->next;\n        node->next = nxt; node->prev = head;\n        head->next = node; nxt->prev = node;\n    }\n    void removeNode(Node* node) {\n        node->prev->next = node->next;\n        node->next->prev = node->prev;\n    }\npublic:\n    LRUCachePage(int capacity) : cap(capacity) {\n        head = new Node(-1, -1);\n        tail = new Node(-1, -1);\n        head->next = tail; tail->prev = head;\n    }\n    ~LRUCachePage() {\n        for (Node* c = head; c; ) { Node* nxt = c->next; delete c; c = nxt; }\n    }\n    int get(int key) {\n        auto it = mp.find(key);\n        if (it == mp.end()) return -1;\n        Node* node = it->second;\n        removeNode(node);\n        addFront(node);\n        return node->val;\n    }\n    void put(int key, int value) {\n        if (cap <= 0) return;\n        auto it = mp.find(key);\n        if (it != mp.end()) {\n            Node* node = it->second;\n            node->val = value;\n            removeNode(node);\n            addFront(node);\n            return;\n        }\n        if ((int)mp.size() == cap) {\n            Node* lru = tail->prev;\n            mp.erase(lru->key);\n            removeNode(lru);\n            delete lru;\n        }\n        Node* node = new Node(key, value);\n        addFront(node);\n        mp[key] = node;\n    }\n};\n\nint main() {\n    LRUCachePage cache(2);\n    cache.put(1, 1); cache.put(2, 2);\n    cout << cache.get(1) << \" \";\n    cache.put(3, 3);\n    cout << cache.get(2) << \" \";\n    cache.put(4, 4);\n    cout << cache.get(1) << \" \" << cache.get(3) << \" \" << cache.get(4) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 -1 -1 3 4",
+      "codeExplanation": [],
+      "stlUsed": [
+        "unordered_map"
+      ],
+      "timeComplexity": "O(1) avg `get` & `put`",
+      "spaceComplexity": "O(capacity)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(1) avg `get` & `put`"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(capacity)"
+        }
+      ],
+      "complexityExplanation": "Constant pointer updates.",
+      "advantages": [
+        "Constant-time splice + hash map lookup satisfies OS/cache `O(1)` latency requirements."
+      ],
+      "limitations": [
+        "Remember to `delete` evicted nodes to avoid memory leaks."
+      ],
+      "dryRuns": [
+        {
+          "id": "p266-d1",
+          "title": "cap=2",
+          "headers": [
+            "Op",
+            "MRU->LRU",
+            "Out"
+          ],
+          "rows": [
+            [
+              "put(1,1), put(2,2)",
+              "[2, 1]",
+              "-"
+            ],
+            [
+              "get(1)",
+              "[1, 2]",
+              "1"
+            ],
+            [
+              "put(3,3) evict 2",
+              "[3, 1]",
+              "-"
+            ],
+            [
+              "put(4,4) evict 1",
+              "[4, 3]",
+              "-"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "put(1,1), put(2,2)",
+              "variables": {
+                "Op": "put(1,1), put(2,2)",
+                "MRU->LRU": "[2, 1]",
+                "Out": "-"
+              },
+              "dataStructureState": "Op: put(1,1), put(2,2) | MRU->LRU: [2, 1] | Out: -",
+              "action": "[2, 1]",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "get(1)",
+              "variables": {
+                "Op": "get(1)",
+                "MRU->LRU": "[1, 2]",
+                "Out": "1"
+              },
+              "dataStructureState": "Op: get(1) | MRU->LRU: [1, 2] | Out: 1",
+              "action": "[1, 2]",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "put(3,3) evict 2",
+              "variables": {
+                "Op": "put(3,3) evict 2",
+                "MRU->LRU": "[3, 1]",
+                "Out": "-"
+              },
+              "dataStructureState": "Op: put(3,3) evict 2 | MRU->LRU: [3, 1] | Out: -",
+              "action": "[3, 1]",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "put(4,4) evict 1",
+              "variables": {
+                "Op": "put(4,4) evict 1",
+                "MRU->LRU": "[4, 3]",
+                "Out": "-"
+              },
+              "dataStructureState": "Op: put(4,4) evict 1 | MRU->LRU: [4, 3] | Out: -",
+              "action": "[4, 3]",
+              "explanation": "-",
+              "currentResult": "-"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -1 -1 3 4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "O(1) HashMap + Sentinel DLL",
+      "time": "O(1) avg `get` & `put`",
+      "space": "O(capacity)",
+      "advantage": "Constant-time splice + hash map lookup satisfies OS/cache `O(1)` latency requirements",
+      "limitation": "Remember to `delete` evicted nodes to avoid memory leaks"
+    }
+  ],
+  "keyTakeaway": "LRU Page Replacement = HashMap + sentinel DLL (MRU at head, evict & `delete` `tail->prev`).",
+  "patternClues": "LRU Page Replacement / O(1) Cache.",
+  "edgeCases": [
+    "cap <= 0",
+    "Updating existing key when cache full"
+  ],
+  "commonMistakes": [
+    "Memory leaks in `LRUCache`: source `put()` unlinked `node` and `tail->prev` without `delete`ing either! Always free evicted nodes."
+  ],
+  "interviewTips": [
+    "Contrast with Page Fault counting variant (where a sequence of page IDs counts cache misses via HashSet + LRU DLL or Queue for FIFO)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "unordered_map"
+  ],
+  "quickRevision": {
+    "pattern": "HashMap + Doubly Linked List LRU",
+    "oneLineStatement": "Implement Least Recently Used (LRU) Cache / Page Replacement supporting `O(1)` average `get(key)` and `put(key, value)` evicting the oldest unaccessed entry on overflow.",
+    "keyObservation": "LRU Page Replacement = HashMap + sentinel DLL (MRU at head, evict & `delete` `tail->prev`).",
+    "bestApproach": "O(1) HashMap + Sentinel DLL",
+    "shortAlgorithm": "Dummy `head <-> tail`. -> `get`: move found node to front. -> `put`: update & promote existing, else evict & delete `tail->prev` if full and insert front.",
+    "importantCode": "class LRUCachePage {\n    struct Node {\n        int key, val;\n        Node *prev, *next;\n        Node(int k, int v) : key(k), val(v), prev(nullptr), next(nullptr) {}\n    };\n    int cap;\n    unordered_map<int, Node*> mp;\n    Node *head, *tail;\n\n    void addFront(Node* node) {\n        Node* nxt = head->next;\n        node->next = nxt; node->prev = head;\n        head->next = node; nxt->prev = node;\n    }\n    void removeNode(Node* node) {\n        node->prev->next = node->next;\n        node->next->prev = node->prev;\n    }\npublic:\n    LRUCachePage(int capacity) : cap(capacity) {\n        head = new Node(-1, -1);\n        tail = new Node(-1, -1);\n        head->next = tail; tail->prev = head;\n    }\n    ~LRUCachePage() {\n        for (Node* c = head; c; ) { Node* nxt = c->next; delete c; c = nxt; }\n    }\n    int get(int key) {\n        auto it = mp.find(key);\n        if (it == mp.end()) return -1;\n        Node* node = it->second;\n        removeNode(node);\n        addFront(node);\n        return node->val;\n    }\n    void put(int key, int value) {\n        if (cap <= 0) return;\n        auto it = mp.find(key);\n        if (it != mp.end()) {\n            Node* node = it->second;\n            node->val = value;\n            removeNode(node);\n            addFront(node);\n            return;\n        }\n        if ((int)mp.size() == cap) {\n            Node* lru = tail->prev;\n            mp.erase(lru->key);\n            removeNode(lru);\n            delete lru;\n        }\n        Node* node = new Node(key, value);\n        addFront(node);\n        mp[key] = node;\n    }\n};",
+    "timeComplexity": "O(1) avg `get` & `put`",
+    "spaceComplexity": "O(capacity)",
+    "edgeCases": [
+      "cap <= 0",
+      "Updating existing key when cache full"
+    ],
+    "commonMistake": "Memory leaks in `LRUCache`: source `put()` unlinked `node` and `tail->prev` without `delete`ing either! Always free evicted nodes.",
+    "oneLineTakeaway": "HashMap + Doubly Linked List (MRU head / LRU tail) with explicit `delete` on eviction."
+  },
+  "relatedProblems": [
+    224
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Fixed memory leaks present in source `put()` on both duplicate-key removal and capacity eviction, plus added RAII destructor and `cap <= 0` guard."
+  ]
+}

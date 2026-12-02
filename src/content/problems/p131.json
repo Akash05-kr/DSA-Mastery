@@ -1,0 +1,337 @@
+{
+  "id": 131,
+  "sourceNo": "9",
+  "slug": "find-middle-element-in-a-linked-list",
+  "title": "Find Middle Element in a Linked List",
+  "originalTitle": "9. Find Middle Element in a Linked List",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Fast & Slow Pointers",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Tortoise and Hare"
+  ],
+  "sourcePageStart": 451,
+  "sourcePageEnd": 455,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 451–455",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find and return the middle node of a singly linked list (if even length, return the second middle node).",
+  "whatToCalculate": "Pointer to middle node.",
+  "inputFormat": "Head pointer `head`.",
+  "outputFormat": "Pointer to middle node.",
+  "constraints": [
+    "Check `fast != nullptr && fast->next != nullptr` in that exact order so `fast->next->next` never dereferences null",
+    "Note: to get the *first* middle on even lengths (useful in Merge Sort #140), start `fast = head->next`"
+  ],
+  "observations": [
+    "Slow advances 1, fast advances 2 while `fast && fast->next`; `slow` lands at middle in 1 pass."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head`.",
+      "output": "`1 -> 2 -> 3 -> 4 -> 5` -> `3`; `1 -> 2 -> 3 -> 4 -> 5 -> 6` -> `4`.",
+      "explanation": "`1 -> 2 -> 3 -> 4 -> 5` -> `3`; `1 -> 2 -> 3 -> 4 -> 5 -> 6` -> `4`."
+    }
+  ],
+  "intuition": [
+    "Counting `N` nodes first then walking `N / 2` steps takes two passes.",
+    "Moving `fast` 2 steps for every 1 step of `slow` guarantees `slow` stands at `floor(N/2)` when `fast` reaches the end in one pass."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Two-Pass Length Count",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Count total length `N`, then advance `N / 2` steps from `head`.",
+      "correctnessExplanation": "Middle index in 0-based indexing is always `N / 2`.",
+      "algorithmSteps": [
+        "Count `N` nodes.",
+        "Move `temp` forward `N / 2` times."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* findMiddleBrute(Node* head) {\n    if (!head) return nullptr;\n    int count = 0;\n    for (Node* temp = head; temp; temp = temp->next) count++;\n    int mid = count / 2;\n    Node* temp = head;\n    while (mid--) temp = temp->next;\n    return temp;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* findMiddleBrute(Node* head) {\n    if (!head) return nullptr;\n    int count = 0;\n    for (Node* temp = head; temp; temp = temp->next) count++;\n    int mid = count / 2;\n    Node* temp = head;\n    while (mid--) temp = temp->next;\n    return temp;\n}\n\nint main() {\n    Node* odd = buildLL({1, 2, 3, 4, 5});\n    Node* even = buildLL({1, 2, 3, 4, 5, 6});\n    cout << findMiddleBrute(odd)->data << \"\\n\";\n    cout << findMiddleBrute(even)->data << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + N/2) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + N/2) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Requires two passes.",
+      "advantages": [
+        "Middle index in 0-based indexing is always `N / 2`."
+      ],
+      "limitations": [
+        "Not single-pass."
+      ],
+      "dryRuns": [
+        {
+          "id": "p131-a1-d1",
+          "title": "1 -> 2 -> 3 -> 4 -> 5",
+          "headers": [
+            "Pass",
+            "Count / Steps",
+            "Node"
+          ],
+          "rows": [
+            [
+              "1",
+              "count = 5",
+              "end"
+            ],
+            [
+              "2",
+              "mid = 2 steps",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Pass": "1",
+                "Count / Steps": "count = 5",
+                "Node": "end"
+              },
+              "dataStructureState": "Pass: 1 | Count / Steps: count = 5 | Node: end",
+              "action": "count = 5",
+              "explanation": "end",
+              "currentResult": "end"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Pass": "2",
+                "Count / Steps": "mid = 2 steps",
+                "Node": "3"
+              },
+              "dataStructureState": "Pass: 2 | Count / Steps: mid = 2 steps | Node: 3",
+              "action": "mid = 2 steps",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Tortoise & Hare (Slow/Fast Pointers)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Move `slow` by 1 and `fast` by 2 while `fast && fast->next`.",
+      "correctnessExplanation": "Speed ratio 1:2 places `slow` at the second middle (`floor(N/2)`) when `fast` finishes.",
+      "algorithmSteps": [
+        "Init `slow = head, fast = head`.",
+        "While `fast && fast->next`: `slow = slow->next; fast = fast->next->next;`.",
+        "Return `slow`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* findMiddle(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    return slow;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* findMiddle(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    return slow;\n}\n\nint main() {\n    Node* odd = buildLL({1, 2, 3, 4, 5});\n    Node* even = buildLL({1, 2, 3, 4, 5, 6});\n    cout << findMiddle(odd)->data << \"\\n\";\n    cout << findMiddle(even)->data << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N/2) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N/2) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single pass touching at most N nodes.",
+      "advantages": [
+        "Speed ratio 1:2 places `slow` at the second middle (`floor(N/2)`) when `fast` finishes."
+      ],
+      "limitations": [
+        "Check `fast` before `fast->next` to avoid segfault."
+      ],
+      "dryRuns": [
+        {
+          "id": "p131-a2-d1",
+          "title": "1 -> 2 -> 3 -> 4 -> 5 -> 6",
+          "headers": [
+            "Step",
+            "slow",
+            "fast"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "2",
+              "3"
+            ],
+            [
+              "2",
+              "3",
+              "5"
+            ],
+            [
+              "3",
+              "4",
+              "nullptr -> return 4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Step": "0",
+                "slow": "1",
+                "fast": "1"
+              },
+              "dataStructureState": "Step: 0 | slow: 1 | fast: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "slow": "2",
+                "fast": "3"
+              },
+              "dataStructureState": "Step: 1 | slow: 2 | fast: 3",
+              "action": "2",
+              "explanation": "3",
+              "currentResult": "3"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "slow": "3",
+                "fast": "5"
+              },
+              "dataStructureState": "Step: 2 | slow: 3 | fast: 5",
+              "action": "3",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "slow": "4",
+                "fast": "nullptr -> return 4"
+              },
+              "dataStructureState": "Step: 3 | slow: 4 | fast: nullptr -> return 4",
+              "action": "4",
+              "explanation": "nullptr -> return 4",
+              "currentResult": "nullptr -> return 4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Two-Pass Length Count",
+      "time": "O(N + N/2) = O(N)",
+      "space": "O(1)",
+      "advantage": "Middle index in 0-based indexing is always `N / 2`",
+      "limitation": "Not single-pass"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Tortoise & Hare (Slow/Fast Pointers)",
+      "time": "O(N/2) = O(N)",
+      "space": "O(1)",
+      "advantage": "Speed ratio 1:2 places `slow` at the second middle (`floor(N/2)`) when `fast` finishes",
+      "limitation": "Check `fast` before `fast->next` to avoid segfault"
+    }
+  ],
+  "keyTakeaway": "Slow advances 1, fast advances 2 while `fast && fast->next`; `slow` lands at middle in 1 pass.",
+  "patternClues": "Find middle of linked list / split list in half.",
+  "edgeCases": [
+    "Empty list -> nullptr",
+    "1 node -> head",
+    "Even vs odd lengths"
+  ],
+  "commonMistakes": [
+    "Writing `fast->next != nullptr && fast != nullptr` in the wrong order.",
+    "Forgetting `fast = head->next` variant when you need the *first* middle (e.g. Merge Sort / Palindrome)."
+  ],
+  "interviewTips": [
+    "Explicitly distinguish first-middle (`fast = head->next`) vs second-middle (`fast = head`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Tortoise and Hare",
+    "oneLineStatement": "Find and return the middle node of a singly linked list (if even length, return the second middle node).",
+    "keyObservation": "Slow advances 1, fast advances 2 while `fast && fast->next`; `slow` lands at middle in 1 pass.",
+    "bestApproach": "Tortoise & Hare (Slow/Fast Pointers)",
+    "shortAlgorithm": "Init `slow = head, fast = head`. -> While `fast && fast->next`: `slow = slow->next; fast = fast->next->next;`. -> Return `slow`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* findMiddle(Node* head) {\n    Node* slow = head;\n    Node* fast = head;\n    while (fast != nullptr && fast->next != nullptr) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    return slow;\n}",
+    "timeComplexity": "O(N/2) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty list -> nullptr",
+      "1 node -> head",
+      "Even vs odd lengths"
+    ],
+    "commonMistake": "Writing `fast->next != nullptr && fast != nullptr` in the wrong order.",
+    "oneLineTakeaway": "Slow +1, Fast +2 -> `slow` lands on middle in one pass."
+  },
+  "relatedProblems": [
+    136,
+    139,
+    140
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cleaned brute force middle calculation to standard `count / 2` steps after guarding `head == nullptr`."
+  ]
+}

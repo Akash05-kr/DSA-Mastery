@@ -1,0 +1,1253 @@
+{
+  "id": 57,
+  "sourceNo": "31",
+  "slug": "3-sum-find-triplets-that-add-up-to-a-zero",
+  "title": "3 Sum: Find Triplets That Add Up to Zero",
+  "originalTitle": "31. 3 Sum : Find triplets that add up to a zero",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 4: k-Sum, Prefix Maps, Intervals, Inversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort, fix one element, two pointers for the rest (skip duplicates)"
+  ],
+  "sourcePageStart": 150,
+  "sourcePageEnd": 153,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 150–153; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array, return all **unique** triplets `[a, b, c]` (taken from three different positions) with `a + b + c = 0`.",
+  "whatToCalculate": "all distinct triplets summing to 0",
+  "inputFormat": "array of N integers (duplicates allowed)",
+  "outputFormat": "all distinct triplets summing to 0",
+  "constraints": [
+    "Triplets are compared as **values**: `[-1, 0, 1]` found twice from different positions is one answer.",
+    "Each triplet is reported in ascending order and the list is in lexicographic order (this holds for all three approaches here).",
+    "Sums of three `int`s can overflow: `INT_MAX + INT_MAX + 2` wraps around to 0 in 32-bit arithmetic, so a false triplet appears. Use `long long`."
+  ],
+  "observations": [
+    "Sort, fix the first value (skip repeats), two pointers on the rest, skipping duplicates."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[-1, 0, 1, 2, -1, -4]` -> `[-1, -1, 2]` and `[-1, 0, 1]`.",
+      "explanation": "`[-1, 0, 1, 2, -1, -4]` -> `[-1, -1, 2]` and `[-1, 0, 1]`."
+    }
+  ],
+  "intuition": [
+    "Brute force: try every `i < j < k`, sort each triplet and store it in a `set` to drop duplicates: O(N^3 log M).",
+    "Fix `i` and `j`: the third value is forced (`-(a[i] + a[j])`). Look it up in a hash set of the elements seen between `i` and `j`: O(N^2) average, but you still need a set of triplets for deduplication.",
+    "**Sort + two pointers:** after sorting, fix `i` (skip equal values) and move `j` up / `k` down: too small a sum moves `j` up, too large moves `k` down. Skipping equal neighbours on all three indices removes duplicates on the fly, with no set needed: O(N^2) time, O(1) extra space."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Three loops + set of sorted triplets",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Test every `(i, j, k)`; when the sum is 0, sort the triplet and insert it into a `set` to remove duplicates.",
+      "correctnessExplanation": "Test every `(i, j, k)`; when the sum is 0, sort the triplet and insert it into a `set` to remove duplicates.",
+      "algorithmSteps": [
+        "For all `i < j < k`: if `a[i] + a[j] + a[k] == 0`, sort the triple and insert it into `set<vector<int>>`.",
+        "Copy the set to the answer (it is already sorted and unique)."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\nvector<vector<int>> threeSumBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    set<vector<int>> st;  // a set removes duplicate triplets\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            for (int k = j + 1; k < n; k++)\n                // long long: the int sum can wrap around\n                if ((long long)arr[i] + arr[j] + arr[k] == 0) {\n                    vector<int> t = {arr[i], arr[j], arr[k]};\n                    // same values in a different order = same triplet\n                    sort(t.begin(), t.end());\n                    st.insert(t);\n                }\n    return vector<vector<int>>(st.begin(), st.end());\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\nvector<vector<int>> threeSumBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    set<vector<int>> st;  // a set removes duplicate triplets\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            for (int k = j + 1; k < n; k++)\n                // long long: the int sum can wrap around\n                if ((long long)arr[i] + arr[j] + arr[k] == 0) {\n                    vector<int> t = {arr[i], arr[j], arr[k]};\n                    // same values in a different order = same triplet\n                    sort(t.begin(), t.end());\n                    st.insert(t);\n                }\n    return vector<vector<int>>(st.begin(), st.end());\n}\n\nint main() {\n    vector<vector<int>> tests = {{-1, 0, 1, 2, -1, -4}, {0, 0, 0}, {0, 0, 0, 0}, {1, 2, 3}, {}, {-2, 0, 0, 2, 2},\n        {-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6}, {INT_MAX, INT_MAX, 2}, {-1, -1, -1, 2, 2}, {3, 0, -2, -1, 1, 2}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << showList(threeSumBrute(a)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-1, 0, 1, 2, -1, -4] -> [-1, -1, 2] [-1, 0, 1]\n[0, 0, 0] -> [0, 0, 0]\n[0, 0, 0, 0] -> [0, 0, 0]\n[1, 2, 3] -> (none)\n[] -> (none)\n[-2, 0, 0, 2, 2] -> [-2, 0, 2]\n[-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6] -> [-4, -2, 6] [-4, 0, 4] [-4, 1, 3] [-4, 2, 2] [-2, -2, 4] [-2, 0, 2]\n[2147483647, 2147483647, 2] -> (none)\n[-1, -1, -1, 2, 2] -> [-1, -1, 2]\n[3, 0, -2, -1, 1, 2] -> [-2, -1, 3] [-2, 0, 2] [-1, 0, 1]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3 log M)",
+      "spaceComplexity": "O(M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3 log M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(M) for the set of triplets"
+        }
+      ],
+      "complexityExplanation": "There are about N^3/6 triplets; each insertion into the set costs O(log M), M = number of distinct triplets found. Sorting 3 elements is constant time. The set stores up to M triplets.",
+      "advantages": [],
+      "limitations": [
+        "Cubic: only for N of a few hundred."
+      ],
+      "dryRuns": [
+        {
+          "id": "p57-a1-dry1",
+          "title": "a = [-1, 0, 1, 2, -1, -4]",
+          "headers": [
+            "(i, j, k)",
+            "Sum",
+            "Action",
+            "Set so far"
+          ],
+          "rows": [
+            [
+              "(0,1,2)",
+              "-1 + 0 + 1 = 0",
+              "zero: insert [-1, 0, 1]",
+              "[-1, 0, 1]"
+            ],
+            [
+              "(0,1,3)",
+              "-1 + 0 + 2 = 1",
+              "no",
+              "[-1, 0, 1]"
+            ],
+            [
+              "(0,1,4)",
+              "-1 + 0 + -1 = -2",
+              "no",
+              "[-1, 0, 1]"
+            ],
+            [
+              "(0,1,5)",
+              "-1 + 0 + -4 = -5",
+              "no",
+              "[-1, 0, 1]"
+            ],
+            [
+              "(0,2,3)",
+              "-1 + 1 + 2 = 2",
+              "no",
+              "[-1, 0, 1]"
+            ],
+            [
+              "(0,2,4)",
+              "-1 + 1 + -1 = -1",
+              "no",
+              "[-1, 0, 1]"
+            ],
+            [
+              "(0,2,5)",
+              "-1 + 1 + -4 = -4",
+              "no",
+              "[-1, 0, 1]"
+            ],
+            [
+              "(0,3,4)",
+              "-1 + 2 + -1 = 0",
+              "zero: insert [-1, -1, 2]",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(0,3,5)",
+              "-1 + 2 + -4 = -3",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(0,4,5)",
+              "-1 + -1 + -4 = -6",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(1,2,3)",
+              "0 + 1 + 2 = 3",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(1,2,4)",
+              "0 + 1 + -1 = 0",
+              "zero: insert [-1, 0, 1]",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(1,2,5)",
+              "0 + 1 + -4 = -3",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(1,3,4)",
+              "0 + 2 + -1 = 1",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(1,3,5)",
+              "0 + 2 + -4 = -2",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(1,4,5)",
+              "0 + -1 + -4 = -5",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(2,3,4)",
+              "1 + 2 + -1 = 2",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(2,3,5)",
+              "1 + 2 + -4 = -1",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(2,4,5)",
+              "1 + -1 + -4 = -4",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "(3,4,5)",
+              "2 + -1 + -4 = -3",
+              "no",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0,1,2)",
+              "variables": {
+                "(i, j, k)": "(0,1,2)",
+                "Sum": "-1 + 0 + 1 = 0",
+                "Action": "zero: insert [-1, 0, 1]",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,1,2) | Sum: -1 + 0 + 1 = 0 | Action: zero: insert [-1, 0, 1] | Set so far: [-1, 0, 1]",
+              "action": "zero: insert [-1, 0, 1]",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(0,1,3)",
+              "variables": {
+                "(i, j, k)": "(0,1,3)",
+                "Sum": "-1 + 0 + 2 = 1",
+                "Action": "no",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,1,3) | Sum: -1 + 0 + 2 = 1 | Action: no | Set so far: [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(0,1,4)",
+              "variables": {
+                "(i, j, k)": "(0,1,4)",
+                "Sum": "-1 + 0 + -1 = -2",
+                "Action": "no",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,1,4) | Sum: -1 + 0 + -1 = -2 | Action: no | Set so far: [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(0,1,5)",
+              "variables": {
+                "(i, j, k)": "(0,1,5)",
+                "Sum": "-1 + 0 + -4 = -5",
+                "Action": "no",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,1,5) | Sum: -1 + 0 + -4 = -5 | Action: no | Set so far: [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "(0,2,3)",
+              "variables": {
+                "(i, j, k)": "(0,2,3)",
+                "Sum": "-1 + 1 + 2 = 2",
+                "Action": "no",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,2,3) | Sum: -1 + 1 + 2 = 2 | Action: no | Set so far: [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "(0,2,4)",
+              "variables": {
+                "(i, j, k)": "(0,2,4)",
+                "Sum": "-1 + 1 + -1 = -1",
+                "Action": "no",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,2,4) | Sum: -1 + 1 + -1 = -1 | Action: no | Set so far: [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "(0,2,5)",
+              "variables": {
+                "(i, j, k)": "(0,2,5)",
+                "Sum": "-1 + 1 + -4 = -4",
+                "Action": "no",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,2,5) | Sum: -1 + 1 + -4 = -4 | Action: no | Set so far: [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "(0,3,4)",
+              "variables": {
+                "(i, j, k)": "(0,3,4)",
+                "Sum": "-1 + 2 + -1 = 0",
+                "Action": "zero: insert [-1, -1, 2]",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,3,4) | Sum: -1 + 2 + -1 = 0 | Action: zero: insert [-1, -1, 2] | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "zero: insert [-1, -1, 2]",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "(0,3,5)",
+              "variables": {
+                "(i, j, k)": "(0,3,5)",
+                "Sum": "-1 + 2 + -4 = -3",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,3,5) | Sum: -1 + 2 + -4 = -3 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "(0,4,5)",
+              "variables": {
+                "(i, j, k)": "(0,4,5)",
+                "Sum": "-1 + -1 + -4 = -6",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (0,4,5) | Sum: -1 + -1 + -4 = -6 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "(1,2,3)",
+              "variables": {
+                "(i, j, k)": "(1,2,3)",
+                "Sum": "0 + 1 + 2 = 3",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (1,2,3) | Sum: 0 + 1 + 2 = 3 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "(1,2,4)",
+              "variables": {
+                "(i, j, k)": "(1,2,4)",
+                "Sum": "0 + 1 + -1 = 0",
+                "Action": "zero: insert [-1, 0, 1]",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (1,2,4) | Sum: 0 + 1 + -1 = 0 | Action: zero: insert [-1, 0, 1] | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "zero: insert [-1, 0, 1]",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 13,
+              "iteration": "(1,2,5)",
+              "variables": {
+                "(i, j, k)": "(1,2,5)",
+                "Sum": "0 + 1 + -4 = -3",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (1,2,5) | Sum: 0 + 1 + -4 = -3 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 14,
+              "iteration": "(1,3,4)",
+              "variables": {
+                "(i, j, k)": "(1,3,4)",
+                "Sum": "0 + 2 + -1 = 1",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (1,3,4) | Sum: 0 + 2 + -1 = 1 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 15,
+              "iteration": "(1,3,5)",
+              "variables": {
+                "(i, j, k)": "(1,3,5)",
+                "Sum": "0 + 2 + -4 = -2",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (1,3,5) | Sum: 0 + 2 + -4 = -2 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 16,
+              "iteration": "(1,4,5)",
+              "variables": {
+                "(i, j, k)": "(1,4,5)",
+                "Sum": "0 + -1 + -4 = -5",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (1,4,5) | Sum: 0 + -1 + -4 = -5 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 17,
+              "iteration": "(2,3,4)",
+              "variables": {
+                "(i, j, k)": "(2,3,4)",
+                "Sum": "1 + 2 + -1 = 2",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (2,3,4) | Sum: 1 + 2 + -1 = 2 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 18,
+              "iteration": "(2,3,5)",
+              "variables": {
+                "(i, j, k)": "(2,3,5)",
+                "Sum": "1 + 2 + -4 = -1",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (2,3,5) | Sum: 1 + 2 + -4 = -1 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 19,
+              "iteration": "(2,4,5)",
+              "variables": {
+                "(i, j, k)": "(2,4,5)",
+                "Sum": "1 + -1 + -4 = -4",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (2,4,5) | Sum: 1 + -1 + -4 = -4 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 20,
+              "iteration": "(3,4,5)",
+              "variables": {
+                "(i, j, k)": "(3,4,5)",
+                "Sum": "2 + -1 + -4 = -3",
+                "Action": "no",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "(i, j, k): (3,4,5) | Sum: 2 + -1 + -4 = -3 | Action: no | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "no",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-57-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-1, 0, 1, 2, -1, -4] -> [-1, -1, 2] [-1, 0, 1]\n[0, 0, 0] -> [0, 0, 0]\n[0, 0, 0, 0] -> [0, 0, 0]\n[1, 2, 3] -> (none)\n[] -> (none)\n[-2, 0, 0, 2, 2] -> [-2, 0, 2]\n[-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6] -> [-4, -2, 6] [-4, 0, 4] [-4, 1, 3] [-4, 2, 2] [-2, -2, 4] [-2, 0, 2]\n[2147483647, 2147483647, 2] -> (none)\n[-1, -1, -1, 2, 2] -> [-1, -1, 2]\n[3, 0, -2, -1, 1, 2] -> [-2, -1, 3] [-2, 0, 2] [-1, 0, 1]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two loops + hash set for the third value",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Fix `i`, scan `j`; the third value `-(a[i] + a[j])` must already be in a set of the values between `i` and `j`.",
+      "correctnessExplanation": "For fixed i and j, the only value that makes the sum zero is -(a[i] + a[j]); if it occurred between i and j we have found a valid triplet.",
+      "algorithmSteps": [
+        "For each `i`: empty set `seen`.",
+        "For `j = i+1..`: `third = -(a[i] + a[j])`; if `third` is in `seen`, insert the sorted triplet into the result set.",
+        "Insert `a[j]` into `seen`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\nvector<vector<int>> threeSumHash(const vector<int>& arr) {\n    int n = (int)arr.size();\n    set<vector<int>> st;\n    for (int i = 0; i < n; i++) {\n        set<long long> seen;  // values arr[i+1 .. j-1]\n        for (int j = i + 1; j < n; j++) {\n            // the only value that completes the triplet\n            long long third = -((long long)arr[i] + arr[j]);\n            if (seen.count(third)) {\n                // third came from the array, so it fits in int\n                vector<int> t = {arr[i], arr[j], (int)third};\n                sort(t.begin(), t.end());\n                st.insert(t);\n            }\n            seen.insert(arr[j]);  // insert AFTER the lookup\n        }\n    }\n    return vector<vector<int>>(st.begin(), st.end());\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\nvector<vector<int>> threeSumHash(const vector<int>& arr) {\n    int n = (int)arr.size();\n    set<vector<int>> st;\n    for (int i = 0; i < n; i++) {\n        set<long long> seen;  // values arr[i+1 .. j-1]\n        for (int j = i + 1; j < n; j++) {\n            // the only value that completes the triplet\n            long long third = -((long long)arr[i] + arr[j]);\n            if (seen.count(third)) {\n                // third came from the array, so it fits in int\n                vector<int> t = {arr[i], arr[j], (int)third};\n                sort(t.begin(), t.end());\n                st.insert(t);\n            }\n            seen.insert(arr[j]);  // insert AFTER the lookup\n        }\n    }\n    return vector<vector<int>>(st.begin(), st.end());\n}\n\nint main() {\n    vector<vector<int>> tests = {{-1, 0, 1, 2, -1, -4}, {0, 0, 0}, {0, 0, 0, 0}, {1, 2, 3}, {}, {-2, 0, 0, 2, 2},\n        {-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6}, {INT_MAX, INT_MAX, 2}, {-1, -1, -1, 2, 2}, {3, 0, -2, -1, 1, 2}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << showList(threeSumHash(a)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-1, 0, 1, 2, -1, -4] -> [-1, -1, 2] [-1, 0, 1]\n[0, 0, 0] -> [0, 0, 0]\n[0, 0, 0, 0] -> [0, 0, 0]\n[1, 2, 3] -> (none)\n[] -> (none)\n[-2, 0, 0, 2, 2] -> [-2, 0, 2]\n[-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6] -> [-4, -2, 6] [-4, 0, 4] [-4, 1, 3] [-4, 2, 2] [-2, -2, 4] [-2, 0, 2]\n[2147483647, 2147483647, 2] -> (none)\n[-1, -1, -1, 2, 2] -> [-1, -1, 2]\n[3, 0, -2, -1, 1, 2] -> [-2, -1, 3] [-2, 0, 2] [-1, 0, 1]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2 log M)",
+      "spaceComplexity": "O(M + N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2 log M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N + M)"
+        }
+      ],
+      "complexityExplanation": "Two nested loops (N^2/2 steps) with an O(log N) set lookup and an O(log M) insertion for each hit. The inner set holds up to N values, the result set M triplets.",
+      "advantages": [
+        "For fixed i and j, the only value that makes the sum zero is -(a[i] + a[j]); if it occurred between i and j we have found a valid triplet."
+      ],
+      "limitations": [
+        "Still needs the set of triplets to remove duplicates, and extra memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p57-a2-dry1",
+          "title": "a = [-1, 0, 1, 2, -1, -4]",
+          "headers": [
+            "i",
+            "j",
+            "third = -(a[i] + a[j])",
+            "seen",
+            "Action",
+            "Set so far"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "{}",
+              "not found",
+              "(none)"
+            ],
+            [
+              "0",
+              "2",
+              "0",
+              "{0}",
+              "found: insert [-1, 0, 1]",
+              "[-1, 0, 1]"
+            ],
+            [
+              "0",
+              "3",
+              "-1",
+              "{0, 1}",
+              "not found",
+              "[-1, 0, 1]"
+            ],
+            [
+              "0",
+              "4",
+              "2",
+              "{0, 1, 2}",
+              "found: insert [-1, -1, 2]",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "0",
+              "5",
+              "5",
+              "{-1, 0, 1, 2}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "1",
+              "2",
+              "-1",
+              "{}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "1",
+              "3",
+              "-2",
+              "{1}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "1",
+              "4",
+              "1",
+              "{1, 2}",
+              "found: insert [-1, 0, 1]",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "1",
+              "5",
+              "4",
+              "{-1, 1, 2}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "2",
+              "3",
+              "-3",
+              "{}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "2",
+              "4",
+              "0",
+              "{2}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "2",
+              "5",
+              "3",
+              "{-1, 2}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "3",
+              "4",
+              "-1",
+              "{}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "3",
+              "5",
+              "2",
+              "{-1}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "4",
+              "5",
+              "5",
+              "{}",
+              "not found",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "1",
+                "third = -(a[i] + a[j])": "1",
+                "seen": "{}",
+                "Action": "not found",
+                "Set so far": "(none)"
+              },
+              "dataStructureState": "i: 0 | j: 1 | third = -(a[i] + a[j]): 1 | seen: {} | Action: not found | Set so far: (none)",
+              "action": "not found",
+              "explanation": "(none)",
+              "currentResult": "(none)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "2",
+                "third = -(a[i] + a[j])": "0",
+                "seen": "{0}",
+                "Action": "found: insert [-1, 0, 1]",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "i: 0 | j: 2 | third = -(a[i] + a[j]): 0 | seen: {0} | Action: found: insert [-1, 0, 1] | Set so far: [-1, 0, 1]",
+              "action": "found: insert [-1, 0, 1]",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "3",
+                "third = -(a[i] + a[j])": "-1",
+                "seen": "{0, 1}",
+                "Action": "not found",
+                "Set so far": "[-1, 0, 1]"
+              },
+              "dataStructureState": "i: 0 | j: 3 | third = -(a[i] + a[j]): -1 | seen: {0, 1} | Action: not found | Set so far: [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, 0, 1]",
+              "currentResult": "[-1, 0, 1]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "4",
+                "third = -(a[i] + a[j])": "2",
+                "seen": "{0, 1, 2}",
+                "Action": "found: insert [-1, -1, 2]",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 0 | j: 4 | third = -(a[i] + a[j]): 2 | seen: {0, 1, 2} | Action: found: insert [-1, -1, 2] | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "found: insert [-1, -1, 2]",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "j": "5",
+                "third = -(a[i] + a[j])": "5",
+                "seen": "{-1, 0, 1, 2}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 0 | j: 5 | third = -(a[i] + a[j]): 5 | seen: {-1, 0, 1, 2} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "2",
+                "third = -(a[i] + a[j])": "-1",
+                "seen": "{}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 1 | j: 2 | third = -(a[i] + a[j]): -1 | seen: {} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "3",
+                "third = -(a[i] + a[j])": "-2",
+                "seen": "{1}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 1 | j: 3 | third = -(a[i] + a[j]): -2 | seen: {1} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "4",
+                "third = -(a[i] + a[j])": "1",
+                "seen": "{1, 2}",
+                "Action": "found: insert [-1, 0, 1]",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 1 | j: 4 | third = -(a[i] + a[j]): 1 | seen: {1, 2} | Action: found: insert [-1, 0, 1] | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "found: insert [-1, 0, 1]",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "j": "5",
+                "third = -(a[i] + a[j])": "4",
+                "seen": "{-1, 1, 2}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 1 | j: 5 | third = -(a[i] + a[j]): 4 | seen: {-1, 1, 2} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "3",
+                "third = -(a[i] + a[j])": "-3",
+                "seen": "{}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 2 | j: 3 | third = -(a[i] + a[j]): -3 | seen: {} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 11,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "4",
+                "third = -(a[i] + a[j])": "0",
+                "seen": "{2}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 2 | j: 4 | third = -(a[i] + a[j]): 0 | seen: {2} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 12,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "j": "5",
+                "third = -(a[i] + a[j])": "3",
+                "seen": "{-1, 2}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 2 | j: 5 | third = -(a[i] + a[j]): 3 | seen: {-1, 2} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 13,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "j": "4",
+                "third = -(a[i] + a[j])": "-1",
+                "seen": "{}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 3 | j: 4 | third = -(a[i] + a[j]): -1 | seen: {} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 14,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "j": "5",
+                "third = -(a[i] + a[j])": "2",
+                "seen": "{-1}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 3 | j: 5 | third = -(a[i] + a[j]): 2 | seen: {-1} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 15,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "j": "5",
+                "third = -(a[i] + a[j])": "5",
+                "seen": "{}",
+                "Action": "not found",
+                "Set so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "i: 4 | j: 5 | third = -(a[i] + a[j]): 5 | seen: {} | Action: not found | Set so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "not found",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-57-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-1, 0, 1, 2, -1, -4] -> [-1, -1, 2] [-1, 0, 1]\n[0, 0, 0] -> [0, 0, 0]\n[0, 0, 0, 0] -> [0, 0, 0]\n[1, 2, 3] -> (none)\n[] -> (none)\n[-2, 0, 0, 2, 2] -> [-2, 0, 2]\n[-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6] -> [-4, -2, 6] [-4, 0, 4] [-4, 1, 3] [-4, 2, 2] [-2, -2, 4] [-2, 0, 2]\n[2147483647, 2147483647, 2] -> (none)\n[-1, -1, -1, 2, 2] -> [-1, -1, 2]\n[3, 0, -2, -1, 1, 2] -> [-2, -1, 3] [-2, 0, 2] [-1, 0, 1]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Sort + two pointers",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort the array; for each distinct `a[i]` run a two-pointer search for pairs summing to `-a[i]` on the part to its right, skipping duplicates.",
+      "correctnessExplanation": "After sorting, for a fixed i the sum a[i] + a[j] + a[k] is monotone in j and k, so a too-small sum can only be fixed by increasing j and a too-large sum only by decreasing k: no pair is skipped.",
+      "algorithmSteps": [
+        "Sort a copy.",
+        "For each `i` (skip if `a[i] == a[i-1]`): `j = i+1`, `k = n-1`.",
+        "While `j < k`: if sum < 0, `j++`; if sum > 0, `k--`; else record the triplet, move both pointers and skip equal values on both sides."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\nvector<vector<int>> threeSum(vector<int> arr) {  // by value: the caller's array keeps its order\n    int n = (int)arr.size();\n    sort(arr.begin(), arr.end());\n    vector<vector<int>> ans;\n    for (int i = 0; i < n; i++) {\n        // same first value gives the same triplets\n        if (i > 0 && arr[i] == arr[i - 1]) continue;\n        int j = i + 1, k = n - 1;\n        while (j < k) {\n            long long sum = (long long)arr[i] + arr[j] + arr[k];  // long long: no wrap-around\n            if (sum < 0) j++;  // need a larger sum\n            else if (sum > 0) k--;  // need a smaller sum\n            else {\n                ans.push_back({arr[i], arr[j], arr[k]});\n                j++; k--;\n                while (j < k && arr[j] == arr[j - 1]) j++;  // skip duplicate second values\n                while (j < k && arr[k] == arr[k + 1]) k--;  // skip duplicate third values\n            }\n        }\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\nstring showList(const vector<vector<int>>& v) {\n    if (v.empty()) return \"(none)\";\n    string s;\n    for (size_t i = 0; i < v.size(); i++) s += (i ? \" \" : \"\") + show(v[i]);\n    return s;\n}\n\nvector<vector<int>> threeSum(vector<int> arr) {  // by value: the caller's array keeps its order\n    int n = (int)arr.size();\n    sort(arr.begin(), arr.end());\n    vector<vector<int>> ans;\n    for (int i = 0; i < n; i++) {\n        // same first value gives the same triplets\n        if (i > 0 && arr[i] == arr[i - 1]) continue;\n        int j = i + 1, k = n - 1;\n        while (j < k) {\n            long long sum = (long long)arr[i] + arr[j] + arr[k];  // long long: no wrap-around\n            if (sum < 0) j++;  // need a larger sum\n            else if (sum > 0) k--;  // need a smaller sum\n            else {\n                ans.push_back({arr[i], arr[j], arr[k]});\n                j++; k--;\n                while (j < k && arr[j] == arr[j - 1]) j++;  // skip duplicate second values\n                while (j < k && arr[k] == arr[k + 1]) k--;  // skip duplicate third values\n            }\n        }\n    }\n    return ans;\n}\n\nint main() {\n    vector<vector<int>> tests = {{-1, 0, 1, 2, -1, -4}, {0, 0, 0}, {0, 0, 0, 0}, {1, 2, 3}, {}, {-2, 0, 0, 2, 2},\n        {-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6}, {INT_MAX, INT_MAX, 2}, {-1, -1, -1, 2, 2}, {3, 0, -2, -1, 1, 2}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << showList(threeSum(a)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[-1, 0, 1, 2, -1, -4] -> [-1, -1, 2] [-1, 0, 1]\n[0, 0, 0] -> [0, 0, 0]\n[0, 0, 0, 0] -> [0, 0, 0]\n[1, 2, 3] -> (none)\n[] -> (none)\n[-2, 0, 0, 2, 2] -> [-2, 0, 2]\n[-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6] -> [-4, -2, 6] [-4, 0, 4] [-4, 1, 3] [-4, 2, 2] [-2, -2, 4] [-2, 0, 2]\n[2147483647, 2147483647, 2] -> (none)\n[-1, -1, -1, 2, 2] -> [-1, -1, 2]\n[3, 0, -2, -1, 1, 2] -> [-2, -1, 3] [-2, 0, 2] [-1, 0, 1]",
+      "codeExplanation": [
+        "`arr[k] == arr[k + 1]` is safe because `k` was just decremented, so `k + 1 <= n - 1`.",
+        "The `i > 0 &&` guard keeps the first element from being compared with index -1."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N + N^2) = O(N^2)",
+      "spaceComplexity": "O(1) beyond the answer",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N) + O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (the answer list is output, not auxiliary)"
+        }
+      ],
+      "complexityExplanation": "Sorting costs N log N. For each of the ~N values of `i`, `j` and `k` together move at most N steps (including duplicate skipping), so the main part is about N^2/2 steps. No auxiliary container is used besides the output.",
+      "advantages": [
+        "After sorting, for a fixed i the sum a[i] + a[j] + a[k] is monotone in j and k, so a too-small sum can only be fixed by increasing j and a too-large sum only by decreasing k: no pair is skipped."
+      ],
+      "limitations": [
+        "Needs the array to be sorted (or sortable), so the original order of elements is lost (we sort a copy)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p57-a3-dry1",
+          "title": "a = [-1, 0, 1, 2, -1, -4]  (sorted: [-4, -1, -1, 0, 1, 2])",
+          "headers": [
+            "Indices",
+            "Sum",
+            "Decision",
+            "Answer so far"
+          ],
+          "rows": [
+            [
+              "sorted",
+              "[-4, -1, -1, 0, 1, 2]",
+              "-",
+              "-"
+            ],
+            [
+              "i=0, j=1, k=5",
+              "-4 + -1 + 2 = -3",
+              "sum < 0: j++",
+              "(none)"
+            ],
+            [
+              "i=0, j=2, k=5",
+              "-4 + -1 + 2 = -3",
+              "sum < 0: j++",
+              "(none)"
+            ],
+            [
+              "i=0, j=3, k=5",
+              "-4 + 0 + 2 = -2",
+              "sum < 0: j++",
+              "(none)"
+            ],
+            [
+              "i=0, j=4, k=5",
+              "-4 + 1 + 2 = -1",
+              "sum < 0: j++",
+              "(none)"
+            ],
+            [
+              "i=1, j=2, k=5",
+              "-1 + -1 + 2 = 0",
+              "record; j++, k--; skip duplicates",
+              "[-1, -1, 2]"
+            ],
+            [
+              "i=1, j=3, k=4",
+              "-1 + 0 + 1 = 0",
+              "record; j++, k--; skip duplicates",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "i=2",
+              "-1 equals the previous value",
+              "skip (duplicate i)",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ],
+            [
+              "i=3, j=4, k=5",
+              "0 + 1 + 2 = 3",
+              "sum > 0: k--",
+              "[-1, -1, 2] [-1, 0, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "sorted",
+              "variables": {
+                "Indices": "sorted",
+                "Sum": "[-4, -1, -1, 0, 1, 2]",
+                "Decision": "-",
+                "Answer so far": "-"
+              },
+              "dataStructureState": "Indices: sorted | Sum: [-4, -1, -1, 0, 1, 2] | Decision: - | Answer so far: -",
+              "action": "-",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "i=0, j=1, k=5",
+              "variables": {
+                "Indices": "i=0, j=1, k=5",
+                "Sum": "-4 + -1 + 2 = -3",
+                "Decision": "sum < 0: j++",
+                "Answer so far": "(none)"
+              },
+              "dataStructureState": "Indices: i=0, j=1, k=5 | Sum: -4 + -1 + 2 = -3 | Decision: sum < 0: j++ | Answer so far: (none)",
+              "action": "sum < 0: j++",
+              "explanation": "(none)",
+              "currentResult": "(none)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "i=0, j=2, k=5",
+              "variables": {
+                "Indices": "i=0, j=2, k=5",
+                "Sum": "-4 + -1 + 2 = -3",
+                "Decision": "sum < 0: j++",
+                "Answer so far": "(none)"
+              },
+              "dataStructureState": "Indices: i=0, j=2, k=5 | Sum: -4 + -1 + 2 = -3 | Decision: sum < 0: j++ | Answer so far: (none)",
+              "action": "sum < 0: j++",
+              "explanation": "(none)",
+              "currentResult": "(none)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "i=0, j=3, k=5",
+              "variables": {
+                "Indices": "i=0, j=3, k=5",
+                "Sum": "-4 + 0 + 2 = -2",
+                "Decision": "sum < 0: j++",
+                "Answer so far": "(none)"
+              },
+              "dataStructureState": "Indices: i=0, j=3, k=5 | Sum: -4 + 0 + 2 = -2 | Decision: sum < 0: j++ | Answer so far: (none)",
+              "action": "sum < 0: j++",
+              "explanation": "(none)",
+              "currentResult": "(none)"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "i=0, j=4, k=5",
+              "variables": {
+                "Indices": "i=0, j=4, k=5",
+                "Sum": "-4 + 1 + 2 = -1",
+                "Decision": "sum < 0: j++",
+                "Answer so far": "(none)"
+              },
+              "dataStructureState": "Indices: i=0, j=4, k=5 | Sum: -4 + 1 + 2 = -1 | Decision: sum < 0: j++ | Answer so far: (none)",
+              "action": "sum < 0: j++",
+              "explanation": "(none)",
+              "currentResult": "(none)"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "i=1, j=2, k=5",
+              "variables": {
+                "Indices": "i=1, j=2, k=5",
+                "Sum": "-1 + -1 + 2 = 0",
+                "Decision": "record; j++, k--; skip duplicates",
+                "Answer so far": "[-1, -1, 2]"
+              },
+              "dataStructureState": "Indices: i=1, j=2, k=5 | Sum: -1 + -1 + 2 = 0 | Decision: record; j++, k--; skip duplicates | Answer so far: [-1, -1, 2]",
+              "action": "record; j++, k--; skip duplicates",
+              "explanation": "[-1, -1, 2]",
+              "currentResult": "[-1, -1, 2]"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "i=1, j=3, k=4",
+              "variables": {
+                "Indices": "i=1, j=3, k=4",
+                "Sum": "-1 + 0 + 1 = 0",
+                "Decision": "record; j++, k--; skip duplicates",
+                "Answer so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "Indices: i=1, j=3, k=4 | Sum: -1 + 0 + 1 = 0 | Decision: record; j++, k--; skip duplicates | Answer so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "record; j++, k--; skip duplicates",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "i=2",
+              "variables": {
+                "Indices": "i=2",
+                "Sum": "-1 equals the previous value",
+                "Decision": "skip (duplicate i)",
+                "Answer so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "Indices: i=2 | Sum: -1 equals the previous value | Decision: skip (duplicate i) | Answer so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "skip (duplicate i)",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "i=3, j=4, k=5",
+              "variables": {
+                "Indices": "i=3, j=4, k=5",
+                "Sum": "0 + 1 + 2 = 3",
+                "Decision": "sum > 0: k--",
+                "Answer so far": "[-1, -1, 2] [-1, 0, 1]"
+              },
+              "dataStructureState": "Indices: i=3, j=4, k=5 | Sum: 0 + 1 + 2 = 3 | Decision: sum > 0: k-- | Answer so far: [-1, -1, 2] [-1, 0, 1]",
+              "action": "sum > 0: k--",
+              "explanation": "[-1, -1, 2] [-1, 0, 1]",
+              "currentResult": "[-1, -1, 2] [-1, 0, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-57-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[-1, 0, 1, 2, -1, -4] -> [-1, -1, 2] [-1, 0, 1]\n[0, 0, 0] -> [0, 0, 0]\n[0, 0, 0, 0] -> [0, 0, 0]\n[1, 2, 3] -> (none)\n[] -> (none)\n[-2, 0, 0, 2, 2] -> [-2, 0, 2]\n[-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6] -> [-4, -2, 6] [-4, 0, 4] [-4, 1, 3] [-4, 2, 2] [-2, -2, 4] [-2, 0, 2]\n[2147483647, 2147483647, 2] -> (none)\n[-1, -1, -1, 2, 2] -> [-1, -1, 2]\n[3, 0, -2, -1, 1, 2] -> [-2, -1, 3] [-2, 0, 2] [-1, 0, 1]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Three loops + set of sorted triplets",
+      "time": "O(N^3 log M)",
+      "space": "O(M)",
+      "advantage": "Test every `(i, j, k)`; when the sum is 0, sort the triplet and insert it into a `set` to remove duplicates",
+      "limitation": "Cubic: only for N of a few hundred"
+    },
+    {
+      "approach": "Better",
+      "technique": "Two loops + hash set for the third value",
+      "time": "O(N^2 log M)",
+      "space": "O(M + N)",
+      "advantage": "For fixed i and j, the only value that makes the sum zero is -(a[i] + a[j]); if it occurred between i and j we have found a valid triplet",
+      "limitation": "Still needs the set of triplets to remove duplicates, and extra memory"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Sort + two pointers",
+      "time": "O(N log N + N^2) = O(N^2)",
+      "space": "O(1) beyond the answer",
+      "advantage": "After sorting, for a fixed i the sum a[i] + a[j] + a[k] is monotone in j and k, so a too-small sum can only be fixed by increasing j and a too-large sum only by decreasing k: no pair is skipped",
+      "limitation": "Needs the array to be sorted (or sortable), so the original order of elements is lost (we sort a copy)"
+    }
+  ],
+  "keyTakeaway": "Sort, fix the first value (skip repeats), two pointers on the rest, skipping duplicates.",
+  "patternClues": "\"All unique triplets with sum 0 / target\", k-Sum, \"no duplicate answers\".",
+  "edgeCases": [
+    "fewer than 3 elements",
+    "all zeros",
+    "many duplicates",
+    "no triplet",
+    "values near INT_MAX"
+  ],
+  "commonMistakes": [
+    "Letting duplicates through (forgetting the skip steps or the set).",
+    "`int` sum overflow giving false triplets.",
+    "Skipping duplicates **before** recording a triplet (loses valid answers such as `[0, 0, 0]`).",
+    "Using the same element twice."
+  ],
+  "interviewTips": [
+    "Say \"reduce 3Sum to many 2Sums on a sorted array\"; mention duplicate skipping and why O(N^2) is optimal for this approach."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Sort, fix one element, two pointers for the rest (skip duplicates)",
+    "oneLineStatement": "Given an array, return all **unique** triplets `[a, b, c]` (taken from three different positions) with `a + b + c = 0`.",
+    "keyObservation": "Sort, fix the first value (skip repeats), two pointers on the rest, skipping duplicates.",
+    "bestApproach": "Sort + two pointers",
+    "shortAlgorithm": "Sort a copy. -> For each `i` (skip if `a[i] == a[i-1]`): `j = i+1`, `k = n-1`. -> While `j < k`: if sum < 0, `j++`; if sum > 0, `k--`; else record the triplet, move both pointers and skip equal values on both sides.",
+    "importantCode": "vector<vector<int>> threeSum(vector<int> arr) {\n    int n = (int)arr.size();\n    sort(arr.begin(), arr.end());\n    vector<vector<int>> ans;\n    for (int i = 0; i < n; i++) {\n        if (i > 0 && arr[i] == arr[i - 1]) continue;\n        int j = i + 1, k = n - 1;\n        while (j < k) {\n            long long s = (long long)arr[i] + arr[j] + arr[k];\n            if (s < 0) j++; else if (s > 0) k--;\n            else {\n                ans.push_back({arr[i], arr[j], arr[k]});\n                j++; k--;\n                while (j < k && arr[j] == arr[j - 1]) j++;\n                while (j < k && arr[k] == arr[k + 1]) k--;\n            }\n        }\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N log N + N^2) = O(N^2)",
+    "spaceComplexity": "O(1) beyond the answer",
+    "edgeCases": [
+      "fewer than 3 elements",
+      "all zeros",
+      "many duplicates",
+      "no triplet"
+    ],
+    "commonMistake": "Letting duplicates through (forgetting the skip steps or the set).",
+    "oneLineTakeaway": "Sort; for each distinct a[i], two pointers j,k on the right; skip equal neighbours."
+  },
+  "relatedProblems": [
+    56
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source brute force adds three `int`s: for `[INT_MAX, INT_MAX, 2]` the sum wraps to 0 and it reports a triplet where none exists (true answer: none). The source hash version computes `third = -(arr[i] + arr[j])` in `int` too (by reading the code; not run separately). `long long` is used here.",
+    "The source optimal version sorts the caller's array in place and takes a separate `n` parameter; a sorted copy and `size()` are used here.",
+    "The source describes its hash version as a \"classic 2-sum\"; its inner `set<int>` correctly holds only the elements between `i` and `j`."
+  ]
+}

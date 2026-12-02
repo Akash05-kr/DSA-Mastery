@@ -1,0 +1,291 @@
+{
+  "id": 237,
+  "sourceNo": "12",
+  "slug": "minimum-window-subsequence",
+  "title": "Minimum Window Subsequence",
+  "originalTitle": "12. Minimum Window Subsequence",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "Minimum-Length Window Matching",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Forward/Backward Two Pointers",
+    "Next-Occurrence Jump Table (`nextPos`)"
+  ],
+  "sourcePageStart": 925,
+  "sourcePageEnd": 934,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 925–934",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the smallest contiguous substring of lowercase `s1` such that `s2` is a **subsequence** inside it (order matters! Ties broken by leftmost; `\"\"` if impossible).",
+  "whatToCalculate": "Smallest contiguous substring containing `s2` as subsequence.",
+  "inputFormat": "Lowercase strings `s1` and `s2`.",
+  "outputFormat": "Smallest contiguous substring containing `s2` as subsequence.",
+  "constraints": [
+    "Unlike #236 (any character order), here `s2` must appear in exact left-to-right subsequence order",
+    "Two-Pointer forward+backward shrinks greedily from matched end; `nextPos[i][c]` precomputes next index of `c` at or after `i` for strict `O(N * M)` jumps!"
+  ],
+  "observations": [
+    "Distinguish Minimum Window *Substring* (#236: any char order) from *Subsequence* (#237: ordered forward+backward or `nextPos` automaton)."
+  ],
+  "examples": [
+    {
+      "input": "Lowercase strings `s1` and `s2`.",
+      "output": "`s1 = \"abcdebdde\", s2 = \"bde\"` -> `\"bcde\"` (not `\"bdde\"`, which is length 4 too — ties pick leftmost!).",
+      "explanation": "`s1 = \"abcdebdde\", s2 = \"bde\"` -> `\"bcde\"` (not `\"bdde\"`, which is length 4 too — ties pick leftmost!)."
+    }
+  ],
+  "intuition": [
+    "Forward scan matches `s2` left-to-right to locate the earliest end, then backward scan from that end finds the tightest latest start (`start`), tightening `[start..end]` cleanly.",
+    "Equivalently, precomputing `nextPos[i][26]` jumps directly between characters of `s2` in `O(M)` per candidate start."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Forward Match + Backward Tighten Two Pointers",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Scan forward until `s2` matches completely, walk backward to find tightest `start`, record window, and resume from `start + 1`.",
+      "correctnessExplanation": "Backward scan finds the rightmost valid start for each matched endpoint.",
+      "algorithmSteps": [
+        "Match `s2` forward ending at `i - 1`.",
+        "Match `s2` backward from `i - 1` down to `start`.",
+        "Update `(start, i - start)` and continue from `i = start + 1`."
+      ],
+      "cppCode": "string minWindowSubseqTwoPtr(const string& s1, const string& s2) {\n    int n = (int)s1.size(), m = (int)s2.size();\n    if (m == 0 || n < m) return \"\";\n    string ans;\n    int minLen = INT_MAX, i = 0;\n    while (i < n) {\n        int j = 0;\n        while (i < n && j < m) {\n            if (s1[i] == s2[j]) j++;\n            i++;\n        }\n        if (j < m) break;\n        int endIdx = i - 1;\n        j = m - 1;\n        while (j >= 0) {\n            if (s1[endIdx] == s2[j]) j--;\n            endIdx--;\n        }\n        int start = endIdx + 1;\n        if (i - start < minLen) {\n            minLen = i - start;\n            ans = s1.substr(start, minLen);\n        }\n        i = start + 1; // Resume right after minimal start!\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring minWindowSubseqTwoPtr(const string& s1, const string& s2) {\n    int n = (int)s1.size(), m = (int)s2.size();\n    if (m == 0 || n < m) return \"\";\n    string ans;\n    int minLen = INT_MAX, i = 0;\n    while (i < n) {\n        int j = 0;\n        while (i < n && j < m) {\n            if (s1[i] == s2[j]) j++;\n            i++;\n        }\n        if (j < m) break;\n        int endIdx = i - 1;\n        j = m - 1;\n        while (j >= 0) {\n            if (s1[endIdx] == s2[j]) j--;\n            endIdx--;\n        }\n        int start = endIdx + 1;\n        if (i - start < minLen) {\n            minLen = i - start;\n            ans = s1.substr(start, minLen);\n        }\n        i = start + 1; // Resume right after minimal start!\n    }\n    return ans;\n}\n\nint main() {\n    cout << minWindowSubseqTwoPtr(\"abcdebdde\", \"bde\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "bcde",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M) worst, very fast avg",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M) worst, very fast avg"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Zero table allocation; resets `i = start + 1`.",
+      "advantages": [
+        "Backward scan finds the rightmost valid start for each matched endpoint."
+      ],
+      "limitations": [
+        "Can re-scan overlapping blocks in worst case."
+      ],
+      "dryRuns": [
+        {
+          "id": "p237-a1-d1",
+          "title": "abcdebdde, bde",
+          "headers": [
+            "Fwd end",
+            "Bwd tighten",
+            "Window"
+          ],
+          "rows": [
+            [
+              "idx 4 ('e')",
+              "4->3('d')->1('b')",
+              "\"bcde\" (4)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "idx 4 ('e')",
+              "variables": {
+                "Fwd end": "idx 4 ('e')",
+                "Bwd tighten": "4->3('d')->1('b')",
+                "Window": "\"bcde\" (4)"
+              },
+              "dataStructureState": "Fwd end: idx 4 ('e') | Bwd tighten: 4->3('d')->1('b') | Window: \"bcde\" (4)",
+              "action": "4->3('d')->1('b')",
+              "explanation": "\"bcde\" (4)",
+              "currentResult": "\"bcde\" (4)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "bcde",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "`nextPos` Subsequence Automaton (`O(N * M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Build `nextPos[i][c]` backward so matching `s2` from any `start` jumps directly across indices in `M` lookups.",
+      "correctnessExplanation": "Guarantees strictly `O(N * 26 + N * M)` worst-case time without quadratic rescanning.",
+      "algorithmSteps": [
+        "Build `nextPos[i] = nextPos[i+1]; nextPos[i][s1[i]-'a'] = i;`.",
+        "For each `start` matching `s2[0]`, chain `idx = nextPos[idx][s2[j]-'a'] + 1`.",
+        "Track `(bestStart, minLen)`."
+      ],
+      "cppCode": "string minWindowSubsequence(const string& s1, const string& s2) {\n    int n = (int)s1.size(), m = (int)s2.size();\n    if (m == 0 || n < m) return \"\";\n    vector<vector<int>> nextPos(n + 1, vector<int>(26, -1));\n    for (int i = n - 1; i >= 0; i--) {\n        nextPos[i] = nextPos[i + 1];\n        nextPos[i][s1[i] - 'a'] = i;\n    }\n    int bestStart = -1, minLen = INT_MAX;\n    for (int start = 0; start < n; start++) {\n        if (s1[start] != s2[0]) continue;\n        int idx = start;\n        bool ok = true;\n        for (int j = 0; j < m; j++) {\n            if (idx > n || (idx = nextPos[idx][s2[j] - 'a']) == -1) { ok = false; break; }\n            idx++;\n        }\n        if (ok) {\n            int len = idx - start;\n            if (len < minLen) { minLen = len; bestStart = start; }\n        }\n    }\n    return bestStart == -1 ? \"\" : s1.substr(bestStart, minLen);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring minWindowSubsequence(const string& s1, const string& s2) {\n    int n = (int)s1.size(), m = (int)s2.size();\n    if (m == 0 || n < m) return \"\";\n    vector<vector<int>> nextPos(n + 1, vector<int>(26, -1));\n    for (int i = n - 1; i >= 0; i--) {\n        nextPos[i] = nextPos[i + 1];\n        nextPos[i][s1[i] - 'a'] = i;\n    }\n    int bestStart = -1, minLen = INT_MAX;\n    for (int start = 0; start < n; start++) {\n        if (s1[start] != s2[0]) continue;\n        int idx = start;\n        bool ok = true;\n        for (int j = 0; j < m; j++) {\n            if (idx > n || (idx = nextPos[idx][s2[j] - 'a']) == -1) { ok = false; break; }\n            idx++;\n        }\n        if (ok) {\n            int len = idx - start;\n            if (len < minLen) { minLen = len; bestStart = start; }\n        }\n    }\n    return bestStart == -1 ? \"\" : s1.substr(bestStart, minLen);\n}\n\nint main() {\n    cout << minWindowSubsequence(\"abcdebdde\", \"bde\") << \"\\n\";\n    cout << \"[\" << minWindowSubsequence(\"jmeqksfrsdcmsiwvaovztaqenprpvnbstl\", \"u\") << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "bcde\n[]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(26*N + N*M)",
+      "spaceComplexity": "O(26 * N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(26*N + N*M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(26 * N)"
+        }
+      ],
+      "complexityExplanation": "Automaton jump matches `s2` in `O(M)` per candidate start.",
+      "advantages": [
+        "Guarantees strictly `O(N * 26 + N * M)` worst-case time without quadratic rescanning."
+      ],
+      "limitations": [
+        "Uses `O(26 * N)` jump table; assumes lowercase `'a'..'z'`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p237-a2-d1",
+          "title": "s1=\"abcdebdde\", s2=\"bde\"",
+          "headers": [
+            "start",
+            "j=0('b')",
+            "j=1('d')",
+            "j=2('e')",
+            "Span"
+          ],
+          "rows": [
+            [
+              "1",
+              "1",
+              "3",
+              "4",
+              "1..4 = \"bcde\" (len 4)"
+            ],
+            [
+              "5",
+              "5",
+              "6",
+              "-1 (fail)",
+              "no match"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "start": "1",
+                "j=0('b')": "1",
+                "j=1('d')": "3",
+                "j=2('e')": "4",
+                "Span": "1..4 = \"bcde\" (len 4)"
+              },
+              "dataStructureState": "start: 1 | j=0('b'): 1 | j=1('d'): 3 | j=2('e'): 4 | Span: 1..4 = \"bcde\" (len 4)",
+              "action": "4",
+              "explanation": "1..4 = \"bcde\" (len 4)",
+              "currentResult": "1..4 = \"bcde\" (len 4)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "start": "5",
+                "j=0('b')": "5",
+                "j=1('d')": "6",
+                "j=2('e')": "-1 (fail)",
+                "Span": "no match"
+              },
+              "dataStructureState": "start: 5 | j=0('b'): 5 | j=1('d'): 6 | j=2('e'): -1 (fail) | Span: no match",
+              "action": "-1 (fail)",
+              "explanation": "no match",
+              "currentResult": "no match"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "bcde\n[]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Better",
+      "technique": "Forward Match + Backward Tighten Two Pointers",
+      "time": "O(N * M) worst, very fast avg",
+      "space": "O(1)",
+      "advantage": "Backward scan finds the rightmost valid start for each matched endpoint",
+      "limitation": "Can re-scan overlapping blocks in worst case"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "`nextPos` Subsequence Automaton (`O(N * M)`)",
+      "time": "O(26*N + N*M)",
+      "space": "O(26 * N)",
+      "advantage": "Guarantees strictly `O(N * 26 + N * M)` worst-case time without quadratic rescanning",
+      "limitation": "Uses `O(26 * N)` jump table; assumes lowercase `'a'"
+    }
+  ],
+  "keyTakeaway": "Distinguish Minimum Window *Substring* (#236: any char order) from *Subsequence* (#237: ordered forward+backward or `nextPos` automaton).",
+  "patternClues": "Smallest window containing S2 in exact subsequence order.",
+  "edgeCases": [
+    "s2.empty() or n < m -> \"\"",
+    "Tie-break smallest start index (`\"bcde\"` vs `\"bdde\"`)"
+  ],
+  "commonMistakes": [
+    "Using #236 frequency counts (ignores character order!).",
+    "Off-by-one `end` vs `end + 1` after backward loop in Two Pointers."
+  ],
+  "interviewTips": [
+    "Always highlight how `\"abcdebdde\" / \"bde\"` tests BOTH order AND leftmost tie-breaking (`\"bcde\"` vs `\"bdde\"`)!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Forward/Backward Two Pointers, Next-Occurrence Jump Table (`nextPos`)",
+    "oneLineStatement": "Find the smallest contiguous substring of lowercase `s1` such that `s2` is a **subsequence** inside it (order matters! Ties broken by leftmost; `\"\"` if impossible).",
+    "keyObservation": "Distinguish Minimum Window *Substring* (#236: any char order) from *Subsequence* (#237: ordered forward+backward or `nextPos` automaton).",
+    "bestApproach": "`nextPos` Subsequence Automaton (`O(N * M)`)",
+    "shortAlgorithm": "Build `nextPos[i] = nextPos[i+1]; nextPos[i][s1[i]-'a'] = i;`. -> For each `start` matching `s2[0]`, chain `idx = nextPos[idx][s2[j]-'a'] + 1`. -> Track `(bestStart, minLen)`.",
+    "importantCode": "string minWindowSubsequence(const string& s1, const string& s2) {\n    int n = (int)s1.size(), m = (int)s2.size();\n    if (m == 0 || n < m) return \"\";\n    vector<vector<int>> nextPos(n + 1, vector<int>(26, -1));\n    for (int i = n - 1; i >= 0; i--) {\n        nextPos[i] = nextPos[i + 1];\n        nextPos[i][s1[i] - 'a'] = i;\n    }\n    int bestStart = -1, minLen = INT_MAX;\n    for (int start = 0; start < n; start++) {\n        if (s1[start] != s2[0]) continue;\n        int idx = start;\n        bool ok = true;\n        for (int j = 0; j < m; j++) {\n            if (idx > n || (idx = nextPos[idx][s2[j] - 'a']) == -1) { ok = false; break; }\n            idx++;\n        }\n        if (ok) {\n            int len = idx - start;\n            if (len < minLen) { minLen = len; bestStart = start; }\n        }\n    }\n    return bestStart == -1 ? \"\" : s1.substr(bestStart, minLen);\n}",
+    "timeComplexity": "O(26*N + N*M)",
+    "spaceComplexity": "O(26 * N)",
+    "edgeCases": [
+      "s2.empty() or n < m -> \"\"",
+      "Tie-break smallest start index (`\"bcde\"` vs `\"bdde\"`)"
+    ],
+    "commonMistake": "Using #236 frequency counts (ignores character order!).",
+    "oneLineTakeaway": "Forward+backward tighten OR `nextPos[i][26]` automaton finds smallest ordered subsequence window."
+  },
+  "relatedProblems": [
+    236
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Removed intermediate `substr` allocations inside loops (extracting `substr` once at end) and fixed `(int)` casts."
+  ]
+}

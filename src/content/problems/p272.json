@@ -1,0 +1,716 @@
+{
+  "id": 272,
+  "sourceNo": "3",
+  "slug": "binary-tree-traversal-inorder-preorder-postorder",
+  "title": "Binary Tree Traversal : Inorder Preorder Postorder",
+  "originalTitle": "3. Binary Tree Traversal : Inorder Preorder Postorder",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Binary Tree Traversals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "DFS Recursive Traversals",
+    "BFS Level Order Queue"
+  ],
+  "sourcePageStart": 1118,
+  "sourcePageEnd": 1125,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1118–1125",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given the `root` of a Binary Tree, traverse and return all node values in **Inorder** (Left-Root-Right), **Preorder** (Root-Left-Right), **Postorder** (Left-Right-Root), and **Level Order** (BFS).",
+  "whatToCalculate": "Sequence of visited node values for each traversal order.",
+  "inputFormat": "Root pointer `Node* root`.",
+  "outputFormat": "Sequence of visited node values for each traversal order.",
+  "constraints": [
+    "Tree may be empty (`root == nullptr`)",
+    "Number of nodes `N <= 10^5`; skewed trees have recursion depth `O(N)`"
+  ],
+  "observations": [
+    "DFS position determines traversal: Pre = Root first, In = Root middle, Post = Root last; BFS uses a `queue`."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `Node* root`.",
+      "output": "Tree `1 -> (2 -> (4, 5), 3)`: Inorder `4 2 5 1 3`, Preorder `1 2 4 5 3`, Postorder `4 5 2 3 1`, Level Order `1 2 3 4 5`.",
+      "explanation": "Tree `1 -> (2 -> (4, 5), 3)`: Inorder `4 2 5 1 3`, Preorder `1 2 4 5 3`, Postorder `4 5 2 3 1`, Level Order `1 2 3 4 5`."
+    }
+  ],
+  "intuition": [
+    "DFS recurses down left/right subtrees and decides WHEN to record `root->data`: BEFORE subtrees (Preorder), BETWEEN left & right (Inorder), or AFTER both subtrees (Postorder).",
+    "BFS uses a FIFO `queue<Node*>` to visit all nodes at depth `d` before any node at depth `d + 1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Recursive Inorder Traversal (Left -> Root -> Right)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Recurse left, emit `root->data`, recurse right.",
+      "correctnessExplanation": "In BSTs this produces sorted ascending order.",
+      "algorithmSteps": [
+        "Base case `if (!root) return;`.",
+        "`inorder(root->left)` -> record -> `inorder(root->right)`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid inorder(const Node* root, vector<int>& res) {\n    if (!root) return;\n    inorder(root->left, res);\n    res.push_back(root->data);\n    inorder(root->right, res);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid inorder(const Node* root, vector<int>& res) {\n    if (!root) return;\n    inorder(root->left, res);\n    res.push_back(root->data);\n    inorder(root->right, res);\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    vector<int> res;\n    inorder(&n1, res);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 2 5 1 3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "vector"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Each node visited once; stack space bounded by height H (worst N).",
+      "advantages": [
+        "In BSTs this produces sorted ascending order."
+      ],
+      "limitations": [
+        "Deeply skewed trees (N > 10^5) risk stack overflow -> use iterative or Morris."
+      ],
+      "dryRuns": [
+        {
+          "id": "p272-a1-d1",
+          "title": "Inorder [1,2,3,4,5]",
+          "headers": [
+            "Node",
+            "Visit Phase",
+            "Output"
+          ],
+          "rows": [
+            [
+              "4",
+              "Leaf",
+              "[4]"
+            ],
+            [
+              "2",
+              "After left",
+              "[4, 2]"
+            ],
+            [
+              "5",
+              "Leaf",
+              "[4, 2, 5]"
+            ],
+            [
+              "1",
+              "After left",
+              "[4, 2, 5, 1]"
+            ],
+            [
+              "3",
+              "Leaf",
+              "[4, 2, 5, 1, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "Node": "4",
+                "Visit Phase": "Leaf",
+                "Output": "[4]"
+              },
+              "dataStructureState": "Node: 4 | Visit Phase: Leaf | Output: [4]",
+              "action": "Leaf",
+              "explanation": "[4]",
+              "currentResult": "[4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Node": "2",
+                "Visit Phase": "After left",
+                "Output": "[4, 2]"
+              },
+              "dataStructureState": "Node: 2 | Visit Phase: After left | Output: [4, 2]",
+              "action": "After left",
+              "explanation": "[4, 2]",
+              "currentResult": "[4, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "Node": "5",
+                "Visit Phase": "Leaf",
+                "Output": "[4, 2, 5]"
+              },
+              "dataStructureState": "Node: 5 | Visit Phase: Leaf | Output: [4, 2, 5]",
+              "action": "Leaf",
+              "explanation": "[4, 2, 5]",
+              "currentResult": "[4, 2, 5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "1",
+              "variables": {
+                "Node": "1",
+                "Visit Phase": "After left",
+                "Output": "[4, 2, 5, 1]"
+              },
+              "dataStructureState": "Node: 1 | Visit Phase: After left | Output: [4, 2, 5, 1]",
+              "action": "After left",
+              "explanation": "[4, 2, 5, 1]",
+              "currentResult": "[4, 2, 5, 1]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "Node": "3",
+                "Visit Phase": "Leaf",
+                "Output": "[4, 2, 5, 1, 3]"
+              },
+              "dataStructureState": "Node: 3 | Visit Phase: Leaf | Output: [4, 2, 5, 1, 3]",
+              "action": "Leaf",
+              "explanation": "[4, 2, 5, 1, 3]",
+              "currentResult": "[4, 2, 5, 1, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 2 5 1 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Recursive Preorder Traversal (Root -> Left -> Right)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Emit `root->data` first, then recurse left and right.",
+      "correctnessExplanation": "Processes root before subtrees; ideal for copying/serializing tree topology.",
+      "algorithmSteps": [
+        "Base case null check.",
+        "Record -> left -> right."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid preorder(const Node* root, vector<int>& res) {\n    if (!root) return;\n    res.push_back(root->data);\n    preorder(root->left, res);\n    preorder(root->right, res);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid preorder(const Node* root, vector<int>& res) {\n    if (!root) return;\n    res.push_back(root->data);\n    preorder(root->left, res);\n    preorder(root->right, res);\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    vector<int> res;\n    preorder(&n1, res);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 4 5 3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "vector"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Visits every node once; call stack depth H.",
+      "advantages": [
+        "Processes root before subtrees; ideal for copying/serializing tree topology."
+      ],
+      "limitations": [
+        "Call stack recursion depth on skewed trees."
+      ],
+      "dryRuns": [
+        {
+          "id": "p272-a2-d1",
+          "title": "Preorder [1,2,3,4,5]",
+          "headers": [
+            "Visit",
+            "Output"
+          ],
+          "rows": [
+            [
+              "1",
+              "[1]"
+            ],
+            [
+              "2",
+              "[1, 2]"
+            ],
+            [
+              "4",
+              "[1, 2, 4]"
+            ],
+            [
+              "5",
+              "[1, 2, 4, 5]"
+            ],
+            [
+              "3",
+              "[1, 2, 4, 5, 3]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Visit": "1",
+                "Output": "[1]"
+              },
+              "dataStructureState": "Visit: 1 | Output: [1]",
+              "action": "1",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Visit": "2",
+                "Output": "[1, 2]"
+              },
+              "dataStructureState": "Visit: 2 | Output: [1, 2]",
+              "action": "2",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "Visit": "4",
+                "Output": "[1, 2, 4]"
+              },
+              "dataStructureState": "Visit: 4 | Output: [1, 2, 4]",
+              "action": "4",
+              "explanation": "[1, 2, 4]",
+              "currentResult": "[1, 2, 4]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "5",
+              "variables": {
+                "Visit": "5",
+                "Output": "[1, 2, 4, 5]"
+              },
+              "dataStructureState": "Visit: 5 | Output: [1, 2, 4, 5]",
+              "action": "5",
+              "explanation": "[1, 2, 4, 5]",
+              "currentResult": "[1, 2, 4, 5]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3",
+              "variables": {
+                "Visit": "3",
+                "Output": "[1, 2, 4, 5, 3]"
+              },
+              "dataStructureState": "Visit: 3 | Output: [1, 2, 4, 5, 3]",
+              "action": "3",
+              "explanation": "[1, 2, 4, 5, 3]",
+              "currentResult": "[1, 2, 4, 5, 3]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 4 5 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Recursive Postorder Traversal (Left -> Right -> Root)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Recurse left, recurse right, then emit `root->data`.",
+      "correctnessExplanation": "Processes children before parent; essential for bottom-up DP, tree height, and `deleteTree`.",
+      "algorithmSteps": [
+        "Base case null check.",
+        "Left -> right -> record."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid postorder(const Node* root, vector<int>& res) {\n    if (!root) return;\n    postorder(root->left, res);\n    postorder(root->right, res);\n    res.push_back(root->data);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvoid postorder(const Node* root, vector<int>& res) {\n    if (!root) return;\n    postorder(root->left, res);\n    postorder(root->right, res);\n    res.push_back(root->data);\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    vector<int> res;\n    postorder(&n1, res);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4 5 2 3 1",
+      "codeExplanation": [],
+      "stlUsed": [
+        "vector"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Visits every node once; recursion depth H.",
+      "advantages": [
+        "Processes children before parent; essential for bottom-up DP, tree height, and `deleteTree`."
+      ],
+      "limitations": [
+        "Postorder iterative (especially 1-stack) is trickier than preorder/inorder."
+      ],
+      "dryRuns": [
+        {
+          "id": "p272-a3-d1",
+          "title": "Postorder [1,2,3,4,5]",
+          "headers": [
+            "Visit",
+            "Output"
+          ],
+          "rows": [
+            [
+              "4",
+              "[4]"
+            ],
+            [
+              "5",
+              "[4, 5]"
+            ],
+            [
+              "2",
+              "[4, 5, 2]"
+            ],
+            [
+              "3",
+              "[4, 5, 2, 3]"
+            ],
+            [
+              "1",
+              "[4, 5, 2, 3, 1]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "4",
+              "variables": {
+                "Visit": "4",
+                "Output": "[4]"
+              },
+              "dataStructureState": "Visit: 4 | Output: [4]",
+              "action": "4",
+              "explanation": "[4]",
+              "currentResult": "[4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "Visit": "5",
+                "Output": "[4, 5]"
+              },
+              "dataStructureState": "Visit: 5 | Output: [4, 5]",
+              "action": "5",
+              "explanation": "[4, 5]",
+              "currentResult": "[4, 5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Visit": "2",
+                "Output": "[4, 5, 2]"
+              },
+              "dataStructureState": "Visit: 2 | Output: [4, 5, 2]",
+              "action": "2",
+              "explanation": "[4, 5, 2]",
+              "currentResult": "[4, 5, 2]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Visit": "3",
+                "Output": "[4, 5, 2, 3]"
+              },
+              "dataStructureState": "Visit: 3 | Output: [4, 5, 2, 3]",
+              "action": "3",
+              "explanation": "[4, 5, 2, 3]",
+              "currentResult": "[4, 5, 2, 3]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "1",
+              "variables": {
+                "Visit": "1",
+                "Output": "[4, 5, 2, 3, 1]"
+              },
+              "dataStructureState": "Visit: 1 | Output: [4, 5, 2, 3, 1]",
+              "action": "1",
+              "explanation": "[4, 5, 2, 3, 1]",
+              "currentResult": "[4, 5, 2, 3, 1]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a3",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4 5 2 3 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a4",
+      "name": "Level Order Traversal (Queue BFS)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Enqueue root; pop front, record, and enqueue existing left then right children.",
+      "correctnessExplanation": "FIFO queue enforces strictly non-decreasing depth order left-to-right.",
+      "algorithmSteps": [
+        "If `!root` return `{}`.",
+        "Push root; loop `!q.empty()` pushing children."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> levelOrder(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        Node* curr = q.front();\n        q.pop();\n        res.push_back(curr->data);\n        if (curr->left) q.push(curr->left);\n        if (curr->right) q.push(curr->right);\n    }\n    return res;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> levelOrder(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        Node* curr = q.front();\n        q.pop();\n        res.push_back(curr->data);\n        if (curr->left) q.push(curr->left);\n        if (curr->right) q.push(curr->right);\n    }\n    return res;\n}\n\nint main() {\n    Node n1(1), n2(2), n3(3), n4(4), n5(5);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5;\n    vector<int> res = levelOrder(&n1);\n    for (size_t i = 0; i < res.size(); i++) cout << (i ? \" \" : \"\") << res[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 2 3 4 5",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue",
+        "vector"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(W) <= O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(W) <= O(N)"
+        }
+      ],
+      "complexityExplanation": "Queue holds at most the widest level W (<= N/2).",
+      "advantages": [
+        "FIFO queue enforces strictly non-decreasing depth order left-to-right."
+      ],
+      "limitations": [
+        "Uses queue memory proportional to tree width rather than height."
+      ],
+      "dryRuns": [
+        {
+          "id": "p272-a4-d1",
+          "title": "Level Order [1,2,3,4,5]",
+          "headers": [
+            "Queue Front",
+            "Enqueued Kids",
+            "Output"
+          ],
+          "rows": [
+            [
+              "1",
+              "2, 3",
+              "[1]"
+            ],
+            [
+              "2",
+              "4, 5",
+              "[1, 2]"
+            ],
+            [
+              "3",
+              "-",
+              "[1, 2, 3]"
+            ],
+            [
+              "4",
+              "-",
+              "[1, 2, 3, 4]"
+            ],
+            [
+              "5",
+              "-",
+              "[1, 2, 3, 4, 5]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Queue Front": "1",
+                "Enqueued Kids": "2, 3",
+                "Output": "[1]"
+              },
+              "dataStructureState": "Queue Front: 1 | Enqueued Kids: 2, 3 | Output: [1]",
+              "action": "2, 3",
+              "explanation": "[1]",
+              "currentResult": "[1]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Queue Front": "2",
+                "Enqueued Kids": "4, 5",
+                "Output": "[1, 2]"
+              },
+              "dataStructureState": "Queue Front: 2 | Enqueued Kids: 4, 5 | Output: [1, 2]",
+              "action": "4, 5",
+              "explanation": "[1, 2]",
+              "currentResult": "[1, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Queue Front": "3",
+                "Enqueued Kids": "-",
+                "Output": "[1, 2, 3]"
+              },
+              "dataStructureState": "Queue Front: 3 | Enqueued Kids: - | Output: [1, 2, 3]",
+              "action": "-",
+              "explanation": "[1, 2, 3]",
+              "currentResult": "[1, 2, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Queue Front": "4",
+                "Enqueued Kids": "-",
+                "Output": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "Queue Front: 4 | Enqueued Kids: - | Output: [1, 2, 3, 4]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Queue Front": "5",
+                "Enqueued Kids": "-",
+                "Output": "[1, 2, 3, 4, 5]"
+              },
+              "dataStructureState": "Queue Front: 5 | Enqueued Kids: - | Output: [1, 2, 3, 4, 5]",
+              "action": "-",
+              "explanation": "[1, 2, 3, 4, 5]",
+              "currentResult": "[1, 2, 3, 4, 5]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a4",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 2 3 4 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Recursive Inorder Traversal (Left -> Root -> Right)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "In BSTs this produces sorted ascending order",
+      "limitation": "Deeply skewed trees (N > 10^5) risk stack overflow -> use iterative or Morris"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Recursive Preorder Traversal (Root -> Left -> Right)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Processes root before subtrees; ideal for copying/serializing tree topology",
+      "limitation": "Call stack recursion depth on skewed trees"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Recursive Postorder Traversal (Left -> Right -> Root)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Processes children before parent; essential for bottom-up DP, tree height, and `deleteTree`",
+      "limitation": "Postorder iterative (especially 1-stack) is trickier than preorder/inorder"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Level Order Traversal (Queue BFS)",
+      "time": "O(N)",
+      "space": "O(W) <= O(N)",
+      "advantage": "FIFO queue enforces strictly non-decreasing depth order left-to-right",
+      "limitation": "Uses queue memory proportional to tree width rather than height"
+    }
+  ],
+  "keyTakeaway": "DFS position determines traversal: Pre = Root first, In = Root middle, Post = Root last; BFS uses a `queue`.",
+  "patternClues": "Print/collect Inorder, Preorder, Postorder, or Level Order traversal.",
+  "edgeCases": [
+    "Empty tree `nullptr` -> empty output"
+  ],
+  "commonMistakes": [
+    "Forgetting `if (!root) return;` base case before accessing `root->left`.",
+    "Omitting `main()` drivers in snippet (added complete drivers for Approaches 2-4 cleanly)."
+  ],
+  "interviewTips": [
+    "Mention applications in interviews: Preorder copies/clones trees, Inorder sorts a BST, Postorder deletes nodes bottom-up."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue",
+    "vector"
+  ],
+  "quickRevision": {
+    "pattern": "DFS Recursive Traversals, BFS Level Order Queue",
+    "oneLineStatement": "Given the `root` of a Binary Tree, traverse and return all node values in **Inorder** (Left-Root-Right), **Preorder** (Root-Left-Right), **Postorder** (Left-Right-Root), and **Level Order** (BFS).",
+    "keyObservation": "DFS position determines traversal: Pre = Root first, In = Root middle, Post = Root last; BFS uses a `queue`.",
+    "bestApproach": "Level Order Traversal (Queue BFS)",
+    "shortAlgorithm": "If `!root` return `{}`. -> Push root; loop `!q.empty()` pushing children.",
+    "importantCode": "struct Node {\n    int data;\n    Node *left = nullptr, *right = nullptr;\n    Node(int val) : data(val) {}\n};\nvector<int> levelOrder(Node* root) {\n    vector<int> res;\n    if (!root) return res;\n    queue<Node*> q;\n    q.push(root);\n    while (!q.empty()) {\n        Node* curr = q.front();\n        q.pop();\n        res.push_back(curr->data);\n        if (curr->left) q.push(curr->left);\n        if (curr->right) q.push(curr->right);\n    }\n    return res;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(W) <= O(N)",
+    "edgeCases": [
+      "Empty tree `nullptr` -> empty output"
+    ],
+    "commonMistake": "Forgetting `if (!root) return;` base case before accessing `root->left`.",
+    "oneLineTakeaway": "DFS (L-Root-R In, Root-L-R Pre, L-R-Root Post) + Queue BFS; all O(N)."
+  },
+  "relatedProblems": [
+    273,
+    274,
+    275,
+    276
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added self-contained `main()` drivers for Approaches 2-4 (missing in PDF) and stack-allocated test nodes."
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "id": 116,
+  "sourceNo": "18",
+  "slug": "hashing-in-strings",
+  "title": "Hashing in Strings",
+  "originalTitle": "18. Hashing in Strings",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "String Hashing Theory",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Polynomial Rolling Hash"
+  ],
+  "sourcePageStart": 397,
+  "sourcePageEnd": 398,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 397–398",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Understand Polynomial Rolling Hash: mapping strings to integers modulo a large prime `m` using a prime base `p` for O(1) substring/string comparisons.",
+  "whatToCalculate": "Polynomial hash value in `[0, m-1]`.",
+  "inputFormat": "String `s`, base `p` (e.g., 31 or 53), prime modulus `m` (e.g., 1e9+7 or 1e9+9).",
+  "outputFormat": "Polynomial hash value in `[0, m-1]`.",
+  "constraints": [
+    "Map `'a'` to `1` (not `0`!) so `\"a\"` and `\"aa\"` have different hashes",
+    "Use large prime `m` (or double hashing) to minimize collisions"
+  ],
+  "observations": [
+    "Map `'a'..'z'` to `1..26` and accumulate `val * p^i mod m` in `long long`."
+  ],
+  "examples": [
+    {
+      "input": "String `s`, base `p` (e.g., 31 or 53), prime modulus `m` (e.g., 1e9+7 or 1e9+9).",
+      "output": "`s = \"abc\"` (`p=31, m=1e9+9`): `1*1 + 2*31 + 3*961 = 2946`.",
+      "explanation": "`s = \"abc\"` (`p=31, m=1e9+9`): `1*1 + 2*31 + 3*961 = 2946`."
+    }
+  ],
+  "intuition": [
+    "Treat a string as a base-`p` number modulo `m`: `H(s) = sum((s[i]-'a'+1) * p^i) mod m`.",
+    "Using `long long` at every multiplication step avoids 32-bit overflow before taking `% m`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Polynomial Rolling Hash (Theory Demo)",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Compute sum of `(c - 'a' + 1) * p^i mod m` using 64-bit arithmetic.",
+      "correctnessExplanation": "Polynomial representation distinguishes permutations and lengths (`'a' = 1`).",
+      "algorithmSteps": [
+        "Initialize `hashVal = 0, pPow = 1`.",
+        "For each char: `hashVal = (hashVal + (c-'a'+1) * pPow) % m`, `pPow = (pPow * p) % m`."
+      ],
+      "cppCode": "long long polynomialHash(const string& s, long long p = 31, long long m = 1000000009LL) {\n    long long hashVal = 0, pPow = 1;\n    for (char c : s) {\n        long long val = (c - 'a' + 1);\n        hashVal = (hashVal + val * pPow) % m;\n        pPow = (pPow * p) % m;\n    }\n    return hashVal;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long polynomialHash(const string& s, long long p = 31, long long m = 1000000009LL) {\n    long long hashVal = 0, pPow = 1;\n    for (char c : s) {\n        long long val = (c - 'a' + 1);\n        hashVal = (hashVal + val * pPow) % m;\n        pPow = (pPow * p) % m;\n    }\n    return hashVal;\n}\n\nint main() {\n    cout << \"hash(abc) = \" << polynomialHash(\"abc\") << \"\\n\";\n    cout << \"hash(abd) = \" << polynomialHash(\"abd\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "hash(abc) = 2946\nhash(abd) = 3907",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single pass computing powers iteratively.",
+      "advantages": [
+        "Polynomial representation distinguishes permutations and lengths (`'a' = 1`)."
+      ],
+      "limitations": [
+        "Hash collisions are possible; verify or use double hashing."
+      ],
+      "dryRuns": [
+        {
+          "id": "p116-d1",
+          "title": "s = \"abc\", p = 31",
+          "headers": [
+            "i",
+            "Char (val)",
+            "p^i",
+            "hashVal"
+          ],
+          "rows": [
+            [
+              "0",
+              "'a' (1)",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "'b' (2)",
+              "31",
+              "63"
+            ],
+            [
+              "2",
+              "'c' (3)",
+              "961",
+              "2946"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "Char (val)": "'a' (1)",
+                "p^i": "1",
+                "hashVal": "1"
+              },
+              "dataStructureState": "i: 0 | Char (val): 'a' (1) | p^i: 1 | hashVal: 1",
+              "action": "1",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "Char (val)": "'b' (2)",
+                "p^i": "31",
+                "hashVal": "63"
+              },
+              "dataStructureState": "i: 1 | Char (val): 'b' (2) | p^i: 31 | hashVal: 63",
+              "action": "31",
+              "explanation": "63",
+              "currentResult": "63"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "Char (val)": "'c' (3)",
+                "p^i": "961",
+                "hashVal": "2946"
+              },
+              "dataStructureState": "i: 2 | Char (val): 'c' (3) | p^i: 961 | hashVal: 2946",
+              "action": "961",
+              "explanation": "2946",
+              "currentResult": "2946"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "hash(abc) = 2946\nhash(abd) = 3907",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Polynomial Rolling Hash (Theory Demo)",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Polynomial representation distinguishes permutations and lengths (`'a' = 1`)",
+      "limitation": "Hash collisions are possible; verify or use double hashing"
+    }
+  ],
+  "keyTakeaway": "Map `'a'..'z'` to `1..26` and accumulate `val * p^i mod m` in `long long`.",
+  "patternClues": "Fast string equality, rolling hash, duplicate string detection.",
+  "edgeCases": [
+    "\"a\" vs \"aa\"",
+    "Collisions (birthday paradox -> use double hashing)"
+  ],
+  "commonMistakes": [
+    "Mapping `'a' -> 0` (makes `\"a\"`, `\"aa\"`, `\"aaa\"` all hash to 0!).",
+    "Multiplying in `int` before `% m`."
+  ],
+  "interviewTips": [
+    "Explain why double hashing with two `(p, m)` pairs makes collision probability negligible in contests."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Polynomial Rolling Hash",
+    "oneLineStatement": "Understand Polynomial Rolling Hash: mapping strings to integers modulo a large prime `m` using a prime base `p` for O(1) substring/string comparisons.",
+    "keyObservation": "Map `'a'..'z'` to `1..26` and accumulate `val * p^i mod m` in `long long`.",
+    "bestApproach": "Polynomial Rolling Hash (Theory Demo)",
+    "shortAlgorithm": "Initialize `hashVal = 0, pPow = 1`. -> For each char: `hashVal = (hashVal + (c-'a'+1) * pPow) % m`, `pPow = (pPow * p) % m`.",
+    "importantCode": "long long polynomialHash(const string& s, long long p = 31, long long m = 1000000009LL) {\n    long long hashVal = 0, pPow = 1;\n    for (char c : s) {\n        long long val = (c - 'a' + 1);\n        hashVal = (hashVal + val * pPow) % m;\n        pPow = (pPow * p) % m;\n    }\n    return hashVal;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "\"a\" vs \"aa\"",
+      "Collisions (birthday paradox -> use double hashing)"
+    ],
+    "commonMistake": "Mapping `'a' -> 0` (makes `\"a\"`, `\"aa\"`, `\"aaa\"` all hash to 0!).",
+    "oneLineTakeaway": "Polynomial hash: map 'a'=1, sum val * p^i mod prime using long long."
+  },
+  "relatedProblems": [
+    117
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added verified C++17 demonstration program (source section had theory & math example without code)."
+  ],
+  "flag": "No code detected - verify"
+}

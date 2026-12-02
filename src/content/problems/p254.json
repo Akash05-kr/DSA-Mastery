@@ -1,0 +1,278 @@
+{
+  "id": 254,
+  "sourceNo": "1",
+  "slug": "assign-cookies",
+  "title": "Assign Cookies",
+  "originalTitle": "1. Assign Cookies",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Two-Pointer Greedy Matching",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort + Smallest-Sufficient Match"
+  ],
+  "sourcePageStart": 1036,
+  "sourcePageEnd": 1041,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1036–1041",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given greed factors `student[]` and cookie sizes `cookie[]` (at most 1 cookie per student, valid iff `cookie[j] >= student[i]`), maximize the number of satisfied students.",
+  "whatToCalculate": "Maximum satisfied students.",
+  "inputFormat": "Arrays `student` and `cookie`.",
+  "outputFormat": "Maximum satisfied students.",
+  "constraints": [
+    "Sort both ascending: always feed the *least greedy* child with the *smallest cookie that still satisfies them* so larger cookies stay saved for greedier children!"
+  ],
+  "observations": [
+    "Sort both arrays ascending and assign the smallest cookie `>= student[i]` using two pointers."
+  ],
+  "examples": [
+    {
+      "input": "Arrays `student` and `cookie`.",
+      "output": "`{1,2,3}, {1,1} -> 1`; `{1,2}, {1,2,3} -> 2`.",
+      "explanation": "`{1,2,3}, {1,1} -> 1`; `{1,2}, {1,2,3} -> 2`."
+    }
+  ],
+  "intuition": [
+    "2D DP explores skip/take over `(i, j)` in `O(N*M)` time/space, whereas Greedy Exchange Argument proves sorting both arrays and matching smallest sufficient cookie takes `O(N log N + M log M)` time and `O(1)` space!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Bottom-Up DP (`dp[i][j]`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Compute optimal matching via 2D `skip`/`take` recurrence after sorting.",
+      "correctnessExplanation": "Considers every valid bipartite assignment.",
+      "algorithmSteps": [
+        "Sort arrays, fill `dp[i][j]` bottom-up."
+      ],
+      "cppCode": "int assignCookiesDP(vector<int> g, vector<int> s) {\n    sort(g.begin(), g.end());\n    sort(s.begin(), s.end());\n    int n = (int)g.size(), m = (int)s.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = n - 1; i >= 0; i--) {\n        for (int j = m - 1; j >= 0; j--) {\n            int skip = dp[i][j + 1];\n            int take = (s[j] >= g[i]) ? 1 + dp[i + 1][j + 1] : 0;\n            dp[i][j] = max(skip, take);\n        }\n    }\n    return dp[0][0];\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint assignCookiesDP(vector<int> g, vector<int> s) {\n    sort(g.begin(), g.end());\n    sort(s.begin(), s.end());\n    int n = (int)g.size(), m = (int)s.size();\n    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n    for (int i = n - 1; i >= 0; i--) {\n        for (int j = m - 1; j >= 0; j--) {\n            int skip = dp[i][j + 1];\n            int take = (s[j] >= g[i]) ? 1 + dp[i + 1][j + 1] : 0;\n            dp[i][j] = max(skip, take);\n        }\n    }\n    return dp[0][0];\n}\n\nint main() {\n    cout << assignCookiesDP({1, 2}, {1, 2, 3}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Materializes 2D DP table.",
+      "advantages": [
+        "Considers every valid bipartite assignment."
+      ],
+      "limitations": [
+        "Unnecessary quadratic space/time."
+      ],
+      "dryRuns": [
+        {
+          "id": "p254-a1-d1",
+          "title": "g=[1,2], s=[1,2,3]",
+          "headers": [
+            "dp[0][0]"
+          ],
+          "rows": [
+            [
+              "max(skip, 1+dp[1][1]) = 2"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "max(skip, 1+dp[1][1]) = 2",
+              "variables": {
+                "dp[0][0]": "max(skip, 1+dp[1][1]) = 2"
+              },
+              "dataStructureState": "dp[0][0]: max(skip, 1+dp[1][1]) = 2",
+              "action": "max(skip, 1+dp[1][1]) = 2",
+              "explanation": "max(skip, 1+dp[1][1]) = 2",
+              "currentResult": "max(skip, 1+dp[1][1]) = 2"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two-Pointer Sorted Greedy (`O(N log N + M log M)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort both arrays ascending; match `cookie[j] >= student[i]` advancing `i++` on match and `j++` always.",
+      "correctnessExplanation": "Saving larger cookies can never hurt future greedier students (exchange argument).",
+      "algorithmSteps": [
+        "Sort `student` and `cookie`.",
+        "Walk `j = 0..m-1`: increment `i` whenever `cookie[j] >= student[i]`.",
+        "Return `i`."
+      ],
+      "cppCode": "int findContentChildren(vector<int> student, vector<int> cookie) {\n    sort(student.begin(), student.end());\n    sort(cookie.begin(), cookie.end());\n    int i = 0, j = 0;\n    while (i < (int)student.size() && j < (int)cookie.size()) {\n        if (cookie[j] >= student[i]) i++;\n        j++;\n    }\n    return i;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint findContentChildren(vector<int> student, vector<int> cookie) {\n    sort(student.begin(), student.end());\n    sort(cookie.begin(), cookie.end());\n    int i = 0, j = 0;\n    while (i < (int)student.size() && j < (int)cookie.size()) {\n        if (cookie[j] >= student[i]) i++;\n        j++;\n    }\n    return i;\n}\n\nint main() {\n    cout << findContentChildren({1, 2, 3}, {1, 1}) << \"\\n\";\n    cout << findContentChildren({1, 2}, {1, 2, 3}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1\n2",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N + M log M)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N + M log M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Sorting dominates; two-pointer pass is `O(N + M)`.",
+      "advantages": [
+        "Saving larger cookies can never hurt future greedier students (exchange argument)."
+      ],
+      "limitations": [
+        "Requires sorting."
+      ],
+      "dryRuns": [
+        {
+          "id": "p254-a2-d1",
+          "title": "student=[1,2,3], cookie=[1,1]",
+          "headers": [
+            "i (stud)",
+            "j (cook)",
+            "Satisfies?",
+            "Action"
+          ],
+          "rows": [
+            [
+              "0 (1)",
+              "0 (1)",
+              "1 >= 1 Yes",
+              "i=1, j=1"
+            ],
+            [
+              "1 (2)",
+              "1 (1)",
+              "1 >= 2 No",
+              "j=2 -> stop, return i=1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0 (1)",
+              "variables": {
+                "i (stud)": "0 (1)",
+                "j (cook)": "0 (1)",
+                "Satisfies?": "1 >= 1 Yes",
+                "Action": "i=1, j=1"
+              },
+              "dataStructureState": "i (stud): 0 (1) | j (cook): 0 (1) | Satisfies?: 1 >= 1 Yes | Action: i=1, j=1",
+              "action": "1 >= 1 Yes",
+              "explanation": "i=1, j=1",
+              "currentResult": "i=1, j=1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1 (2)",
+              "variables": {
+                "i (stud)": "1 (2)",
+                "j (cook)": "1 (1)",
+                "Satisfies?": "1 >= 2 No",
+                "Action": "j=2 -> stop, return i=1"
+              },
+              "dataStructureState": "i (stud): 1 (2) | j (cook): 1 (1) | Satisfies?: 1 >= 2 No | Action: j=2 -> stop, return i=1",
+              "action": "1 >= 2 No",
+              "explanation": "j=2 -> stop, return i=1",
+              "currentResult": "j=2 -> stop, return i=1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1\n2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Bottom-Up DP (`dp[i][j]`)",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Considers every valid bipartite assignment",
+      "limitation": "Unnecessary quadratic space/time"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two-Pointer Sorted Greedy (`O(N log N + M log M)`)",
+      "time": "O(N log N + M log M)",
+      "space": "O(1) aux",
+      "advantage": "Saving larger cookies can never hurt future greedier students (exchange argument)",
+      "limitation": "Requires sorting"
+    }
+  ],
+  "keyTakeaway": "Sort both arrays ascending and assign the smallest cookie `>= student[i]` using two pointers.",
+  "patternClues": "Maximize satisfied children with resource constraints.",
+  "edgeCases": [
+    "Empty cookies -> 0",
+    "All cookies smaller than min greed -> 0"
+  ],
+  "commonMistakes": [
+    "Matching largest cookie to largest child *backwards* when extra small cookies exist works too, just stay consistent on direction."
+  ],
+  "interviewTips": [
+    "Always mention the exchange argument: swapping a bigger cookie down to a small child can only help remaining children."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Sort + Smallest-Sufficient Match",
+    "oneLineStatement": "Given greed factors `student[]` and cookie sizes `cookie[]` (at most 1 cookie per student, valid iff `cookie[j] >= student[i]`), maximize the number of satisfied students.",
+    "keyObservation": "Sort both arrays ascending and assign the smallest cookie `>= student[i]` using two pointers.",
+    "bestApproach": "Two-Pointer Sorted Greedy (`O(N log N + M log M)`)",
+    "shortAlgorithm": "Sort `student` and `cookie`. -> Walk `j = 0..m-1`: increment `i` whenever `cookie[j] >= student[i]`. -> Return `i`.",
+    "importantCode": "int findContentChildren(vector<int> student, vector<int> cookie) {\n    sort(student.begin(), student.end());\n    sort(cookie.begin(), cookie.end());\n    int i = 0, j = 0;\n    while (i < (int)student.size() && j < (int)cookie.size()) {\n        if (cookie[j] >= student[i]) i++;\n        j++;\n    }\n    return i;\n}",
+    "timeComplexity": "O(N log N + M log M)",
+    "spaceComplexity": "O(1) aux",
+    "edgeCases": [
+      "Empty cookies -> 0",
+      "All cookies smaller than min greed -> 0"
+    ],
+    "commonMistake": "Matching largest cookie to largest child *backwards* when extra small cookies exist works too, just stay consistent on direction.",
+    "oneLineTakeaway": "Sort both arrays ascending + two pointers advancing `i` when `cookie[j] >= student[i]`."
+  },
+  "relatedProblems": [
+    259
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

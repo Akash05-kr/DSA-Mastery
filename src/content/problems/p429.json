@@ -1,0 +1,400 @@
+{
+  "id": 429,
+  "sourceNo": "4",
+  "slug": "number-of-distinct-substrings-in-a-string-using-trie",
+  "title": "Number of Distinct Substrings in a String Using Trie",
+  "originalTitle": "4. Number of Distinct Substrings in a String Using Trie",
+  "topic": "Tries",
+  "topicSlug": "tries",
+  "subtopic": "Substring Deduplication via Trie",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Trie",
+    "Substrings",
+    "Space Compression"
+  ],
+  "sourcePageStart": 1929,
+  "sourcePageEnd": 1933,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1929–1933",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a string `s` of length `N`, return the total number of **distinct substrings** of `s`, including the empty substring `\"\"`.",
+  "whatToCalculate": "Integer count of distinct substrings (including empty string).",
+  "inputFormat": "A lowercase string `s`.",
+  "outputFormat": "Integer count of distinct substrings (including empty string).",
+  "constraints": [
+    "`1 <= s.length <= 10^3`."
+  ],
+  "observations": [
+    "Count new nodes created while inserting all suffixes into a Trie, then add 1 for the empty substring."
+  ],
+  "examples": [
+    {
+      "input": "A lowercase string `s`.",
+      "output": "**Input**: `s = \"abab\"`\n**Output**: `8` (`\"\"`, `\"a\"`, `\"b\"`, `\"ab\"`, `\"ba\"`, `\"aba\"`, `\"bab\"`, `\"abab\"`).",
+      "explanation": "**Input**: `s = \"abab\"`\n**Output**: `8` (`\"\"`, `\"a\"`, `\"b\"`, `\"ab\"`, `\"ba\"`, `\"aba\"`, `\"bab\"`, `\"abab\"`)."
+    }
+  ],
+  "intuition": [
+    "Every substring of `s` is a **prefix of some suffix** of `s`. Inserting all suffixes `s[i..N-1]` into a Trie stores every distinct substring once—each newly allocated Trie node directly corresponds to one brand-new distinct substring!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Brute Force Substring Enumeration with Set",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Generate every substring `s[i..j]` across all `(i, j)` pairs and insert into a set to deduplicate.",
+      "correctnessExplanation": "Easiest to reason about before eliminating explicit string allocations.",
+      "algorithmSteps": [
+        "Create `unordered_set<string> st`.",
+        "For `i = 0..n-1`, build substring incrementally and insert into `st`.",
+        "Return `st.size() + 1` (accounting for empty string `\"\"`)."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int countDistinctSubstrings(const string& s) {\n        unordered_set<string> st;\n        int n = s.size();\n        for (int i = 0; i < n; i++) {\n            string cur = \"\";\n            for (int j = i; j < n; j++) {\n                cur += s[j];\n                st.insert(cur);\n            }\n        }\n        return (int)st.size() + 1;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int countDistinctSubstrings(const string& s) {\n        unordered_set<string> st;\n        int n = s.size();\n        for (int i = 0; i < n; i++) {\n            string cur = \"\";\n            for (int j = i; j < n; j++) {\n                cur += s[j];\n                st.insert(cur);\n            }\n        }\n        return (int)st.size() + 1;\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.countDistinctSubstrings(\"abab\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "8",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^3) worst case (hashing `O(N)` strings `O(N^2)` times)",
+      "spaceComplexity": "O(N^3) memory storing up to `O(N^2)` strings of average length `O(N)`",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^3) worst case (hashing `O(N)` strings `O(N^2)` times)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^3) memory storing up to `O(N^2)` strings of average length `O(N)`"
+        }
+      ],
+      "complexityExplanation": "Storing explicit substring copies uses cubic characters in the worst case.",
+      "advantages": [
+        "Easiest to reason about before eliminating explicit string allocations."
+      ],
+      "limitations": [
+        "Memory heavy on longer strings."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Set Insertion on abab",
+          "headers": [
+            "Start i",
+            "Generated Substrings",
+            "Unique Set Size"
+          ],
+          "rows": [
+            [
+              "0",
+              "a, ab, aba, abab",
+              "4"
+            ],
+            [
+              "1",
+              "b, ba, bab",
+              "7"
+            ],
+            [
+              "2",
+              "a(dup), ab(dup)",
+              "7"
+            ],
+            [
+              "3",
+              "b(dup)",
+              "7 + 1(\"\") = 8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Start i": "0",
+                "Generated Substrings": "a, ab, aba, abab",
+                "Unique Set Size": "4"
+              },
+              "dataStructureState": "Start i: 0 | Generated Substrings: a, ab, aba, abab | Unique Set Size: 4",
+              "action": "a, ab, aba, abab",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Start i": "1",
+                "Generated Substrings": "b, ba, bab",
+                "Unique Set Size": "7"
+              },
+              "dataStructureState": "Start i: 1 | Generated Substrings: b, ba, bab | Unique Set Size: 7",
+              "action": "b, ba, bab",
+              "explanation": "7",
+              "currentResult": "7"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "Start i": "2",
+                "Generated Substrings": "a(dup), ab(dup)",
+                "Unique Set Size": "7"
+              },
+              "dataStructureState": "Start i: 2 | Generated Substrings: a(dup), ab(dup) | Unique Set Size: 7",
+              "action": "a(dup), ab(dup)",
+              "explanation": "7",
+              "currentResult": "7"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "Start i": "3",
+                "Generated Substrings": "b(dup)",
+                "Unique Set Size": "7 + 1(\"\") = 8"
+              },
+              "dataStructureState": "Start i: 3 | Generated Substrings: b(dup) | Unique Set Size: 7 + 1(\"\") = 8",
+              "action": "b(dup)",
+              "explanation": "7 + 1(\"\") = 8",
+              "currentResult": "7 + 1(\"\") = 8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Trie Node Counting on All Suffixes",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Insert every suffix `s[i..n-1]` into a Trie from `root`; increment `count` whenever creating a missing child node.",
+      "correctnessExplanation": "Shared prefixes collapse duplicated substrings without allocating `O(N^3)` character copies.",
+      "algorithmSteps": [
+        "Create root `Node` with `links[26] = {nullptr}` and initialize `count = 1` (for the empty string `\"\"`).",
+        "For each starting index `i = 0..n-1`, reset `node = root` and walk `j = i..n-1`.",
+        "Whenever `!node->containsKey(s[j])`, allocate a new node, increment `count`, and link it.",
+        "Return `count`."
+      ],
+      "cppCode": "struct Node {\n    Node* links[26] = {nullptr};\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n};\n\nint countDistinctSubstrings(const string& s) {\n    Node* root = new Node();\n    int count = 1; // empty substring \"\"\n    int n = s.size();\n    for (int i = 0; i < n; i++) {\n        Node* node = root;\n        for (int j = i; j < n; j++) {\n            if (!node->containsKey(s[j])) {\n                node->put(s[j], new Node());\n                count++;\n            }\n            node = node->get(s[j]);\n        }\n    }\n    delete root;\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    Node* links[26] = {nullptr};\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n};\n\nint countDistinctSubstrings(const string& s) {\n    Node* root = new Node();\n    int count = 1; // empty substring \"\"\n    int n = s.size();\n    for (int i = 0; i < n; i++) {\n        Node* node = root;\n        for (int j = i; j < n; j++) {\n            if (!node->containsKey(s[j])) {\n                node->put(s[j], new Node());\n                count++;\n            }\n            node = node->get(s[j]);\n        }\n    }\n    delete root;\n    return count;\n}\n\nint main() {\n    cout << countDistinctSubstrings(\"abab\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "8",
+      "codeExplanation": [
+        "Count `+1` for the empty substring; always zero-initialize `links[26] = {nullptr}` to avoid undefined behavior."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(N^2) Trie nodes worst case (all distinct chars)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N^2) Trie nodes worst case (all distinct chars)"
+        }
+      ],
+      "complexityExplanation": "All `N(N+1)/2` suffix steps take constant time per character transition.",
+      "advantages": [
+        "Shared prefixes collapse duplicated substrings without allocating `O(N^3)` character copies."
+      ],
+      "limitations": [
+        "Lowercase ASCII `'a'..'z'`; for `N = 10^5` consider Suffix Automaton / Suffix Array (`O(N log N)`)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d2",
+          "title": "Trie Nodes Allocated for abab",
+          "headers": [
+            "Suffix Start i",
+            "Characters Walked",
+            "New Nodes Created",
+            "Running Count"
+          ],
+          "rows": [
+            [
+              "init",
+              "-",
+              "-",
+              "1 (empty \"\")"
+            ],
+            [
+              "0 (abab)",
+              "a, b, a, b",
+              "4",
+              "5"
+            ],
+            [
+              "1 (bab)",
+              "b, a, b",
+              "3",
+              "8"
+            ],
+            [
+              "2 (ab)",
+              "a(exists), b(exists)",
+              "0",
+              "8"
+            ],
+            [
+              "3 (b)",
+              "b(exists)",
+              "0",
+              "8"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "init",
+              "variables": {
+                "Suffix Start i": "init",
+                "Characters Walked": "-",
+                "New Nodes Created": "-",
+                "Running Count": "1 (empty \"\")"
+              },
+              "dataStructureState": "Suffix Start i: init | Characters Walked: - | New Nodes Created: - | Running Count: 1 (empty \"\")",
+              "action": "-",
+              "explanation": "1 (empty \"\")",
+              "currentResult": "1 (empty \"\")"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0 (abab)",
+              "variables": {
+                "Suffix Start i": "0 (abab)",
+                "Characters Walked": "a, b, a, b",
+                "New Nodes Created": "4",
+                "Running Count": "5"
+              },
+              "dataStructureState": "Suffix Start i: 0 (abab) | Characters Walked: a, b, a, b | New Nodes Created: 4 | Running Count: 5",
+              "action": "4",
+              "explanation": "5",
+              "currentResult": "5"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1 (bab)",
+              "variables": {
+                "Suffix Start i": "1 (bab)",
+                "Characters Walked": "b, a, b",
+                "New Nodes Created": "3",
+                "Running Count": "8"
+              },
+              "dataStructureState": "Suffix Start i: 1 (bab) | Characters Walked: b, a, b | New Nodes Created: 3 | Running Count: 8",
+              "action": "3",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2 (ab)",
+              "variables": {
+                "Suffix Start i": "2 (ab)",
+                "Characters Walked": "a(exists), b(exists)",
+                "New Nodes Created": "0",
+                "Running Count": "8"
+              },
+              "dataStructureState": "Suffix Start i: 2 (ab) | Characters Walked: a(exists), b(exists) | New Nodes Created: 0 | Running Count: 8",
+              "action": "0",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "3 (b)",
+              "variables": {
+                "Suffix Start i": "3 (b)",
+                "Characters Walked": "b(exists)",
+                "New Nodes Created": "0",
+                "Running Count": "8"
+              },
+              "dataStructureState": "Suffix Start i: 3 (b) | Characters Walked: b(exists) | New Nodes Created: 0 | Running Count: 8",
+              "action": "0",
+              "explanation": "8",
+              "currentResult": "8"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "8",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Brute Force Substring Enumeration with Set",
+      "time": "O(N^3) worst case (hashing `O(N)` strings `O(N^2)` times)",
+      "space": "O(N^3) memory storing up to `O(N^2)` strings of average length `O(N)`",
+      "advantage": "Easiest to reason about before eliminating explicit string allocations",
+      "limitation": "Memory heavy on longer strings"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Trie Node Counting on All Suffixes",
+      "time": "O(N^2)",
+      "space": "O(N^2) Trie nodes worst case (all distinct chars)",
+      "advantage": "Shared prefixes collapse duplicated substrings without allocating `O(N^3)` character copies",
+      "limitation": "Lowercase ASCII `'a'"
+    }
+  ],
+  "keyTakeaway": "Count new nodes created while inserting all suffixes into a Trie, then add 1 for the empty substring.",
+  "patternClues": "Distinct substrings; Count without storing all strings",
+  "edgeCases": [
+    "All identical characters `\"aaaa\"` -> `N + 1 = 5`",
+    "All distinct characters `\"striver\"` -> `7*8/2 + 1 = 29`"
+  ],
+  "commonMistakes": [
+    "Uninitialized `links[26]` array in `Node` causes UB on `containsKey`",
+    "Forgetting to include `+ 1` for empty string"
+  ],
+  "interviewTips": [
+    "Note that for `'striver'` (7 distinct chars), total distinct substrings = `7*8/2 + 1 = 29` (every substring is distinct)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Trie, Substrings, Space Compression",
+    "oneLineStatement": "Given a string `s` of length `N`, return the total number of **distinct substrings** of `s`, including the empty substring `\"\"`.",
+    "keyObservation": "Count new nodes created while inserting all suffixes into a Trie, then add 1 for the empty substring.",
+    "bestApproach": "Trie Node Counting on All Suffixes",
+    "shortAlgorithm": "Create root `Node` with `links[26] = {nullptr}` and initialize `count = 1` (for the empty string `\"\"`). -> For each starting index `i = 0..n-1`, reset `node = root` and walk `j = i..n-1`. -> Whenever `!node->containsKey(s[j])`, allocate a new node, increment `count`, and link it. -> Return `count`.",
+    "importantCode": "struct Node {\n    Node* links[26] = {nullptr};\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n};\n\nint countDistinctSubstrings(const string& s) {\n    Node* root = new Node();\n    int count = 1; // empty substring \"\"\n    int n = s.size();\n    for (int i = 0; i < n; i++) {\n        Node* node = root;\n        for (int j = i; j < n; j++) {\n            if (!node->containsKey(s[j])) {\n                node->put(s[j], new Node());\n                count++;\n            }\n            node = node->get(s[j]);\n        }\n    }\n    delete root;\n    return count;\n}",
+    "timeComplexity": "O(N^2)",
+    "spaceComplexity": "O(N^2) Trie nodes worst case (all distinct chars)",
+    "edgeCases": [
+      "All identical characters `\"aaaa\"` -> `N + 1 = 5`",
+      "All distinct characters `\"striver\"` -> `7*8/2 + 1 = 29`"
+    ],
+    "commonMistake": "Uninitialized `links[26]` array in `Node` causes UB on `containsKey`",
+    "oneLineTakeaway": "Each newly allocated Trie node across all suffix insertions equals one new distinct substring."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Source PDF Approach 2 (`Node* links[26];`) omitted `= {nullptr}` zero-initialization (critical UB fixed) and listed `\"striver\" -> 28`` (`7*8/2 = 28` omits `\"\"`; including empty string gives `29`, matching `+ 1` in its own code)."
+  ]
+}

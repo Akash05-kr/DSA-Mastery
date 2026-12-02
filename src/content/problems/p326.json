@@ -1,0 +1,210 @@
+{
+  "id": 326,
+  "sourceNo": "7",
+  "slug": "connected-components",
+  "title": "Connected Components",
+  "originalTitle": "7. Connected Components",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Connected Components & Flood Fill",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Edge-List Graph Build + Multi-Component BFS"
+  ],
+  "sourcePageStart": 1390,
+  "sourcePageEnd": 1392,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1390–1392",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `V` vertices (`0..V-1`) and an undirected edge list `edges`, return the number of connected components in the graph.",
+  "whatToCalculate": "Number of connected components.",
+  "inputFormat": "`V` and edge list `edges`.",
+  "outputFormat": "Number of connected components.",
+  "constraints": [
+    "Convert edge list into undirected `adj(V)` once, then count distinct BFS starts (`!visited[i]`) across `0..V-1`"
+  ],
+  "observations": [
+    "Build `adj(V)` -> loop `0..V-1`: count each `!visited[i]` and BFS-fill its component (or use DSU in `O(V)` space!)."
+  ],
+  "examples": [
+    {
+      "input": "`V` and edge list `edges`.",
+      "output": "`V=5, [[0,1],[1,2],[3,4]] -> 2`; `V=7, [[0,1],[1,2],[2,3],[4,5]] -> 3` (`{6}` isolated!).",
+      "explanation": "`V=5, [[0,1],[1,2],[3,4]] -> 2`; `V=7, [[0,1],[1,2],[2,3],[4,5]] -> 3` (`{6}` isolated!)."
+    }
+  ],
+  "intuition": [
+    "Vertices with no incident edges (like `6` in Example 2) never appear inside `edges`, so looping `0..V-1` with BFS discovers both edge-connected groups and degree-0 isolated vertices cleanly."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Undirected Adjacency List + Outer-Loop BFS (`O(V + E)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Build `adj` from `edges`; iterate `0..V-1` launching BFS on each unvisited node and counting starts.",
+      "correctnessExplanation": "Iterative BFS avoids recursion stack overflow on skewed chain components of length 10^5.",
+      "algorithmSteps": [
+        "Build symmetric `adj(V)` from `edges`.",
+        "Maintain `visited(V, 0)` and `components = 0`.",
+        "Loop `i = 0..V-1`: if `!visited[i]`, `components++` and BFS-mark reachable nodes."
+      ],
+      "cppCode": "int countComponents(int V, const vector<vector<int>>& edges) {\n    vector<vector<int>> adj(V);\n    for (const auto& e : edges) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    vector<int> visited(V, 0);\n    int components = 0;\n    for (int i = 0; i < V; i++) {\n        if (!visited[i]) {\n            components++;\n            queue<int> q;\n            q.push(i);\n            visited[i] = 1;\n            while (!q.empty()) {\n                int node = q.front();\n                q.pop();\n                for (int nbr : adj[node]) {\n                    if (!visited[nbr]) {\n                        visited[nbr] = 1;\n                        q.push(nbr);\n                    }\n                }\n            }\n        }\n    }\n    return components;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countComponents(int V, const vector<vector<int>>& edges) {\n    vector<vector<int>> adj(V);\n    for (const auto& e : edges) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    vector<int> visited(V, 0);\n    int components = 0;\n    for (int i = 0; i < V; i++) {\n        if (!visited[i]) {\n            components++;\n            queue<int> q;\n            q.push(i);\n            visited[i] = 1;\n            while (!q.empty()) {\n                int node = q.front();\n                q.pop();\n                for (int nbr : adj[node]) {\n                    if (!visited[nbr]) {\n                        visited[nbr] = 1;\n                        q.push(nbr);\n                    }\n                }\n            }\n        }\n    }\n    return components;\n}\n\nint main() {\n    cout << countComponents(5, {{0,1},{1,2},{3,4}}) << \"\\n\";\n    cout << countComponents(7, {{0,1},{1,2},{2,3},{4,5}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2\n3",
+      "codeExplanation": [],
+      "stlUsed": [
+        "queue"
+      ],
+      "timeComplexity": "O(V + E)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(V + E)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "Builds `O(E)` adjacency list and visits each node once.",
+      "advantages": [
+        "Iterative BFS avoids recursion stack overflow on skewed chain components of length 10^5."
+      ],
+      "limitations": [
+        "With DSU (#360), you don't even need the `adj` list (`O(V)` space instead of `O(V + E)`!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p326-d1",
+          "title": "V=7, [[0,1],[1,2],[2,3],[4,5]]",
+          "headers": [
+            "Start i",
+            "BFS Component",
+            "components"
+          ],
+          "rows": [
+            [
+              "0",
+              "{0, 1, 2, 3}",
+              "1"
+            ],
+            [
+              "4",
+              "{4, 5}",
+              "2"
+            ],
+            [
+              "6",
+              "{6}",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Start i": "0",
+                "BFS Component": "{0, 1, 2, 3}",
+                "components": "1"
+              },
+              "dataStructureState": "Start i: 0 | BFS Component: {0, 1, 2, 3} | components: 1",
+              "action": "{0, 1, 2, 3}",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "Start i": "4",
+                "BFS Component": "{4, 5}",
+                "components": "2"
+              },
+              "dataStructureState": "Start i: 4 | BFS Component: {4, 5} | components: 2",
+              "action": "{4, 5}",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "Start i": "6",
+                "BFS Component": "{6}",
+                "components": "3"
+              },
+              "dataStructureState": "Start i: 6 | BFS Component: {6} | components: 3",
+              "action": "{6}",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2\n3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Undirected Adjacency List + Outer-Loop BFS (`O(V + E)`)",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "advantage": "Iterative BFS avoids recursion stack overflow on skewed chain components of length 10^5",
+      "limitation": "With DSU (#360), you don't even need the `adj` list (`O(V)` space instead of `O(V + E)`!)"
+    }
+  ],
+  "keyTakeaway": "Build `adj(V)` -> loop `0..V-1`: count each `!visited[i]` and BFS-fill its component (or use DSU in `O(V)` space!).",
+  "patternClues": "Count connected components given V vertices and an edge list.",
+  "edgeCases": [
+    "Empty edge list `edges = {}` -> `V` components",
+    "Zero vertices `V = 0` -> `0`"
+  ],
+  "commonMistakes": [
+    "Iterating only over nodes appearing inside `edges` — drops isolated degree-0 vertices completely!"
+  ],
+  "interviewTips": [
+    "Mention DSU (`components = V` initially, decrement on each successful union) to drop space from `O(V + E)` to `O(V)`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "queue"
+  ],
+  "quickRevision": {
+    "pattern": "Edge-List Graph Build + Multi-Component BFS",
+    "oneLineStatement": "Given `V` vertices (`0..V-1`) and an undirected edge list `edges`, return the number of connected components in the graph.",
+    "keyObservation": "Build `adj(V)` -> loop `0..V-1`: count each `!visited[i]` and BFS-fill its component (or use DSU in `O(V)` space!).",
+    "bestApproach": "Undirected Adjacency List + Outer-Loop BFS (`O(V + E)`)",
+    "shortAlgorithm": "Build symmetric `adj(V)` from `edges`. -> Maintain `visited(V, 0)` and `components = 0`. -> Loop `i = 0..V-1`: if `!visited[i]`, `components++` and BFS-mark reachable nodes.",
+    "importantCode": "int countComponents(int V, const vector<vector<int>>& edges) {\n    vector<vector<int>> adj(V);\n    for (const auto& e : edges) {\n        adj[e[0]].push_back(e[1]);\n        adj[e[1]].push_back(e[0]);\n    }\n    vector<int> visited(V, 0);\n    int components = 0;\n    for (int i = 0; i < V; i++) {\n        if (!visited[i]) {\n            components++;\n            queue<int> q;\n            q.push(i);\n            visited[i] = 1;\n            while (!q.empty()) {\n                int node = q.front();\n                q.pop();\n                for (int nbr : adj[node]) {\n                    if (!visited[nbr]) {\n                        visited[nbr] = 1;\n                        q.push(nbr);\n                    }\n                }\n            }\n        }\n    }\n    return components;\n}",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Empty edge list `edges = {}` -> `V` components",
+      "Zero vertices `V = 0` -> `0`"
+    ],
+    "commonMistake": "Iterating only over nodes appearing inside `edges` — drops isolated degree-0 vertices completely!",
+    "oneLineTakeaway": "Symmetric `adj` + `0..V-1` BFS starts = component count in `O(V + E)`."
+  },
+  "relatedProblems": [
+    322,
+    325,
+    360
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

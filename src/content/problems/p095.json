@@ -1,0 +1,475 @@
+{
+  "id": 95,
+  "sourceNo": "29",
+  "slug": "search-in-a-sorted-2d-matrix",
+  "title": "Search in a Sorted 2D Matrix",
+  "originalTitle": "29. Search in a Sorted 2D Matrix",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on 2D Matrices",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search",
+    "Virtual 1D Indexing"
+  ],
+  "sourcePageStart": 300,
+  "sourcePageEnd": 306,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 300–306",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an `N x M` matrix where each row is sorted and `mat[i][0] > mat[i-1][M-1]`, return `true` if `target` exists in the matrix.",
+  "whatToCalculate": "Boolean indicating whether `target` is present.",
+  "inputFormat": "2D sorted integer matrix `mat` and integer `target`.",
+  "outputFormat": "true or false.",
+  "constraints": [
+    "Rows are globally sorted in row-major order",
+    "Guard empty matrix before indexing `mat[0]`"
+  ],
+  "observations": [
+    "Virtual 1D index `mid` maps directly to `row = mid / m` and `col = mid % m`."
+  ],
+  "examples": [
+    {
+      "input": "mat=[[1,2,3,4],[5,6,7,8],[9,10,11,12]], target=8",
+      "output": "true",
+      "explanation": "Index 7 -> (7/4, 7%4) = (1, 3) holds 8."
+    }
+  ],
+  "intuition": [
+    "Because each row starts strictly larger than the previous row's end, flattening the matrix yields one sorted 1D array of length `N * M`.",
+    "Instead of allocating `O(N * M)` space, convert a virtual 1D index `mid` using `mid / m` and `mid % m`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Full Matrix Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Check every element.",
+      "correctnessExplanation": "Exhaustive search.",
+      "algorithmSteps": [
+        "Nested loop over rows and columns.",
+        "Return true on match."
+      ],
+      "cppCode": "bool searchMatrixBrute(const vector<vector<int>>& mat, int target) {\n    for (const auto& row : mat)\n        for (int x : row)\n            if (x == target) return true;\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool searchMatrixBrute(const vector<vector<int>>& mat, int target) {\n    for (const auto& row : mat)\n        for (int x : row)\n            if (x == target) return true;\n    return false;\n}\n\nint main() {\n    vector<vector<int>> m = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};\n    cout << searchMatrixBrute(m, 8) << \" \" << searchMatrixBrute(m, 13) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Scans every cell.",
+      "advantages": [
+        "Works on unsorted matrices."
+      ],
+      "limitations": [
+        "Ignores sorted order."
+      ],
+      "dryRuns": [
+        {
+          "id": "p95-a1-d1",
+          "title": "target=8",
+          "headers": [
+            "Cell",
+            "Value",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "(0,0)..(1,2)",
+              "1..7",
+              "!= 8"
+            ],
+            [
+              "(1,3)",
+              "8",
+              "match -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0,0)..(1,2)",
+              "variables": {
+                "Cell": "(0,0)..(1,2)",
+                "Value": "1..7",
+                "Decision": "!= 8"
+              },
+              "dataStructureState": "Cell: (0,0)..(1,2) | Value: 1..7 | Decision: != 8",
+              "action": "1..7",
+              "explanation": "!= 8",
+              "currentResult": "!= 8"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(1,3)",
+              "variables": {
+                "Cell": "(1,3)",
+                "Value": "8",
+                "Decision": "match -> true"
+              },
+              "dataStructureState": "Cell: (1,3) | Value: 8 | Decision: match -> true",
+              "action": "8",
+              "explanation": "match -> true",
+              "currentResult": "match -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-95-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "1 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Row Range Check + Binary Search",
+      "classification": "better",
+      "sourceType": "source",
+      "intuition": "Identify the single candidate row where row[0] <= target <= row[m-1], then binary search it.",
+      "correctnessExplanation": "Rows have disjoint value intervals.",
+      "algorithmSteps": [
+        "Scan rows for row.front() <= target <= row.back().",
+        "Binary search that row."
+      ],
+      "cppCode": "bool searchMatrixBetter(const vector<vector<int>>& mat, int target) {\n    for (const auto& row : mat) {\n        if (!row.empty() && row.front() <= target && target <= row.back()) {\n            return binary_search(row.begin(), row.end(), target);\n        }\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool searchMatrixBetter(const vector<vector<int>>& mat, int target) {\n    for (const auto& row : mat) {\n        if (!row.empty() && row.front() <= target && target <= row.back()) {\n            return binary_search(row.begin(), row.end(), target);\n        }\n    }\n    return false;\n}\n\nint main() {\n    vector<vector<int>> m = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};\n    cout << searchMatrixBetter(m, 8) << \" \" << searchMatrixBetter(m, 13) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 0",
+      "codeExplanation": [],
+      "stlUsed": [
+        "binary_search"
+      ],
+      "timeComplexity": "O(N + log M)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + log M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Linear scan of rows + one binary search.",
+      "advantages": [
+        "Simpler index math."
+      ],
+      "limitations": [
+        "Still O(N) when N is huge."
+      ],
+      "dryRuns": [
+        {
+          "id": "p95-a2-d1",
+          "title": "target=8",
+          "headers": [
+            "Row",
+            "Range",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "[1, 4]",
+              "8 not in range"
+            ],
+            [
+              "1",
+              "[5, 8]",
+              "in range -> BS finds 8 -> true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "Row": "0",
+                "Range": "[1, 4]",
+                "Decision": "8 not in range"
+              },
+              "dataStructureState": "Row: 0 | Range: [1, 4] | Decision: 8 not in range",
+              "action": "[1, 4]",
+              "explanation": "8 not in range",
+              "currentResult": "8 not in range"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "Row": "1",
+                "Range": "[5, 8]",
+                "Decision": "in range -> BS finds 8 -> true"
+              },
+              "dataStructureState": "Row: 1 | Range: [5, 8] | Decision: in range -> BS finds 8 -> true",
+              "action": "[5, 8]",
+              "explanation": "in range -> BS finds 8 -> true",
+              "currentResult": "in range -> BS finds 8 -> true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-95-2",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "1 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Virtual 1D Binary Search",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Binary search [0, N*M - 1] mapping mid -> (mid / M, mid % M).",
+      "correctnessExplanation": "Row-major order is strictly monotonic.",
+      "algorithmSteps": [
+        "Guard empty matrix.",
+        "low = 0, high = n*m - 1.",
+        "BS mapping row = mid / m, col = mid % m."
+      ],
+      "cppCode": "bool searchMatrix(const vector<vector<int>>& mat, int target) {\n    if (mat.empty() || mat[0].empty()) return false;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    long long low = 0, high = 1LL * n * m - 1;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        int val = mat[mid / m][mid % m];\n        if (val == target) return true;\n        if (val < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return false;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool searchMatrix(const vector<vector<int>>& mat, int target) {\n    if (mat.empty() || mat[0].empty()) return false;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    long long low = 0, high = 1LL * n * m - 1;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        int val = mat[mid / m][mid % m];\n        if (val == target) return true;\n        if (val < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return false;\n}\n\nint main() {\n    vector<vector<int>> m = {{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}};\n    cout << searchMatrix(m, 8) << \" \" << searchMatrix(m, 13) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "1 0",
+      "codeExplanation": [
+        "Uses `long long` for `n * m - 1` and guards empty `mat`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log(N * M))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log(N * M))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single binary search across N*M virtual elements.",
+      "advantages": [
+        "True logarithmic time in both N and M."
+      ],
+      "limitations": [
+        "Requires `mat[i][0] > mat[i-1][m-1]`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p95-a3-d1",
+          "title": "3x4 matrix, target=8",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "(row,col)",
+            "val",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "11",
+              "5",
+              "(1,1)",
+              "6",
+              "6 < 8 -> low=6"
+            ],
+            [
+              "6",
+              "11",
+              "8",
+              "(2,0)",
+              "9",
+              "9 > 8 -> high=7"
+            ],
+            [
+              "6",
+              "7",
+              "6",
+              "(1,2)",
+              "7",
+              "7 < 8 -> low=7"
+            ],
+            [
+              "7",
+              "7",
+              "7",
+              "(1,3)",
+              "8",
+              "8 == 8 -> return true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "11",
+                "mid": "5",
+                "(row,col)": "(1,1)",
+                "val": "6",
+                "Decision": "6 < 8 -> low=6"
+              },
+              "dataStructureState": "low: 0 | high: 11 | mid: 5 | (row,col): (1,1) | val: 6 | Decision: 6 < 8 -> low=6",
+              "action": "6",
+              "explanation": "6 < 8 -> low=6",
+              "currentResult": "6 < 8 -> low=6"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "11",
+                "mid": "8",
+                "(row,col)": "(2,0)",
+                "val": "9",
+                "Decision": "9 > 8 -> high=7"
+              },
+              "dataStructureState": "low: 6 | high: 11 | mid: 8 | (row,col): (2,0) | val: 9 | Decision: 9 > 8 -> high=7",
+              "action": "9",
+              "explanation": "9 > 8 -> high=7",
+              "currentResult": "9 > 8 -> high=7"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "low": "6",
+                "high": "7",
+                "mid": "6",
+                "(row,col)": "(1,2)",
+                "val": "7",
+                "Decision": "7 < 8 -> low=7"
+              },
+              "dataStructureState": "low: 6 | high: 7 | mid: 6 | (row,col): (1,2) | val: 7 | Decision: 7 < 8 -> low=7",
+              "action": "7",
+              "explanation": "7 < 8 -> low=7",
+              "currentResult": "7 < 8 -> low=7"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "7",
+              "variables": {
+                "low": "7",
+                "high": "7",
+                "mid": "7",
+                "(row,col)": "(1,3)",
+                "val": "8",
+                "Decision": "8 == 8 -> return true"
+              },
+              "dataStructureState": "low: 7 | high: 7 | mid: 7 | (row,col): (1,3) | val: 8 | Decision: 8 == 8 -> return true",
+              "action": "8",
+              "explanation": "8 == 8 -> return true",
+              "currentResult": "8 == 8 -> return true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-95-3",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "1 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Full scan",
+      "time": "O(N * M)",
+      "space": "O(1)",
+      "advantage": "General",
+      "limitation": "Slow"
+    },
+    {
+      "approach": "Better",
+      "technique": "Row range + BS",
+      "time": "O(N + log M)",
+      "space": "O(1)",
+      "advantage": "No division/modulo",
+      "limitation": "Linear in N"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Virtual 1D BS",
+      "time": "O(log(N * M))",
+      "space": "O(1)",
+      "advantage": "Best time & space",
+      "limitation": "Needs global row-major order"
+    }
+  ],
+  "keyTakeaway": "Map virtual 1D index `mid` to `(mid / cols, mid % cols)` for O(log(N*M)) search.",
+  "patternClues": "Row-major globally sorted 2D matrix.",
+  "edgeCases": [
+    "Empty matrix or empty row",
+    "1x1 matrix",
+    "Target smaller than min or larger than max"
+  ],
+  "commonMistakes": [
+    "Dividing/modding by `n` (rows) instead of `m` (columns)!",
+    "Not guarding `mat.empty()` before `mat[0].size()`"
+  ],
+  "interviewTips": [
+    "Always double-check: divide and mod by `cols` (`m`), NEVER `rows` (`n`)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "binary_search"
+  ],
+  "quickRevision": {
+    "pattern": "Virtual 1D Binary Search on 2D Matrix",
+    "oneLineStatement": "Search target in a globally sorted 2D matrix in O(log(N*M)).",
+    "keyObservation": "row = mid / cols, col = mid % cols.",
+    "bestApproach": "Virtual 1D Binary Search",
+    "shortAlgorithm": "lo=0, hi=n*m-1 -> val = mat[mid/m][mid%m] -> standard BS",
+    "importantCode": "bool searchMatrix(const vector<vector<int>>& mat, int target) {\n    if (mat.empty() || mat[0].empty()) return false;\n    int n = (int)mat.size(), m = (int)mat[0].size();\n    long long low = 0, high = 1LL * n * m - 1;\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        int val = mat[mid / m][mid % m];\n        if (val == target) return true;\n        if (val < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return false;\n}",
+    "timeComplexity": "O(log(N * M))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty matrix",
+      "Divide/mod by m (cols), not n"
+    ],
+    "commonMistake": "Using mid / n instead of mid / m.",
+    "oneLineTakeaway": "Globally sorted matrix = 1D binary search with (mid / cols, mid % cols)."
+  },
+  "relatedProblems": [
+    94,
+    96
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added empty-matrix guard before reading `mat[0].size()` and used `long long` for `n * m - 1`."
+  ]
+}

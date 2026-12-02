@@ -1,0 +1,548 @@
+{
+  "id": 65,
+  "sourceNo": "39",
+  "slug": "count-reverse-pairs",
+  "title": "Count Reverse Pairs",
+  "originalTitle": "39. Count Reverse Pairs",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 4: k-Sum, Prefix Maps, Intervals, Inversions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Merge sort with a separate counting pass before each merge"
+  ],
+  "sourcePageStart": 188,
+  "sourcePageEnd": 191,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 188–191; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Count the pairs `(i, j)` with `i < j` and `a[i] > 2 * a[j]`.",
+  "whatToCalculate": "number of reverse pairs",
+  "inputFormat": "array of N integers",
+  "outputFormat": "number of reverse pairs",
+  "constraints": [
+    "It looks like \"count inversions\", but the condition is `a[i] > 2 * a[j]`, so the pairs can **not** be counted inside the normal merge step (the sorted order of the halves is not aligned with the doubled values): count first, then merge.",
+    "`2 * a[j]` overflows `int` once `|a[j]| > 1,073,741,823`; the count itself can exceed `int` (N = 100,000 can have about 2.5 billion such pairs). Use `long long` for both.",
+    "The source names its wrapper `team(vector<int>& skill, ...)`, a leftover from a different problem; the function here is called `reversePairs`."
+  ],
+  "observations": [
+    "Merge sort again: before merging, count pairs with a forward-only pointer (a[i] > 2*a[j]), in 64-bit."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[4, 1, 2, 3, 1]` -> **3**: `(4,1)`, `(4,1)`, `(3,1)`.",
+      "explanation": "`[4, 1, 2, 3, 1]` -> **3**: `(4,1)`, `(4,1)`, `(3,1)`."
+    }
+  ],
+  "intuition": [
+    "Brute force: all pairs, O(N^2).",
+    "Use merge sort. Before merging two sorted halves `L` and `R`, count for every `L[i]` how many `R[j]` satisfy `L[i] > 2 * R[j]`. Because `L` is sorted, the pointer `right` into `R` only moves forward (it never resets), so the whole counting pass is linear. Then do the normal merge.",
+    "Counting and merging are two separate linear passes per level: O(N log N) in total."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Check every pair",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Count pairs with `a[i] > 2 * a[j]`.",
+      "correctnessExplanation": "Count pairs with `a[i] > 2 * a[j]`.",
+      "algorithmSteps": [
+        "For each `i`, `j > i`: if `a[i] > 2 * a[j]` (64-bit), increment the counter."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long reversePairsBrute(const vector<int>& a) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if ((long long)a[i] > 2LL * a[j]) cnt++;  // 64-bit: 2 * a[j] can overflow int\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nlong long reversePairsBrute(const vector<int>& a) {\n    int n = (int)a.size();\n    long long cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if ((long long)a[i] > 2LL * a[j]) cnt++;  // 64-bit: 2 * a[j] can overflow int\n    return cnt;\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 1, 2, 3, 1}, {2, 4, 3, 5, 1}, {1, 3, 2, 3, 1}, {}, {5}, {INT_MAX, 1500000000}, {-5, -5}, {3, -1, -4}, {6, 2, 3, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << reversePairsBrute(a) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 1, 2, 3, 1] -> 3\n[2, 4, 3, 5, 1] -> 3\n[1, 3, 2, 3, 1] -> 2\n[] -> 0\n[5] -> 0\n[2147483647, 1500000000] -> 0\n[-5, -5] -> 1\n[3, -1, -4] -> 3\n[6, 2, 3, 1] -> 3",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "N(N-1)/2 comparisons.",
+      "advantages": [],
+      "limitations": [
+        "Quadratic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p65-a1-dry1",
+          "title": "a = [4, 1, 2, 3, 1]",
+          "headers": [
+            "(i, j)",
+            "Test",
+            "Reverse pair?",
+            "count"
+          ],
+          "rows": [
+            [
+              "(0,1)",
+              "4 > 2 * 1 = 2 ?",
+              "yes",
+              "1"
+            ],
+            [
+              "(0,2)",
+              "4 > 2 * 2 = 4 ?",
+              "no",
+              "1"
+            ],
+            [
+              "(0,3)",
+              "4 > 2 * 3 = 6 ?",
+              "no",
+              "1"
+            ],
+            [
+              "(0,4)",
+              "4 > 2 * 1 = 2 ?",
+              "yes",
+              "2"
+            ],
+            [
+              "(1,2)",
+              "1 > 2 * 2 = 4 ?",
+              "no",
+              "2"
+            ],
+            [
+              "(1,3)",
+              "1 > 2 * 3 = 6 ?",
+              "no",
+              "2"
+            ],
+            [
+              "(1,4)",
+              "1 > 2 * 1 = 2 ?",
+              "no",
+              "2"
+            ],
+            [
+              "(2,3)",
+              "2 > 2 * 3 = 6 ?",
+              "no",
+              "2"
+            ],
+            [
+              "(2,4)",
+              "2 > 2 * 1 = 2 ?",
+              "no",
+              "2"
+            ],
+            [
+              "(3,4)",
+              "3 > 2 * 1 = 2 ?",
+              "yes",
+              "3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0,1)",
+              "variables": {
+                "(i, j)": "(0,1)",
+                "Test": "4 > 2 * 1 = 2 ?",
+                "Reverse pair?": "yes",
+                "count": "1"
+              },
+              "dataStructureState": "(i, j): (0,1) | Test: 4 > 2 * 1 = 2 ? | Reverse pair?: yes | count: 1",
+              "action": "yes",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(0,2)",
+              "variables": {
+                "(i, j)": "(0,2)",
+                "Test": "4 > 2 * 2 = 4 ?",
+                "Reverse pair?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "(i, j): (0,2) | Test: 4 > 2 * 2 = 4 ? | Reverse pair?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(0,3)",
+              "variables": {
+                "(i, j)": "(0,3)",
+                "Test": "4 > 2 * 3 = 6 ?",
+                "Reverse pair?": "no",
+                "count": "1"
+              },
+              "dataStructureState": "(i, j): (0,3) | Test: 4 > 2 * 3 = 6 ? | Reverse pair?: no | count: 1",
+              "action": "no",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(0,4)",
+              "variables": {
+                "(i, j)": "(0,4)",
+                "Test": "4 > 2 * 1 = 2 ?",
+                "Reverse pair?": "yes",
+                "count": "2"
+              },
+              "dataStructureState": "(i, j): (0,4) | Test: 4 > 2 * 1 = 2 ? | Reverse pair?: yes | count: 2",
+              "action": "yes",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "(1,2)",
+              "variables": {
+                "(i, j)": "(1,2)",
+                "Test": "1 > 2 * 2 = 4 ?",
+                "Reverse pair?": "no",
+                "count": "2"
+              },
+              "dataStructureState": "(i, j): (1,2) | Test: 1 > 2 * 2 = 4 ? | Reverse pair?: no | count: 2",
+              "action": "no",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "(1,3)",
+              "variables": {
+                "(i, j)": "(1,3)",
+                "Test": "1 > 2 * 3 = 6 ?",
+                "Reverse pair?": "no",
+                "count": "2"
+              },
+              "dataStructureState": "(i, j): (1,3) | Test: 1 > 2 * 3 = 6 ? | Reverse pair?: no | count: 2",
+              "action": "no",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "(1,4)",
+              "variables": {
+                "(i, j)": "(1,4)",
+                "Test": "1 > 2 * 1 = 2 ?",
+                "Reverse pair?": "no",
+                "count": "2"
+              },
+              "dataStructureState": "(i, j): (1,4) | Test: 1 > 2 * 1 = 2 ? | Reverse pair?: no | count: 2",
+              "action": "no",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "(2,3)",
+              "variables": {
+                "(i, j)": "(2,3)",
+                "Test": "2 > 2 * 3 = 6 ?",
+                "Reverse pair?": "no",
+                "count": "2"
+              },
+              "dataStructureState": "(i, j): (2,3) | Test: 2 > 2 * 3 = 6 ? | Reverse pair?: no | count: 2",
+              "action": "no",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "(2,4)",
+              "variables": {
+                "(i, j)": "(2,4)",
+                "Test": "2 > 2 * 1 = 2 ?",
+                "Reverse pair?": "no",
+                "count": "2"
+              },
+              "dataStructureState": "(i, j): (2,4) | Test: 2 > 2 * 1 = 2 ? | Reverse pair?: no | count: 2",
+              "action": "no",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "(3,4)",
+              "variables": {
+                "(i, j)": "(3,4)",
+                "Test": "3 > 2 * 1 = 2 ?",
+                "Reverse pair?": "yes",
+                "count": "3"
+              },
+              "dataStructureState": "(i, j): (3,4) | Test: 3 > 2 * 1 = 2 ? | Reverse pair?: yes | count: 3",
+              "action": "yes",
+              "explanation": "3",
+              "currentResult": "3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-65-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 1, 2, 3, 1] -> 3\n[2, 4, 3, 5, 1] -> 3\n[1, 3, 2, 3, 1] -> 2\n[] -> 0\n[5] -> 0\n[2147483647, 1500000000] -> 0\n[-5, -5] -> 1\n[3, -1, -4] -> 3\n[6, 2, 3, 1] -> 3",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Merge sort: count across the halves, then merge",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "In each merge step first count, with a forward-moving pointer, the pairs between the halves; then merge normally.",
+      "correctnessExplanation": "Within one merge, both halves are sorted, so for increasing L[i] the set {R[j] : L[i] > 2 R[j]} only grows; the pointer `right` therefore never needs to move back.",
+      "algorithmSteps": [
+        "Recursively count the left and the right half.",
+        "Cross count: `right = mid + 1`; for each `i` in the left half: `while right <= high && arr[i] > 2 * arr[right]: right++`; add `right - (mid + 1)`.",
+        "Merge the two sorted halves."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid mergeHalves(vector<int>& arr, int low, int mid, int high) {\n    vector<int> temp;\n    int left = low, right = mid + 1;\n    while (left <= mid && right <= high) temp.push_back(arr[left] <= arr[right] ? arr[left++] : arr[right++]);\n    while (left <= mid) temp.push_back(arr[left++]);\n    while (right <= high) temp.push_back(arr[right++]);\n    for (int i = low; i <= high; i++) arr[i] = temp[i - low];\n}\n\nlong long countCross(const vector<int>& arr, int low, int mid, int high) {\n    int right = mid + 1;  // never moves backwards: the left half is sorted\n    long long cnt = 0;\n    for (int i = low; i <= mid; i++) {\n        while (right <= high && (long long)arr[i] > 2LL * arr[right]) right++;\n        cnt += right - (mid + 1);  // right-half values that pair with arr[i]\n    }\n    return cnt;\n}\n\nlong long sortCount(vector<int>& arr, int low, int high) {\n    if (low >= high) return 0;\n    int mid = low + (high - low) / 2;\n    long long cnt = sortCount(arr, low, mid) + sortCount(arr, mid + 1, high);\n    // count BEFORE merging (the doubled condition needs sorted halves)\n    cnt += countCross(arr, low, mid, high);\n    mergeHalves(arr, low, mid, high);\n    return cnt;\n}\n\nlong long reversePairs(vector<int> a) { return sortCount(a, 0, (int)a.size() - 1); }\n\nlong long reversePairsBrute(const vector<int>& a) {  // reference for the cross-check\n    long long cnt = 0;\n    for (size_t i = 0; i < a.size(); i++)\n        for (size_t j = i + 1; j < a.size(); j++)\n            if ((long long)a[i] > 2LL * a[j]) cnt++;\n    return cnt;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid mergeHalves(vector<int>& arr, int low, int mid, int high) {\n    vector<int> temp;\n    int left = low, right = mid + 1;\n    while (left <= mid && right <= high) temp.push_back(arr[left] <= arr[right] ? arr[left++] : arr[right++]);\n    while (left <= mid) temp.push_back(arr[left++]);\n    while (right <= high) temp.push_back(arr[right++]);\n    for (int i = low; i <= high; i++) arr[i] = temp[i - low];\n}\n\nlong long countCross(const vector<int>& arr, int low, int mid, int high) {\n    int right = mid + 1;  // never moves backwards: the left half is sorted\n    long long cnt = 0;\n    for (int i = low; i <= mid; i++) {\n        while (right <= high && (long long)arr[i] > 2LL * arr[right]) right++;\n        cnt += right - (mid + 1);  // right-half values that pair with arr[i]\n    }\n    return cnt;\n}\n\nlong long sortCount(vector<int>& arr, int low, int high) {\n    if (low >= high) return 0;\n    int mid = low + (high - low) / 2;\n    long long cnt = sortCount(arr, low, mid) + sortCount(arr, mid + 1, high);\n    // count BEFORE merging (the doubled condition needs sorted halves)\n    cnt += countCross(arr, low, mid, high);\n    mergeHalves(arr, low, mid, high);\n    return cnt;\n}\n\nlong long reversePairs(vector<int> a) { return sortCount(a, 0, (int)a.size() - 1); }\n\nlong long reversePairsBrute(const vector<int>& a) {  // reference for the cross-check\n    long long cnt = 0;\n    for (size_t i = 0; i < a.size(); i++)\n        for (size_t j = i + 1; j < a.size(); j++)\n            if ((long long)a[i] > 2LL * a[j]) cnt++;\n    return cnt;\n}\n\nint main() {\n    vector<vector<int>> tests = {{4, 1, 2, 3, 1}, {2, 4, 3, 5, 1}, {1, 3, 2, 3, 1}, {}, {5}, {INT_MAX, 1500000000}, {-5, -5}, {3, -1, -4}, {6, 2, 3, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << reversePairs(a) << \"\\n\";\n    mt19937 rng(61);\n    bool ok = true;\n    for (int t = 0; t < 2000 && ok; t++) {\n        vector<int> a(rng() % 16);\n        for (int& x : a) x = (int)(rng() % 17) - 8;\n        if (reversePairs(a) != reversePairsBrute(a)) ok = false;\n    }\n    cout << \"random cross-check (2000 arrays): \" << (ok ? \"all agree\" : \"MISMATCH\") << \"\\n\";\n    int n = 100000;  // first half 1e9, second half 1: 50000 * 50000 pairs\n    vector<int> big(n);\n    for (int i = 0; i < n; i++) big[i] = i < n / 2 ? 1000000000 : 1;\n    cout << \"100000 elements (50000 x 1e9, then 50000 x 1) -> \" << reversePairs(big) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[4, 1, 2, 3, 1] -> 3\n[2, 4, 3, 5, 1] -> 3\n[1, 3, 2, 3, 1] -> 2\n[] -> 0\n[5] -> 0\n[2147483647, 1500000000] -> 0\n[-5, -5] -> 1\n[3, -1, -4] -> 3\n[6, 2, 3, 1] -> 3\nrandom cross-check (2000 arrays): all agree\n100000 elements (50000 x 1e9, then 50000 x 1) -> 2500000000",
+      "codeExplanation": [
+        "Counting must happen **before** the merge; merging first destroys the left/right split that defines `i < j`.",
+        "`(long long)arr[i] > 2LL * arr[right]`: both sides are 64-bit, so `2 * arr[right]` cannot overflow."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "At each of the log2 N levels the counting pass moves two pointers forward over the halves (N steps) and the merge also takes N steps, so about 2N work per level. Space: the temporary array in `mergeHalves`.",
+      "advantages": [
+        "Within one merge, both halves are sorted, so for increasing L[i] the set {R[j] : L[i] > 2 R[j]} only grows; the pointer `right` therefore never needs to move back."
+      ],
+      "limitations": [
+        "O(N) extra memory; careful ordering (count first, then merge)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p65-a2-dry1",
+          "title": "a = [4, 1, 2, 3, 1]",
+          "headers": [
+            "Step",
+            "Halves",
+            "Counting (left value: matching right values)",
+            "Cross count",
+            "Merged"
+          ],
+          "rows": [
+            [
+              "count then merge(0,0,1)",
+              "[4] | [1]",
+              "4: 1 right value(s) with 4 > 2*value",
+              "1",
+              "[1, 4]"
+            ],
+            [
+              "count then merge(0,1,2)",
+              "[1, 4] | [2]",
+              "1: 0 right value(s) with 1 > 2*value; 4: 0 right value(s) with 4 > 2*value",
+              "0",
+              "[1, 2, 4]"
+            ],
+            [
+              "count then merge(3,3,4)",
+              "[3] | [1]",
+              "3: 1 right value(s) with 3 > 2*value",
+              "1",
+              "[1, 3]"
+            ],
+            [
+              "count then merge(0,2,4)",
+              "[1, 2, 4] | [1, 3]",
+              "1: 0 right value(s) with 1 > 2*value; 2: 0 right value(s) with 2 > 2*value; 4: 1 right value(s) with 4 > 2*value",
+              "1",
+              "[1, 1, 2, 3, 4]"
+            ],
+            [
+              "total",
+              "-",
+              "-",
+              "3",
+              "[1, 1, 2, 3, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "count then merge(0,0,1)",
+              "variables": {
+                "Step": "count then merge(0,0,1)",
+                "Halves": "[4] | [1]",
+                "Counting (left value: matching right values)": "4: 1 right value(s) with 4 > 2*value",
+                "Cross count": "1",
+                "Merged": "[1, 4]"
+              },
+              "dataStructureState": "Step: count then merge(0,0,1) | Halves: [4] | [1] | Counting (left value: matching right values): 4: 1 right value(s) with 4 > 2*value | Cross count: 1 | Merged: [1, 4]",
+              "action": "1",
+              "explanation": "[1, 4]",
+              "currentResult": "[1, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "count then merge(0,1,2)",
+              "variables": {
+                "Step": "count then merge(0,1,2)",
+                "Halves": "[1, 4] | [2]",
+                "Counting (left value: matching right values)": "1: 0 right value(s) with 1 > 2*value; 4: 0 right value(s) with 4 > 2*value",
+                "Cross count": "0",
+                "Merged": "[1, 2, 4]"
+              },
+              "dataStructureState": "Step: count then merge(0,1,2) | Halves: [1, 4] | [2] | Counting (left value: matching right values): 1: 0 right value(s) with 1 > 2*value; 4: 0 right value(s) with 4 > 2*value | Cross count: 0 | Merged: [1, 2, 4]",
+              "action": "0",
+              "explanation": "[1, 2, 4]",
+              "currentResult": "[1, 2, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "count then merge(3,3,4)",
+              "variables": {
+                "Step": "count then merge(3,3,4)",
+                "Halves": "[3] | [1]",
+                "Counting (left value: matching right values)": "3: 1 right value(s) with 3 > 2*value",
+                "Cross count": "1",
+                "Merged": "[1, 3]"
+              },
+              "dataStructureState": "Step: count then merge(3,3,4) | Halves: [3] | [1] | Counting (left value: matching right values): 3: 1 right value(s) with 3 > 2*value | Cross count: 1 | Merged: [1, 3]",
+              "action": "1",
+              "explanation": "[1, 3]",
+              "currentResult": "[1, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "count then merge(0,2,4)",
+              "variables": {
+                "Step": "count then merge(0,2,4)",
+                "Halves": "[1, 2, 4] | [1, 3]",
+                "Counting (left value: matching right values)": "1: 0 right value(s) with 1 > 2*value; 2: 0 right value(s) with 2 > 2*value; 4: 1 right value(s) with 4 > 2*value",
+                "Cross count": "1",
+                "Merged": "[1, 1, 2, 3, 4]"
+              },
+              "dataStructureState": "Step: count then merge(0,2,4) | Halves: [1, 2, 4] | [1, 3] | Counting (left value: matching right values): 1: 0 right value(s) with 1 > 2*value; 2: 0 right value(s) with 2 > 2*value; 4: 1 right value(s) with 4 > 2*value | Cross count: 1 | Merged: [1, 1, 2, 3, 4]",
+              "action": "1",
+              "explanation": "[1, 1, 2, 3, 4]",
+              "currentResult": "[1, 1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "total",
+              "variables": {
+                "Step": "total",
+                "Halves": "-",
+                "Counting (left value: matching right values)": "-",
+                "Cross count": "3",
+                "Merged": "[1, 1, 2, 3, 4]"
+              },
+              "dataStructureState": "Step: total | Halves: - | Counting (left value: matching right values): - | Cross count: 3 | Merged: [1, 1, 2, 3, 4]",
+              "action": "3",
+              "explanation": "[1, 1, 2, 3, 4]",
+              "currentResult": "[1, 1, 2, 3, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-65-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[4, 1, 2, 3, 1] -> 3\n[2, 4, 3, 5, 1] -> 3\n[1, 3, 2, 3, 1] -> 2\n[] -> 0\n[5] -> 0\n[2147483647, 1500000000] -> 0\n[-5, -5] -> 1\n[3, -1, -4] -> 3\n[6, 2, 3, 1] -> 3\nrandom cross-check (2000 arrays): all agree\n100000 elements (50000 x 1e9, then 50000 x 1) -> 2500000000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Check every pair",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Count pairs with `a[i] > 2 * a[j]`",
+      "limitation": "Quadratic"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Merge sort: count across the halves, then merge",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Within one merge, both halves are sorted, so for increasing L[i] the set {R[j] : L[i] > 2 R[j]} only grows; the pointer `right` therefore never needs to move back",
+      "limitation": "O(N) extra memory; careful ordering (count first, then merge)"
+    }
+  ],
+  "keyTakeaway": "Merge sort again: before merging, count pairs with a forward-only pointer (a[i] > 2*a[j]), in 64-bit.",
+  "patternClues": "\"Reverse pairs\", \"pairs with a[i] > k * a[j]\", inversion-like counting with a modified condition.",
+  "edgeCases": [
+    "empty / single element",
+    "negative numbers",
+    "values near INT_MAX",
+    "very large counts"
+  ],
+  "commonMistakes": [
+    "Counting during the merge (wrong for a doubled condition).",
+    "Resetting the `right` pointer for each `i`.",
+    "`int` for `2 * a[j]` or for the count.",
+    "Using `>=` instead of `>`."
+  ],
+  "interviewTips": [
+    "Contrast with inversions: same skeleton, but a separate counting pass before the merge."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Merge sort with a separate counting pass before each merge",
+    "oneLineStatement": "Count the pairs `(i, j)` with `i < j` and `a[i] > 2 * a[j]`.",
+    "keyObservation": "Merge sort again: before merging, count pairs with a forward-only pointer (a[i] > 2*a[j]), in 64-bit.",
+    "bestApproach": "Merge sort: count across the halves, then merge",
+    "shortAlgorithm": "Recursively count the left and the right half. -> Cross count: `right = mid + 1`; for each `i` in the left half: `while right <= high && arr[i] > 2 * arr[right]: right++`; add `right - (mid + 1)`. -> Merge the two sorted halves.",
+    "importantCode": "long long countCross(const vector<int>& arr, int low, int mid, int high) {\n    int right = mid + 1;\n    long long cnt = 0;\n    for (int i = low; i <= mid; i++) {\n        while (right <= high && (long long)arr[i] > 2LL * arr[right]) right++;\n        cnt += right - (mid + 1);\n    }\n    return cnt;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "empty / single element",
+      "negative numbers",
+      "values near INT_MAX",
+      "very large counts"
+    ],
+    "commonMistake": "Counting during the merge (wrong for a doubled condition).",
+    "oneLineTakeaway": "Per level: for each left value advance `right` while a[i] > 2*a[right]; add right - (mid+1); then merge."
+  },
+  "relatedProblems": [
+    64
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** the source uses `int` for `2 * a[j]`. For `[2147483647, 1500000000]` it computes `1500000000 * 2` in `int` (UBSan: signed integer overflow), wraps to a negative number and counts 1 reverse pair; the true answer is 0. Fixed with 64-bit arithmetic.",
+    "**Tested:** the source counts in `int`. For 100,000 elements (50,000 x 10^9 followed by 50,000 x 1) the true count is 2,500,000,000; the source's `int` counter printed -1,794,967,296 (brute-force version, wrapped).",
+    "The source names its wrapper `team(vector<int>& skill, int n)` (leftover names from another problem) and a helper `merge`; renamed to `reversePairs` and `mergeHalves`. Hinglish text translated."
+  ]
+}

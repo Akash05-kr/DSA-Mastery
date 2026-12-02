@@ -1,0 +1,280 @@
+{
+  "id": 114,
+  "sourceNo": "16",
+  "slug": "minimum-number-of-bracket-reversals-needed-to-make-an-expression-balanced",
+  "title": "Minimum Number of Bracket Reversals Needed to Make an Expression Balanced",
+  "originalTitle": "16. Minimum Number of Bracket Reversals Needed to Make an Expression Balanced",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Parentheses Balancing",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Greedy Counting"
+  ],
+  "sourcePageStart": 392,
+  "sourcePageEnd": 393,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 392–393",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a string of `'('` and `')'`, find the minimum number of bracket reversals needed to balance it, or `-1` if impossible.",
+  "whatToCalculate": "Minimum reversals or `-1`.",
+  "inputFormat": "Bracket string `expr`.",
+  "outputFormat": "Minimum reversals or `-1`.",
+  "constraints": [
+    "Odd string length is always impossible (`-1`)",
+    "After cancelling all matched `()`, unmatched brackets have the form `)))...(((`"
+  ],
+  "observations": [
+    "Cancel valid pairs; answer is `(open + 1) / 2 + (close + 1) / 2` (or `-1` if odd length)."
+  ],
+  "examples": [
+    {
+      "input": "Bracket string `expr`.",
+      "output": "`\")(())(((\"` -> `3`.",
+      "explanation": "`\")(())(((\"` -> `3`."
+    }
+  ],
+  "intuition": [
+    "Cancel every valid `()` pair on the fly. Remaining unmatched brackets are `c` closing `')'` followed by `o` opening `'('`.",
+    "Each pair of same-type brackets costs 1 reversal; if both `c` and `o` are odd, the final `)(` costs 2 reversals -> `ceil(c/2) + ceil(o/2)`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Unmatched Open/Close Counter",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Cancel valid pairs and compute `(open + 1) / 2 + (close + 1) / 2`.",
+      "correctnessExplanation": "Fixing two same-direction brackets takes 1 flip; fixing `)(` takes 2 flips, matching `(open+1)/2 + (close+1)/2`.",
+      "algorithmSteps": [
+        "If length is odd return -1.",
+        "Count unmatched `open` and `close`.",
+        "Return `(open+1)/2 + (close+1)/2`."
+      ],
+      "cppCode": "int minReversalsToBalance(const string& expr) {\n    if (expr.size() % 2 != 0) return -1;\n    int openBrackets = 0, closeBrackets = 0;\n    for (char ch : expr) {\n        if (ch == '(') openBrackets++;\n        else if (openBrackets > 0) openBrackets--;\n        else closeBrackets++;\n    }\n    return (openBrackets + 1) / 2 + (closeBrackets + 1) / 2;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint minReversalsToBalance(const string& expr) {\n    if (expr.size() % 2 != 0) return -1;\n    int openBrackets = 0, closeBrackets = 0;\n    for (char ch : expr) {\n        if (ch == '(') openBrackets++;\n        else if (openBrackets > 0) openBrackets--;\n        else closeBrackets++;\n    }\n    return (openBrackets + 1) / 2 + (closeBrackets + 1) / 2;\n}\n\nint main() {\n    cout << minReversalsToBalance(\")(())(((\") << \"\\n\";\n    cout << minReversalsToBalance(\"(()((()(())((\") << \"\\n\";\n    cout << minReversalsToBalance(\"}}{{\") << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3\n-1\n2",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Single linear pass with two counters.",
+      "advantages": [
+        "Fixing two same-direction brackets takes 1 flip; fixing `)(` takes 2 flips, matching `(open+1)/2 + (close+1)/2`."
+      ],
+      "limitations": [
+        "Assumes only `'('` and `')'` (or matched character pair)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p114-d1",
+          "title": "expr=\")(())(((\"",
+          "headers": [
+            "Char",
+            "open",
+            "close",
+            "Action"
+          ],
+          "rows": [
+            [
+              ")",
+              "0",
+              "1",
+              "unmatched )"
+            ],
+            [
+              "(",
+              "1",
+              "1",
+              "open++"
+            ],
+            [
+              "(",
+              "2",
+              "1",
+              "open++"
+            ],
+            [
+              ")",
+              "1",
+              "1",
+              "matched"
+            ],
+            [
+              ")",
+              "0",
+              "1",
+              "matched"
+            ],
+            [
+              "(((",
+              "3",
+              "1",
+              "open=3 -> ceil(3/2)+ceil(1/2)=3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": ")",
+              "variables": {
+                "Char": ")",
+                "open": "0",
+                "close": "1",
+                "Action": "unmatched )"
+              },
+              "dataStructureState": "Char: ) | open: 0 | close: 1 | Action: unmatched )",
+              "action": "1",
+              "explanation": "unmatched )",
+              "currentResult": "unmatched )"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(",
+              "variables": {
+                "Char": "(",
+                "open": "1",
+                "close": "1",
+                "Action": "open++"
+              },
+              "dataStructureState": "Char: ( | open: 1 | close: 1 | Action: open++",
+              "action": "1",
+              "explanation": "open++",
+              "currentResult": "open++"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(",
+              "variables": {
+                "Char": "(",
+                "open": "2",
+                "close": "1",
+                "Action": "open++"
+              },
+              "dataStructureState": "Char: ( | open: 2 | close: 1 | Action: open++",
+              "action": "1",
+              "explanation": "open++",
+              "currentResult": "open++"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": ")",
+              "variables": {
+                "Char": ")",
+                "open": "1",
+                "close": "1",
+                "Action": "matched"
+              },
+              "dataStructureState": "Char: ) | open: 1 | close: 1 | Action: matched",
+              "action": "1",
+              "explanation": "matched",
+              "currentResult": "matched"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": ")",
+              "variables": {
+                "Char": ")",
+                "open": "0",
+                "close": "1",
+                "Action": "matched"
+              },
+              "dataStructureState": "Char: ) | open: 0 | close: 1 | Action: matched",
+              "action": "1",
+              "explanation": "matched",
+              "currentResult": "matched"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "(((",
+              "variables": {
+                "Char": "(((",
+                "open": "3",
+                "close": "1",
+                "Action": "open=3 -> ceil(3/2)+ceil(1/2)=3"
+              },
+              "dataStructureState": "Char: ((( | open: 3 | close: 1 | Action: open=3 -> ceil(3/2)+ceil(1/2)=3",
+              "action": "1",
+              "explanation": "open=3 -> ceil(3/2)+ceil(1/2)=3",
+              "currentResult": "open=3 -> ceil(3/2)+ceil(1/2)=3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3\n-1\n2",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Unmatched Open/Close Counter",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Fixing two same-direction brackets takes 1 flip; fixing `)(` takes 2 flips, matching `(open+1)/2 + (close+1)/2`",
+      "limitation": "Assumes only `'('` and `')'` (or matched character pair)"
+    }
+  ],
+  "keyTakeaway": "Cancel valid pairs; answer is `(open + 1) / 2 + (close + 1) / 2` (or `-1` if odd length).",
+  "patternClues": "Minimum bracket reversals to make parentheses balanced.",
+  "edgeCases": [
+    "Odd length -> -1",
+    "\")(\" -> 2",
+    "Already balanced -> 0",
+    "Empty string -> 0"
+  ],
+  "commonMistakes": [
+    "Computing `(open + close) / 2` (wrong for `\")(\"` which needs 2 flips, not 1!)."
+  ],
+  "interviewTips": [
+    "Demonstrate `\")(\"` needing 2 reversals to justify `ceil(open/2) + ceil(close/2)`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Greedy Counting",
+    "oneLineStatement": "Given a string of `'('` and `')'`, find the minimum number of bracket reversals needed to balance it, or `-1` if impossible.",
+    "keyObservation": "Cancel valid pairs; answer is `(open + 1) / 2 + (close + 1) / 2` (or `-1` if odd length).",
+    "bestApproach": "Unmatched Open/Close Counter",
+    "shortAlgorithm": "If length is odd return -1. -> Count unmatched `open` and `close`. -> Return `(open+1)/2 + (close+1)/2`.",
+    "importantCode": "int minReversalsToBalance(const string& expr) {\n    if (expr.size() % 2 != 0) return -1;\n    int openBrackets = 0, closeBrackets = 0;\n    for (char ch : expr) {\n        if (ch == '(') openBrackets++;\n        else if (openBrackets > 0) openBrackets--;\n        else closeBrackets++;\n    }\n    return (openBrackets + 1) / 2 + (closeBrackets + 1) / 2;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Odd length -> -1",
+      "\")(\" -> 2",
+      "Already balanced -> 0",
+      "Empty string -> 0"
+    ],
+    "commonMistake": "Computing `(open + close) / 2` (wrong for `\")(\"` which needs 2 flips, not 1!).",
+    "oneLineTakeaway": "Cancel valid pairs, then `(open+1)/2 + (close+1)/2`."
+  },
+  "relatedProblems": [
+    99,
+    107
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added early odd-length return at function entry."
+  ]
+}

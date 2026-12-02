@@ -1,0 +1,220 @@
+{
+  "id": 164,
+  "sourceNo": "13",
+  "slug": "combination-sum-ii-find-all-unique-combinations",
+  "title": "Combination Sum II – Find All Unique Combinations",
+  "originalTitle": "13. Combination Sum II – Find All Unique Combinations",
+  "topic": "Recursion",
+  "topicSlug": "recursion",
+  "subtopic": "Combination & Subset Backtracking",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sort + Same-Level Duplicate Skip"
+  ],
+  "sourcePageStart": 583,
+  "sourcePageEnd": 587,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 583–587",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find all unique combinations in `candidates` (which may contain duplicates) where each element is used **at most once** and sums to `target`.",
+  "whatToCalculate": "All unique combinations summing to `target`.",
+  "inputFormat": "Integer array `candidates` and `target`.",
+  "outputFormat": "All unique combinations summing to `target`.",
+  "constraints": [
+    "Sort `candidates` first!",
+    "Skip `if (i > index && arr[i] == arr[i - 1]) continue;` at the same depth (while still allowing duplicate picks across *different* depths!)"
+  ],
+  "observations": [
+    "Sort first, then `if (i > index && arr[i] == arr[i - 1]) continue;` skips horizontal duplicates without blocking vertical reuse of distinct copies."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `candidates` and `target`.",
+      "output": "`[10,1,2,7,6,1,5], target=8` -> `[1,1,6]`, `[1,2,5]`, `[1,7]`, `[2,6]`.",
+      "explanation": "`[10,1,2,7,6,1,5], target=8` -> `[1,1,6]`, `[1,2,5]`, `[1,7]`, `[2,6]`."
+    }
+  ],
+  "intuition": [
+    "Sorting puts duplicates adjacent and lets us `break` immediately once `arr[i] > target`.",
+    "At depth `index`, picking a repeated value more than once produces the exact same subtree — so `i > index && arr[i] == arr[i - 1]` skips horizontal duplicates while `i + 1` still lets `1` pick a second `1` vertically!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Sorted Loop Backtracking with `i > index` Dedup",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort array, loop `i = index..n-1`, skip horizontal duplicates `i > index && arr[i] == arr[i-1]`, break when `arr[i] > target`, recurse `i + 1`.",
+      "correctnessExplanation": "Pruning duplicates before recursing avoids generating and hashing redundant combinations via a `set`.",
+      "algorithmSteps": [
+        "Sort `candidates`.",
+        "At `target == 0`, store `ds`.",
+        "Loop `i = index..n-1`: skip same-level duplicates, break if `arr[i] > target`, push, recurse `i + 1`, pop."
+      ],
+      "cppCode": "void findComb2(int index, int target, const vector<int>& arr, vector<int>& ds, vector<vector<int>>& ans) {\n    if (target == 0) {\n        ans.push_back(ds);\n        return;\n    }\n    for (int i = index; i < (int)arr.size(); i++) {\n        if (i > index && arr[i] == arr[i - 1]) continue;\n        if (arr[i] > target) break;\n        ds.push_back(arr[i]);\n        findComb2(i + 1, target - arr[i], arr, ds, ans);\n        ds.pop_back();\n    }\n}\n\nvector<vector<int>> combinationSum2(vector<int> candidates, int target) {\n    sort(candidates.begin(), candidates.end());\n    vector<vector<int>> ans;\n    vector<int> ds;\n    findComb2(0, target, candidates, ds, ans);\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid findComb2(int index, int target, const vector<int>& arr, vector<int>& ds, vector<vector<int>>& ans) {\n    if (target == 0) {\n        ans.push_back(ds);\n        return;\n    }\n    for (int i = index; i < (int)arr.size(); i++) {\n        if (i > index && arr[i] == arr[i - 1]) continue;\n        if (arr[i] > target) break;\n        ds.push_back(arr[i]);\n        findComb2(i + 1, target - arr[i], arr, ds, ans);\n        ds.pop_back();\n    }\n}\n\nvector<vector<int>> combinationSum2(vector<int> candidates, int target) {\n    sort(candidates.begin(), candidates.end());\n    vector<vector<int>> ans;\n    vector<int> ds;\n    findComb2(0, target, candidates, ds, ans);\n    return ans;\n}\n\nint main() {\n    auto res = combinationSum2({10, 1, 2, 7, 6, 1, 5}, 8);\n    for (auto& comb : res) {\n        cout << \"[\";\n        for (size_t i = 0; i < comb.size(); i++) cout << (i ? \",\" : \"\") << comb[i];\n        cout << \"]\\n\";\n    }\n    return 0;\n}",
+      "expectedOutput": "[1,1,6]\n[1,2,5]\n[1,7]\n[2,6]",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(2^N * k)",
+      "spaceComplexity": "O(N) stack + output",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2^N * k)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) stack + output"
+        }
+      ],
+      "complexityExplanation": "Worst-case 2^N subsets; dedup prunes heavily.",
+      "advantages": [
+        "Pruning duplicates before recursing avoids generating and hashing redundant combinations via a `set`."
+      ],
+      "limitations": [
+        "Assumes positive numbers for `arr[i] > target` early break."
+      ],
+      "dryRuns": [
+        {
+          "id": "p164-d1",
+          "title": "sorted [1,1,2,5,6,7,10], target=8",
+          "headers": [
+            "index",
+            "i",
+            "val",
+            "Action"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "1",
+              "pick first 1 -> sub [1,1,6],[1,2,5],[1,7]"
+            ],
+            [
+              "0",
+              "1",
+              "1",
+              "i > index && arr[1]==arr[0] -> skip duplicate!"
+            ],
+            [
+              "0",
+              "2",
+              "2",
+              "pick 2 -> [2,6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "index": "0",
+                "i": "0",
+                "val": "1",
+                "Action": "pick first 1 -> sub [1,1,6],[1,2,5],[1,7]"
+              },
+              "dataStructureState": "index: 0 | i: 0 | val: 1 | Action: pick first 1 -> sub [1,1,6],[1,2,5],[1,7]",
+              "action": "1",
+              "explanation": "pick first 1 -> sub [1,1,6],[1,2,5],[1,7]",
+              "currentResult": "pick first 1 -> sub [1,1,6],[1,2,5],[1,7]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "0",
+              "variables": {
+                "index": "0",
+                "i": "1",
+                "val": "1",
+                "Action": "i > index && arr[1]==arr[0] -> skip duplicate!"
+              },
+              "dataStructureState": "index: 0 | i: 1 | val: 1 | Action: i > index && arr[1]==arr[0] -> skip duplicate!",
+              "action": "1",
+              "explanation": "i > index && arr[1]==arr[0] -> skip duplicate!",
+              "currentResult": "i > index && arr[1]==arr[0] -> skip duplicate!"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "0",
+              "variables": {
+                "index": "0",
+                "i": "2",
+                "val": "2",
+                "Action": "pick 2 -> [2,6]"
+              },
+              "dataStructureState": "index: 0 | i: 2 | val: 2 | Action: pick 2 -> [2,6]",
+              "action": "2",
+              "explanation": "pick 2 -> [2,6]",
+              "currentResult": "pick 2 -> [2,6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "recursion",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1,1,6]\n[1,2,5]\n[1,7]\n[2,6]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Sorted Loop Backtracking with `i > index` Dedup",
+      "time": "O(2^N * k)",
+      "space": "O(N) stack + output",
+      "advantage": "Pruning duplicates before recursing avoids generating and hashing redundant combinations via a `set`",
+      "limitation": "Assumes positive numbers for `arr[i] > target` early break"
+    }
+  ],
+  "keyTakeaway": "Sort first, then `if (i > index && arr[i] == arr[i - 1]) continue;` skips horizontal duplicates without blocking vertical reuse of distinct copies.",
+  "patternClues": "Unique combinations/subsets from array with duplicates (use each item once).",
+  "edgeCases": [
+    "All elements identical",
+    "No combination -> []",
+    "Target 0 -> [[]]"
+  ],
+  "commonMistakes": [
+    "Writing `if (i > 0 && arr[i] == arr[i - 1])` — forbids `[1, 1, 6]` across vertical recursion depths!"
+  ],
+  "interviewTips": [
+    "Explicitly emphasize `i > index` vs `i > 0`: `i > index` allows `[1, 1, ...]` vertically while blocking repeated `1` at the same choice slot."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Sort + Same-Level Duplicate Skip",
+    "oneLineStatement": "Find all unique combinations in `candidates` (which may contain duplicates) where each element is used **at most once** and sums to `target`.",
+    "keyObservation": "Sort first, then `if (i > index && arr[i] == arr[i - 1]) continue;` skips horizontal duplicates without blocking vertical reuse of distinct copies.",
+    "bestApproach": "Sorted Loop Backtracking with `i > index` Dedup",
+    "shortAlgorithm": "Sort `candidates`. -> At `target == 0`, store `ds`. -> Loop `i = index..n-1`: skip same-level duplicates, break if `arr[i] > target`, push, recurse `i + 1`, pop.",
+    "importantCode": "void findComb2(int index, int target, const vector<int>& arr, vector<int>& ds, vector<vector<int>>& ans) {\n    if (target == 0) {\n        ans.push_back(ds);\n        return;\n    }\n    for (int i = index; i < (int)arr.size(); i++) {\n        if (i > index && arr[i] == arr[i - 1]) continue;\n        if (arr[i] > target) break;\n        ds.push_back(arr[i]);\n        findComb2(i + 1, target - arr[i], arr, ds, ans);\n        ds.pop_back();\n    }\n}\n\nvector<vector<int>> combinationSum2(vector<int> candidates, int target) {\n    sort(candidates.begin(), candidates.end());\n    vector<vector<int>> ans;\n    vector<int> ds;\n    findComb2(0, target, candidates, ds, ans);\n    return ans;\n}",
+    "timeComplexity": "O(2^N * k)",
+    "spaceComplexity": "O(N) stack + output",
+    "edgeCases": [
+      "All elements identical",
+      "No combination -> []",
+      "Target 0 -> [[]]"
+    ],
+    "commonMistake": "Writing `if (i > 0 && arr[i] == arr[i - 1])` — forbids `[1, 1, 6]` across vertical recursion depths!",
+    "oneLineTakeaway": "Sort -> loop `i = index..n-1` -> skip `i > index && arr[i]==arr[i-1]` -> recurse `i+1`."
+  },
+  "relatedProblems": [
+    163,
+    166
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

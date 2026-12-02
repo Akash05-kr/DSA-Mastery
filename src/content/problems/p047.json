@@ -1,0 +1,607 @@
+{
+  "id": 47,
+  "sourceNo": "21",
+  "slug": "rearrange-array-elements-by-sign",
+  "title": "Rearrange Array Elements by Sign",
+  "originalTitle": "21. Rearrange Array Elements by Sign",
+  "topic": "Arrays",
+  "topicSlug": "arrays",
+  "subtopic": "Arrays, Part 3: Rearranging, Matrices, Counting",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Stable split into two lists and interleave (write indices that step by 2)"
+  ],
+  "sourcePageStart": 105,
+  "sourcePageEnd": 110,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 105–110; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Rearrange an array so that positive and negative numbers alternate, starting with a positive one, keeping the relative order of the positives among themselves and of the negatives among themselves. If one sign has leftovers, append them at the end.",
+  "whatToCalculate": "positives and negatives alternating, order within each sign preserved, leftovers at the end",
+  "inputFormat": "array of integers",
+  "outputFormat": "positives and negatives alternating, order within each sign preserved, leftovers at the end",
+  "constraints": [
+    "**Order inside each sign group must be preserved** (it is a stable rearrangement), which rules out simple swapping tricks.",
+    "Zero has no sign. The source says \"our code treats 0 as negative\", but its single-pass variant actually treats 0 as **positive** (`A[i] < 0` test). This handbook uses one rule everywhere: `x > 0` is positive, everything else is \"negative\".",
+    "The even/odd fill (variant 2) needs **equal** counts of both groups; with unequal counts its indices run past the end of the array."
+  ],
+  "observations": [
+    "Stable split into positives and the rest, then interleave; write indices that jump by 2 give a one-pass version for equal counts."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[1, 2, -4, -5]` -> `[1, -4, 2, -5]`.   `[1, 2, -4, -5, 3, 4]` -> `[1, -4, 2, -5, 3, 4]`.",
+      "explanation": "`[1, 2, -4, -5]` -> `[1, -4, 2, -5]`.   `[1, 2, -4, -5, 3, 4]` -> `[1, -4, 2, -5, 3, 4]`."
+    }
+  ],
+  "intuition": [
+    "Split the array into a `pos` list and a `neg` list (both keep their original order), then interleave them: positives go to even positions, negatives to odd positions.",
+    "With equal counts the target position of every element is known in advance: the i-th positive goes to index `2i`, the i-th negative to `2i + 1`. So one pass is enough: keep two write indices that jump by 2.",
+    "With unequal counts interleave while both lists have elements, then append the rest of the longer one."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Two buckets, then interleave (equal counts)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Collect positives and non-positives in two lists, then write them alternately.",
+      "correctnessExplanation": "Collect positives and non-positives in two lists, then write them alternately.",
+      "algorithmSteps": [
+        "Split into `pos` and `neg`, preserving order.",
+        "For `i = 0 .. n/2 - 1`: `result[2i] = pos[i]`, `result[2i+1] = neg[i]`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// requires equally many positives and non-positives\nvector<int> rearrangeBuckets(const vector<int>& a) {\n    vector<int> pos, neg;\n    for (int x : a) {\n        if (x > 0) pos.push_back(x);  // 0 counts as \"negative\" here (one rule everywhere)\n        else       neg.push_back(x);\n    }\n    vector<int> result(a.size());\n    for (size_t i = 0; i < pos.size(); i++) {\n        result[2 * i]     = pos[i];  // positives on even indices\n        result[2 * i + 1] = neg[i];  // negatives on odd indices\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// requires equally many positives and non-positives\nvector<int> rearrangeBuckets(const vector<int>& a) {\n    vector<int> pos, neg;\n    for (int x : a) {\n        if (x > 0) pos.push_back(x);  // 0 counts as \"negative\" here (one rule everywhere)\n        else       neg.push_back(x);\n    }\n    vector<int> result(a.size());\n    for (size_t i = 0; i < pos.size(); i++) {\n        result[2 * i]     = pos[i];  // positives on even indices\n        result[2 * i + 1] = neg[i];  // negatives on odd indices\n    }\n    return result;\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, -4, -5}, {3, 1, -2, -5, 2, -4}, {0, -1, 2, 3}, {}, {5, -5}, {-1, -2, 3, 4}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << show(rearrangeBuckets(a)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, -4, -5] -> [1, -4, 2, -5]\n[3, 1, -2, -5, 2, -4] -> [3, -2, 1, -5, 2, -4]\n[0, -1, 2, 3] -> [2, 0, 3, -1]\n[] -> []\n[5, -5] -> [5, -5]\n[-1, -2, 3, 4] -> [3, -1, 4, -2]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "One pass to split (N steps) and one pass over N/2 pairs to write: about 1.5N operations. The two lists together hold N elements and the result another N.",
+      "advantages": [],
+      "limitations": [
+        "Uses extra O(N) memory for the buckets and requires equal counts."
+      ],
+      "dryRuns": [
+        {
+          "id": "p47-a1-dry1",
+          "title": "a = [3, 1, -2, -5, 2, -4]",
+          "headers": [
+            "Step",
+            "Even slot",
+            "Odd slot",
+            "Result so far"
+          ],
+          "rows": [
+            [
+              "split",
+              "pos = [3, 1, 2]",
+              "neg = [-2, -5, -4]",
+              "-"
+            ],
+            [
+              "i = 0",
+              "result[0] = pos[0] = 3",
+              "result[1] = neg[0] = -2",
+              "[3, -2, _, _, _, _]"
+            ],
+            [
+              "i = 1",
+              "result[2] = pos[1] = 1",
+              "result[3] = neg[1] = -5",
+              "[3, -2, 1, -5, _, _]"
+            ],
+            [
+              "i = 2",
+              "result[4] = pos[2] = 2",
+              "result[5] = neg[2] = -4",
+              "[3, -2, 1, -5, 2, -4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "split",
+              "variables": {
+                "Step": "split",
+                "Even slot": "pos = [3, 1, 2]",
+                "Odd slot": "neg = [-2, -5, -4]",
+                "Result so far": "-"
+              },
+              "dataStructureState": "Step: split | Even slot: pos = [3, 1, 2] | Odd slot: neg = [-2, -5, -4] | Result so far: -",
+              "action": "neg = [-2, -5, -4]",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "i = 0",
+              "variables": {
+                "Step": "i = 0",
+                "Even slot": "result[0] = pos[0] = 3",
+                "Odd slot": "result[1] = neg[0] = -2",
+                "Result so far": "[3, -2, _, _, _, _]"
+              },
+              "dataStructureState": "Step: i = 0 | Even slot: result[0] = pos[0] = 3 | Odd slot: result[1] = neg[0] = -2 | Result so far: [3, -2, _, _, _, _]",
+              "action": "result[1] = neg[0] = -2",
+              "explanation": "[3, -2, _, _, _, _]",
+              "currentResult": "[3, -2, _, _, _, _]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "i = 1",
+              "variables": {
+                "Step": "i = 1",
+                "Even slot": "result[2] = pos[1] = 1",
+                "Odd slot": "result[3] = neg[1] = -5",
+                "Result so far": "[3, -2, 1, -5, _, _]"
+              },
+              "dataStructureState": "Step: i = 1 | Even slot: result[2] = pos[1] = 1 | Odd slot: result[3] = neg[1] = -5 | Result so far: [3, -2, 1, -5, _, _]",
+              "action": "result[3] = neg[1] = -5",
+              "explanation": "[3, -2, 1, -5, _, _]",
+              "currentResult": "[3, -2, 1, -5, _, _]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "i = 2",
+              "variables": {
+                "Step": "i = 2",
+                "Even slot": "result[4] = pos[2] = 2",
+                "Odd slot": "result[5] = neg[2] = -4",
+                "Result so far": "[3, -2, 1, -5, 2, -4]"
+              },
+              "dataStructureState": "Step: i = 2 | Even slot: result[4] = pos[2] = 2 | Odd slot: result[5] = neg[2] = -4 | Result so far: [3, -2, 1, -5, 2, -4]",
+              "action": "result[5] = neg[2] = -4",
+              "explanation": "[3, -2, 1, -5, 2, -4]",
+              "currentResult": "[3, -2, 1, -5, 2, -4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-47-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, -4, -5] -> [1, -4, 2, -5]\n[3, 1, -2, -5, 2, -4] -> [3, -2, 1, -5, 2, -4]\n[0, -1, 2, 3] -> [2, 0, 3, -1]\n[] -> []\n[5, -5] -> [5, -5]\n[-1, -2, 3, 4] -> [3, -1, 4, -2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Single pass with two write indices (equal counts)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Write each positive at `posIndex` (0, 2, 4, ...) and each non-positive at `negIndex` (1, 3, 5, ...).",
+      "correctnessExplanation": "When positives and non-positives are equally many, the k-th positive must end at index 2k and the k-th non-positive at 2k + 1, which is exactly what the two jumping indices produce.",
+      "algorithmSteps": [
+        "Create `result` of size `n`; `posIndex = 0`, `negIndex = 1`.",
+        "For each `x`: if `x > 0`, `result[posIndex] = x`, `posIndex += 2`; else `result[negIndex] = x`, `negIndex += 2`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// requires equally many positives and non-positives\nvector<int> rearrangeOnePass(const vector<int>& a) {\n    vector<int> result(a.size());\n    size_t posIndex = 0, negIndex = 1;  // next free even / odd slot\n    for (int x : a) {\n        if (x > 0) { result[posIndex] = x; posIndex += 2; }\n        else       { result[negIndex] = x; negIndex += 2; }\n    }\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\n// requires equally many positives and non-positives\nvector<int> rearrangeOnePass(const vector<int>& a) {\n    vector<int> result(a.size());\n    size_t posIndex = 0, negIndex = 1;  // next free even / odd slot\n    for (int x : a) {\n        if (x > 0) { result[posIndex] = x; posIndex += 2; }\n        else       { result[negIndex] = x; negIndex += 2; }\n    }\n    return result;\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, -4, -5}, {3, 1, -2, -5, 2, -4}, {0, -1, 2, 3}, {}, {5, -5}, {-1, -2, 3, 4}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << show(rearrangeOnePass(a)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, -4, -5] -> [1, -4, 2, -5]\n[3, 1, -2, -5, 2, -4] -> [3, -2, 1, -5, 2, -4]\n[0, -1, 2, 3] -> [2, 0, 3, -1]\n[] -> []\n[5, -5] -> [5, -5]\n[-1, -2, 3, 4] -> [3, -1, 4, -2]",
+      "codeExplanation": [
+        "Source variant 2 tests `A[i] < 0` for negatives, so 0 is placed with the positives. Variant 1 and the unequal-count code test `A[i] > 0`, so 0 goes with the negatives. **Tested:** on `[0, -1, 2, 3]` variant 1 gives `2 0 3 -1`, while variant 2 runs out of bounds (assertion). Here every function uses `x > 0`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N) for the output"
+        }
+      ],
+      "complexityExplanation": "A single loop of N iterations; the result array of N elements is the only extra storage (the output itself).",
+      "advantages": [
+        "When positives and non-positives are equally many, the k-th positive must end at index 2k and the k-th non-positive at 2k + 1, which is exactly what the two jumping indices produce."
+      ],
+      "limitations": [
+        "Breaks (index out of bounds) when the counts differ: see the next approach."
+      ],
+      "dryRuns": [
+        {
+          "id": "p47-a2-dry1",
+          "title": "a = [3, 1, -2, -5, 2, -4]",
+          "headers": [
+            "x",
+            "Action",
+            "Indices after",
+            "result"
+          ],
+          "rows": [
+            [
+              "3",
+              "positive: result[0] = 3",
+              "posIndex = 2, negIndex = 1",
+              "[3, _, _, _, _, _]"
+            ],
+            [
+              "1",
+              "positive: result[2] = 1",
+              "posIndex = 4, negIndex = 1",
+              "[3, _, 1, _, _, _]"
+            ],
+            [
+              "-2",
+              "non-positive: result[1] = -2",
+              "posIndex = 4, negIndex = 3",
+              "[3, -2, 1, _, _, _]"
+            ],
+            [
+              "-5",
+              "non-positive: result[3] = -5",
+              "posIndex = 4, negIndex = 5",
+              "[3, -2, 1, -5, _, _]"
+            ],
+            [
+              "2",
+              "positive: result[4] = 2",
+              "posIndex = 6, negIndex = 5",
+              "[3, -2, 1, -5, 2, _]"
+            ],
+            [
+              "-4",
+              "non-positive: result[5] = -4",
+              "posIndex = 6, negIndex = 7",
+              "[3, -2, 1, -5, 2, -4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "3",
+              "variables": {
+                "x": "3",
+                "Action": "positive: result[0] = 3",
+                "Indices after": "posIndex = 2, negIndex = 1",
+                "result": "[3, _, _, _, _, _]"
+              },
+              "dataStructureState": "x: 3 | Action: positive: result[0] = 3 | Indices after: posIndex = 2, negIndex = 1 | result: [3, _, _, _, _, _]",
+              "action": "posIndex = 2, negIndex = 1",
+              "explanation": "[3, _, _, _, _, _]",
+              "currentResult": "[3, _, _, _, _, _]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "x": "1",
+                "Action": "positive: result[2] = 1",
+                "Indices after": "posIndex = 4, negIndex = 1",
+                "result": "[3, _, 1, _, _, _]"
+              },
+              "dataStructureState": "x: 1 | Action: positive: result[2] = 1 | Indices after: posIndex = 4, negIndex = 1 | result: [3, _, 1, _, _, _]",
+              "action": "posIndex = 4, negIndex = 1",
+              "explanation": "[3, _, 1, _, _, _]",
+              "currentResult": "[3, _, 1, _, _, _]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "-2",
+              "variables": {
+                "x": "-2",
+                "Action": "non-positive: result[1] = -2",
+                "Indices after": "posIndex = 4, negIndex = 3",
+                "result": "[3, -2, 1, _, _, _]"
+              },
+              "dataStructureState": "x: -2 | Action: non-positive: result[1] = -2 | Indices after: posIndex = 4, negIndex = 3 | result: [3, -2, 1, _, _, _]",
+              "action": "posIndex = 4, negIndex = 3",
+              "explanation": "[3, -2, 1, _, _, _]",
+              "currentResult": "[3, -2, 1, _, _, _]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "-5",
+              "variables": {
+                "x": "-5",
+                "Action": "non-positive: result[3] = -5",
+                "Indices after": "posIndex = 4, negIndex = 5",
+                "result": "[3, -2, 1, -5, _, _]"
+              },
+              "dataStructureState": "x: -5 | Action: non-positive: result[3] = -5 | Indices after: posIndex = 4, negIndex = 5 | result: [3, -2, 1, -5, _, _]",
+              "action": "posIndex = 4, negIndex = 5",
+              "explanation": "[3, -2, 1, -5, _, _]",
+              "currentResult": "[3, -2, 1, -5, _, _]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "2",
+              "variables": {
+                "x": "2",
+                "Action": "positive: result[4] = 2",
+                "Indices after": "posIndex = 6, negIndex = 5",
+                "result": "[3, -2, 1, -5, 2, _]"
+              },
+              "dataStructureState": "x: 2 | Action: positive: result[4] = 2 | Indices after: posIndex = 6, negIndex = 5 | result: [3, -2, 1, -5, 2, _]",
+              "action": "posIndex = 6, negIndex = 5",
+              "explanation": "[3, -2, 1, -5, 2, _]",
+              "currentResult": "[3, -2, 1, -5, 2, _]"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "-4",
+              "variables": {
+                "x": "-4",
+                "Action": "non-positive: result[5] = -4",
+                "Indices after": "posIndex = 6, negIndex = 7",
+                "result": "[3, -2, 1, -5, 2, -4]"
+              },
+              "dataStructureState": "x: -4 | Action: non-positive: result[5] = -4 | Indices after: posIndex = 6, negIndex = 7 | result: [3, -2, 1, -5, 2, -4]",
+              "action": "posIndex = 6, negIndex = 7",
+              "explanation": "[3, -2, 1, -5, 2, -4]",
+              "currentResult": "[3, -2, 1, -5, 2, -4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-47-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, -4, -5] -> [1, -4, 2, -5]\n[3, 1, -2, -5, 2, -4] -> [3, -2, 1, -5, 2, -4]\n[0, -1, 2, 3] -> [2, 0, 3, -1]\n[] -> []\n[5, -5] -> [5, -5]\n[-1, -2, 3, 4] -> [3, -1, 4, -2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "Unequal counts: interleave, then append leftovers",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Split into two lists, interleave `min(|pos|, |neg|)` pairs, then append the leftover elements of the larger list.",
+      "correctnessExplanation": "The interleaved prefix uses every element of the smaller list exactly once; whatever remains belongs to the larger list and keeps its relative order.",
+      "algorithmSteps": [
+        "Split into `pos` and `neg`.",
+        "For `i < min(|pos|, |neg|)`: append `pos[i]`, `neg[i]`.",
+        "Append the remaining elements of `pos` (or `neg`)."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> rearrangeAnyCounts(const vector<int>& a) {\n    vector<int> pos, neg;\n    for (int x : a) { if (x > 0) pos.push_back(x); else neg.push_back(x); }\n    vector<int> result;\n    result.reserve(a.size());\n    size_t common = min(pos.size(), neg.size());\n    for (size_t i = 0; i < common; i++) {  // alternate while both lists have elements\n        result.push_back(pos[i]);\n        result.push_back(neg[i]);\n    }\n    // leftovers (at most one loop runs)\n    for (size_t i = common; i < pos.size(); i++) result.push_back(pos[i]);\n    for (size_t i = common; i < neg.size(); i++) result.push_back(neg[i]);\n    return result;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvector<int> rearrangeAnyCounts(const vector<int>& a) {\n    vector<int> pos, neg;\n    for (int x : a) { if (x > 0) pos.push_back(x); else neg.push_back(x); }\n    vector<int> result;\n    result.reserve(a.size());\n    size_t common = min(pos.size(), neg.size());\n    for (size_t i = 0; i < common; i++) {  // alternate while both lists have elements\n        result.push_back(pos[i]);\n        result.push_back(neg[i]);\n    }\n    // leftovers (at most one loop runs)\n    for (size_t i = common; i < pos.size(); i++) result.push_back(pos[i]);\n    for (size_t i = common; i < neg.size(); i++) result.push_back(neg[i]);\n    return result;\n}\n\nint main() {\n    vector<vector<int>> tests = {{1, 2, -4, -5}, {3, 1, -2, -5, 2, -4}, {0, -1, 2, 3}, {}, {5, -5}, {-1, -2, 3, 4}, {1, 2, -4, -5, 3, 4}, {-1, -2, -3, 1}, {1, 2, 3}, {-1, -2}, {0, 0, 1}};\n    for (const auto& a : tests) cout << show(a) << \" -> \" << show(rearrangeAnyCounts(a)) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "[1, 2, -4, -5] -> [1, -4, 2, -5]\n[3, 1, -2, -5, 2, -4] -> [3, -2, 1, -5, 2, -4]\n[0, -1, 2, 3] -> [2, 0, 3, -1]\n[] -> []\n[5, -5] -> [5, -5]\n[-1, -2, 3, 4] -> [3, -1, 4, -2]\n[1, 2, -4, -5, 3, 4] -> [1, -4, 2, -5, 3, 4]\n[-1, -2, -3, 1] -> [1, -1, -2, -3]\n[1, 2, 3] -> [1, 2, 3]\n[-1, -2] -> [-1, -2]\n[0, 0, 1] -> [1, 0, 0]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "The split touches N elements, the interleave writes `2 x common` elements and the leftover loops write the rest: 2N operations in total (the source states O(2N) too). The lists hold N elements.",
+      "advantages": [
+        "The interleaved prefix uses every element of the smaller list exactly once; whatever remains belongs to the larger list and keeps its relative order."
+      ],
+      "limitations": [
+        "Needs O(N) extra memory; rearranging in place while preserving order costs more time."
+      ],
+      "dryRuns": [
+        {
+          "id": "p47-a3-dry1",
+          "title": "a = [1, 2, -4, -5, 3, 4]",
+          "headers": [
+            "Step",
+            "Action",
+            "",
+            "Result"
+          ],
+          "rows": [
+            [
+              "split",
+              "pos = [1, 2, 3, 4], neg = [-4, -5]",
+              "common = min(|pos|, |neg|) = 2",
+              "[]"
+            ],
+            [
+              "pair 0",
+              "append pos[0] = 1",
+              "append neg[0] = -4",
+              "[1, -4]"
+            ],
+            [
+              "pair 1",
+              "append pos[1] = 2",
+              "append neg[1] = -5",
+              "[1, -4, 2, -5]"
+            ],
+            [
+              "leftover positives",
+              "append 3",
+              "-",
+              "[1, -4, 2, -5, 3]"
+            ],
+            [
+              "leftover positives",
+              "append 4",
+              "-",
+              "[1, -4, 2, -5, 3, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "split",
+              "variables": {
+                "Step": "split",
+                "Action": "pos = [1, 2, 3, 4], neg = [-4, -5]",
+                "": "common = min(|pos|, |neg|) = 2",
+                "Result": "[]"
+              },
+              "dataStructureState": "Step: split | Action: pos = [1, 2, 3, 4], neg = [-4, -5] | : common = min(|pos|, |neg|) = 2 | Result: []",
+              "action": "common = min(|pos|, |neg|) = 2",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "pair 0",
+              "variables": {
+                "Step": "pair 0",
+                "Action": "append pos[0] = 1",
+                "": "append neg[0] = -4",
+                "Result": "[1, -4]"
+              },
+              "dataStructureState": "Step: pair 0 | Action: append pos[0] = 1 | : append neg[0] = -4 | Result: [1, -4]",
+              "action": "append neg[0] = -4",
+              "explanation": "[1, -4]",
+              "currentResult": "[1, -4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "pair 1",
+              "variables": {
+                "Step": "pair 1",
+                "Action": "append pos[1] = 2",
+                "": "append neg[1] = -5",
+                "Result": "[1, -4, 2, -5]"
+              },
+              "dataStructureState": "Step: pair 1 | Action: append pos[1] = 2 | : append neg[1] = -5 | Result: [1, -4, 2, -5]",
+              "action": "append neg[1] = -5",
+              "explanation": "[1, -4, 2, -5]",
+              "currentResult": "[1, -4, 2, -5]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "leftover positives",
+              "variables": {
+                "Step": "leftover positives",
+                "Action": "append 3",
+                "": "-",
+                "Result": "[1, -4, 2, -5, 3]"
+              },
+              "dataStructureState": "Step: leftover positives | Action: append 3 | : - | Result: [1, -4, 2, -5, 3]",
+              "action": "-",
+              "explanation": "[1, -4, 2, -5, 3]",
+              "currentResult": "[1, -4, 2, -5, 3]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "leftover positives",
+              "variables": {
+                "Step": "leftover positives",
+                "Action": "append 4",
+                "": "-",
+                "Result": "[1, -4, 2, -5, 3, 4]"
+              },
+              "dataStructureState": "Step: leftover positives | Action: append 4 | : - | Result: [1, -4, 2, -5, 3, 4]",
+              "action": "-",
+              "explanation": "[1, -4, 2, -5, 3, 4]",
+              "currentResult": "[1, -4, 2, -5, 3, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-47-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[1, 2, -4, -5] -> [1, -4, 2, -5]\n[3, 1, -2, -5, 2, -4] -> [3, -2, 1, -5, 2, -4]\n[0, -1, 2, 3] -> [2, 0, 3, -1]\n[] -> []\n[5, -5] -> [5, -5]\n[-1, -2, 3, 4] -> [3, -1, 4, -2]\n[1, 2, -4, -5, 3, 4] -> [1, -4, 2, -5, 3, 4]\n[-1, -2, -3, 1] -> [1, -1, -2, -3]\n[1, 2, 3] -> [1, 2, 3]\n[-1, -2] -> [-1, -2]\n[0, 0, 1] -> [1, 0, 0]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Two buckets, then interleave (equal counts)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Collect positives and non-positives in two lists, then write them alternately",
+      "limitation": "Uses extra O(N) memory for the buckets and requires equal counts"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Single pass with two write indices (equal counts)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "When positives and non-positives are equally many, the k-th positive must end at index 2k and the k-th non-positive at 2k + 1, which is exactly what the two jumping indices produce",
+      "limitation": "Breaks (index out of bounds) when the counts differ: see the next approach"
+    },
+    {
+      "approach": "Standard",
+      "technique": "Unequal counts: interleave, then append leftovers",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "The interleaved prefix uses every element of the smaller list exactly once; whatever remains belongs to the larger list and keeps its relative order",
+      "limitation": "Needs O(N) extra memory; rearranging in place while preserving order costs more time"
+    }
+  ],
+  "keyTakeaway": "Stable split into positives and the rest, then interleave; write indices that jump by 2 give a one-pass version for equal counts.",
+  "patternClues": "\"Alternate positives and negatives\", \"rearrange keeping relative order\".",
+  "edgeCases": [
+    "equal vs unequal counts",
+    "only positives or only negatives",
+    "zeros",
+    "empty array"
+  ],
+  "commonMistakes": [
+    "Writing past the end when counts are unequal.",
+    "Inconsistent treatment of 0 between code paths.",
+    "Using swaps (breaks the relative order)."
+  ],
+  "interviewTips": [
+    "Ask: \"what about zero and unequal counts?\" before coding, then split + interleave."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Stable split into two lists and interleave (write indices that step by 2)",
+    "oneLineStatement": "Rearrange an array so that positive and negative numbers alternate, starting with a positive one, keeping the relative order of the positives among themselves and of the negatives among themselves. If one sign has leftovers, append them at the end.",
+    "keyObservation": "Stable split into positives and the rest, then interleave; write indices that jump by 2 give a one-pass version for equal counts.",
+    "bestApproach": "Single pass with two write indices (equal counts)",
+    "shortAlgorithm": "Create `result` of size `n`; `posIndex = 0`, `negIndex = 1`. -> For each `x`: if `x > 0`, `result[posIndex] = x`, `posIndex += 2`; else `result[negIndex] = x`, `negIndex += 2`.",
+    "importantCode": "vector<int> rearrangeOnePass(const vector<int>& a) {     // equal counts only\n    vector<int> result(a.size());\n    size_t posIndex = 0, negIndex = 1;\n    for (int x : a) {\n        if (x > 0) { result[posIndex] = x; posIndex += 2; }\n        else       { result[negIndex] = x; negIndex += 2; }\n    }\n    return result;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "equal vs unequal counts",
+      "only positives or only negatives",
+      "zeros",
+      "empty array"
+    ],
+    "commonMistake": "Writing past the end when counts are unequal.",
+    "oneLineTakeaway": "pos/neg lists, positives to even slots, negatives to odd slots, leftovers at the end."
+  },
+  "relatedProblems": [
+    46
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Tested:** source single-pass variant 2 puts 0 with the **positives** (`A[i] < 0` test) while variant 1 and the unequal-count code put 0 with the **negatives** (`A[i] > 0` test), contradicting the source note. On `[0, -1, 2, 3]` variant 1 prints `2 0 3 -1`; variant 2 indexes `ans[4]` of a 4-element vector (assertion failure). One rule (`x > 0`) is used here.",
+    "Source loops compare `int i` with `pos.size()` (signed/unsigned warnings); `size_t` is used.",
+    "Source variant 2 is only valid for equal counts; the source does not say so. Documented as a precondition."
+  ]
+}

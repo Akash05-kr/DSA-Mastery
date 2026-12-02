@@ -1,0 +1,292 @@
+{
+  "id": 239,
+  "sourceNo": "2",
+  "slug": "min-heap-and-max-heap-implementation",
+  "title": "Min Heap and Max Heap Implementation",
+  "originalTitle": "2. Min Heap and Max Heap Implementation",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Binary Heap Foundations",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "MinHeap / MaxHeap Sift-Up & Sift-Down"
+  ],
+  "sourcePageStart": 952,
+  "sourcePageEnd": 956,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 952–956",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement both Min-Heap and Max-Heap classes supporting `O(log N)` insertion and root removal, plus `O(1)` root access.",
+  "whatToCalculate": "Root after insertions and removal.",
+  "inputFormat": "Stream of integers.",
+  "outputFormat": "Root after insertions and removal.",
+  "constraints": [
+    "Min-Heap reverses only comparison operators (`<` / `>`) relative to Max-Heap!"
+  ],
+  "observations": [
+    "Min-Heap vs Max-Heap differ only by `<` vs `>` in `heapifyUp` and `heapifyDown`."
+  ],
+  "examples": [
+    {
+      "input": "Stream of integers.",
+      "output": "`{10, 5, 20, 2}` -> MinHeap `2` then `5`; MaxHeap `20` then `10`.",
+      "explanation": "`{10, 5, 20, 2}` -> MinHeap `2` then `5`; MaxHeap `20` then `10`."
+    }
+  ],
+  "intuition": [
+    "Push to back and sift up until parent condition holds; remove root by moving back element to root, popping back, and sifting down against best child."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Min-Heap Class (`heapifyUp` / `heapifyDown`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain parent <= children in an array vector.",
+      "correctnessExplanation": "Root always holds global minimum.",
+      "algorithmSteps": [
+        "`insert`: push + sift-up `<`.",
+        "`removeMin`: swap root with back, pop, sift-down `<`."
+      ],
+      "cppCode": "class MinHeap {\n    vector<int> heap;\n    void heapifyUp(int i) {\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (heap[p] > heap[i]) { swap(heap[p], heap[i]); i = p; }\n            else break;\n        }\n    }\n    void heapifyDown(int i) {\n        int n = (int)heap.size();\n        while (true) {\n            int l = 2 * i + 1, r = 2 * i + 2, sm = i;\n            if (l < n && heap[l] < heap[sm]) sm = l;\n            if (r < n && heap[r] < heap[sm]) sm = r;\n            if (sm == i) break;\n            swap(heap[i], heap[sm]);\n            i = sm;\n        }\n    }\npublic:\n    void insert(int val) { heap.push_back(val); heapifyUp((int)heap.size() - 1); }\n    void removeMin() {\n        if (heap.empty()) return;\n        heap[0] = heap.back();\n        heap.pop_back();\n        if (!heap.empty()) heapifyDown(0);\n    }\n    int getMin() const { return heap.empty() ? -1 : heap[0]; }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass MinHeap {\n    vector<int> heap;\n    void heapifyUp(int i) {\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (heap[p] > heap[i]) { swap(heap[p], heap[i]); i = p; }\n            else break;\n        }\n    }\n    void heapifyDown(int i) {\n        int n = (int)heap.size();\n        while (true) {\n            int l = 2 * i + 1, r = 2 * i + 2, sm = i;\n            if (l < n && heap[l] < heap[sm]) sm = l;\n            if (r < n && heap[r] < heap[sm]) sm = r;\n            if (sm == i) break;\n            swap(heap[i], heap[sm]);\n            i = sm;\n        }\n    }\npublic:\n    void insert(int val) { heap.push_back(val); heapifyUp((int)heap.size() - 1); }\n    void removeMin() {\n        if (heap.empty()) return;\n        heap[0] = heap.back();\n        heap.pop_back();\n        if (!heap.empty()) heapifyDown(0);\n    }\n    int getMin() const { return heap.empty() ? -1 : heap[0]; }\n};\n\nint main() {\n    MinHeap mh;\n    for (int x : {10, 5, 20, 2}) mh.insert(x);\n    cout << mh.getMin() << \" \";\n    mh.removeMin();\n    cout << mh.getMin() << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "2 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log N) mut / O(1) peek",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N) mut / O(1) peek"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Bounded by complete binary tree height.",
+      "advantages": [
+        "Root always holds global minimum."
+      ],
+      "limitations": [
+        "Static array vs `std::vector` dynamic resizing."
+      ],
+      "dryRuns": [
+        {
+          "id": "p239-a1-d1",
+          "title": "insert 10,5,20,2",
+          "headers": [
+            "Action",
+            "Heap Array",
+            "Root"
+          ],
+          "rows": [
+            [
+              "insert 10,5,20,2",
+              "[2, 5, 20, 10]",
+              "2"
+            ],
+            [
+              "removeMin()",
+              "[5, 10, 20]",
+              "5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "insert 10,5,20,2",
+              "variables": {
+                "Action": "insert 10,5,20,2",
+                "Heap Array": "[2, 5, 20, 10]",
+                "Root": "2"
+              },
+              "dataStructureState": "Action: insert 10,5,20,2 | Heap Array: [2, 5, 20, 10] | Root: 2",
+              "action": "[2, 5, 20, 10]",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "removeMin()",
+              "variables": {
+                "Action": "removeMin()",
+                "Heap Array": "[5, 10, 20]",
+                "Root": "5"
+              },
+              "dataStructureState": "Action: removeMin() | Heap Array: [5, 10, 20] | Root: 5",
+              "action": "[5, 10, 20]",
+              "explanation": "5",
+              "currentResult": "5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "2 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Max-Heap Class (`heapifyUp` / `heapifyDown`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain parent >= children by flipping comparator direction.",
+      "correctnessExplanation": "Root always holds global maximum.",
+      "algorithmSteps": [
+        "`insert`: push + sift-up `>`.",
+        "`removeMax`: swap root with back, pop, sift-down `>`."
+      ],
+      "cppCode": "class MaxHeap {\n    vector<int> heap;\n    void heapifyUp(int i) {\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (heap[p] < heap[i]) { swap(heap[p], heap[i]); i = p; }\n            else break;\n        }\n    }\n    void heapifyDown(int i) {\n        int n = (int)heap.size();\n        while (true) {\n            int l = 2 * i + 1, r = 2 * i + 2, lg = i;\n            if (l < n && heap[l] > heap[lg]) lg = l;\n            if (r < n && heap[r] > heap[lg]) lg = r;\n            if (lg == i) break;\n            swap(heap[i], heap[lg]);\n            i = lg;\n        }\n    }\npublic:\n    void insert(int val) { heap.push_back(val); heapifyUp((int)heap.size() - 1); }\n    void removeMax() {\n        if (heap.empty()) return;\n        heap[0] = heap.back();\n        heap.pop_back();\n        if (!heap.empty()) heapifyDown(0);\n    }\n    int getMax() const { return heap.empty() ? -1 : heap[0]; }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass MaxHeap {\n    vector<int> heap;\n    void heapifyUp(int i) {\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (heap[p] < heap[i]) { swap(heap[p], heap[i]); i = p; }\n            else break;\n        }\n    }\n    void heapifyDown(int i) {\n        int n = (int)heap.size();\n        while (true) {\n            int l = 2 * i + 1, r = 2 * i + 2, lg = i;\n            if (l < n && heap[l] > heap[lg]) lg = l;\n            if (r < n && heap[r] > heap[lg]) lg = r;\n            if (lg == i) break;\n            swap(heap[i], heap[lg]);\n            i = lg;\n        }\n    }\npublic:\n    void insert(int val) { heap.push_back(val); heapifyUp((int)heap.size() - 1); }\n    void removeMax() {\n        if (heap.empty()) return;\n        heap[0] = heap.back();\n        heap.pop_back();\n        if (!heap.empty()) heapifyDown(0);\n    }\n    int getMax() const { return heap.empty() ? -1 : heap[0]; }\n};\n\nint main() {\n    MaxHeap xh;\n    for (int x : {10, 5, 20, 2}) xh.insert(x);\n    cout << xh.getMax() << \" \";\n    xh.removeMax();\n    cout << xh.getMax() << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "20 10",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(log N) mut / O(1) peek",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N) mut / O(1) peek"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Bounded by complete binary tree height.",
+      "advantages": [
+        "Root always holds global maximum."
+      ],
+      "limitations": [
+        "Mirror of Min-Heap."
+      ],
+      "dryRuns": [
+        {
+          "id": "p239-a2-d1",
+          "title": "insert 10,5,20,2",
+          "headers": [
+            "Action",
+            "Heap Array",
+            "Root"
+          ],
+          "rows": [
+            [
+              "insert 10,5,20,2",
+              "[20, 5, 10, 2]",
+              "20"
+            ],
+            [
+              "removeMax()",
+              "[10, 5, 2]",
+              "10"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "insert 10,5,20,2",
+              "variables": {
+                "Action": "insert 10,5,20,2",
+                "Heap Array": "[20, 5, 10, 2]",
+                "Root": "20"
+              },
+              "dataStructureState": "Action: insert 10,5,20,2 | Heap Array: [20, 5, 10, 2] | Root: 20",
+              "action": "[20, 5, 10, 2]",
+              "explanation": "20",
+              "currentResult": "20"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "removeMax()",
+              "variables": {
+                "Action": "removeMax()",
+                "Heap Array": "[10, 5, 2]",
+                "Root": "10"
+              },
+              "dataStructureState": "Action: removeMax() | Heap Array: [10, 5, 2] | Root: 10",
+              "action": "[10, 5, 2]",
+              "explanation": "10",
+              "currentResult": "10"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "20 10",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Min-Heap Class (`heapifyUp` / `heapifyDown`)",
+      "time": "O(log N) mut / O(1) peek",
+      "space": "O(N)",
+      "advantage": "Root always holds global minimum",
+      "limitation": "Static array vs `std::vector` dynamic resizing"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Max-Heap Class (`heapifyUp` / `heapifyDown`)",
+      "time": "O(log N) mut / O(1) peek",
+      "space": "O(N)",
+      "advantage": "Root always holds global maximum",
+      "limitation": "Mirror of Min-Heap"
+    }
+  ],
+  "keyTakeaway": "Min-Heap vs Max-Heap differ only by `<` vs `>` in `heapifyUp` and `heapifyDown`.",
+  "patternClues": "Custom Min-Heap and Max-Heap implementation.",
+  "edgeCases": [
+    "Remove on single-element or empty heap"
+  ],
+  "commonMistakes": [
+    "Running `heapifyDown(0)` after `pop_back()` leaves `heap` empty (guard `if (!heap.empty())`)!"
+  ],
+  "interviewTips": [
+    "Notice negative insertion (`insert(-x)`) into a Max-Heap simulates a Min-Heap cleanly if needed!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "MinHeap / MaxHeap Sift-Up & Sift-Down",
+    "oneLineStatement": "Implement both Min-Heap and Max-Heap classes supporting `O(log N)` insertion and root removal, plus `O(1)` root access.",
+    "keyObservation": "Min-Heap vs Max-Heap differ only by `<` vs `>` in `heapifyUp` and `heapifyDown`.",
+    "bestApproach": "Max-Heap Class (`heapifyUp` / `heapifyDown`)",
+    "shortAlgorithm": "`insert`: push + sift-up `>`. -> `removeMax`: swap root with back, pop, sift-down `>`.",
+    "importantCode": "class MaxHeap {\n    vector<int> heap;\n    void heapifyUp(int i) {\n        while (i > 0) {\n            int p = (i - 1) / 2;\n            if (heap[p] < heap[i]) { swap(heap[p], heap[i]); i = p; }\n            else break;\n        }\n    }\n    void heapifyDown(int i) {\n        int n = (int)heap.size();\n        while (true) {\n            int l = 2 * i + 1, r = 2 * i + 2, lg = i;\n            if (l < n && heap[l] > heap[lg]) lg = l;\n            if (r < n && heap[r] > heap[lg]) lg = r;\n            if (lg == i) break;\n            swap(heap[i], heap[lg]);\n            i = lg;\n        }\n    }\npublic:\n    void insert(int val) { heap.push_back(val); heapifyUp((int)heap.size() - 1); }\n    void removeMax() {\n        if (heap.empty()) return;\n        heap[0] = heap.back();\n        heap.pop_back();\n        if (!heap.empty()) heapifyDown(0);\n    }\n    int getMax() const { return heap.empty() ? -1 : heap[0]; }\n};",
+    "timeComplexity": "O(log N) mut / O(1) peek",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Remove on single-element or empty heap"
+    ],
+    "commonMistake": "Running `heapifyDown(0)` after `pop_back()` leaves `heap` empty (guard `if (!heap.empty())`)!",
+    "oneLineTakeaway": "`heapifyUp` on push, swap-back + `heapifyDown(0)` on pop."
+  },
+  "relatedProblems": [
+    238,
+    241
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `if (!heap.empty())` guard before `heapifyDown(0)` and complete `main()` drivers omitted in source PDF."
+  ]
+}

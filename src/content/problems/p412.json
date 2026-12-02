@@ -1,0 +1,246 @@
+{
+  "id": 412,
+  "sourceNo": "42",
+  "slug": "longest-increasing-subsequence-binary-search-dp-43",
+  "title": "Longest Increasing Subsequence | Binary Search | (DP - 43)",
+  "originalTitle": "Longest Increasing Subsequence | Binary Search | (DP - 43)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "Patience Sorting / O(N log N) LIS",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search LIS",
+    "Patience Sorting",
+    "lower_bound"
+  ],
+  "sourcePageStart": 1850,
+  "sourcePageEnd": 1851,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1850–1851",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an integer array `nums`, compute the length of the **Longest Strictly Increasing Subsequence** in **`O(N log N)`** time using binary search.",
+  "whatToCalculate": "Length of LIS.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "Length of LIS.",
+  "constraints": [
+    "`1 <= nums.length <= 10^5`; `-10^4 <= nums[i] <= 10^4`."
+  ],
+  "observations": [
+    "`lower_bound` maintains minimal tails per LIS length in `O(N log N)` time (`temp.size()` = exact LIS length, NOT exact elements!)."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "**Input**: `nums = [10, 9, 2, 5, 3, 7, 101, 18]`\n**Output**: `4`",
+      "explanation": "**Input**: `nums = [10, 9, 2, 5, 3, 7, 101, 18]`\n**Output**: `4`"
+    }
+  ],
+  "intuition": [
+    "Maintain a sorted array `temp` where `temp[k]` stores the **smallest possible tail** of any strictly increasing subsequence of length `k + 1`. Whenever `x > temp.back()`, extend the longest sequence (`temp.push_back(x)`); otherwise overwrite the first element `>= x` via `lower_bound` so future elements extend more easily!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Greedy Tail Array + lower_bound Binary Search",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Extend `temp` when `nums[i] > temp.back()`, otherwise overwrite `lower_bound(temp.begin(), temp.end(), nums[i])`.",
+      "correctnessExplanation": "Drops LIS length computation from `O(N^2)` down to `O(N log N)`.",
+      "algorithmSteps": [
+        "Guard `if (nums.empty()) return 0;`.",
+        "Push `nums[0]` into `temp`.",
+        "For `i = 1..n-1`: append if `nums[i] > temp.back()`, else overwrite `*lower_bound(temp.begin(), temp.end(), nums[i]) = nums[i]`.",
+        "Return `(int)temp.size()`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    int LIS(const vector<int>& nums) {\n        if (nums.empty()) return 0;\n        vector<int> temp;\n        temp.push_back(nums[0]);\n        for (size_t i = 1; i < nums.size(); i++) {\n            if (nums[i] > temp.back()) {\n                temp.push_back(nums[i]);\n            } else {\n                auto it = lower_bound(temp.begin(), temp.end(), nums[i]);\n                *it = nums[i];\n            }\n        }\n        return static_cast<int>(temp.size());\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    int LIS(const vector<int>& nums) {\n        if (nums.empty()) return 0;\n        vector<int> temp;\n        temp.push_back(nums[0]);\n        for (size_t i = 1; i < nums.size(); i++) {\n            if (nums[i] > temp.back()) {\n                temp.push_back(nums[i]);\n            } else {\n                auto it = lower_bound(temp.begin(), temp.end(), nums[i]);\n                *it = nums[i];\n            }\n        }\n        return static_cast<int>(temp.size());\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.LIS({10, 9, 2, 5, 3, 7, 101, 18}) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "4",
+      "codeExplanation": [
+        "Use `lower_bound` (first `>= x`) for **strictly** increasing LIS, and `upper_bound` (first `> x`) if non-decreasing `<=` is allowed!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Performs one `O(log N)` binary search per element.",
+      "advantages": [
+        "Drops LIS length computation from `O(N^2)` down to `O(N log N)`."
+      ],
+      "limitations": [
+        "`temp` computes only the **length** accurately, NOT the actual subsequence elements."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Patience Tail Array on [10, 9, 2, 5, 3, 7, 101, 18]",
+          "headers": [
+            "x",
+            "Rule",
+            "temp after step"
+          ],
+          "rows": [
+            [
+              "10, 9, 2",
+              "lower_bound replaces first",
+              "[2]"
+            ],
+            [
+              "5",
+              "5 > 2 append",
+              "[2, 5]"
+            ],
+            [
+              "3",
+              "replace 5 via lower_bound",
+              "[2, 3]"
+            ],
+            [
+              "7, 101",
+              "append both",
+              "[2, 3, 7, 101]"
+            ],
+            [
+              "18",
+              "replace 101",
+              "[2, 3, 7, 18] (len = 4)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10, 9, 2",
+              "variables": {
+                "x": "10, 9, 2",
+                "Rule": "lower_bound replaces first",
+                "temp after step": "[2]"
+              },
+              "dataStructureState": "x: 10, 9, 2 | Rule: lower_bound replaces first | temp after step: [2]",
+              "action": "lower_bound replaces first",
+              "explanation": "[2]",
+              "currentResult": "[2]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "x": "5",
+                "Rule": "5 > 2 append",
+                "temp after step": "[2, 5]"
+              },
+              "dataStructureState": "x: 5 | Rule: 5 > 2 append | temp after step: [2, 5]",
+              "action": "5 > 2 append",
+              "explanation": "[2, 5]",
+              "currentResult": "[2, 5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "x": "3",
+                "Rule": "replace 5 via lower_bound",
+                "temp after step": "[2, 3]"
+              },
+              "dataStructureState": "x: 3 | Rule: replace 5 via lower_bound | temp after step: [2, 3]",
+              "action": "replace 5 via lower_bound",
+              "explanation": "[2, 3]",
+              "currentResult": "[2, 3]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "7, 101",
+              "variables": {
+                "x": "7, 101",
+                "Rule": "append both",
+                "temp after step": "[2, 3, 7, 101]"
+              },
+              "dataStructureState": "x: 7, 101 | Rule: append both | temp after step: [2, 3, 7, 101]",
+              "action": "append both",
+              "explanation": "[2, 3, 7, 101]",
+              "currentResult": "[2, 3, 7, 101]"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "18",
+              "variables": {
+                "x": "18",
+                "Rule": "replace 101",
+                "temp after step": "[2, 3, 7, 18] (len = 4)"
+              },
+              "dataStructureState": "x: 18 | Rule: replace 101 | temp after step: [2, 3, 7, 18] (len = 4)",
+              "action": "replace 101",
+              "explanation": "[2, 3, 7, 18] (len = 4)",
+              "currentResult": "[2, 3, 7, 18] (len = 4)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Greedy Tail Array + lower_bound Binary Search",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Drops LIS length computation from `O(N^2)` down to `O(N log N)`",
+      "limitation": "`temp` computes only the **length** accurately, NOT the actual subsequence elements"
+    }
+  ],
+  "keyTakeaway": "`lower_bound` maintains minimal tails per LIS length in `O(N log N)` time (`temp.size()` = exact LIS length, NOT exact elements!).",
+  "patternClues": "O(N log N) LIS length; Large N up to 10^5",
+  "edgeCases": [
+    "Duplicate numbers (handled safely by `lower_bound` overwriting in-place)",
+    "Empty array guard"
+  ],
+  "commonMistakes": [
+    "Using `upper_bound` when strict increase is required",
+    "Printing `temp` thinking it is the LIS"
+  ],
+  "interviewTips": [
+    "`lower_bound` for strictly `<`, `upper_bound` for non-decreasing `<=`."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary Search LIS, Patience Sorting, lower_bound",
+    "oneLineStatement": "Given an integer array `nums`, compute the length of the **Longest Strictly Increasing Subsequence** in **`O(N log N)`** time using binary search.",
+    "keyObservation": "`lower_bound` maintains minimal tails per LIS length in `O(N log N)` time (`temp.size()` = exact LIS length, NOT exact elements!).",
+    "bestApproach": "Greedy Tail Array + lower_bound Binary Search",
+    "shortAlgorithm": "Guard `if (nums.empty()) return 0;`. -> Push `nums[0]` into `temp`. -> For `i = 1..n-1`: append if `nums[i] > temp.back()`, else overwrite `*lower_bound(temp.begin(), temp.end(), nums[i]) = nums[i]`. -> Return `(int)temp.size()`.",
+    "importantCode": "class Solution {\npublic:\n    int LIS(const vector<int>& nums) {\n        if (nums.empty()) return 0;\n        vector<int> temp;\n        temp.push_back(nums[0]);\n        for (size_t i = 1; i < nums.size(); i++) {\n            if (nums[i] > temp.back()) {\n                temp.push_back(nums[i]);\n            } else {\n                auto it = lower_bound(temp.begin(), temp.end(), nums[i]);\n                *it = nums[i];\n            }\n        }\n        return static_cast<int>(temp.size());\n    }\n};",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Duplicate numbers (handled safely by `lower_bound` overwriting in-place)",
+      "Empty array guard"
+    ],
+    "commonMistake": "Using `upper_bound` when strict increase is required",
+    "oneLineTakeaway": "Maintain smallest tails in `temp` using `push_back` or `lower_bound` replacement; return `temp.size()`."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": [
+    "Added `if (nums.empty()) return 0;` guard before `temp.push_back(nums[0])`."
+  ]
+}

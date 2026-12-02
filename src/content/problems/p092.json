@@ -1,0 +1,312 @@
+{
+  "id": 92,
+  "sourceNo": "26",
+  "slug": "median-of-two-sorted-arrays-of-different-sizes",
+  "title": "Median of Two Sorted Arrays of Different Sizes",
+  "originalTitle": "26. Median of Two Sorted Arrays of Different Sizes",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on Partitions",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search",
+    "Two Pointers"
+  ],
+  "sourcePageStart": 286,
+  "sourcePageEnd": 289,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 286–289",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two sorted arrays `a` and `b` of sizes `n1` and `n2`, find the median of their combined sorted sequence in `O(log(min(n1, n2)))` time.",
+  "whatToCalculate": "Middle element (odd total) or average of the two middle elements (even total).",
+  "inputFormat": "Two sorted integer vectors `a` and `b`.",
+  "outputFormat": "Double median value.",
+  "constraints": [
+    "`n1 + n2 >= 1`",
+    "Searching on the smaller array guarantees `cut2` stays within `[0, n2]`"
+  ],
+  "observations": [
+    "Left half of combined sorted array has `(n1 + n2 + 1) / 2` elements.",
+    "Partition `(cut1, cut2)` is valid iff `l1 <= r2` and `l2 <= r1`."
+  ],
+  "examples": [
+    {
+      "input": "a = [2, 4, 6], b = [1, 3, 5]",
+      "output": "3.5",
+      "explanation": "Merged = [1, 2, 3, 4, 5, 6]; median = (3 + 4) / 2 = 3.5."
+    }
+  ],
+  "intuition": [
+    "Merging takes O(n1 + n2). To achieve O(log(min(n1, n2))), binary search how many elements `cut1` to take from the smaller array into the left half.",
+    "Once `cut1` is fixed, `cut2 = (n1 + n2 + 1) / 2 - cut1` is forced. Check boundary cross-inequalities `l1 <= r2 && l2 <= r1`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Merge Two Sorted Arrays (Supplementary)",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Merge both sorted arrays with two pointers and pick the middle element(s).",
+      "correctnessExplanation": "Direct simulation of sorted merge.",
+      "algorithmSteps": [
+        "Merge a and b into a vector.",
+        "Return middle (odd) or average of two middles (even)."
+      ],
+      "cppCode": "double findMedianBrute(const vector<int>& a, const vector<int>& b) {\n    vector<int> merged;\n    merged.reserve(a.size() + b.size());\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] <= b[j]) merged.push_back(a[i++]);\n        else merged.push_back(b[j++]);\n    }\n    while (i < a.size()) merged.push_back(a[i++]);\n    while (j < b.size()) merged.push_back(b[j++]);\n    size_t n = merged.size();\n    if (n == 0) return 0.0;\n    if (n % 2 == 1) return (double)merged[n / 2];\n    return ((double)merged[n / 2 - 1] + merged[n / 2]) / 2.0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\ndouble findMedianBrute(const vector<int>& a, const vector<int>& b) {\n    vector<int> merged;\n    merged.reserve(a.size() + b.size());\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] <= b[j]) merged.push_back(a[i++]);\n        else merged.push_back(b[j++]);\n    }\n    while (i < a.size()) merged.push_back(a[i++]);\n    while (j < b.size()) merged.push_back(b[j++]);\n    size_t n = merged.size();\n    if (n == 0) return 0.0;\n    if (n % 2 == 1) return (double)merged[n / 2];\n    return ((double)merged[n / 2 - 1] + merged[n / 2]) / 2.0;\n}\n\nint main() {\n    cout << findMedianBrute({2, 4, 6}, {1, 3, 5}) << \"\\n\";\n    cout << findMedianBrute({2, 4, 6}, {1, 3}) << \"\\n\";\n    cout << findMedianBrute({}, {1}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3.5\n3\n1",
+      "codeExplanation": [
+        "Casts to `double` before adding two middle elements to avoid integer overflow."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(n1 + n2)",
+      "spaceComplexity": "O(n1 + n2)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(n1 + n2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(n1 + n2)"
+        }
+      ],
+      "complexityExplanation": "Linear merge pass storing all elements.",
+      "advantages": [
+        "Trivial to write and verify."
+      ],
+      "limitations": [
+        "Linear time and space instead of logarithmic."
+      ],
+      "dryRuns": [
+        {
+          "id": "p92-a1-d1",
+          "title": "a=[2,4,6], b=[1,3]",
+          "headers": [
+            "low",
+            "high",
+            "cut1",
+            "cut2",
+            "Boundaries",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "2",
+              "1",
+              "2",
+              "l2=4 > r1=3",
+              "too far left -> lo=2"
+            ],
+            [
+              "2",
+              "2",
+              "2",
+              "1",
+              "l1=3,r1=+inf | l2=2,r2=4",
+              "valid partition -> median = 3"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "2",
+                "cut1": "1",
+                "cut2": "2",
+                "Boundaries": "l2=4 > r1=3",
+                "Decision": "too far left -> lo=2"
+              },
+              "dataStructureState": "low: 0 | high: 2 | cut1: 1 | cut2: 2 | Boundaries: l2=4 > r1=3 | Decision: too far left -> lo=2",
+              "action": "l2=4 > r1=3",
+              "explanation": "too far left -> lo=2",
+              "currentResult": "too far left -> lo=2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "low": "2",
+                "high": "2",
+                "cut1": "2",
+                "cut2": "1",
+                "Boundaries": "l1=3,r1=+inf | l2=2,r2=4",
+                "Decision": "valid partition -> median = 3"
+              },
+              "dataStructureState": "low: 2 | high: 2 | cut1: 2 | cut2: 1 | Boundaries: l1=3,r1=+inf | l2=2,r2=4 | Decision: valid partition -> median = 3",
+              "action": "l1=3,r1=+inf | l2=2,r2=4",
+              "explanation": "valid partition -> median = 3",
+              "currentResult": "valid partition -> median = 3"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-92-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "3.5\n3\n1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary Search on Partition",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Binary search `cut1` in `[0, n1]` on the smaller array until `l1 <= r2 && l2 <= r1`.",
+      "correctnessExplanation": "Every element in left half is <= every element in right half when `l1 <= r2 && l2 <= r1`.",
+      "algorithmSteps": [
+        "Ensure a.size() <= b.size().",
+        "Binary search cut1 in [0, n1], set cut2 = (n1 + n2 + 1)/2 - cut1.",
+        "If l1 <= r2 && l2 <= r1 return median; else adjust low/high."
+      ],
+      "cppCode": "double findMedianSortedArrays(const vector<int>& a, const vector<int>& b) {\n    if (a.size() > b.size()) return findMedianSortedArrays(b, a);\n    int n1 = (int)a.size(), n2 = (int)b.size();\n    if (n1 + n2 == 0) return 0.0;\n    int low = 0, high = n1;\n    while (low <= high) {\n        int cut1 = low + (high - low) / 2;\n        int cut2 = (n1 + n2 + 1) / 2 - cut1;\n        int l1 = (cut1 == 0) ? INT_MIN : a[cut1 - 1];\n        int l2 = (cut2 == 0) ? INT_MIN : b[cut2 - 1];\n        int r1 = (cut1 == n1) ? INT_MAX : a[cut1];\n        int r2 = (cut2 == n2) ? INT_MAX : b[cut2];\n        if (l1 <= r2 && l2 <= r1) {\n            if ((n1 + n2) % 2 == 0)\n                return ((double)max(l1, l2) + min(r1, r2)) / 2.0;\n            return (double)max(l1, l2);\n        }\n        if (l1 > r2) high = cut1 - 1;\n        else low = cut1 + 1;\n    }\n    return 0.0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\ndouble findMedianSortedArrays(const vector<int>& a, const vector<int>& b) {\n    if (a.size() > b.size()) return findMedianSortedArrays(b, a);\n    int n1 = (int)a.size(), n2 = (int)b.size();\n    if (n1 + n2 == 0) return 0.0;\n    int low = 0, high = n1;\n    while (low <= high) {\n        int cut1 = low + (high - low) / 2;\n        int cut2 = (n1 + n2 + 1) / 2 - cut1;\n        int l1 = (cut1 == 0) ? INT_MIN : a[cut1 - 1];\n        int l2 = (cut2 == 0) ? INT_MIN : b[cut2 - 1];\n        int r1 = (cut1 == n1) ? INT_MAX : a[cut1];\n        int r2 = (cut2 == n2) ? INT_MAX : b[cut2];\n        if (l1 <= r2 && l2 <= r1) {\n            if ((n1 + n2) % 2 == 0)\n                return ((double)max(l1, l2) + min(r1, r2)) / 2.0;\n            return (double)max(l1, l2);\n        }\n        if (l1 > r2) high = cut1 - 1;\n        else low = cut1 + 1;\n    }\n    return 0.0;\n}\n\nint main() {\n    cout << findMedianSortedArrays({2, 4, 6}, {1, 3, 5}) << \"\\n\";\n    cout << findMedianSortedArrays({2, 4, 6}, {1, 3}) << \"\\n\";\n    cout << findMedianSortedArrays({}, {1}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "3.5\n3\n1",
+      "codeExplanation": [
+        "`((double)max(l1, l2) + min(r1, r2)) / 2.0` prevents signed overflow if `max + min > INT_MAX`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log(min(n1, n2)))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log(min(n1, n2)))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Binary search only over `[0, min(n1, n2)]`.",
+      "advantages": [
+        "Asymptotically optimal O(log(min(n1, n2))) time and O(1) space."
+      ],
+      "limitations": [
+        "Boundary sentinels `INT_MIN`/`INT_MAX` assume values are within `int` range."
+      ],
+      "dryRuns": [
+        {
+          "id": "p92-a2-d1",
+          "title": "a=[2,4,6], b=[1,3,5]",
+          "headers": [
+            "low",
+            "high",
+            "cut1",
+            "cut2",
+            "Boundaries",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "1",
+              "2",
+              "l1=2,r1=4 | l2=3,r2=5",
+              "valid partition -> median = 3.5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "3",
+                "cut1": "1",
+                "cut2": "2",
+                "Boundaries": "l1=2,r1=4 | l2=3,r2=5",
+                "Decision": "valid partition -> median = 3.5"
+              },
+              "dataStructureState": "low: 0 | high: 3 | cut1: 1 | cut2: 2 | Boundaries: l1=2,r1=4 | l2=3,r2=5 | Decision: valid partition -> median = 3.5",
+              "action": "l1=2,r1=4 | l2=3,r2=5",
+              "explanation": "valid partition -> median = 3.5",
+              "currentResult": "valid partition -> median = 3.5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-92-2",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "3.5\n3\n1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute (Supp.)",
+      "technique": "Two-pointer merge",
+      "time": "O(n1 + n2)",
+      "space": "O(n1 + n2)",
+      "advantage": "Simple",
+      "limitation": "Fails O(log(n+m)) requirement"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Partition Binary Search",
+      "time": "O(log(min(n1, n2)))",
+      "space": "O(1)",
+      "advantage": "Optimal time and space",
+      "limitation": "Careful sentinel indexing"
+    }
+  ],
+  "keyTakeaway": "Binary search the cut on the smaller array so `(n1+n2+1)/2` elements sit on the left and `l1 <= r2 && l2 <= r1`.",
+  "patternClues": "Median / K-th element of two sorted arrays in logarithmic time.",
+  "edgeCases": [
+    "One empty array",
+    "Even vs odd total length",
+    "All elements of one array smaller than the other",
+    "Large values overflowing `(max + min)` in int"
+  ],
+  "commonMistakes": [
+    "Not swapping so `a` is smaller (causes `cut2` out-of-bounds)",
+    "Integer overflow in `max(l1, l2) + min(r1, r2)` before dividing by 2.0"
+  ],
+  "interviewTips": [
+    "Draw the 4 boundary elements `l1, r1, l2, r2` explicitly before writing code."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Binary Search on Partition",
+    "oneLineStatement": "Find median of two sorted arrays in O(log(min(n1, n2))).",
+    "keyObservation": "Binary search cut1 on smaller array; valid cut satisfies l1 <= r2 && l2 <= r1.",
+    "bestApproach": "Partition Binary Search",
+    "shortAlgorithm": "Swap smaller to a -> BS cut1 in [0,n1] -> check l1<=r2 && l2<=r1",
+    "importantCode": "double findMedianSortedArrays(const vector<int>& a, const vector<int>& b) {\n    if (a.size() > b.size()) return findMedianSortedArrays(b, a);\n    int n1 = (int)a.size(), n2 = (int)b.size();\n    if (n1 + n2 == 0) return 0.0;\n    int low = 0, high = n1;\n    while (low <= high) {\n        int cut1 = low + (high - low) / 2;\n        int cut2 = (n1 + n2 + 1) / 2 - cut1;\n        int l1 = (cut1 == 0) ? INT_MIN : a[cut1 - 1];\n        int l2 = (cut2 == 0) ? INT_MIN : b[cut2 - 1];\n        int r1 = (cut1 == n1) ? INT_MAX : a[cut1];\n        int r2 = (cut2 == n2) ? INT_MAX : b[cut2];\n        if (l1 <= r2 && l2 <= r1) {\n            if ((n1 + n2) % 2 == 0)\n                return ((double)max(l1, l2) + min(r1, r2)) / 2.0;\n            return (double)max(l1, l2);\n        }\n        if (l1 > r2) high = cut1 - 1;\n        else low = cut1 + 1;\n    }\n    return 0.0;\n}",
+    "timeComplexity": "O(log(min(n1, n2)))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "Empty array",
+      "cut1 == 0 or n1",
+      "Even/odd total length"
+    ],
+    "commonMistake": "Binary searching on the larger array (can make cut2 negative or > n2).",
+    "oneLineTakeaway": "BS cut1 on smaller array until l1 <= r2 and l2 <= r1."
+  },
+  "relatedProblems": [
+    93
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Cast `(double)max(l1, l2) + min(r1, r2)` to avoid integer overflow before `/ 2.0`, and added empty-input guard."
+  ]
+}

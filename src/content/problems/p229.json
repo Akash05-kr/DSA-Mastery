@@ -1,0 +1,329 @@
+{
+  "id": 229,
+  "sourceNo": "4",
+  "slug": "longest-repeating-character-replacement",
+  "title": "Longest Repeating Character Replacement",
+  "originalTitle": "4. Longest Repeating Character Replacement",
+  "topic": "Sliding Window and Two Pointers",
+  "topicSlug": "sliding-window-two-pointers",
+  "subtopic": "At-Most Budget Sliding Window",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Window Length - MaxFreq <= K"
+  ],
+  "sourcePageStart": 871,
+  "sourcePageEnd": 875,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 871–875",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given uppercase string `s` and integer `k`, replace at most `k` characters to maximize the length of a substring containing one identical repeating letter.",
+  "whatToCalculate": "Maximum repeating-character substring length.",
+  "inputFormat": "Uppercase string `s` and integer `k`.",
+  "outputFormat": "Maximum repeating-character substring length.",
+  "constraints": [
+    "Replacements needed in `[left..right]` = `(right - left + 1) - maxFreqInWindow`",
+    "Why no need to recompute/decrement `maxCount` when shrinking? A larger answer requires strictly increasing `maxCount` later, so keeping stale `maxCount` never inflates `maxLen`!"
+  ],
+  "observations": [
+    "`windowLen - maxCount <= k`; keep `maxCount` monotonic (no rescan needed) and shift `left` once when exceeded -> O(N)."
+  ],
+  "examples": [
+    {
+      "input": "Uppercase string `s` and integer `k`.",
+      "output": "`\"AABABBA\", k=1 -> 4`; `\"BAABAABBBAAA\", k=2 -> 6`.",
+      "explanation": "`\"AABABBA\", k=1 -> 4`; `\"BAABAABBBAAA\", k=2 -> 6`."
+    }
+  ],
+  "intuition": [
+    "A window of length `W` can become uniform with `<= k` edits iff `W - maxFreq <= k`.",
+    "Expanding `right` and sliding `left` by 1 (`if`) whenever `W - maxCount > k` finds the answer in `O(N)` with a 26-int array and zero inner rescanning of the alphabet!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Substring Frequency Scan",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Try all `[i..j]` checking `(j - i + 1) - maxFreq <= k`.",
+      "correctnessExplanation": "Checks every substring.",
+      "algorithmSteps": [
+        "Update `maxF` incrementally inside `j` loop."
+      ],
+      "cppCode": "int characterReplacementBrute(const string& s, int k) {\n    int n = (int)s.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        int freq[26] = {0}, maxF = 0;\n        for (int j = i; j < n; j++) {\n            maxF = max(maxF, ++freq[s[j] - 'A']);\n            if ((j - i + 1) - maxF <= k) best = max(best, j - i + 1);\n        }\n    }\n    return best;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint characterReplacementBrute(const string& s, int k) {\n    int n = (int)s.size(), best = 0;\n    for (int i = 0; i < n; i++) {\n        int freq[26] = {0}, maxF = 0;\n        for (int j = i; j < n; j++) {\n            maxF = max(maxF, ++freq[s[j] - 'A']);\n            if ((j - i + 1) - maxF <= k) best = max(best, j - i + 1);\n        }\n    }\n    return best;\n}\n\nint main() {\n    cout << characterReplacementBrute(\"AABABBA\", 1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1) (26 ints)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (26 ints)"
+        }
+      ],
+      "complexityExplanation": "Nested loops over substrings.",
+      "advantages": [
+        "Checks every substring."
+      ],
+      "limitations": [
+        "Quadratic on long strings."
+      ],
+      "dryRuns": [
+        {
+          "id": "p229-a1-d1",
+          "title": "AABABBA, k=1",
+          "headers": [
+            "[i..j]",
+            "maxF",
+            "len - maxF"
+          ],
+          "rows": [
+            [
+              "[2..5] BABB",
+              "3",
+              "4-3=1 <= 1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[2..5] BABB",
+              "variables": {
+                "[i..j]": "[2..5] BABB",
+                "maxF": "3",
+                "len - maxF": "4-3=1 <= 1"
+              },
+              "dataStructureState": "[i..j]: [2..5] BABB | maxF: 3 | len - maxF: 4-3=1 <= 1",
+              "action": "3",
+              "explanation": "4-3=1 <= 1",
+              "currentResult": "4-3=1 <= 1"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Non-Shrinking Window (`freq[26]` + Monotonic `maxCount`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Never decrement `maxCount`; advance `left` by 1 whenever `(right - left + 1) - maxCount > k`.",
+      "correctnessExplanation": "To beat current best length `L = maxCount + k`, a window MUST achieve strictly larger `maxCount' > maxCount` — so stale `maxCount` cannot create a false larger window!",
+      "algorithmSteps": [
+        "Increment `freq[s[right] - 'A']` and update `maxCount`.",
+        "If `windowLen - maxCount > k`, decrement `freq[s[left++] - 'A']` once.",
+        "Update `maxLen = max(maxLen, right - left + 1)`."
+      ],
+      "cppCode": "int characterReplacement(const string& s, int k) {\n    int freq[26] = {0};\n    int left = 0, maxCount = 0, maxLen = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        maxCount = max(maxCount, ++freq[s[right] - 'A']);\n        if ((right - left + 1) - maxCount > k) {\n            freq[s[left] - 'A']--;\n            left++;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint characterReplacement(const string& s, int k) {\n    int freq[26] = {0};\n    int left = 0, maxCount = 0, maxLen = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        maxCount = max(maxCount, ++freq[s[right] - 'A']);\n        if ((right - left + 1) - maxCount > k) {\n            freq[s[left] - 'A']--;\n            left++;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}\n\nint main() {\n    cout << characterReplacement(\"AABABBA\", 1) << \"\\n\";\n    cout << characterReplacement(\"BAABAABBBAAA\", 2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4\n6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1) (26 ints)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (26 ints)"
+        }
+      ],
+      "complexityExplanation": "Zero 26-letter max rescan and no `while` loop.",
+      "advantages": [
+        "To beat current best length `L = maxCount + k`, a window MUST achieve strictly larger `maxCount' > maxCount` — so stale `maxCount` cannot create a false larger window!"
+      ],
+      "limitations": [
+        "Handles uppercase `'A'..'Z'` cleanly."
+      ],
+      "dryRuns": [
+        {
+          "id": "p229-a2-d1",
+          "title": "AABABBA, k=1",
+          "headers": [
+            "right",
+            "s[r]",
+            "maxCount",
+            "left",
+            "maxLen"
+          ],
+          "rows": [
+            [
+              "0..3",
+              "A,A,B,A",
+              "3 (A)",
+              "0",
+              "4"
+            ],
+            [
+              "4",
+              "B",
+              "3",
+              "4-0+1-3=2>1 -> left=1",
+              "4"
+            ],
+            [
+              "5",
+              "B",
+              "3",
+              "5-1+1-3=2>1 -> left=2",
+              "4"
+            ],
+            [
+              "6",
+              "A",
+              "3",
+              "left=3",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0..3",
+              "variables": {
+                "right": "0..3",
+                "s[r]": "A,A,B,A",
+                "maxCount": "3 (A)",
+                "left": "0",
+                "maxLen": "4"
+              },
+              "dataStructureState": "right: 0..3 | s[r]: A,A,B,A | maxCount: 3 (A) | left: 0 | maxLen: 4",
+              "action": "0",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4",
+              "variables": {
+                "right": "4",
+                "s[r]": "B",
+                "maxCount": "3",
+                "left": "4-0+1-3=2>1 -> left=1",
+                "maxLen": "4"
+              },
+              "dataStructureState": "right: 4 | s[r]: B | maxCount: 3 | left: 4-0+1-3=2>1 -> left=1 | maxLen: 4",
+              "action": "4-0+1-3=2>1 -> left=1",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "right": "5",
+                "s[r]": "B",
+                "maxCount": "3",
+                "left": "5-1+1-3=2>1 -> left=2",
+                "maxLen": "4"
+              },
+              "dataStructureState": "right: 5 | s[r]: B | maxCount: 3 | left: 5-1+1-3=2>1 -> left=2 | maxLen: 4",
+              "action": "5-1+1-3=2>1 -> left=2",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "6",
+              "variables": {
+                "right": "6",
+                "s[r]": "A",
+                "maxCount": "3",
+                "left": "left=3",
+                "maxLen": "4"
+              },
+              "dataStructureState": "right: 6 | s[r]: A | maxCount: 3 | left: left=3 | maxLen: 4",
+              "action": "left=3",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4\n6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Substring Frequency Scan",
+      "time": "O(N^2)",
+      "space": "O(1) (26 ints)",
+      "advantage": "Checks every substring",
+      "limitation": "Quadratic on long strings"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Non-Shrinking Window (`freq[26]` + Monotonic `maxCount`)",
+      "time": "O(N)",
+      "space": "O(1) (26 ints)",
+      "advantage": "To beat current best length `L = maxCount + k`, a window MUST achieve strictly larger `maxCount' > maxCount` — so stale `maxCount` cannot create a false larger window!",
+      "limitation": "Handles uppercase `'A'"
+    }
+  ],
+  "keyTakeaway": "`windowLen - maxCount <= k`; keep `maxCount` monotonic (no rescan needed) and shift `left` once when exceeded -> O(N).",
+  "patternClues": "Longest uniform substring with at most K character replacements.",
+  "edgeCases": [
+    "k == 0 (longest identical run)",
+    "k >= n -> n"
+  ],
+  "commonMistakes": [
+    "Scanning all 26 buckets after `left++` unnecessarily (drops `O(26 * N)` down to `O(N)` with monotonic `maxCount`) or forgetting to explain WHY keeping stale `maxCount` stays exact!"
+  ],
+  "interviewTips": [
+    "Always prepare the 2-sentence proof for WHY `maxCount` doesn't need to shrink — interviewers ask that almost every time!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Window Length - MaxFreq <= K",
+    "oneLineStatement": "Given uppercase string `s` and integer `k`, replace at most `k` characters to maximize the length of a substring containing one identical repeating letter.",
+    "keyObservation": "`windowLen - maxCount <= k`; keep `maxCount` monotonic (no rescan needed) and shift `left` once when exceeded -> O(N).",
+    "bestApproach": "Non-Shrinking Window (`freq[26]` + Monotonic `maxCount`)",
+    "shortAlgorithm": "Increment `freq[s[right] - 'A']` and update `maxCount`. -> If `windowLen - maxCount > k`, decrement `freq[s[left++] - 'A']` once. -> Update `maxLen = max(maxLen, right - left + 1)`.",
+    "importantCode": "int characterReplacement(const string& s, int k) {\n    int freq[26] = {0};\n    int left = 0, maxCount = 0, maxLen = 0;\n    for (int right = 0; right < (int)s.size(); right++) {\n        maxCount = max(maxCount, ++freq[s[right] - 'A']);\n        if ((right - left + 1) - maxCount > k) {\n            freq[s[left] - 'A']--;\n            left++;\n        }\n        maxLen = max(maxLen, right - left + 1);\n    }\n    return maxLen;\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) (26 ints)",
+    "edgeCases": [
+      "k == 0 (longest identical run)",
+      "k >= n -> n"
+    ],
+    "commonMistake": "Scanning all 26 buckets after `left++` unnecessarily (drops `O(26 * N)` down to `O(N)` with monotonic `maxCount`) or forgetting to explain WHY keeping stale `maxCount` stays exact!",
+    "oneLineTakeaway": "`(right - left + 1) - maxCount <= k` with monotonic `maxCount` in O(N)."
+  },
+  "relatedProblems": [
+    227
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

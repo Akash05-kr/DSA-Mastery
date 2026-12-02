@@ -1,0 +1,335 @@
+{
+  "id": 22,
+  "sourceNo": "22",
+  "slug": "insertion-sort",
+  "title": "Insertion Sort",
+  "originalTitle": "22. Insertion Sort",
+  "topic": "Sorting",
+  "topicSlug": "sorting",
+  "subtopic": "Sorting Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Grow a sorted prefix by inserting the next key"
+  ],
+  "sourcePageStart": 27,
+  "sourcePageEnd": 28,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 27–28; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Sort an array ascending by taking one element at a time and inserting it into its correct place inside the already sorted prefix.",
+  "whatToCalculate": "the same array sorted ascending",
+  "inputFormat": "array of N integers",
+  "outputFormat": "the same array sorted ascending",
+  "constraints": [
+    "The prefix `arr[0..i-1]` is always sorted; element `arr[i]` (the **key**) is inserted into it.",
+    "Larger elements are **shifted** right by one place (not swapped) to open a gap, and the key is dropped into the gap.",
+    "Stable (we shift only elements strictly greater than the key). Very fast on nearly sorted data."
+  ],
+  "observations": [
+    "Keep a sorted prefix; shift bigger elements right and drop the key into the gap: O(N + inversions)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[8, 3, 5, 2]`: insert 3 -> `[3, 8, 5, 2]`; insert 5 -> `[3, 5, 8, 2]`; insert 2 -> `[2, 3, 5, 8]`.",
+      "explanation": "`[8, 3, 5, 2]`: insert 3 -> `[3, 8, 5, 2]`; insert 5 -> `[3, 5, 8, 2]`; insert 2 -> `[2, 3, 5, 8]`."
+    }
+  ],
+  "intuition": [
+    "This is exactly how many people sort playing cards: pick the next card and slide it left until it fits.",
+    "Cost of inserting `arr[i]` = number of larger elements before it (its **inversions**). Total time = O(N + number of inversions), so sorted input costs O(N) and reverse-sorted input costs O(N^2).",
+    "Practical: libraries use insertion sort for small pieces (for example inside introsort) because of its low overhead."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Shift larger elements and insert the key",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "For each `i`, save `key = arr[i]`, shift every larger prefix element one place right, then write `key` into the gap.",
+      "correctnessExplanation": "Invariant: before iteration i, arr[0..i-1] is sorted. Inserting arr[i] at the right place restores the invariant for i+1.",
+      "algorithmSteps": [
+        "For `i = 1` to `n - 1`: `key = arr[i]`, `j = i - 1`.",
+        "While `j >= 0` and `arr[j] > key`: `arr[j+1] = arr[j]`, `j--`.",
+        "Set `arr[j+1] = key`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid insertionSort(vector<int>& arr) {\n    int n = (int)arr.size();\n    for (int i = 1; i < n; i++) {  // arr[0..i-1] is already sorted\n        int key = arr[i];  // element to insert\n        int j = i - 1;\n        while (j >= 0 && arr[j] > key) {  // strict '>' keeps the sort stable\n            arr[j + 1] = arr[j];  // shift the larger element one step right\n            j--;\n        }\n        arr[j + 1] = key;  // drop the key into the gap\n    }\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nvoid insertionSort(vector<int>& arr) {\n    int n = (int)arr.size();\n    for (int i = 1; i < n; i++) {  // arr[0..i-1] is already sorted\n        int key = arr[i];  // element to insert\n        int j = i - 1;\n        while (j >= 0 && arr[j] > key) {  // strict '>' keeps the sort stable\n            arr[j + 1] = arr[j];  // shift the larger element one step right\n            j--;\n        }\n        arr[j + 1] = key;  // drop the key into the gap\n    }\n}\n\nint main() {\n    vector<vector<int>> tests = {{8, 3, 5, 2}, {1, 2, 3, 4}, {4, 3, 2, 1}, {}, {2, 2, 1}, {9}};\n    for (auto a : tests) {\n        string before = show(a);\n        insertionSort(a);\n        cout << before << \" -> \" << show(a) << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[8, 3, 5, 2] -> [2, 3, 5, 8]\n[1, 2, 3, 4] -> [1, 2, 3, 4]\n[4, 3, 2, 1] -> [1, 2, 3, 4]\n[] -> []\n[2, 2, 1] -> [1, 2, 2]\n[9] -> [9]",
+      "codeExplanation": [
+        "`j >= 0 && arr[j] > key`: the bounds check must come first so `arr[-1]` is never read.",
+        "After the loop `j` points one before the gap, so the key goes to `j + 1`."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2) worst, O(N) best",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best time",
+          "complexity": "O(N): sorted input, one comparison per element"
+        },
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N^2): reverse sorted"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Inserting arr[i] shifts as many elements as are larger than it. Sorted input: 0 shifts each, N-1 comparisons total (best case O(N)). Reverse-sorted input: i shifts for element i, total N(N-1)/2 (worst case O(N^2)). In general time is O(N + inversions). Only the `key` variable is extra.",
+      "advantages": [
+        "Invariant: before iteration i, arr[0..i-1] is sorted. Inserting arr[i] at the right place restores the invariant for i+1."
+      ],
+      "limitations": [
+        "Quadratic on average and worst case; many element moves for reverse-ordered input."
+      ],
+      "dryRuns": [
+        {
+          "id": "p22-a1-dry1",
+          "title": "arr = [8, 3, 5, 2]",
+          "headers": [
+            "i",
+            "key",
+            "Shifts",
+            "Array after shifting",
+            "Placement",
+            "Array after pass"
+          ],
+          "rows": [
+            [
+              "1",
+              "3",
+              "8 moves right",
+              "[8, 8, 5, 2]",
+              "place 3 at index 0",
+              "[3, 8, 5, 2]"
+            ],
+            [
+              "2",
+              "5",
+              "8 moves right",
+              "[3, 8, 8, 2]",
+              "place 5 at index 1",
+              "[3, 5, 8, 2]"
+            ],
+            [
+              "3",
+              "2",
+              "8 moves right; 5 moves right; 3 moves right",
+              "[3, 3, 5, 8]",
+              "place 2 at index 0",
+              "[2, 3, 5, 8]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "key": "3",
+                "Shifts": "8 moves right",
+                "Array after shifting": "[8, 8, 5, 2]",
+                "Placement": "place 3 at index 0",
+                "Array after pass": "[3, 8, 5, 2]"
+              },
+              "dataStructureState": "i: 1 | key: 3 | Shifts: 8 moves right | Array after shifting: [8, 8, 5, 2] | Placement: place 3 at index 0 | Array after pass: [3, 8, 5, 2]",
+              "action": "place 3 at index 0",
+              "explanation": "[3, 8, 5, 2]",
+              "currentResult": "[3, 8, 5, 2]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "key": "5",
+                "Shifts": "8 moves right",
+                "Array after shifting": "[3, 8, 8, 2]",
+                "Placement": "place 5 at index 1",
+                "Array after pass": "[3, 5, 8, 2]"
+              },
+              "dataStructureState": "i: 2 | key: 5 | Shifts: 8 moves right | Array after shifting: [3, 8, 8, 2] | Placement: place 5 at index 1 | Array after pass: [3, 5, 8, 2]",
+              "action": "place 5 at index 1",
+              "explanation": "[3, 5, 8, 2]",
+              "currentResult": "[3, 5, 8, 2]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "key": "2",
+                "Shifts": "8 moves right; 5 moves right; 3 moves right",
+                "Array after shifting": "[3, 3, 5, 8]",
+                "Placement": "place 2 at index 0",
+                "Array after pass": "[2, 3, 5, 8]"
+              },
+              "dataStructureState": "i: 3 | key: 2 | Shifts: 8 moves right; 5 moves right; 3 moves right | Array after shifting: [3, 3, 5, 8] | Placement: place 2 at index 0 | Array after pass: [2, 3, 5, 8]",
+              "action": "place 2 at index 0",
+              "explanation": "[2, 3, 5, 8]",
+              "currentResult": "[2, 3, 5, 8]"
+            }
+          ]
+        },
+        {
+          "id": "p22-a1-dry2-1",
+          "title": "Best case: already sorted [1, 2, 3, 4]",
+          "headers": [
+            "i",
+            "key",
+            "Shifts",
+            "Array after shifting",
+            "Placement",
+            "Array after pass"
+          ],
+          "rows": [
+            [
+              "1",
+              "2",
+              "nothing to shift",
+              "[1, 2, 3, 4]",
+              "place 2 at index 1",
+              "[1, 2, 3, 4]"
+            ],
+            [
+              "2",
+              "3",
+              "nothing to shift",
+              "[1, 2, 3, 4]",
+              "place 3 at index 2",
+              "[1, 2, 3, 4]"
+            ],
+            [
+              "3",
+              "4",
+              "nothing to shift",
+              "[1, 2, 3, 4]",
+              "place 4 at index 3",
+              "[1, 2, 3, 4]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "key": "2",
+                "Shifts": "nothing to shift",
+                "Array after shifting": "[1, 2, 3, 4]",
+                "Placement": "place 2 at index 1",
+                "Array after pass": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "i: 1 | key: 2 | Shifts: nothing to shift | Array after shifting: [1, 2, 3, 4] | Placement: place 2 at index 1 | Array after pass: [1, 2, 3, 4]",
+              "action": "place 2 at index 1",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "key": "3",
+                "Shifts": "nothing to shift",
+                "Array after shifting": "[1, 2, 3, 4]",
+                "Placement": "place 3 at index 2",
+                "Array after pass": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "i: 2 | key: 3 | Shifts: nothing to shift | Array after shifting: [1, 2, 3, 4] | Placement: place 3 at index 2 | Array after pass: [1, 2, 3, 4]",
+              "action": "place 3 at index 2",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "key": "4",
+                "Shifts": "nothing to shift",
+                "Array after shifting": "[1, 2, 3, 4]",
+                "Placement": "place 4 at index 3",
+                "Array after pass": "[1, 2, 3, 4]"
+              },
+              "dataStructureState": "i: 3 | key: 4 | Shifts: nothing to shift | Array after shifting: [1, 2, 3, 4] | Placement: place 4 at index 3 | Array after pass: [1, 2, 3, 4]",
+              "action": "place 4 at index 3",
+              "explanation": "[1, 2, 3, 4]",
+              "currentResult": "[1, 2, 3, 4]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "sorting",
+      "testCases": [
+        {
+          "id": "tc-22-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[8, 3, 5, 2] -> [2, 3, 5, 8]\n[1, 2, 3, 4] -> [1, 2, 3, 4]\n[4, 3, 2, 1] -> [1, 2, 3, 4]\n[] -> []\n[2, 2, 1] -> [1, 2, 2]\n[9] -> [9]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Shift larger elements and insert the key",
+      "time": "O(N^2) worst, O(N) best",
+      "space": "O(1)",
+      "advantage": "Invariant: before iteration i, arr[0..i-1] is sorted",
+      "limitation": "Quadratic on average and worst case; many element moves for reverse-ordered input"
+    }
+  ],
+  "keyTakeaway": "Keep a sorted prefix; shift bigger elements right and drop the key into the gap: O(N + inversions).",
+  "patternClues": "\"Nearly sorted array\", \"sort online as elements arrive\", small subarrays inside hybrid sorts.",
+  "edgeCases": [
+    "empty array",
+    "single element",
+    "already sorted",
+    "reverse sorted",
+    "duplicates (stability)"
+  ],
+  "commonMistakes": [
+    "Swapping repeatedly instead of shifting (works but slower).",
+    "Checking `arr[j] > key` before `j >= 0` (out-of-bounds read).",
+    "Writing the key to `arr[j]` instead of `arr[j + 1]`."
+  ],
+  "interviewTips": [
+    "Compare with selection and bubble: insertion is the best of the three on nearly sorted data and is stable."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Grow a sorted prefix by inserting the next key",
+    "oneLineStatement": "Sort an array ascending by taking one element at a time and inserting it into its correct place inside the already sorted prefix.",
+    "keyObservation": "Keep a sorted prefix; shift bigger elements right and drop the key into the gap: O(N + inversions).",
+    "bestApproach": "Shift larger elements and insert the key",
+    "shortAlgorithm": "For `i = 1` to `n - 1`: `key = arr[i]`, `j = i - 1`. -> While `j >= 0` and `arr[j] > key`: `arr[j+1] = arr[j]`, `j--`. -> Set `arr[j+1] = key`.",
+    "importantCode": "void insertionSort(vector<int>& arr) {\n    int n = (int)arr.size();\n    for (int i = 1; i < n; i++) {\n        int key = arr[i], j = i - 1;\n        while (j >= 0 && arr[j] > key) { arr[j + 1] = arr[j]; j--; }\n        arr[j + 1] = key;\n    }\n}",
+    "timeComplexity": "O(N^2) worst, O(N) best",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "empty array",
+      "single element",
+      "already sorted",
+      "reverse sorted"
+    ],
+    "commonMistake": "Swapping repeatedly instead of shifting (works but slower).",
+    "oneLineTakeaway": "Slide the key left past larger elements, then insert it."
+  },
+  "relatedProblems": [
+    21
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

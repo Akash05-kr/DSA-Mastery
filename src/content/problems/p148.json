@@ -1,0 +1,199 @@
+{
+  "id": 148,
+  "sourceNo": "26",
+  "slug": "reverse-linked-list-in-groups-of-size-k",
+  "title": "Reverse Linked List in groups of Size K",
+  "originalTitle": "25. Reverse Linked List in groups of Size K",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Hard Linked List Pointer Rewiring",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Group Isolation + Segment Reversal"
+  ],
+  "sourcePageStart": 521,
+  "sourcePageEnd": 523,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 521–523",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Reverse nodes of a singly linked list `k` at a time and return the modified list. If the final group has fewer than `k` nodes, leave it unreversed.",
+  "whatToCalculate": "Head pointer after `k`-group reversals.",
+  "inputFormat": "Head pointer `head` and group size `k`.",
+  "outputFormat": "Head pointer after `k`-group reversals.",
+  "constraints": [
+    "If `k <= 1`, return `head` immediately",
+    "Cut the group cleanly (`kth->next = nullptr`), reverse it, connect `prevLast` (tail of previous reversed group) to the new group head `kth`, and set `prevLast = temp` (the group's original start, now its tail)"
+  ],
+  "observations": [
+    "Locate `kth` node first -> save `nextGroup`, cut `kth->next = nullptr`, reverse, stitch `prevLast -> revHead`, update `prevLast = temp`."
+  ],
+  "examples": [
+    {
+      "input": "Head pointer `head` and group size `k`.",
+      "output": "`1..10`, `k = 3` -> `3 -> 2 -> 1 -> 6 -> 5 -> 4 -> 9 -> 8 -> 7 -> 10`.",
+      "explanation": "`1..10`, `k = 3` -> `3 -> 2 -> 1 -> 6 -> 5 -> 4 -> 9 -> 8 -> 7 -> 10`."
+    }
+  ],
+  "intuition": [
+    "For each block starting at `temp`, locate the `k`-th node first (`getKthNode`).",
+    "If fewer than `k` nodes remain (`kth == nullptr`), link `prevLast->next = temp` and stop; otherwise isolate the segment (`kth->next = nullptr`), reverse it, stitch `prevLast -> revHead`, and advance to `nextGroup`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Iterative K-th Cut, Reverse & Stitch",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Locate `k`-th node per group, detach (`kth->next = nullptr`), reverse segment, and attach to previous group's tail.",
+      "correctnessExplanation": "Finding `kth` first ensures partial trailing groups (< k nodes) stay untouched, and keeping `prevLast` stitches groups seamlessly in O(1) space.",
+      "algorithmSteps": [
+        "Guard `!head || k <= 1`.",
+        "Loop `temp`: find `kth`; if null attach `prevLast->next = temp` and break.",
+        "Detach `nextGroup = kth->next; kth->next = nullptr;`, reverse segment from `temp`.",
+        "Stitch `prevLast -> kth` (or update `head`), set `prevLast = temp; temp = nextGroup;`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* getKthNode(Node* cur, int k) {\n    k -= 1;\n    while (cur != nullptr && k > 0) { cur = cur->next; k--; }\n    return cur;\n}\n\nNode* reverseSegment(Node* head) {\n    Node *prev = nullptr, *cur = head;\n    while (cur) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }\n    return prev;\n}\n\nNode* reverseKGroup(Node* head, int k) {\n    if (!head || k <= 1) return head;\n    Node* temp = head;\n    Node* prevLast = nullptr;\n    while (temp != nullptr) {\n        Node* kth = getKthNode(temp, k);\n        if (kth == nullptr) {\n            if (prevLast) prevLast->next = temp;\n            break;\n        }\n        Node* nextGroup = kth->next;\n        kth->next = nullptr;\n        Node* revHead = reverseSegment(temp);\n        if (temp == head) head = revHead;\n        else prevLast->next = revHead;\n        prevLast = temp; // temp became tail of reversed group\n        temp = nextGroup;\n    }\n    return head;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* getKthNode(Node* cur, int k) {\n    k -= 1;\n    while (cur != nullptr && k > 0) { cur = cur->next; k--; }\n    return cur;\n}\n\nNode* reverseSegment(Node* head) {\n    Node *prev = nullptr, *cur = head;\n    while (cur) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }\n    return prev;\n}\n\nNode* reverseKGroup(Node* head, int k) {\n    if (!head || k <= 1) return head;\n    Node* temp = head;\n    Node* prevLast = nullptr;\n    while (temp != nullptr) {\n        Node* kth = getKthNode(temp, k);\n        if (kth == nullptr) {\n            if (prevLast) prevLast->next = temp;\n            break;\n        }\n        Node* nextGroup = kth->next;\n        kth->next = nullptr;\n        Node* revHead = reverseSegment(temp);\n        if (temp == head) head = revHead;\n        else prevLast->next = revHead;\n        prevLast = temp; // temp became tail of reversed group\n        temp = nextGroup;\n    }\n    return head;\n}\n\nint main() {\n    printLL(reverseKGroup(buildLL({1, 2, 3, 4, 5, 6, 7, 8, 9, 10}), 3));\n    printLL(reverseKGroup(buildLL({1, 2, 3, 4, 5}), 1));\n    return 0;\n}",
+      "expectedOutput": "3 -> 2 -> 1 -> 6 -> 5 -> 4 -> 9 -> 8 -> 7 -> 10\n1 -> 2 -> 3 -> 4 -> 5",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each node touched once finding `kth` and once during segment reversal.",
+      "advantages": [
+        "Finding `kth` first ensures partial trailing groups (< k nodes) stay untouched, and keeping `prevLast` stitches groups seamlessly in O(1) space."
+      ],
+      "limitations": [
+        "Verify whether leftover `< k` group stays as-is (LeetCode 25) vs reverses (some GFG variants)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p148-d1",
+          "title": "1..5, k = 3",
+          "headers": [
+            "Group",
+            "kth",
+            "Reversed Group",
+            "prevLast"
+          ],
+          "rows": [
+            [
+              "1->2->3",
+              "3",
+              "3->2->1 (head=3)",
+              "1"
+            ],
+            [
+              "4->5",
+              "nullptr (<3)",
+              "keep 4->5, 1->next = 4",
+              "break -> 3->2->1->4->5"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1->2->3",
+              "variables": {
+                "Group": "1->2->3",
+                "kth": "3",
+                "Reversed Group": "3->2->1 (head=3)",
+                "prevLast": "1"
+              },
+              "dataStructureState": "Group: 1->2->3 | kth: 3 | Reversed Group: 3->2->1 (head=3) | prevLast: 1",
+              "action": "3->2->1 (head=3)",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "4->5",
+              "variables": {
+                "Group": "4->5",
+                "kth": "nullptr (<3)",
+                "Reversed Group": "keep 4->5, 1->next = 4",
+                "prevLast": "break -> 3->2->1->4->5"
+              },
+              "dataStructureState": "Group: 4->5 | kth: nullptr (<3) | Reversed Group: keep 4->5, 1->next = 4 | prevLast: break -> 3->2->1->4->5",
+              "action": "keep 4->5, 1->next = 4",
+              "explanation": "break -> 3->2->1->4->5",
+              "currentResult": "break -> 3->2->1->4->5"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "3 -> 2 -> 1 -> 6 -> 5 -> 4 -> 9 -> 8 -> 7 -> 10\n1 -> 2 -> 3 -> 4 -> 5",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Iterative K-th Cut, Reverse & Stitch",
+      "time": "O(2N) = O(N)",
+      "space": "O(1)",
+      "advantage": "Finding `kth` first ensures partial trailing groups (< k nodes) stay untouched, and keeping `prevLast` stitches groups seamlessly in O(1) space",
+      "limitation": "Verify whether leftover `< k` group stays as-is (LeetCode 25) vs reverses (some GFG variants)"
+    }
+  ],
+  "keyTakeaway": "Locate `kth` node first -> save `nextGroup`, cut `kth->next = nullptr`, reverse, stitch `prevLast -> revHead`, update `prevLast = temp`.",
+  "patternClues": "Reverse linked list in K-sized blocks without extra space.",
+  "edgeCases": [
+    "k == 1 -> unchanged",
+    "k > length -> unchanged",
+    "Multiple of k vs remainder < k"
+  ],
+  "commonMistakes": [
+    "Reversing a partial `< k` tail group before checking if `k` nodes actually exist.",
+    "Forgetting `if (k <= 1) return head`."
+  ],
+  "interviewTips": [
+    "Always point out `temp` (start of group before reversal) becomes the *tail* of that group after reversal -> `prevLast = temp`!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Group Isolation + Segment Reversal",
+    "oneLineStatement": "Reverse nodes of a singly linked list `k` at a time and return the modified list. If the final group has fewer than `k` nodes, leave it unreversed.",
+    "keyObservation": "Locate `kth` node first -> save `nextGroup`, cut `kth->next = nullptr`, reverse, stitch `prevLast -> revHead`, update `prevLast = temp`.",
+    "bestApproach": "Iterative K-th Cut, Reverse & Stitch",
+    "shortAlgorithm": "Guard `!head || k <= 1`. -> Loop `temp`: find `kth`; if null attach `prevLast->next = temp` and break. -> Detach `nextGroup = kth->next; kth->next = nullptr;`, reverse segment from `temp`. -> Stitch `prevLast -> kth` (or update `head`), set `prevLast = temp; temp = nextGroup;`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* getKthNode(Node* cur, int k) {\n    k -= 1;\n    while (cur != nullptr && k > 0) { cur = cur->next; k--; }\n    return cur;\n}\n\nNode* reverseSegment(Node* head) {\n    Node *prev = nullptr, *cur = head;\n    while (cur) { Node* nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }\n    return prev;\n}\n\nNode* reverseKGroup(Node* head, int k) {\n    if (!head || k <= 1) return head;\n    Node* temp = head;\n    Node* prevLast = nullptr;\n    while (temp != nullptr) {\n        Node* kth = getKthNode(temp, k);\n        if (kth == nullptr) {\n            if (prevLast) prevLast->next = temp;\n            break;\n        }\n        Node* nextGroup = kth->next;\n        kth->next = nullptr;\n        Node* revHead = reverseSegment(temp);\n        if (temp == head) head = revHead;\n        else prevLast->next = revHead;\n        prevLast = temp; // temp became tail of reversed group\n        temp = nextGroup;\n    }\n    return head;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "k == 1 -> unchanged",
+      "k > length -> unchanged",
+      "Multiple of k vs remainder < k"
+    ],
+    "commonMistake": "Reversing a partial `< k` tail group before checking if `k` nodes actually exist.",
+    "oneLineTakeaway": "Find `kth`, cut, reverse segment, stitch `prevLast` to `revHead`, advance `prevLast = temp`."
+  },
+  "relatedProblems": [
+    132
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added `!head || k <= 1` guard and cleaned redundant `kthNode` vs `reverseLinkedList` naming."
+  ]
+}

@@ -1,0 +1,864 @@
+{
+  "id": 17,
+  "sourceNo": "17",
+  "slug": "hashing-theory",
+  "title": "Hashing Theory",
+  "originalTitle": "17. Hashing Theory",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part C: Hashing",
+  "kind": "theory",
+  "difficulty": "Theory",
+  "patterns": [
+    "Pre-compute a frequency table, then answer queries in O(1)"
+  ],
+  "sourcePageStart": 20,
+  "sourcePageEnd": 20,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 20–20; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Hashing stores or counts data so that it can be looked up in (average) constant time. Typical use: precompute how many times every value occurs, then answer many \"how many times does q appear?\" queries instantly.",
+  "whatToCalculate": "for each query, how many times it occurs in the array",
+  "inputFormat": "an array of N values and Q queries",
+  "outputFormat": "for each query, how many times it occurs in the array",
+  "constraints": [
+    "**Hash function:** maps a key to a slot (an index). For a direct-address array the hash function is the identity: `key -> key`.",
+    "**Collision:** two keys map to the same slot. `unordered_map` resolves collisions internally (chaining).",
+    "Direct-address arrays need keys in a small non-negative range; `unordered_map` / `map` handle large or negative keys.",
+    "Average cost of `unordered_map` operations is O(1); the worst case is O(N) (many collisions)."
+  ],
+  "observations": [
+    "Pre-compute a frequency table once, then answer every query with a lookup: O(N + Q) instead of O(N x Q)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "Array `[1, 2, 1, 3, 2]`; queries `1, 3, 4, 2, 10, 100` give counts `2, 1, 0, 2, 0, 0`.",
+      "explanation": "Array `[1, 2, 1, 3, 2]`; queries `1, 3, 4, 2, 10, 100` give counts `2, 1, 0, 2, 0, 0`."
+    }
+  ],
+  "intuition": [
+    "**Problem with the naive way:** answering each query by scanning the whole array costs O(N) per query, so Q queries cost O(N x Q). With N = Q = 10^5 that is 10^10 operations.",
+    "**Pre-compute then fetch:** spend O(N) once to build a table of frequencies, then every query is a single lookup. Total O(N + Q).",
+    "Direct-address array: `hash[v]++`, answer `hash[q]`. Fastest, but needs `0 <= v < size`.",
+    "`unordered_map<int,int>`: any integer keys (large, negative). Average O(1), unordered iteration.",
+    "`map<int,int>`: any keys, sorted iteration, but O(log N) per operation.",
+    "Characters: `int cnt[26]` indexed by `c - 'a'` (or `cnt[256]` for any char).",
+    "Rule of thumb: whenever you see \"count occurrences\", \"does X exist\", \"first repeated element\", reach for a hash table before nested loops."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Scan the array for every query",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "For each query, loop over the array and count matches.",
+      "correctnessExplanation": "For each query, loop over the array and count matches.",
+      "algorithmSteps": [
+        "For each query `q`: set `count = 0`.",
+        "Loop over every element; if it equals `q`, increment `count`.",
+        "Print `count`."
+      ],
+      "cppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> arr = {1, 2, 1, 3, 2};\n    vector<int> queries = {1, 3, 4, 2, 10, 100};\n    for (int q : queries) {\n        int count = 0;\n        for (int x : arr)  // full scan for EVERY query\n            if (x == q) count++;\n        cout << q << \" -> \" << count << \"\\n\";\n    }\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> arr = {1, 2, 1, 3, 2};\n    vector<int> queries = {1, 3, 4, 2, 10, 100};\n    for (int q : queries) {\n        int count = 0;\n        for (int x : arr)  // full scan for EVERY query\n            if (x == q) count++;\n        cout << q << \" -> \" << count << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "1 -> 2\n3 -> 1\n4 -> 0\n2 -> 2\n10 -> 0\n100 -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N x Q)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N x Q)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each of the Q queries scans all N elements.",
+      "advantages": [],
+      "limitations": [
+        "Unusable when both N and Q are around 10^5 or larger."
+      ],
+      "dryRuns": [
+        {
+          "id": "p17-a1-dry1",
+          "title": "arr = [1, 2, 1, 3, 2]",
+          "headers": [
+            "Query",
+            "Work",
+            "Matches",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "1",
+              "scan all 5 elements",
+              "positions [0, 2]",
+              "2"
+            ],
+            [
+              "3",
+              "scan all 5 elements",
+              "positions [3]",
+              "1"
+            ],
+            [
+              "4",
+              "scan all 5 elements",
+              "no match",
+              "0"
+            ],
+            [
+              "2",
+              "scan all 5 elements",
+              "positions [1, 4]",
+              "2"
+            ],
+            [
+              "10",
+              "scan all 5 elements",
+              "no match",
+              "0"
+            ],
+            [
+              "100",
+              "scan all 5 elements",
+              "no match",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Query": "1",
+                "Work": "scan all 5 elements",
+                "Matches": "positions [0, 2]",
+                "Answer": "2"
+              },
+              "dataStructureState": "Query: 1 | Work: scan all 5 elements | Matches: positions [0, 2] | Answer: 2",
+              "action": "positions [0, 2]",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Query": "3",
+                "Work": "scan all 5 elements",
+                "Matches": "positions [3]",
+                "Answer": "1"
+              },
+              "dataStructureState": "Query: 3 | Work: scan all 5 elements | Matches: positions [3] | Answer: 1",
+              "action": "positions [3]",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "Query": "4",
+                "Work": "scan all 5 elements",
+                "Matches": "no match",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 4 | Work: scan all 5 elements | Matches: no match | Answer: 0",
+              "action": "no match",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "Query": "2",
+                "Work": "scan all 5 elements",
+                "Matches": "positions [1, 4]",
+                "Answer": "2"
+              },
+              "dataStructureState": "Query: 2 | Work: scan all 5 elements | Matches: positions [1, 4] | Answer: 2",
+              "action": "positions [1, 4]",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "10",
+              "variables": {
+                "Query": "10",
+                "Work": "scan all 5 elements",
+                "Matches": "no match",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 10 | Work: scan all 5 elements | Matches: no match | Answer: 0",
+              "action": "no match",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "100",
+              "variables": {
+                "Query": "100",
+                "Work": "scan all 5 elements",
+                "Matches": "no match",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 100 | Work: scan all 5 elements | Matches: no match | Answer: 0",
+              "action": "no match",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-17-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 2\n3 -> 1\n4 -> 0\n2 -> 2\n10 -> 0\n100 -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Direct-address array (pre-compute and fetch)",
+      "classification": "better",
+      "sourceType": "supplementary",
+      "intuition": "Use the value itself as the index: `hash[v]` stores how many times `v` appears.",
+      "correctnessExplanation": "Because the index is the key itself, there are no collisions at all and each lookup is a direct memory access.",
+      "algorithmSteps": [
+        "Create `hash[0..MAXV-1]` filled with 0.",
+        "For each element `v`: `hash[v]++`.",
+        "For each query `q`: answer `hash[q]` (0 if `q` is outside the table)."
+      ],
+      "cppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    const int MAXV = 13;  // assumes every value lies in [0, 12]\n    vector<int> arr = {1, 2, 1, 3, 2};\n    vector<int> queries = {1, 3, 4, 2, 10, 100};\n\n    vector<int> hashArr(MAXV, 0);  // hashArr[v] = how many times v occurs\n    for (int v : arr) hashArr[v]++;  // pre-compute in O(N)\n\n    for (int q : queries) {\n        // guard against out-of-range queries\n        int answer = (q >= 0 && q < MAXV) ? hashArr[q] : 0;\n        cout << q << \" -> \" << answer << \"\\n\";\n    }\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    const int MAXV = 13;  // assumes every value lies in [0, 12]\n    vector<int> arr = {1, 2, 1, 3, 2};\n    vector<int> queries = {1, 3, 4, 2, 10, 100};\n\n    vector<int> hashArr(MAXV, 0);  // hashArr[v] = how many times v occurs\n    for (int v : arr) hashArr[v]++;  // pre-compute in O(N)\n\n    for (int q : queries) {\n        // guard against out-of-range queries\n        int answer = (q >= 0 && q < MAXV) ? hashArr[q] : 0;\n        cout << q << \" -> \" << answer << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "1 -> 2\n3 -> 1\n4 -> 0\n2 -> 2\n10 -> 0\n100 -> 0",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N + Q)",
+      "spaceComplexity": "O(MAXV)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + Q)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(MAXV): size of the value range"
+        }
+      ],
+      "complexityExplanation": "Building the table touches each element once (O(N)); each query is one array access (O(1)), so Q queries cost O(Q). The table has MAXV entries.",
+      "advantages": [
+        "Because the index is the key itself, there are no collisions at all and each lookup is a direct memory access."
+      ],
+      "limitations": [
+        "Values must be small non-negative integers (about 10^6 inside `main`, about 10^7 as a global). A value like 10^9 or -5 cannot index an array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p17-a2-dry1",
+          "title": "arr = [1, 2, 1, 3, 2]",
+          "headers": [
+            "Element",
+            "Action",
+            "Table (non-zero entries)"
+          ],
+          "rows": [
+            [
+              "arr[0] = 1",
+              "hash[1]++",
+              "hash[1]=1"
+            ],
+            [
+              "arr[1] = 2",
+              "hash[2]++",
+              "hash[1]=1, hash[2]=1"
+            ],
+            [
+              "arr[2] = 1",
+              "hash[1]++",
+              "hash[1]=2, hash[2]=1"
+            ],
+            [
+              "arr[3] = 3",
+              "hash[3]++",
+              "hash[1]=2, hash[2]=1, hash[3]=1"
+            ],
+            [
+              "arr[4] = 2",
+              "hash[2]++",
+              "hash[1]=2, hash[2]=2, hash[3]=1"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "arr[0] = 1",
+              "variables": {
+                "Element": "arr[0] = 1",
+                "Action": "hash[1]++",
+                "Table (non-zero entries)": "hash[1]=1"
+              },
+              "dataStructureState": "Element: arr[0] = 1 | Action: hash[1]++ | Table (non-zero entries): hash[1]=1",
+              "action": "hash[1]++",
+              "explanation": "hash[1]=1",
+              "currentResult": "hash[1]=1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "arr[1] = 2",
+              "variables": {
+                "Element": "arr[1] = 2",
+                "Action": "hash[2]++",
+                "Table (non-zero entries)": "hash[1]=1, hash[2]=1"
+              },
+              "dataStructureState": "Element: arr[1] = 2 | Action: hash[2]++ | Table (non-zero entries): hash[1]=1, hash[2]=1",
+              "action": "hash[2]++",
+              "explanation": "hash[1]=1, hash[2]=1",
+              "currentResult": "hash[1]=1, hash[2]=1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "arr[2] = 1",
+              "variables": {
+                "Element": "arr[2] = 1",
+                "Action": "hash[1]++",
+                "Table (non-zero entries)": "hash[1]=2, hash[2]=1"
+              },
+              "dataStructureState": "Element: arr[2] = 1 | Action: hash[1]++ | Table (non-zero entries): hash[1]=2, hash[2]=1",
+              "action": "hash[1]++",
+              "explanation": "hash[1]=2, hash[2]=1",
+              "currentResult": "hash[1]=2, hash[2]=1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "arr[3] = 3",
+              "variables": {
+                "Element": "arr[3] = 3",
+                "Action": "hash[3]++",
+                "Table (non-zero entries)": "hash[1]=2, hash[2]=1, hash[3]=1"
+              },
+              "dataStructureState": "Element: arr[3] = 3 | Action: hash[3]++ | Table (non-zero entries): hash[1]=2, hash[2]=1, hash[3]=1",
+              "action": "hash[3]++",
+              "explanation": "hash[1]=2, hash[2]=1, hash[3]=1",
+              "currentResult": "hash[1]=2, hash[2]=1, hash[3]=1"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "arr[4] = 2",
+              "variables": {
+                "Element": "arr[4] = 2",
+                "Action": "hash[2]++",
+                "Table (non-zero entries)": "hash[1]=2, hash[2]=2, hash[3]=1"
+              },
+              "dataStructureState": "Element: arr[4] = 2 | Action: hash[2]++ | Table (non-zero entries): hash[1]=2, hash[2]=2, hash[3]=1",
+              "action": "hash[2]++",
+              "explanation": "hash[1]=2, hash[2]=2, hash[3]=1",
+              "currentResult": "hash[1]=2, hash[2]=2, hash[3]=1"
+            }
+          ]
+        },
+        {
+          "id": "p17-a2-dry2",
+          "title": "arr = [1, 2, 1, 3, 2]",
+          "headers": [
+            "Query",
+            "Lookup",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "1",
+              "hash[1]",
+              "2"
+            ],
+            [
+              "3",
+              "hash[3]",
+              "1"
+            ],
+            [
+              "4",
+              "hash[4]",
+              "0"
+            ],
+            [
+              "2",
+              "hash[2]",
+              "2"
+            ],
+            [
+              "10",
+              "hash[10]",
+              "0"
+            ],
+            [
+              "100",
+              "out of range",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Query": "1",
+                "Lookup": "hash[1]",
+                "Answer": "2"
+              },
+              "dataStructureState": "Query: 1 | Lookup: hash[1] | Answer: 2",
+              "action": "hash[1]",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Query": "3",
+                "Lookup": "hash[3]",
+                "Answer": "1"
+              },
+              "dataStructureState": "Query: 3 | Lookup: hash[3] | Answer: 1",
+              "action": "hash[3]",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "Query": "4",
+                "Lookup": "hash[4]",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 4 | Lookup: hash[4] | Answer: 0",
+              "action": "hash[4]",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "Query": "2",
+                "Lookup": "hash[2]",
+                "Answer": "2"
+              },
+              "dataStructureState": "Query: 2 | Lookup: hash[2] | Answer: 2",
+              "action": "hash[2]",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "10",
+              "variables": {
+                "Query": "10",
+                "Lookup": "hash[10]",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 10 | Lookup: hash[10] | Answer: 0",
+              "action": "hash[10]",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "100",
+              "variables": {
+                "Query": "100",
+                "Lookup": "out of range",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 100 | Lookup: out of range | Answer: 0",
+              "action": "out of range",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-17-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 2\n3 -> 1\n4 -> 0\n2 -> 2\n10 -> 0\n100 -> 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a3",
+      "name": "unordered_map (general hashing)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Store `value -> count` in a hash table so keys can be large or negative.",
+      "correctnessExplanation": "A hash function spreads keys over buckets so that, on average, each bucket holds O(1) keys.",
+      "algorithmSteps": [
+        "Create `unordered_map<int,int> freq`.",
+        "For each element `v`: `freq[v]++` (a missing key starts at 0).",
+        "For each query `q`: use `find(q)`; if absent the answer is 0."
+      ],
+      "cppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> arr = {1, 2, 1, 3, 2};\n    vector<int> queries = {1, 3, 4, 2, 10, 100};\n\n    unordered_map<int, int> freq;\n    for (int v : arr) freq[v]++;  // operator[] inserts 0 for a new key, then ++\n\n    for (int q : queries) {\n        auto it = freq.find(q);  // find() does NOT insert, unlike operator[]\n        cout << q << \" -> \" << (it == freq.end() ? 0 : it->second) << \"\\n\";\n    }\n\n    // unordered_map iteration order is unspecified, so print in first-occurrence order instead.\n    cout << \"Frequencies (first-occurrence order):\\n\";\n    for (int v : arr) {\n        auto it = freq.find(v);\n        if (it == freq.end()) continue;  // already printed\n        cout << v << \" -> \" << it->second << \"\\n\";\n        freq.erase(it);\n    }\n    return 0;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    vector<int> arr = {1, 2, 1, 3, 2};\n    vector<int> queries = {1, 3, 4, 2, 10, 100};\n\n    unordered_map<int, int> freq;\n    for (int v : arr) freq[v]++;  // operator[] inserts 0 for a new key, then ++\n\n    for (int q : queries) {\n        auto it = freq.find(q);  // find() does NOT insert, unlike operator[]\n        cout << q << \" -> \" << (it == freq.end() ? 0 : it->second) << \"\\n\";\n    }\n\n    // unordered_map iteration order is unspecified, so print in first-occurrence order instead.\n    cout << \"Frequencies (first-occurrence order):\\n\";\n    for (int v : arr) {\n        auto it = freq.find(v);\n        if (it == freq.end()) continue;  // already printed\n        cout << v << \" -> \" << it->second << \"\\n\";\n        freq.erase(it);\n    }\n    return 0;\n}\n",
+      "expectedOutput": "1 -> 2\n3 -> 1\n4 -> 0\n2 -> 2\n10 -> 0\n100 -> 0\nFrequencies (first-occurrence order):\n1 -> 2\n2 -> 2\n3 -> 1",
+      "codeExplanation": [
+        "`freq[v]++` inserts the key with value 0 if absent. A lookup written as `freq[q]` would silently insert `q`; use `find` or `count` when you only want to read.",
+        "Iteration order of `unordered_map` is unspecified. The source printed in map order, so its output order may differ from the stated example; here we print in a deterministic order."
+      ],
+      "stlUsed": [
+        "`unordered_map<K,V>`: `operator[]`, `find`, `count`, `erase`, `end()`."
+      ],
+      "timeComplexity": "O(N + Q) average; O(N x Q) worst case",
+      "spaceComplexity": "O(D) where D = distinct values",
+      "complexityCases": [
+        {
+          "caseLabel": "Average time",
+          "complexity": "O(N + Q)"
+        },
+        {
+          "caseLabel": "Worst time",
+          "complexity": "O(N x Q) with pathological collisions"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(D), D = number of distinct keys"
+        }
+      ],
+      "complexityExplanation": "Each insertion or lookup is O(1) on average (hash, then a short bucket scan), so N inserts and Q lookups cost O(N + Q). In the worst case all keys collide into one bucket and every operation becomes O(size), a theoretical concern (and a real one in contests with adversarial inputs). The map stores one entry per distinct value.",
+      "advantages": [
+        "A hash function spreads keys over buckets so that, on average, each bucket holds O(1) keys."
+      ],
+      "limitations": [
+        "Hash tables are unordered; worst case is linear per operation; constant factors are larger than a plain array."
+      ],
+      "dryRuns": [
+        {
+          "id": "p17-a3-dry1",
+          "title": "arr = [1, 2, 1, 3, 2]",
+          "headers": [
+            "Element",
+            "Action",
+            "Map after"
+          ],
+          "rows": [
+            [
+              "arr[0] = 1",
+              "freq[1]++",
+              "{1:1}"
+            ],
+            [
+              "arr[1] = 2",
+              "freq[2]++",
+              "{1:1, 2:1}"
+            ],
+            [
+              "arr[2] = 1",
+              "freq[1]++",
+              "{1:2, 2:1}"
+            ],
+            [
+              "arr[3] = 3",
+              "freq[3]++",
+              "{1:2, 2:1, 3:1}"
+            ],
+            [
+              "arr[4] = 2",
+              "freq[2]++",
+              "{1:2, 2:2, 3:1}"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "arr[0] = 1",
+              "variables": {
+                "Element": "arr[0] = 1",
+                "Action": "freq[1]++",
+                "Map after": "{1:1}"
+              },
+              "dataStructureState": "Element: arr[0] = 1 | Action: freq[1]++ | Map after: {1:1}",
+              "action": "freq[1]++",
+              "explanation": "{1:1}",
+              "currentResult": "{1:1}"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "arr[1] = 2",
+              "variables": {
+                "Element": "arr[1] = 2",
+                "Action": "freq[2]++",
+                "Map after": "{1:1, 2:1}"
+              },
+              "dataStructureState": "Element: arr[1] = 2 | Action: freq[2]++ | Map after: {1:1, 2:1}",
+              "action": "freq[2]++",
+              "explanation": "{1:1, 2:1}",
+              "currentResult": "{1:1, 2:1}"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "arr[2] = 1",
+              "variables": {
+                "Element": "arr[2] = 1",
+                "Action": "freq[1]++",
+                "Map after": "{1:2, 2:1}"
+              },
+              "dataStructureState": "Element: arr[2] = 1 | Action: freq[1]++ | Map after: {1:2, 2:1}",
+              "action": "freq[1]++",
+              "explanation": "{1:2, 2:1}",
+              "currentResult": "{1:2, 2:1}"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "arr[3] = 3",
+              "variables": {
+                "Element": "arr[3] = 3",
+                "Action": "freq[3]++",
+                "Map after": "{1:2, 2:1, 3:1}"
+              },
+              "dataStructureState": "Element: arr[3] = 3 | Action: freq[3]++ | Map after: {1:2, 2:1, 3:1}",
+              "action": "freq[3]++",
+              "explanation": "{1:2, 2:1, 3:1}",
+              "currentResult": "{1:2, 2:1, 3:1}"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "arr[4] = 2",
+              "variables": {
+                "Element": "arr[4] = 2",
+                "Action": "freq[2]++",
+                "Map after": "{1:2, 2:2, 3:1}"
+              },
+              "dataStructureState": "Element: arr[4] = 2 | Action: freq[2]++ | Map after: {1:2, 2:2, 3:1}",
+              "action": "freq[2]++",
+              "explanation": "{1:2, 2:2, 3:1}",
+              "currentResult": "{1:2, 2:2, 3:1}"
+            }
+          ]
+        },
+        {
+          "id": "p17-a3-dry2",
+          "title": "arr = [1, 2, 1, 3, 2]",
+          "headers": [
+            "Query",
+            "find() result",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "1",
+              "found",
+              "2"
+            ],
+            [
+              "3",
+              "found",
+              "1"
+            ],
+            [
+              "4",
+              "not found (find() == end())",
+              "0"
+            ],
+            [
+              "2",
+              "found",
+              "2"
+            ],
+            [
+              "10",
+              "not found (find() == end())",
+              "0"
+            ],
+            [
+              "100",
+              "not found (find() == end())",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Query": "1",
+                "find() result": "found",
+                "Answer": "2"
+              },
+              "dataStructureState": "Query: 1 | find() result: found | Answer: 2",
+              "action": "found",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Query": "3",
+                "find() result": "found",
+                "Answer": "1"
+              },
+              "dataStructureState": "Query: 3 | find() result: found | Answer: 1",
+              "action": "found",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "4",
+              "variables": {
+                "Query": "4",
+                "find() result": "not found (find() == end())",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 4 | find() result: not found (find() == end()) | Answer: 0",
+              "action": "not found (find() == end())",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "2",
+              "variables": {
+                "Query": "2",
+                "find() result": "found",
+                "Answer": "2"
+              },
+              "dataStructureState": "Query: 2 | find() result: found | Answer: 2",
+              "action": "found",
+              "explanation": "2",
+              "currentResult": "2"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "10",
+              "variables": {
+                "Query": "10",
+                "find() result": "not found (find() == end())",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 10 | find() result: not found (find() == end()) | Answer: 0",
+              "action": "not found (find() == end())",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "100",
+              "variables": {
+                "Query": "100",
+                "find() result": "not found (find() == end())",
+                "Answer": "0"
+              },
+              "dataStructureState": "Query: 100 | find() result: not found (find() == end()) | Answer: 0",
+              "action": "not found (find() == end())",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-17-3-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 -> 2\n3 -> 1\n4 -> 0\n2 -> 2\n10 -> 0\n100 -> 0\nFrequencies (first-occurrence order):\n1 -> 2\n2 -> 2\n3 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested",
+      "note": "Contest tip: on Codeforces, anti-hash tests can degrade `unordered_map`. Use a custom hash (e.g. splitmix64 with a random seed) or `map` if you are worried."
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Scan the array for every query",
+      "time": "O(N x Q)",
+      "space": "O(1)",
+      "advantage": "For each query, loop over the array and count matches",
+      "limitation": "Unusable when both N and Q are around 10^5 or larger"
+    },
+    {
+      "approach": "Better (Supp.)",
+      "technique": "Direct-address array (pre-compute and fetch)",
+      "time": "O(N + Q)",
+      "space": "O(MAXV)",
+      "advantage": "Because the index is the key itself, there are no collisions at all and each lookup is a direct memory access",
+      "limitation": "Values must be small non-negative integers (about 10^6 inside `main`, about 10^7 as a global)"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "unordered_map (general hashing)",
+      "time": "O(N + Q) average; O(N x Q) worst case",
+      "space": "O(D) where D = distinct values",
+      "advantage": "A hash function spreads keys over buckets so that, on average, each bucket holds O(1) keys",
+      "limitation": "Hash tables are unordered; worst case is linear per operation; constant factors are larger than a plain array"
+    }
+  ],
+  "keyTakeaway": "Pre-compute a frequency table once, then answer every query with a lookup: O(N + Q) instead of O(N x Q).",
+  "patternClues": "\"How many times does x occur?\", \"does x exist?\", \"first non-repeating / repeating\", many queries on one array.",
+  "edgeCases": [
+    "negative values",
+    "values up to 10^9",
+    "empty array",
+    "query not present",
+    "all elements equal"
+  ],
+  "commonMistakes": [
+    "Using `freq[q]` to read (inserts a new key).",
+    "Indexing an array with a negative or huge value.",
+    "Assuming `unordered_map` iterates in insertion or sorted order.",
+    "Declaring a huge array inside `main` (stack overflow); make it global or a `vector`."
+  ],
+  "interviewTips": [
+    "Start with \"N x Q scans\", then say \"pre-compute a hash table\". Choose array vs `unordered_map` vs `map` based on the value range and whether sorted order is needed."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`unordered_map<K,V>`: `operator[]`, `find`, `count`, `erase`, `end()`."
+  ],
+  "quickRevision": {
+    "pattern": "Pre-compute a frequency table, then answer queries in O(1)",
+    "oneLineStatement": "Hashing stores or counts data so that it can be looked up in (average) constant time. Typical use: precompute how many times every value occurs, then answer many \"how many times does q appear?\" queries instantly.",
+    "keyObservation": "Pre-compute a frequency table once, then answer every query with a lookup: O(N + Q) instead of O(N x Q).",
+    "bestApproach": "unordered_map (general hashing)",
+    "shortAlgorithm": "Create `unordered_map<int,int> freq`. -> For each element `v`: `freq[v]++` (a missing key starts at 0). -> For each query `q`: use `find(q)`; if absent the answer is 0.",
+    "importantCode": "unordered_map<int, int> freq;\nfor (int v : arr) freq[v]++;          // O(N) build\n// query: auto it = freq.find(q);  count = (it == freq.end()) ? 0 : it->second;",
+    "timeComplexity": "O(N + Q) average; O(N x Q) worst case",
+    "spaceComplexity": "O(D) where D = distinct values",
+    "edgeCases": [
+      "negative values",
+      "values up to 10^9",
+      "empty array",
+      "query not present"
+    ],
+    "commonMistake": "Using `freq[q]` to read (inserts a new key).",
+    "oneLineTakeaway": "Build `count[value]` once; every query is a lookup (array if small range, `unordered_map` otherwise)."
+  },
+  "relatedProblems": [
+    16
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source prints the map in `unordered_map` iteration order and shows the example output as 1, 2, 3; that order is not guaranteed. Output now follows first-occurrence order."
+  ]
+}

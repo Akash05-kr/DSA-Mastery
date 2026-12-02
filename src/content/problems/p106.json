@@ -1,0 +1,198 @@
+{
+  "id": 106,
+  "sourceNo": "8",
+  "slug": "sort-characters-by-frequency",
+  "title": "Sort Characters by Frequency",
+  "originalTitle": "8. Sort Characters by Frequency",
+  "topic": "Strings",
+  "topicSlug": "strings",
+  "subtopic": "Character Mapping & Hashing",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Frequency Counting + Custom Sort"
+  ],
+  "sourcePageStart": 357,
+  "sourcePageEnd": 360,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 357–360",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given a lowercase string `s`, return its unique characters sorted by **descending frequency**, breaking ties alphabetically.",
+  "whatToCalculate": "Vector of unique characters ordered by frequency desc, char asc.",
+  "inputFormat": "Lowercase string `s`.",
+  "outputFormat": "Vector of unique characters ordered by frequency desc, char asc.",
+  "constraints": [
+    "Tie-break: smaller character first (`a` before `b`)",
+    "Assumes lowercase `'a'..'z'`"
+  ],
+  "observations": [
+    "Count in 26 buckets and sort `(freq desc, char asc)`."
+  ],
+  "examples": [
+    {
+      "input": "Lowercase string `s`.",
+      "output": "`\"tree\"` -> `['e', 'r', 't']`.",
+      "explanation": "`\"tree\"` -> `['e', 'r', 't']`."
+    }
+  ],
+  "intuition": [
+    "Count frequencies in a fixed 26-bucket array of `(count, char)` pairs and sort the 26 buckets with a custom comparator."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "26-Bucket Frequency + Custom Comparator Sort",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Count each letter, sort the 26 (count, char) pairs, collect positive counts.",
+      "correctnessExplanation": "Sorting only 26 pairs takes O(26 log 26) = O(1) after the O(N) count.",
+      "algorithmSteps": [
+        "Initialize 26 pairs `{0, 'a'+i}`.",
+        "Count characters.",
+        "Sort by `count` desc, then `char` asc.",
+        "Collect where `count > 0`."
+      ],
+      "cppCode": "vector<char> frequencySort(const string& s) {\n    array<pair<int, char>, 26> freq{};\n    for (int i = 0; i < 26; i++) freq[i] = {0, (char)('a' + i)};\n    for (char c : s) {\n        if (c >= 'a' && c <= 'z') freq[c - 'a'].first++;\n    }\n    sort(freq.begin(), freq.end(), [](const auto& x, const auto& y) {\n        if (x.first != y.first) return x.first > y.first;\n        return x.second < y.second;\n    });\n    vector<char> ans;\n    for (const auto& [cnt, ch] : freq) {\n        if (cnt > 0) ans.push_back(ch);\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<char> frequencySort(const string& s) {\n    array<pair<int, char>, 26> freq{};\n    for (int i = 0; i < 26; i++) freq[i] = {0, (char)('a' + i)};\n    for (char c : s) {\n        if (c >= 'a' && c <= 'z') freq[c - 'a'].first++;\n    }\n    sort(freq.begin(), freq.end(), [](const auto& x, const auto& y) {\n        if (x.first != y.first) return x.first > y.first;\n        return x.second < y.second;\n    });\n    vector<char> ans;\n    for (const auto& [cnt, ch] : freq) {\n        if (cnt > 0) ans.push_back(ch);\n    }\n    return ans;\n}\n\nint main() {\n    for (char c : frequencySort(\"tree\")) cout << c << \" \";\n    cout << \"\\n\";\n    for (char c : frequencySort(\"raaaajj\")) cout << c << \" \";\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "e r t \na j r",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort",
+        "array"
+      ],
+      "timeComplexity": "O(N + 26 log 26) = O(N)",
+      "spaceComplexity": "O(1) (fixed 26 buckets)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N + 26 log 26) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) (fixed 26 buckets)"
+        }
+      ],
+      "complexityExplanation": "Linear frequency count + constant-size sort.",
+      "advantages": [
+        "Sorting only 26 pairs takes O(26 log 26) = O(1) after the O(N) count."
+      ],
+      "limitations": [
+        "For general ASCII/Unicode, use `unordered_map` + bucket sort."
+      ],
+      "dryRuns": [
+        {
+          "id": "p106-d1",
+          "title": "s = \"tree\"",
+          "headers": [
+            "Step",
+            "Counts",
+            "Sorted Unique"
+          ],
+          "rows": [
+            [
+              "1",
+              "e:2, r:1, t:1",
+              "counted"
+            ],
+            [
+              "2",
+              "sort desc freq, asc char",
+              "['e', 'r', 't']"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "Counts": "e:2, r:1, t:1",
+                "Sorted Unique": "counted"
+              },
+              "dataStructureState": "Step: 1 | Counts: e:2, r:1, t:1 | Sorted Unique: counted",
+              "action": "e:2, r:1, t:1",
+              "explanation": "counted",
+              "currentResult": "counted"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "Counts": "sort desc freq, asc char",
+                "Sorted Unique": "['e', 'r', 't']"
+              },
+              "dataStructureState": "Step: 2 | Counts: sort desc freq, asc char | Sorted Unique: ['e', 'r', 't']",
+              "action": "sort desc freq, asc char",
+              "explanation": "['e', 'r', 't']",
+              "currentResult": "['e', 'r', 't']"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "e r t \na j r",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "26-Bucket Frequency + Custom Comparator Sort",
+      "time": "O(N + 26 log 26) = O(N)",
+      "space": "O(1) (fixed 26 buckets)",
+      "advantage": "Sorting only 26 pairs takes O(26 log 26) = O(1) after the O(N) count",
+      "limitation": "For general ASCII/Unicode, use `unordered_map` + bucket sort"
+    }
+  ],
+  "keyTakeaway": "Count in 26 buckets and sort `(freq desc, char asc)`.",
+  "patternClues": "Sort distinct characters by frequency.",
+  "edgeCases": [
+    "Empty string",
+    "All identical chars",
+    "Ties in frequency"
+  ],
+  "commonMistakes": [
+    "Comparator violating strict weak ordering if `>=` or `<=` is used."
+  ],
+  "interviewTips": [
+    "Note the two problem variants: unique chars (this problem) vs repeating each char `freq` times (LeetCode 451)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "array",
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Frequency Counting + Custom Sort",
+    "oneLineStatement": "Given a lowercase string `s`, return its unique characters sorted by **descending frequency**, breaking ties alphabetically.",
+    "keyObservation": "Count in 26 buckets and sort `(freq desc, char asc)`.",
+    "bestApproach": "26-Bucket Frequency + Custom Comparator Sort",
+    "shortAlgorithm": "Initialize 26 pairs `{0, 'a'+i}`. -> Count characters. -> Sort by `count` desc, then `char` asc. -> Collect where `count > 0`.",
+    "importantCode": "vector<char> frequencySort(const string& s) {\n    array<pair<int, char>, 26> freq{};\n    for (int i = 0; i < 26; i++) freq[i] = {0, (char)('a' + i)};\n    for (char c : s) {\n        if (c >= 'a' && c <= 'z') freq[c - 'a'].first++;\n    }\n    sort(freq.begin(), freq.end(), [](const auto& x, const auto& y) {\n        if (x.first != y.first) return x.first > y.first;\n        return x.second < y.second;\n    });\n    vector<char> ans;\n    for (const auto& [cnt, ch] : freq) {\n        if (cnt > 0) ans.push_back(ch);\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N + 26 log 26) = O(N)",
+    "spaceComplexity": "O(1) (fixed 26 buckets)",
+    "edgeCases": [
+      "Empty string",
+      "All identical chars",
+      "Ties in frequency"
+    ],
+    "commonMistake": "Comparator violating strict weak ordering if `>=` or `<=` is used.",
+    "oneLineTakeaway": "26-bucket count + custom sort (freq desc, char asc)."
+  },
+  "relatedProblems": [
+    105
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Added bounds check `c >= 'a' && c <= 'z'` and C++17 `std::array`."
+  ]
+}

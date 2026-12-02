@@ -1,0 +1,211 @@
+{
+  "id": 247,
+  "sourceNo": "10",
+  "slug": "hands-of-straights",
+  "title": "Hands of Straights",
+  "originalTitle": "10. Hands of Straights",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "Ordered Map Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Smallest-Card Straight Grouping"
+  ],
+  "sourcePageStart": 988,
+  "sourcePageEnd": 991,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 988–991",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given integer array `hand` and `groupSize`, return whether all cards can be partitioned into groups of size `groupSize` where each group consists of consecutive integers.",
+  "whatToCalculate": "`true` or `false`.",
+  "inputFormat": "Card array `hand` and `groupSize`.",
+  "outputFormat": "`true` or `false`.",
+  "constraints": [
+    "If `hand.size() % groupSize != 0`, impossible immediately",
+    "ALWAYS start forming straights from the smallest remaining card `start` — it cannot extend downward, so ALL `count` copies of `start` MUST anchor straights `[start .. start + groupSize - 1]`!"
+  ],
+  "observations": [
+    "Start straights strictly at the smallest remaining key in `std::map`, batch-consuming `count` copies across `[start .. start + k - 1]`."
+  ],
+  "examples": [
+    {
+      "input": "Card array `hand` and `groupSize`.",
+      "output": "`[1,2,3,6,2,3,4,7,8], 3 -> true`; `[1,2,3,4,5], 4 -> false`.",
+      "explanation": "`[1,2,3,6,2,3,4,7,8], 3 -> true`; `[1,2,3,4,5], 4 -> false`."
+    }
+  ],
+  "intuition": [
+    "Tally frequencies inside an ordered `std::map<int, int>` (keys sorted ascending). Walk smallest-to-largest: if `start` has `count > 0`, batch-consume `count` copies of `start, start+1, ..., start+groupSize-1`, failing immediately if any card lacks frequency."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Ordered Map Batch-Consume Greedy",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Group from the minimum remaining card `start` in `std::map`, subtracting its full `count` across `groupSize` consecutive keys.",
+      "correctnessExplanation": "Starting from the global minimum guarantees `start` has no smaller predecessor, uniquely forcing `start..start+groupSize-1`.",
+      "algorithmSteps": [
+        "Check `hand.size() % groupSize == 0`.",
+        "Build `map<int, int> freq`.",
+        "For each `[start, count]` with `count > 0`: verify and subtract `count` from `start + i` for `i = 0..groupSize-1`."
+      ],
+      "cppCode": "bool isNStraightHand(const vector<int>& hand, int groupSize) {\n    if (groupSize <= 0 || (int)hand.size() % groupSize != 0) return false;\n    map<int, int> freq;\n    for (int card : hand) freq[card]++;\n    for (auto& [start, cnt] : freq) {\n        int need = cnt;\n        if (need == 0) continue;\n        for (int i = 0; i < groupSize; i++) {\n            auto it = freq.find(start + i);\n            if (it == freq.end() || it->second < need) return false;\n            it->second -= need;\n        }\n    }\n    return true;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isNStraightHand(const vector<int>& hand, int groupSize) {\n    if (groupSize <= 0 || (int)hand.size() % groupSize != 0) return false;\n    map<int, int> freq;\n    for (int card : hand) freq[card]++;\n    for (auto& [start, cnt] : freq) {\n        int need = cnt;\n        if (need == 0) continue;\n        for (int i = 0; i < groupSize; i++) {\n            auto it = freq.find(start + i);\n            if (it == freq.end() || it->second < need) return false;\n            it->second -= need;\n        }\n    }\n    return true;\n}\n\nint main() {\n    cout << boolalpha << isNStraightHand({1,2,3,6,2,3,4,7,8}, 3) << \"\\n\";\n    cout << boolalpha << isNStraightHand({1,2,3,4,5}, 4) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "true\nfalse",
+      "codeExplanation": [],
+      "stlUsed": [
+        "map"
+      ],
+      "timeComplexity": "O(N log N + N * groupSize) -> amortized O(N log N)? Wait: O(N log N) if skipping",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N + N * groupSize) -> amortized O(N log N)? Wait: O(N log N) if skipping"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Wait: each card is subtracted at most once via `count`? Actually `for i = 0..groupSize-1` runs ONLY for distinct keys `start` with `count > 0` — up to `N / groupSize` groups => total inner steps <= `N`, each costing `O(log N)` map lookup = `O(N log N)`!",
+      "advantages": [
+        "Starting from the global minimum guarantees `start` has no smaller predecessor, uniquely forcing `start..start+groupSize-1`."
+      ],
+      "limitations": [
+        "A `priority_queue` over distinct sorted keys or `unordered_map` start-of-sequence approach drops time to `O(N)` expected."
+      ],
+      "dryRuns": [
+        {
+          "id": "p247-d1",
+          "title": "[1,2,3,6,2,3,4,7,8], k=3",
+          "headers": [
+            "start (count)",
+            "Consume",
+            "Map Left"
+          ],
+          "rows": [
+            [
+              "1 (1)",
+              "1, 2, 3 -= 1",
+              "2:1, 3:1, 4:1, 6:1, 7:1, 8:1"
+            ],
+            [
+              "2 (1)",
+              "2, 3, 4 -= 1",
+              "6:1, 7:1, 8:1"
+            ],
+            [
+              "6 (1)",
+              "6, 7, 8 -= 1",
+              "all zero -> true!"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1 (1)",
+              "variables": {
+                "start (count)": "1 (1)",
+                "Consume": "1, 2, 3 -= 1",
+                "Map Left": "2:1, 3:1, 4:1, 6:1, 7:1, 8:1"
+              },
+              "dataStructureState": "start (count): 1 (1) | Consume: 1, 2, 3 -= 1 | Map Left: 2:1, 3:1, 4:1, 6:1, 7:1, 8:1",
+              "action": "1, 2, 3 -= 1",
+              "explanation": "2:1, 3:1, 4:1, 6:1, 7:1, 8:1",
+              "currentResult": "2:1, 3:1, 4:1, 6:1, 7:1, 8:1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2 (1)",
+              "variables": {
+                "start (count)": "2 (1)",
+                "Consume": "2, 3, 4 -= 1",
+                "Map Left": "6:1, 7:1, 8:1"
+              },
+              "dataStructureState": "start (count): 2 (1) | Consume: 2, 3, 4 -= 1 | Map Left: 6:1, 7:1, 8:1",
+              "action": "2, 3, 4 -= 1",
+              "explanation": "6:1, 7:1, 8:1",
+              "currentResult": "6:1, 7:1, 8:1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6 (1)",
+              "variables": {
+                "start (count)": "6 (1)",
+                "Consume": "6, 7, 8 -= 1",
+                "Map Left": "all zero -> true!"
+              },
+              "dataStructureState": "start (count): 6 (1) | Consume: 6, 7, 8 -= 1 | Map Left: all zero -> true!",
+              "action": "6, 7, 8 -= 1",
+              "explanation": "all zero -> true!",
+              "currentResult": "all zero -> true!"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\nfalse",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Ordered Map Batch-Consume Greedy",
+      "time": "O(N log N + N * groupSize) -> amortized O(N log N)? Wait: O(N log N) if skipping",
+      "space": "O(N)",
+      "advantage": "Starting from the global minimum guarantees `start` has no smaller predecessor, uniquely forcing `start",
+      "limitation": "A `priority_queue` over distinct sorted keys or `unordered_map` start-of-sequence approach drops time to `O(N)` expected"
+    }
+  ],
+  "keyTakeaway": "Start straights strictly at the smallest remaining key in `std::map`, batch-consuming `count` copies across `[start .. start + k - 1]`.",
+  "patternClues": "Partition array into consecutive K-card groups.",
+  "edgeCases": [
+    "groupSize == 1 -> always true",
+    "hand.size() % groupSize != 0 -> false"
+  ],
+  "commonMistakes": [
+    "Writing `if (freq[start + i] < count)` with `operator[]` — mutates/inserts missing keys into `std::map` while iterating! Use `freq.find(...)` cleanly."
+  ],
+  "interviewTips": [
+    "Point out WHY batch-consuming `count` copies per `start` guarantees `total iterations <= N` (`O(N log N)` total, not `O(N * groupSize)`!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "map"
+  ],
+  "quickRevision": {
+    "pattern": "Smallest-Card Straight Grouping",
+    "oneLineStatement": "Given integer array `hand` and `groupSize`, return whether all cards can be partitioned into groups of size `groupSize` where each group consists of consecutive integers.",
+    "keyObservation": "Start straights strictly at the smallest remaining key in `std::map`, batch-consuming `count` copies across `[start .. start + k - 1]`.",
+    "bestApproach": "Ordered Map Batch-Consume Greedy",
+    "shortAlgorithm": "Check `hand.size() % groupSize == 0`. -> Build `map<int, int> freq`. -> For each `[start, count]` with `count > 0`: verify and subtract `count` from `start + i` for `i = 0..groupSize-1`.",
+    "importantCode": "bool isNStraightHand(const vector<int>& hand, int groupSize) {\n    if (groupSize <= 0 || (int)hand.size() % groupSize != 0) return false;\n    map<int, int> freq;\n    for (int card : hand) freq[card]++;\n    for (auto& [start, cnt] : freq) {\n        int need = cnt;\n        if (need == 0) continue;\n        for (int i = 0; i < groupSize; i++) {\n            auto it = freq.find(start + i);\n            if (it == freq.end() || it->second < need) return false;\n            it->second -= need;\n        }\n    }\n    return true;\n}",
+    "timeComplexity": "O(N log N + N * groupSize) -> amortized O(N log N)? Wait: O(N log N) if skipping",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "groupSize == 1 -> always true",
+      "hand.size() % groupSize != 0 -> false"
+    ],
+    "commonMistake": "Writing `if (freq[start + i] < count)` with `operator[]` — mutates/inserts missing keys into `std::map` while iterating! Use `freq.find(...)` cleanly.",
+    "oneLineTakeaway": "Sorted `map`: from each smallest non-zero card `start`, consume `count` across `[start..start+k-1]`."
+  },
+  "relatedProblems": [
+    246
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced `freq[start + i]` lookup with `freq.find(start + i)` to avoid inserting stray zero keys during map iteration, and removed Hinglish text."
+  ]
+}

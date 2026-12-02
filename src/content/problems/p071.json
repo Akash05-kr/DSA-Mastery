@@ -1,0 +1,569 @@
+{
+  "id": 71,
+  "sourceNo": "5",
+  "slug": "floor-and-ceil-in-sorted-array",
+  "title": "Floor and Ceil in a Sorted Array",
+  "originalTitle": "5. Floor and Ceil in Sorted Array",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search, Part 1: Basics, Bounds, Rotated Arrays",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Two monotone predicates, two binary searches"
+  ],
+  "sourcePageStart": 210,
+  "sourcePageEnd": 212,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 210–212; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "In a sorted array, the **floor** of `x` is the largest element `<= x` and the **ceil** is the smallest element `>= x`. Return both, or -1 for one that does not exist.",
+  "whatToCalculate": "floor and ceil values (-1 if absent)",
+  "inputFormat": "sorted array, value x",
+  "outputFormat": "floor and ceil values (-1 if absent)",
+  "constraints": [
+    "Floor and ceil are **values** from the array (not indices).",
+    "If `x` is in the array both equal `x`.",
+    "Using -1 as \"does not exist\" is ambiguous when -1 can be an element; returning a flag/optional (or an index) is safer for such data."
+  ],
+  "observations": [
+    "Floor: last element <= x (go right on success). Ceil: first element >= x (go left on success)."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`[3, 4, 4, 7, 8, 10]`, x = 5 -> floor **4**, ceil **7**.",
+      "explanation": "`[3, 4, 4, 7, 8, 10]`, x = 5 -> floor **4**, ceil **7**."
+    }
+  ],
+  "intuition": [
+    "Floor: the **last** element satisfying `arr[i] <= x`. Ceil: the **first** element satisfying `arr[i] >= x` (the lower bound). Both predicates are monotone, so one binary search each.",
+    "Floor search: if `arr[mid] <= x` record it and go **right** (a bigger valid floor may exist); else go left. Ceil search: if `arr[mid] >= x` record it and go **left**; else go right."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear scan",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Walk the array: track the latest value `<= x` (floor) and the first value `>= x` (ceil).",
+      "correctnessExplanation": "Walk the array: track the latest value `<= x` (floor) and the first value `>= x` (ceil).",
+      "algorithmSteps": [
+        "For each element `v`: if `v <= x`, `floor = v`.",
+        "If `v >= x` and ceil is not set yet, `ceil = v`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> floorCeilLinear(const vector<int>& arr, int x) {\n    int fl = -1, ce = -1;\n    for (int v : arr) {\n        if (v <= x) fl = v;  // later elements are larger, so the last one <= x wins\n        if (v >= x && ce == -1) ce = v;  // the first one >= x wins\n    }\n    return {fl, ce};\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\npair<int, int> floorCeilLinear(const vector<int>& arr, int x) {\n    int fl = -1, ce = -1;\n    for (int v : arr) {\n        if (v <= x) fl = v;  // later elements are larger, so the last one <= x wins\n        if (v >= x && ce == -1) ce = v;  // the first one >= x wins\n    }\n    return {fl, ce};\n}\n\nint main() {\n    vector<int> base = {3, 4, 4, 7, 8, 10};\n    vector<pair<vector<int>, int>> tests = {{base, 5}, {base, 3}, {base, 2}, {base, 11}, {base, 10}, {{}, 4}, {{5}, 5}, {{5}, 6}};\n    for (const auto& [a, x] : tests) {\n        auto [fl, ce] = floorCeilLinear(a, x);\n        cout << show(a) << \", x = \" << x << \" -> floor \" << fl << \", ceil \" << ce << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[3, 4, 4, 7, 8, 10], x = 5 -> floor 4, ceil 7\n[3, 4, 4, 7, 8, 10], x = 3 -> floor 3, ceil 3\n[3, 4, 4, 7, 8, 10], x = 2 -> floor -1, ceil 3\n[3, 4, 4, 7, 8, 10], x = 11 -> floor 10, ceil -1\n[3, 4, 4, 7, 8, 10], x = 10 -> floor 10, ceil 10\n[], x = 4 -> floor -1, ceil -1\n[5], x = 5 -> floor 5, ceil 5\n[5], x = 6 -> floor 5, ceil -1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One pass over the array.",
+      "advantages": [],
+      "limitations": [
+        "Linear; the ceil test `ce == -1` would misfire if -1 were a legal element."
+      ],
+      "dryRuns": [
+        {
+          "id": "p71-a1-dry1",
+          "title": "a = [3, 4, 4, 7, 8, 10], x = 5",
+          "headers": [
+            "i",
+            "arr[i]",
+            "floor so far",
+            "ceil so far"
+          ],
+          "rows": [
+            [
+              "0",
+              "3",
+              "3",
+              "-1"
+            ],
+            [
+              "1",
+              "4",
+              "4",
+              "-1"
+            ],
+            [
+              "2",
+              "4",
+              "4",
+              "-1"
+            ],
+            [
+              "3",
+              "7",
+              "4",
+              "7"
+            ],
+            [
+              "4",
+              "8",
+              "4",
+              "7"
+            ],
+            [
+              "5",
+              "10",
+              "4",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "i": "0",
+                "arr[i]": "3",
+                "floor so far": "3",
+                "ceil so far": "-1"
+              },
+              "dataStructureState": "i: 0 | arr[i]: 3 | floor so far: 3 | ceil so far: -1",
+              "action": "3",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "i": "1",
+                "arr[i]": "4",
+                "floor so far": "4",
+                "ceil so far": "-1"
+              },
+              "dataStructureState": "i: 1 | arr[i]: 4 | floor so far: 4 | ceil so far: -1",
+              "action": "4",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2",
+              "variables": {
+                "i": "2",
+                "arr[i]": "4",
+                "floor so far": "4",
+                "ceil so far": "-1"
+              },
+              "dataStructureState": "i: 2 | arr[i]: 4 | floor so far: 4 | ceil so far: -1",
+              "action": "4",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "i": "3",
+                "arr[i]": "7",
+                "floor so far": "4",
+                "ceil so far": "7"
+              },
+              "dataStructureState": "i: 3 | arr[i]: 7 | floor so far: 4 | ceil so far: 7",
+              "action": "4",
+              "explanation": "7",
+              "currentResult": "7"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "4",
+              "variables": {
+                "i": "4",
+                "arr[i]": "8",
+                "floor so far": "4",
+                "ceil so far": "7"
+              },
+              "dataStructureState": "i: 4 | arr[i]: 8 | floor so far: 4 | ceil so far: 7",
+              "action": "4",
+              "explanation": "7",
+              "currentResult": "7"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "5",
+              "variables": {
+                "i": "5",
+                "arr[i]": "10",
+                "floor so far": "4",
+                "ceil so far": "7"
+              },
+              "dataStructureState": "i: 5 | arr[i]: 10 | floor so far: 4 | ceil so far: 7",
+              "action": "4",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-71-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 4, 4, 7, 8, 10], x = 5 -> floor 4, ceil 7\n[3, 4, 4, 7, 8, 10], x = 3 -> floor 3, ceil 3\n[3, 4, 4, 7, 8, 10], x = 2 -> floor -1, ceil 3\n[3, 4, 4, 7, 8, 10], x = 11 -> floor 10, ceil -1\n[3, 4, 4, 7, 8, 10], x = 10 -> floor 10, ceil 10\n[], x = 4 -> floor -1, ceil -1\n[5], x = 5 -> floor 5, ceil 5\n[5], x = 6 -> floor 5, ceil -1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Two binary searches",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "One search for the rightmost `arr[i] <= x`, one for the leftmost `arr[i] >= x`.",
+      "correctnessExplanation": "Both predicates are monotone on a sorted array, so each search converges to the extreme valid element.",
+      "algorithmSteps": [
+        "Floor: `ans = -1`; if `arr[mid] <= x` set `ans = arr[mid]`, `low = mid + 1`; else `high = mid - 1`.",
+        "Ceil: `ans = -1`; if `arr[mid] >= x` set `ans = arr[mid]`, `high = mid - 1`; else `low = mid + 1`."
+      ],
+      "cppCode": "string show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint findFloor(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, ans = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] <= x) {\n            ans = arr[mid];  // a valid floor ...\n            low = mid + 1;  // ... a larger valid one may be on the right\n        } else {\n            high = mid - 1;\n        }\n    }\n    return ans;\n}\n\nint findCeil(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, ans = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] >= x) {\n            ans = arr[mid];  // a valid ceil ...\n            high = mid - 1;  // ... a smaller valid one may be on the left\n        } else {\n            low = mid + 1;\n        }\n    }\n    return ans;\n}\n\npair<int, int> floorCeil(const vector<int>& arr, int x) { return {findFloor(arr, x), findCeil(arr, x)}; }",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstring show(const vector<int>& a) {\n    string s = \"[\";\n    for (size_t i = 0; i < a.size(); i++) s += (i ? \", \" : \"\") + to_string(a[i]);\n    return s + \"]\";\n}\n\nint findFloor(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, ans = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] <= x) {\n            ans = arr[mid];  // a valid floor ...\n            low = mid + 1;  // ... a larger valid one may be on the right\n        } else {\n            high = mid - 1;\n        }\n    }\n    return ans;\n}\n\nint findCeil(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, ans = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] >= x) {\n            ans = arr[mid];  // a valid ceil ...\n            high = mid - 1;  // ... a smaller valid one may be on the left\n        } else {\n            low = mid + 1;\n        }\n    }\n    return ans;\n}\n\npair<int, int> floorCeil(const vector<int>& arr, int x) { return {findFloor(arr, x), findCeil(arr, x)}; }\n\nint main() {\n    vector<int> base = {3, 4, 4, 7, 8, 10};\n    vector<pair<vector<int>, int>> tests = {{base, 5}, {base, 3}, {base, 2}, {base, 11}, {base, 10}, {{}, 4}, {{5}, 5}, {{5}, 6}};\n    for (const auto& [a, x] : tests) {\n        auto [fl, ce] = floorCeil(a, x);\n        cout << show(a) << \", x = \" << x << \" -> floor \" << fl << \", ceil \" << ce << \"\\n\";\n    }\n    return 0;\n}\n",
+      "expectedOutput": "[3, 4, 4, 7, 8, 10], x = 5 -> floor 4, ceil 7\n[3, 4, 4, 7, 8, 10], x = 3 -> floor 3, ceil 3\n[3, 4, 4, 7, 8, 10], x = 2 -> floor -1, ceil 3\n[3, 4, 4, 7, 8, 10], x = 11 -> floor 10, ceil -1\n[3, 4, 4, 7, 8, 10], x = 10 -> floor 10, ceil 10\n[], x = 4 -> floor -1, ceil -1\n[5], x = 5 -> floor 5, ceil 5\n[5], x = 6 -> floor 5, ceil -1",
+      "codeExplanation": [
+        "The source's \"quick dry run\" lists the visited elements as 3, 4, 4, 7 (floor) and 4, 4, 7 (ceil), which is how a **linear** walk would proceed. The real binary-search midpoints for this input are indices [2, 4, 3] (floor) and [2, 4, 3] (ceil), as in the tables above."
+      ],
+      "stlUsed": [
+        "`lower_bound` gives the ceil position; the floor is the element before `upper_bound(x)`."
+      ],
+      "timeComplexity": "O(log N)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Two independent binary searches, each O(log N), so O(2 log N) = O(log N); only a few integers are stored.",
+      "advantages": [
+        "Both predicates are monotone on a sorted array, so each search converges to the extreme valid element."
+      ],
+      "limitations": [
+        "Needs a sorted array; -1 is ambiguous as \"not found\" when -1 is a valid element."
+      ],
+      "dryRuns": [
+        {
+          "id": "p71-a2-dry1",
+          "title": "a = [3, 4, 4, 7, 8, 10], x = 5: floor search",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "arr[mid]",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "0",
+              "5",
+              "2",
+              "4",
+              "4 <= 5: floor = 4, low = 3",
+              "4"
+            ],
+            [
+              "3",
+              "5",
+              "4",
+              "8",
+              "8 > 5: high = 3",
+              "4"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "7",
+              "7 > 5: high = 2",
+              "4"
+            ],
+            [
+              "3",
+              "2",
+              "-",
+              "-",
+              "return 4",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "5",
+                "mid": "2",
+                "arr[mid]": "4",
+                "Decision": "4 <= 5: floor = 4, low = 3",
+                "ans": "4"
+              },
+              "dataStructureState": "low: 0 | high: 5 | mid: 2 | arr[mid]: 4 | Decision: 4 <= 5: floor = 4, low = 3 | ans: 4",
+              "action": "4 <= 5: floor = 4, low = 3",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "5",
+                "mid": "4",
+                "arr[mid]": "8",
+                "Decision": "8 > 5: high = 3",
+                "ans": "4"
+              },
+              "dataStructureState": "low: 3 | high: 5 | mid: 4 | arr[mid]: 8 | Decision: 8 > 5: high = 3 | ans: 4",
+              "action": "8 > 5: high = 3",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "3",
+                "mid": "3",
+                "arr[mid]": "7",
+                "Decision": "7 > 5: high = 2",
+                "ans": "4"
+              },
+              "dataStructureState": "low: 3 | high: 3 | mid: 3 | arr[mid]: 7 | Decision: 7 > 5: high = 2 | ans: 4",
+              "action": "7 > 5: high = 2",
+              "explanation": "4",
+              "currentResult": "4"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "2",
+                "mid": "-",
+                "arr[mid]": "-",
+                "Decision": "return 4",
+                "ans": "4"
+              },
+              "dataStructureState": "low: 3 | high: 2 | mid: - | arr[mid]: - | Decision: return 4 | ans: 4",
+              "action": "return 4",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        },
+        {
+          "id": "p71-a2-dry2",
+          "title": "a = [3, 4, 4, 7, 8, 10], x = 5: floor search",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "arr[mid]",
+            "Decision",
+            "ans"
+          ],
+          "rows": [
+            [
+              "0",
+              "5",
+              "2",
+              "4",
+              "4 < 5: low = 3",
+              "-1"
+            ],
+            [
+              "3",
+              "5",
+              "4",
+              "8",
+              "8 >= 5: ceil = 8, high = 3",
+              "8"
+            ],
+            [
+              "3",
+              "3",
+              "3",
+              "7",
+              "7 >= 5: ceil = 7, high = 2",
+              "7"
+            ],
+            [
+              "3",
+              "2",
+              "-",
+              "-",
+              "return 7",
+              "7"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "low": "0",
+                "high": "5",
+                "mid": "2",
+                "arr[mid]": "4",
+                "Decision": "4 < 5: low = 3",
+                "ans": "-1"
+              },
+              "dataStructureState": "low: 0 | high: 5 | mid: 2 | arr[mid]: 4 | Decision: 4 < 5: low = 3 | ans: -1",
+              "action": "4 < 5: low = 3",
+              "explanation": "-1",
+              "currentResult": "-1"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "5",
+                "mid": "4",
+                "arr[mid]": "8",
+                "Decision": "8 >= 5: ceil = 8, high = 3",
+                "ans": "8"
+              },
+              "dataStructureState": "low: 3 | high: 5 | mid: 4 | arr[mid]: 8 | Decision: 8 >= 5: ceil = 8, high = 3 | ans: 8",
+              "action": "8 >= 5: ceil = 8, high = 3",
+              "explanation": "8",
+              "currentResult": "8"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "3",
+                "mid": "3",
+                "arr[mid]": "7",
+                "Decision": "7 >= 5: ceil = 7, high = 2",
+                "ans": "7"
+              },
+              "dataStructureState": "low: 3 | high: 3 | mid: 3 | arr[mid]: 7 | Decision: 7 >= 5: ceil = 7, high = 2 | ans: 7",
+              "action": "7 >= 5: ceil = 7, high = 2",
+              "explanation": "7",
+              "currentResult": "7"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "3",
+              "variables": {
+                "low": "3",
+                "high": "2",
+                "mid": "-",
+                "arr[mid]": "-",
+                "Decision": "return 7",
+                "ans": "7"
+              },
+              "dataStructureState": "low: 3 | high: 2 | mid: - | arr[mid]: - | Decision: return 7 | ans: 7",
+              "action": "return 7",
+              "explanation": "7",
+              "currentResult": "7"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-71-2-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[3, 4, 4, 7, 8, 10], x = 5 -> floor 4, ceil 7\n[3, 4, 4, 7, 8, 10], x = 3 -> floor 3, ceil 3\n[3, 4, 4, 7, 8, 10], x = 2 -> floor -1, ceil 3\n[3, 4, 4, 7, 8, 10], x = 11 -> floor 10, ceil -1\n[3, 4, 4, 7, 8, 10], x = 10 -> floor 10, ceil 10\n[], x = 4 -> floor -1, ceil -1\n[5], x = 5 -> floor 5, ceil 5\n[5], x = 6 -> floor 5, ceil -1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force (Supp.)",
+      "technique": "Linear scan",
+      "time": "O(N)",
+      "space": "O(1)",
+      "advantage": "Walk the array: track the latest value `<= x` (floor) and the first value `>= x` (ceil)",
+      "limitation": "Linear; the ceil test `ce == -1` would misfire if -1 were a legal element"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Two binary searches",
+      "time": "O(log N)",
+      "space": "O(1)",
+      "advantage": "Both predicates are monotone on a sorted array, so each search converges to the extreme valid element",
+      "limitation": "Needs a sorted array; -1 is ambiguous as \"not found\" when -1 is a valid element"
+    }
+  ],
+  "keyTakeaway": "Floor: last element <= x (go right on success). Ceil: first element >= x (go left on success).",
+  "patternClues": "\"Largest element not greater than x\", \"smallest not less than x\", nearest-value queries.",
+  "edgeCases": [
+    "x below the minimum (no floor)",
+    "x above the maximum (no ceil)",
+    "x present",
+    "empty array",
+    "duplicates"
+  ],
+  "commonMistakes": [
+    "Going the wrong way after a successful comparison.",
+    "Using -1 as \"absent\" when -1 is a valid value.",
+    "Confusing floor/ceil with lower/upper bound (values vs indices)."
+  ],
+  "interviewTips": [
+    "Explain that floor = rightmost `<= x`, ceil = leftmost `>= x`, one search each."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "`lower_bound` gives the ceil position; the floor is the element before `upper_bound(x)`."
+  ],
+  "quickRevision": {
+    "pattern": "Two monotone predicates, two binary searches",
+    "oneLineStatement": "In a sorted array, the **floor** of `x` is the largest element `<= x` and the **ceil** is the smallest element `>= x`. Return both, or -1 for one that does not exist.",
+    "keyObservation": "Floor: last element <= x (go right on success). Ceil: first element >= x (go left on success).",
+    "bestApproach": "Two binary searches",
+    "shortAlgorithm": "Floor: `ans = -1`; if `arr[mid] <= x` set `ans = arr[mid]`, `low = mid + 1`; else `high = mid - 1`. -> Ceil: `ans = -1`; if `arr[mid] >= x` set `ans = arr[mid]`, `high = mid - 1`; else `low = mid + 1`.",
+    "importantCode": "int findFloor(const vector<int>& arr, int x) {\n    int low = 0, high = (int)arr.size() - 1, ans = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (arr[mid] <= x) { ans = arr[mid]; low = mid + 1; }\n        else high = mid - 1;\n    }\n    return ans;\n}",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "x below the minimum (no floor)",
+      "x above the maximum (no ceil)",
+      "x present",
+      "empty array"
+    ],
+    "commonMistake": "Going the wrong way after a successful comparison.",
+    "oneLineTakeaway": "floor: if a[mid] <= x {ans = a[mid]; low = mid+1}; ceil: if a[mid] >= x {ans = a[mid]; high = mid-1}."
+  },
+  "relatedProblems": [
+    70
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "**Computed (simulation):** the source's \"Quick Dry Run\" for `x = 5` in `{3,4,4,7,8,10}` shows the elements 3, 4, 4, 7 being examined in order, which does not correspond to binary search. The actual midpoints are [2, 4, 3] (floor) and [2, 4, 3] (ceil); the final answers (floor 4, ceil 7) in the source are correct.",
+    "The source reports \"not found\" as -1, which is ambiguous for arrays that can contain -1; noted in the constraints.",
+    "Hinglish text translated."
+  ]
+}

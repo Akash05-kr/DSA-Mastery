@@ -1,0 +1,604 @@
+{
+  "id": 88,
+  "sourceNo": "22",
+  "slug": "allocate-minimum-number-of-pages",
+  "title": "Allocate Minimum Number of Pages",
+  "originalTitle": "22. Allocate Minimum Number of Pages",
+  "topic": "Binary Search",
+  "topicSlug": "binary-search",
+  "subtopic": "Binary Search on Answer Space",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Binary Search on Answer",
+    "Contiguous Partitioning"
+  ],
+  "sourcePageStart": 268,
+  "sourcePageEnd": 273,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 268–273",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an array `arr` of book page counts and `m` students, allocate contiguous books so every student gets at least one book and the **maximum pages** assigned to any student is minimized. Return `-1` if impossible.",
+  "whatToCalculate": "Minimum possible value of the maximum pages assigned to any student.",
+  "inputFormat": "Vector `arr` of N positive integers and integer `m` students.",
+  "outputFormat": "Minimized maximum pages (or -1 if `m > N` or `m <= 0`).",
+  "constraints": [
+    "Books assigned to a student must be contiguous",
+    "Every student gets >= 1 book, so impossible when m > N",
+    "Sum of pages can exceed 32-bit int -> use `long long`"
+  ],
+  "observations": [
+    "Search range is `[max(arr), sum(arr)]`.",
+    "If `countStudents(limit) <= m`, limit is feasible (even if fewer than m students are used, we can split books further)."
+  ],
+  "examples": [
+    {
+      "input": "arr = [12, 34, 67, 90], m = 2",
+      "output": "113",
+      "explanation": "[12, 34, 67] = 113 and [90] = 90 -> max is 113."
+    }
+  ],
+  "intuition": [
+    "Instead of choosing `m-1` partition cuts, ask: **if each student reads at most `X` pages, how many students are needed?**",
+    "Greedily packing books into the current student until adding the next book exceeds `X` gives the minimum students required for limit `X`.",
+    "As `X` increases, required students monotonically decreases, enabling binary search on `[max(arr), sum(arr)]`."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Linear Search on Page Limit (Supplementary)",
+      "classification": "brute",
+      "sourceType": "supplementary",
+      "intuition": "Test every page cap from max(arr) to sum(arr) and return the first cap needing <= m students.",
+      "correctnessExplanation": "First feasible cap in ascending order is the minimum possible maximum.",
+      "algorithmSteps": [
+        "Return -1 if m > n or m <= 0.",
+        "Loop pages from max(arr) to sum(arr).",
+        "Return first value with countStudents <= m."
+      ],
+      "cppCode": "int countStudents(const vector<int>& arr, long long maxPages) {\n    int students = 1;\n    long long cur = 0;\n    for (int p : arr) {\n        if (cur + p <= maxPages) cur += p;\n        else { students++; cur = p; }\n    }\n    return students;\n}\n\nlong long findPagesBrute(const vector<int>& arr, int m) {\n    if (m <= 0 || m > (int)arr.size() || arr.empty()) return -1;\n    long long lo = *max_element(arr.begin(), arr.end());\n    long long hi = accumulate(arr.begin(), arr.end(), 0LL);\n    for (long long pages = lo; pages <= hi; pages++) {\n        if (countStudents(arr, pages) <= m) return pages;\n    }\n    return -1;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countStudents(const vector<int>& arr, long long maxPages) {\n    int students = 1;\n    long long cur = 0;\n    for (int p : arr) {\n        if (cur + p <= maxPages) cur += p;\n        else { students++; cur = p; }\n    }\n    return students;\n}\n\nlong long findPagesBrute(const vector<int>& arr, int m) {\n    if (m <= 0 || m > (int)arr.size() || arr.empty()) return -1;\n    long long lo = *max_element(arr.begin(), arr.end());\n    long long hi = accumulate(arr.begin(), arr.end(), 0LL);\n    for (long long pages = lo; pages <= hi; pages++) {\n        if (countStudents(arr, pages) <= m) return pages;\n    }\n    return -1;\n}\n\nint main() {\n    cout << findPagesBrute({12, 34, 67, 90}, 2) << \"\\n\";\n    cout << findPagesBrute({25, 46, 28, 49, 24}, 4) << \"\\n\";\n    cout << findPagesBrute({10, 20}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "113\n71\n-1",
+      "codeExplanation": [
+        "`accumulate(..., 0LL)` avoids 32-bit overflow when summing pages."
+      ],
+      "stlUsed": [
+        "max_element",
+        "accumulate"
+      ],
+      "timeComplexity": "O(N * (sum - max))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * (sum - max))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Linear scan over the answer range.",
+      "advantages": [
+        "Easy to verify."
+      ],
+      "limitations": [
+        "Too slow when sum(arr) is large."
+      ],
+      "dryRuns": [
+        {
+          "id": "p88-a1-d1",
+          "title": "arr=[25,46,28,49,24], m=4",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "Students",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "49",
+              "172",
+              "110",
+              "2 <= 4 students",
+              "feasible, hi=109"
+            ],
+            [
+              "49",
+              "109",
+              "79",
+              "3 <= 4 students",
+              "feasible, hi=78"
+            ],
+            [
+              "49",
+              "78",
+              "63",
+              "5 > 4 students",
+              "too small, lo=64"
+            ],
+            [
+              "64",
+              "78",
+              "71",
+              "4 <= 4 students",
+              "feasible, hi=70"
+            ],
+            [
+              "64",
+              "70",
+              "67",
+              "5 > 4 students",
+              "too small, lo=68"
+            ],
+            [
+              "68",
+              "70",
+              "69",
+              "5 > 4 students",
+              "too small, lo=70"
+            ],
+            [
+              "70",
+              "70",
+              "70",
+              "5 > 4 students",
+              "too small, lo=71"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "loop ends at lo=71",
+              "return 71"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "49",
+              "variables": {
+                "low": "49",
+                "high": "172",
+                "mid": "110",
+                "Students": "2 <= 4 students",
+                "Decision": "feasible, hi=109"
+              },
+              "dataStructureState": "low: 49 | high: 172 | mid: 110 | Students: 2 <= 4 students | Decision: feasible, hi=109",
+              "action": "2 <= 4 students",
+              "explanation": "feasible, hi=109",
+              "currentResult": "feasible, hi=109"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "49",
+              "variables": {
+                "low": "49",
+                "high": "109",
+                "mid": "79",
+                "Students": "3 <= 4 students",
+                "Decision": "feasible, hi=78"
+              },
+              "dataStructureState": "low: 49 | high: 109 | mid: 79 | Students: 3 <= 4 students | Decision: feasible, hi=78",
+              "action": "3 <= 4 students",
+              "explanation": "feasible, hi=78",
+              "currentResult": "feasible, hi=78"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "49",
+              "variables": {
+                "low": "49",
+                "high": "78",
+                "mid": "63",
+                "Students": "5 > 4 students",
+                "Decision": "too small, lo=64"
+              },
+              "dataStructureState": "low: 49 | high: 78 | mid: 63 | Students: 5 > 4 students | Decision: too small, lo=64",
+              "action": "5 > 4 students",
+              "explanation": "too small, lo=64",
+              "currentResult": "too small, lo=64"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "64",
+              "variables": {
+                "low": "64",
+                "high": "78",
+                "mid": "71",
+                "Students": "4 <= 4 students",
+                "Decision": "feasible, hi=70"
+              },
+              "dataStructureState": "low: 64 | high: 78 | mid: 71 | Students: 4 <= 4 students | Decision: feasible, hi=70",
+              "action": "4 <= 4 students",
+              "explanation": "feasible, hi=70",
+              "currentResult": "feasible, hi=70"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "64",
+              "variables": {
+                "low": "64",
+                "high": "70",
+                "mid": "67",
+                "Students": "5 > 4 students",
+                "Decision": "too small, lo=68"
+              },
+              "dataStructureState": "low: 64 | high: 70 | mid: 67 | Students: 5 > 4 students | Decision: too small, lo=68",
+              "action": "5 > 4 students",
+              "explanation": "too small, lo=68",
+              "currentResult": "too small, lo=68"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "68",
+              "variables": {
+                "low": "68",
+                "high": "70",
+                "mid": "69",
+                "Students": "5 > 4 students",
+                "Decision": "too small, lo=70"
+              },
+              "dataStructureState": "low: 68 | high: 70 | mid: 69 | Students: 5 > 4 students | Decision: too small, lo=70",
+              "action": "5 > 4 students",
+              "explanation": "too small, lo=70",
+              "currentResult": "too small, lo=70"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "70",
+              "variables": {
+                "low": "70",
+                "high": "70",
+                "mid": "70",
+                "Students": "5 > 4 students",
+                "Decision": "too small, lo=71"
+              },
+              "dataStructureState": "low: 70 | high: 70 | mid: 70 | Students: 5 > 4 students | Decision: too small, lo=71",
+              "action": "5 > 4 students",
+              "explanation": "too small, lo=71",
+              "currentResult": "too small, lo=71"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "end",
+              "variables": {
+                "low": "end",
+                "high": "-",
+                "mid": "-",
+                "Students": "loop ends at lo=71",
+                "Decision": "return 71"
+              },
+              "dataStructureState": "low: end | high: - | mid: - | Students: loop ends at lo=71 | Decision: return 71",
+              "action": "loop ends at lo=71",
+              "explanation": "return 71",
+              "currentResult": "return 71"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-88-1",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "113\n71\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Binary Search on Answer Space",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Binary search page limit X in [max(arr), sum(arr)] using countStudents(X) <= m.",
+      "correctnessExplanation": "If students > m then X is too small (lo = mid + 1); else X is valid and we try smaller (hi = mid - 1).",
+      "algorithmSteps": [
+        "Guard m > n or m <= 0 -> -1.",
+        "low = max(arr), high = sum(arr).",
+        "Binary search and return low."
+      ],
+      "cppCode": "int countStudents(const vector<int>& arr, long long maxPages) {\n    int students = 1;\n    long long cur = 0;\n    for (int p : arr) {\n        if (cur + p <= maxPages) cur += p;\n        else { students++; cur = p; }\n    }\n    return students;\n}\n\nlong long findPages(const vector<int>& arr, int m) {\n    if (m <= 0 || m > (int)arr.size() || arr.empty()) return -1;\n    long long low = *max_element(arr.begin(), arr.end());\n    long long high = accumulate(arr.begin(), arr.end(), 0LL);\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countStudents(arr, mid) > m) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint countStudents(const vector<int>& arr, long long maxPages) {\n    int students = 1;\n    long long cur = 0;\n    for (int p : arr) {\n        if (cur + p <= maxPages) cur += p;\n        else { students++; cur = p; }\n    }\n    return students;\n}\n\nlong long findPages(const vector<int>& arr, int m) {\n    if (m <= 0 || m > (int)arr.size() || arr.empty()) return -1;\n    long long low = *max_element(arr.begin(), arr.end());\n    long long high = accumulate(arr.begin(), arr.end(), 0LL);\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countStudents(arr, mid) > m) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}\n\nint main() {\n    cout << findPages({12, 34, 67, 90}, 2) << \"\\n\";\n    cout << findPages({25, 46, 28, 49, 24}, 4) << \"\\n\";\n    cout << findPages({10, 20}, 3) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "113\n71\n-1",
+      "codeExplanation": [
+        "`high` uses `0LL` so large page totals do not overflow `int`."
+      ],
+      "stlUsed": [
+        "max_element",
+        "accumulate"
+      ],
+      "timeComplexity": "O(N log(sum - max))",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log(sum(arr) - max(arr)))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Each of the O(log(sum - max)) iterations scans N books once.",
+      "advantages": [
+        "Optimal logarithmic search over page limits."
+      ],
+      "limitations": [
+        "Assumes non-negative book page counts."
+      ],
+      "dryRuns": [
+        {
+          "id": "p88-a2-d1",
+          "title": "arr=[12,34,67,90], m=2",
+          "headers": [
+            "low",
+            "high",
+            "mid",
+            "Students",
+            "Decision"
+          ],
+          "rows": [
+            [
+              "90",
+              "203",
+              "146",
+              "2 <= 2 students",
+              "feasible, hi=145"
+            ],
+            [
+              "90",
+              "145",
+              "117",
+              "2 <= 2 students",
+              "feasible, hi=116"
+            ],
+            [
+              "90",
+              "116",
+              "103",
+              "3 > 2 students",
+              "too small, lo=104"
+            ],
+            [
+              "104",
+              "116",
+              "110",
+              "3 > 2 students",
+              "too small, lo=111"
+            ],
+            [
+              "111",
+              "116",
+              "113",
+              "2 <= 2 students",
+              "feasible, hi=112"
+            ],
+            [
+              "111",
+              "112",
+              "111",
+              "3 > 2 students",
+              "too small, lo=112"
+            ],
+            [
+              "112",
+              "112",
+              "112",
+              "3 > 2 students",
+              "too small, lo=113"
+            ],
+            [
+              "end",
+              "-",
+              "-",
+              "loop ends at lo=113",
+              "return 113"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "90",
+              "variables": {
+                "low": "90",
+                "high": "203",
+                "mid": "146",
+                "Students": "2 <= 2 students",
+                "Decision": "feasible, hi=145"
+              },
+              "dataStructureState": "low: 90 | high: 203 | mid: 146 | Students: 2 <= 2 students | Decision: feasible, hi=145",
+              "action": "2 <= 2 students",
+              "explanation": "feasible, hi=145",
+              "currentResult": "feasible, hi=145"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "90",
+              "variables": {
+                "low": "90",
+                "high": "145",
+                "mid": "117",
+                "Students": "2 <= 2 students",
+                "Decision": "feasible, hi=116"
+              },
+              "dataStructureState": "low: 90 | high: 145 | mid: 117 | Students: 2 <= 2 students | Decision: feasible, hi=116",
+              "action": "2 <= 2 students",
+              "explanation": "feasible, hi=116",
+              "currentResult": "feasible, hi=116"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "90",
+              "variables": {
+                "low": "90",
+                "high": "116",
+                "mid": "103",
+                "Students": "3 > 2 students",
+                "Decision": "too small, lo=104"
+              },
+              "dataStructureState": "low: 90 | high: 116 | mid: 103 | Students: 3 > 2 students | Decision: too small, lo=104",
+              "action": "3 > 2 students",
+              "explanation": "too small, lo=104",
+              "currentResult": "too small, lo=104"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "104",
+              "variables": {
+                "low": "104",
+                "high": "116",
+                "mid": "110",
+                "Students": "3 > 2 students",
+                "Decision": "too small, lo=111"
+              },
+              "dataStructureState": "low: 104 | high: 116 | mid: 110 | Students: 3 > 2 students | Decision: too small, lo=111",
+              "action": "3 > 2 students",
+              "explanation": "too small, lo=111",
+              "currentResult": "too small, lo=111"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "111",
+              "variables": {
+                "low": "111",
+                "high": "116",
+                "mid": "113",
+                "Students": "2 <= 2 students",
+                "Decision": "feasible, hi=112"
+              },
+              "dataStructureState": "low: 111 | high: 116 | mid: 113 | Students: 2 <= 2 students | Decision: feasible, hi=112",
+              "action": "2 <= 2 students",
+              "explanation": "feasible, hi=112",
+              "currentResult": "feasible, hi=112"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "111",
+              "variables": {
+                "low": "111",
+                "high": "112",
+                "mid": "111",
+                "Students": "3 > 2 students",
+                "Decision": "too small, lo=112"
+              },
+              "dataStructureState": "low: 111 | high: 112 | mid: 111 | Students: 3 > 2 students | Decision: too small, lo=112",
+              "action": "3 > 2 students",
+              "explanation": "too small, lo=112",
+              "currentResult": "too small, lo=112"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "112",
+              "variables": {
+                "low": "112",
+                "high": "112",
+                "mid": "112",
+                "Students": "3 > 2 students",
+                "Decision": "too small, lo=113"
+              },
+              "dataStructureState": "low: 112 | high: 112 | mid: 112 | Students: 3 > 2 students | Decision: too small, lo=113",
+              "action": "3 > 2 students",
+              "explanation": "too small, lo=113",
+              "currentResult": "too small, lo=113"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "end",
+              "variables": {
+                "low": "end",
+                "high": "-",
+                "mid": "-",
+                "Students": "loop ends at lo=113",
+                "Decision": "return 113"
+              },
+              "dataStructureState": "low: end | high: - | mid: - | Students: loop ends at lo=113 | Decision: return 113",
+              "action": "loop ends at lo=113",
+              "explanation": "return 113",
+              "currentResult": "return 113"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "binary-search",
+      "testCases": [
+        {
+          "id": "tc-88-2",
+          "name": "Default",
+          "input": "",
+          "expectedOutput": "113\n71\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute (Supp.)",
+      "technique": "Linear scan [max, sum]",
+      "time": "O(N * (sum - max))",
+      "space": "O(1)",
+      "advantage": "Simple",
+      "limitation": "Fails for large page sums"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Binary Search on Answer",
+      "time": "O(N log(sum - max))",
+      "space": "O(1)",
+      "advantage": "Fast O(N log S)",
+      "limitation": "Needs 64-bit sums"
+    }
+  ],
+  "keyTakeaway": "Binary search the page cap in [max(arr), sum(arr)]; minimize cap while countStudents <= m.",
+  "patternClues": "Contiguous partition into K/M parts minimizing the maximum part sum.",
+  "edgeCases": [
+    "m > arr.size() (return -1)",
+    "m == 1 (return sum)",
+    "m == arr.size() (return max)",
+    "Large sum overflowing 32-bit int"
+  ],
+  "commonMistakes": [
+    "Using `accumulate(..., 0)` instead of `0LL`",
+    "Sorting the array (illegal because books must stay contiguous!)"
+  ],
+  "interviewTips": [
+    "Emphasize immediately that you must NOT sort `arr` because allocations must be contiguous."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "max_element",
+    "accumulate"
+  ],
+  "quickRevision": {
+    "pattern": "Binary Search on Answer (Minimize Maximum Contiguous Sum)",
+    "oneLineStatement": "Partition contiguous books among m students minimizing the max pages per student.",
+    "keyObservation": "Do NOT sort; search cap in [max(arr), sum(arr)].",
+    "bestApproach": "Binary Search on cap + greedy student count",
+    "shortAlgorithm": "lo=max, hi=sum -> if countStudents(mid) > m: lo=mid+1 else hi=mid-1 -> return lo",
+    "importantCode": "int countStudents(const vector<int>& arr, long long maxPages) {\n    int students = 1;\n    long long cur = 0;\n    for (int p : arr) {\n        if (cur + p <= maxPages) cur += p;\n        else { students++; cur = p; }\n    }\n    return students;\n}\n\nlong long findPages(const vector<int>& arr, int m) {\n    if (m <= 0 || m > (int)arr.size() || arr.empty()) return -1;\n    long long low = *max_element(arr.begin(), arr.end());\n    long long high = accumulate(arr.begin(), arr.end(), 0LL);\n    while (low <= high) {\n        long long mid = low + (high - low) / 2;\n        if (countStudents(arr, mid) > m) low = mid + 1;\n        else high = mid - 1;\n    }\n    return low;\n}",
+    "timeComplexity": "O(N log(sum - max))",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "m > N",
+      "m == 1",
+      "Large page sums"
+    ],
+    "commonMistake": "Sorting the books array (breaks contiguity requirement).",
+    "oneLineTakeaway": "Contiguous book allocation = BS on [max, sum] without sorting."
+  },
+  "relatedProblems": [
+    87,
+    89,
+    90
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source uses `int high = accumulate(arr.begin(), arr.end(), 0);` which overflows 32-bit `int` when total pages > 2.14e9. Fixed using `long long` and `0LL`, plus added `m <= 0` and empty-array guards."
+  ]
+}

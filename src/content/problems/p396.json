@@ -1,0 +1,234 @@
+{
+  "id": 396,
+  "sourceNo": "26",
+  "slug": "print-longest-common-subsequence-dp-26",
+  "title": "Print Longest Common Subsequence (DP - 26)",
+  "originalTitle": "Print Longest Common Subsequence (DP - 26)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "2D DP Path Reconstruction",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "LCS Backtracking",
+    "2D Tabulation"
+  ],
+  "sourcePageStart": 1763,
+  "sourcePageEnd": 1766,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1763–1766",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two strings `str1` and `str2`, reconstruct and return **an actual Longest Common Subsequence string** (rather than just its length).",
+  "whatToCalculate": "Longest common subsequence string.",
+  "inputFormat": "Strings `str1` and `str2`.",
+  "outputFormat": "Longest common subsequence string.",
+  "constraints": [
+    "`1 <= str1.length, str2.length <= 1000`."
+  ],
+  "observations": [
+    "Backtrack from `dp[n][m]`: diagonal on match, larger neighbor (`dp[i-1][j]` vs `dp[i][j-1]`) on mismatch, then reverse."
+  ],
+  "examples": [
+    {
+      "input": "Strings `str1` and `str2`.",
+      "output": "**Input**: `str1 = \"abcd\", str2 = \"bdef\"`\n**Output**: `\"bd\"`",
+      "explanation": "**Input**: `str1 = \"abcd\", str2 = \"bdef\"`\n**Output**: `\"bd\"`"
+    }
+  ],
+  "intuition": [
+    "Build the full 2D LCS `dp[n+1][m+1]` table first, then walk **backwards from `(n, m)`**: whenever `str1[i-1] == str2[j-1]`, emit that character and step diagonally `(i-1, j-1)`; otherwise step toward the larger neighbor (`dp[i-1][j]` vs `dp[i][j-1]`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "2D LCS Table + Reverse Backtrack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Populate `dp[n+1][m+1]`, trace back greedily from `(n, m)` matching equal characters diagonally, then reverse the collected characters.",
+      "correctnessExplanation": "Preserves complete transition decisions in `O(N * M)` time and `O(N + M)` trace time.",
+      "algorithmSteps": [
+        "Fill standard 1-shifted 2D LCS table `dp`.",
+        "Start `i = n, j = m, lcs = \"\"`.",
+        "While `i > 0 && j > 0`: if `str1[i-1] == str2[j-1]` push char and `i--, j--`; else if `dp[i-1][j] > dp[i][j-1]` go up (`i--`), else go left (`j--`).",
+        "Reverse `lcs` before returning."
+      ],
+      "cppCode": "class Solution {\npublic:\n    string longestCommonSubsequence(const string& str1, const string& str2) {\n        int n = str1.size(), m = str2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        int i = n, j = m;\n        string lcs = \"\";\n        while (i > 0 && j > 0) {\n            if (str1[i - 1] == str2[j - 1]) {\n                lcs += str1[i - 1];\n                i--; j--;\n            } else if (dp[i - 1][j] > dp[i][j - 1]) {\n                i--;\n            } else {\n                j--;\n            }\n        }\n        reverse(lcs.begin(), lcs.end());\n        return lcs;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string longestCommonSubsequence(const string& str1, const string& str2) {\n        int n = str1.size(), m = str2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        int i = n, j = m;\n        string lcs = \"\";\n        while (i > 0 && j > 0) {\n            if (str1[i - 1] == str2[j - 1]) {\n                lcs += str1[i - 1];\n                i--; j--;\n            } else if (dp[i - 1][j] > dp[i][j - 1]) {\n                i--;\n            } else {\n                j--;\n            }\n        }\n        reverse(lcs.begin(), lcs.end());\n        return lcs;\n    }\n};\n\nint main() {\n    Solution sol;\n    cout << sol.longestCommonSubsequence(\"abcd\", \"bdef\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "bd",
+      "codeExplanation": [
+        "Don't forget `reverse(lcs.begin(), lcs.end())` because backtracking collects characters from right to left!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M + N + M) = O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M + N + M) = O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Building table takes `O(N * M)` and backtracking takes `O(N + M)` steps.",
+      "advantages": [
+        "Preserves complete transition decisions in `O(N * M)` time and `O(N + M)` trace time."
+      ],
+      "limitations": [
+        "Requires storing the full 2D table (cannot use 1D space optimization for direct backtracking; Hirschberg's divide-and-conquer algorithm recovers `O(M)` space if strictly required)."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Backtracking 'abcd' vs 'bdef'",
+          "headers": [
+            "(i, j)",
+            "Chars Compared",
+            "Action",
+            "Built Reverse"
+          ],
+          "rows": [
+            [
+              "(4, 4)",
+              "d vs f",
+              "dp[3][4]=2 > dp[4][3]=2? left j=3",
+              "\"\""
+            ],
+            [
+              "(4, 2)",
+              "d vs d",
+              "match! push d, diag (3,1)",
+              "\"d\""
+            ],
+            [
+              "(3, 1)",
+              "c vs b",
+              "dp[2][1]=1 > dp[3][0]=0 -> up (2,1)",
+              "\"d\""
+            ],
+            [
+              "(2, 1)",
+              "b vs b",
+              "match! push b, diag (1,0) stop",
+              "\"db\" -> reverse \"bd\""
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(4, 4)",
+              "variables": {
+                "(i, j)": "(4, 4)",
+                "Chars Compared": "d vs f",
+                "Action": "dp[3][4]=2 > dp[4][3]=2? left j=3",
+                "Built Reverse": "\"\""
+              },
+              "dataStructureState": "(i, j): (4, 4) | Chars Compared: d vs f | Action: dp[3][4]=2 > dp[4][3]=2? left j=3 | Built Reverse: \"\"",
+              "action": "dp[3][4]=2 > dp[4][3]=2? left j=3",
+              "explanation": "\"\"",
+              "currentResult": "\"\""
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(4, 2)",
+              "variables": {
+                "(i, j)": "(4, 2)",
+                "Chars Compared": "d vs d",
+                "Action": "match! push d, diag (3,1)",
+                "Built Reverse": "\"d\""
+              },
+              "dataStructureState": "(i, j): (4, 2) | Chars Compared: d vs d | Action: match! push d, diag (3,1) | Built Reverse: \"d\"",
+              "action": "match! push d, diag (3,1)",
+              "explanation": "\"d\"",
+              "currentResult": "\"d\""
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(3, 1)",
+              "variables": {
+                "(i, j)": "(3, 1)",
+                "Chars Compared": "c vs b",
+                "Action": "dp[2][1]=1 > dp[3][0]=0 -> up (2,1)",
+                "Built Reverse": "\"d\""
+              },
+              "dataStructureState": "(i, j): (3, 1) | Chars Compared: c vs b | Action: dp[2][1]=1 > dp[3][0]=0 -> up (2,1) | Built Reverse: \"d\"",
+              "action": "dp[2][1]=1 > dp[3][0]=0 -> up (2,1)",
+              "explanation": "\"d\"",
+              "currentResult": "\"d\""
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(2, 1)",
+              "variables": {
+                "(i, j)": "(2, 1)",
+                "Chars Compared": "b vs b",
+                "Action": "match! push b, diag (1,0) stop",
+                "Built Reverse": "\"db\" -> reverse \"bd\""
+              },
+              "dataStructureState": "(i, j): (2, 1) | Chars Compared: b vs b | Action: match! push b, diag (1,0) stop | Built Reverse: \"db\" -> reverse \"bd\"",
+              "action": "match! push b, diag (1,0) stop",
+              "explanation": "\"db\" -> reverse \"bd\"",
+              "currentResult": "\"db\" -> reverse \"bd\""
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "bd",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "2D LCS Table + Reverse Backtrack",
+      "time": "O(N * M + N + M) = O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Preserves complete transition decisions in `O(N * M)` time and `O(N + M)` trace time",
+      "limitation": "Requires storing the full 2D table (cannot use 1D space optimization for direct backtracking; Hirschberg's divide-and-conquer algorithm recovers `O(M)` space if strictly required)"
+    }
+  ],
+  "keyTakeaway": "Backtrack from `dp[n][m]`: diagonal on match, larger neighbor (`dp[i-1][j]` vs `dp[i][j-1]`) on mismatch, then reverse.",
+  "patternClues": "Print / construct LCS string; Backtrack on 2D DP table",
+  "edgeCases": [
+    "Disjoint strings -> `\"\"`",
+    "Multiple valid LCS strings exist -> any one optimal trace returned"
+  ],
+  "commonMistakes": [
+    "Forgetting to reverse the backtracked string",
+    "Trying to backtrack from a space-optimized 1D row"
+  ],
+  "interviewTips": [
+    "Notice `dp` uses 1-based string offsets (`str[i - 1]`), so keep `i > 0 && j > 0` in the backtrack loop."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "LCS Backtracking, 2D Tabulation",
+    "oneLineStatement": "Given two strings `str1` and `str2`, reconstruct and return **an actual Longest Common Subsequence string** (rather than just its length).",
+    "keyObservation": "Backtrack from `dp[n][m]`: diagonal on match, larger neighbor (`dp[i-1][j]` vs `dp[i][j-1]`) on mismatch, then reverse.",
+    "bestApproach": "2D LCS Table + Reverse Backtrack",
+    "shortAlgorithm": "Fill standard 1-shifted 2D LCS table `dp`. -> Start `i = n, j = m, lcs = \"\"`. -> While `i > 0 && j > 0`: if `str1[i-1] == str2[j-1]` push char and `i--, j--`; else if `dp[i-1][j] > dp[i][j-1]` go up (`i--`), else go left (`j--`). -> Reverse `lcs` before returning.",
+    "importantCode": "class Solution {\npublic:\n    string longestCommonSubsequence(const string& str1, const string& str2) {\n        int n = str1.size(), m = str2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        int i = n, j = m;\n        string lcs = \"\";\n        while (i > 0 && j > 0) {\n            if (str1[i - 1] == str2[j - 1]) {\n                lcs += str1[i - 1];\n                i--; j--;\n            } else if (dp[i - 1][j] > dp[i][j - 1]) {\n                i--;\n            } else {\n                j--;\n            }\n        }\n        reverse(lcs.begin(), lcs.end());\n        return lcs;\n    }\n};",
+    "timeComplexity": "O(N * M + N + M) = O(N * M)",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "Disjoint strings -> `\"\"`",
+      "Multiple valid LCS strings exist -> any one optimal trace returned"
+    ],
+    "commonMistake": "Forgetting to reverse the backtracked string",
+    "oneLineTakeaway": "Fill 2D LCS DP table, backtrack from `(n, m)` matching equal chars diagonally, and reverse."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

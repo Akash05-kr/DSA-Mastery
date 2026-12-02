@@ -1,0 +1,513 @@
+{
+  "id": 2,
+  "sourceNo": "2",
+  "slug": "reverse-a-number",
+  "title": "Reverse a Number",
+  "originalTitle": "2. Reverse a Number",
+  "topic": "Basics, Mathematics and Hashing",
+  "topicSlug": "basics-mathematics-hashing",
+  "subtopic": "Part A: Digit & Number Mathematics",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Digit extraction + accumulator (`rev = rev*10 + d`)"
+  ],
+  "sourcePageStart": 3,
+  "sourcePageEnd": 4,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 3–4; migrated from verified C++17 Handbook Vols 1–7",
+  "contentStatus": "migrated",
+  "verificationStatus": "tested",
+  "problemStatement": "Given an integer `n`, reverse its digits and return the reversed number.",
+  "whatToCalculate": "digits of n in reverse order (sign kept)",
+  "inputFormat": "an integer n",
+  "outputFormat": "digits of n in reverse order (sign kept)",
+  "constraints": [
+    "Trailing zeros disappear: `1200` becomes `21`.",
+    "The reversed value can be larger than the input type: reversing `1534236469` gives `9646324351`, which does not fit in a 32-bit `int`.",
+    "Negative input: `n % 10` is negative in C++, so the sign carries through automatically."
+  ],
+  "observations": [
+    "Peel the last digit with `% 10`, append with `rev*10 + d`, drop with `/ 10`; guard the accumulator against overflow."
+  ],
+  "examples": [
+    {
+      "input": "See worked example",
+      "output": "`n = 1234` becomes **4321**.",
+      "explanation": "`n = 1234` becomes **4321**."
+    }
+  ],
+  "intuition": [
+    "Build the answer digit by digit: peel the last digit off `n` with `% 10`, then push it onto the **end** of `rev` with `rev * 10 + digit`.",
+    "Peeling from the back of `n` and appending to the back of `rev` is exactly what reverses the order.",
+    "Pattern: \"digit extraction loop with an accumulator\". The accumulator can grow beyond the input range, so decide the accumulator type first (long long) or add an overflow check."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Digit-by-digit reversal",
+      "classification": "neutral",
+      "sourceType": "source",
+      "intuition": "Repeatedly take the last digit of `n` and append it to `rev`.",
+      "correctnessExplanation": "Taking digits from the right of n and pushing them onto the right of rev reverses their order, because the first digit removed becomes the most significant digit of rev.",
+      "algorithmSteps": [
+        "Set `rev = 0`.",
+        "While `n != 0`: `digit = n % 10`, `rev = rev * 10 + digit`, `n /= 10`.",
+        "Return `rev`."
+      ],
+      "cppCode": "// Version 1: always correct for any 32-bit int input (accumulates in long long).\nlong long reverseNumber(int n) {\n    long long rev = 0;\n    long long x = n;  // widen first so INT_MIN is safe\n    while (x != 0) {\n        int digit = x % 10;  // last digit (negative when x is negative)\n        rev = rev * 10 + digit;  // shift rev one place left, append digit\n        x /= 10;  // drop the last digit\n    }\n    return rev;\n}\n\n// Version 2 (LeetCode \"Reverse Integer\"): returns 0 if the answer leaves 32-bit range.\nint reverseInt32(int n) {\n    int rev = 0;\n    while (n != 0) {\n        int digit = n % 10;\n        // check BEFORE multiplying: rev * 10 + digit must stay inside [INT_MIN, INT_MAX]\n        if (rev > INT_MAX / 10 || (rev == INT_MAX / 10 && digit > 7)) return 0;\n        if (rev < INT_MIN / 10 || (rev == INT_MIN / 10 && digit < -8)) return 0;\n        rev = rev * 10 + digit;\n        n /= 10;\n    }\n    return rev;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n// Version 1: always correct for any 32-bit int input (accumulates in long long).\nlong long reverseNumber(int n) {\n    long long rev = 0;\n    long long x = n;  // widen first so INT_MIN is safe\n    while (x != 0) {\n        int digit = x % 10;  // last digit (negative when x is negative)\n        rev = rev * 10 + digit;  // shift rev one place left, append digit\n        x /= 10;  // drop the last digit\n    }\n    return rev;\n}\n\n// Version 2 (LeetCode \"Reverse Integer\"): returns 0 if the answer leaves 32-bit range.\nint reverseInt32(int n) {\n    int rev = 0;\n    while (n != 0) {\n        int digit = n % 10;\n        // check BEFORE multiplying: rev * 10 + digit must stay inside [INT_MIN, INT_MAX]\n        if (rev > INT_MAX / 10 || (rev == INT_MAX / 10 && digit > 7)) return 0;\n        if (rev < INT_MIN / 10 || (rev == INT_MIN / 10 && digit < -8)) return 0;\n        rev = rev * 10 + digit;\n        n /= 10;\n    }\n    return rev;\n}\n\nint main() {\n    int tests[] = {1234, -120, 1200, 0, 1534236469, INT_MAX, INT_MIN};\n    for (int n : tests)\n        cout << n << \" \" << reverseNumber(n) << \" \" << reverseInt32(n) << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "1234 4321 4321\n-120 -21 -21\n1200 21 21\n0 0 0\n1534236469 9646324351 0\n2147483647 7463847412 0\n-2147483648 -8463847412 0",
+      "codeExplanation": [
+        "`rev > INT_MAX / 10 || (rev == INT_MAX / 10 && digit > 7)`: INT_MAX is 2147483647, so if rev is already 214748364 the next digit may be at most 7. Checking before the multiply avoids the undefined overflow.",
+        "`long long x = n;` widens before any arithmetic so that `INT_MIN` never has to be negated."
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(log10 n)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Best / Average / Worst time",
+          "complexity": "O(log10 n)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "One iteration per digit, constant extra variables. The overflow check in Version 2 is O(1) per iteration.",
+      "advantages": [
+        "Taking digits from the right of n and pushing them onto the right of rev reverses their order, because the first digit removed becomes the most significant digit of rev."
+      ],
+      "limitations": [
+        "The source version used `int rev`, which silently overflows (undefined behaviour) for inputs such as 1534236469."
+      ],
+      "dryRuns": [
+        {
+          "id": "p2-a1-dry1",
+          "title": "n = 1234 (Version 1)",
+          "headers": [
+            "Iter",
+            "x (before)",
+            "digit = x % 10",
+            "rev = rev*10 + digit",
+            "x / 10"
+          ],
+          "rows": [
+            [
+              "1",
+              "1234",
+              "4",
+              "0 * 10 + 4 = 4",
+              "123"
+            ],
+            [
+              "2",
+              "123",
+              "3",
+              "4 * 10 + 3 = 43",
+              "12"
+            ],
+            [
+              "3",
+              "12",
+              "2",
+              "43 * 10 + 2 = 432",
+              "1"
+            ],
+            [
+              "4",
+              "1",
+              "1",
+              "432 * 10 + 1 = 4321",
+              "0"
+            ],
+            [
+              "stop",
+              "0",
+              "-",
+              "-",
+              "return 4321"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Iter": "1",
+                "x (before)": "1234",
+                "digit = x % 10": "4",
+                "rev = rev*10 + digit": "0 * 10 + 4 = 4",
+                "x / 10": "123"
+              },
+              "dataStructureState": "Iter: 1 | x (before): 1234 | digit = x % 10: 4 | rev = rev*10 + digit: 0 * 10 + 4 = 4 | x / 10: 123",
+              "action": "0 * 10 + 4 = 4",
+              "explanation": "123",
+              "currentResult": "123"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Iter": "2",
+                "x (before)": "123",
+                "digit = x % 10": "3",
+                "rev = rev*10 + digit": "4 * 10 + 3 = 43",
+                "x / 10": "12"
+              },
+              "dataStructureState": "Iter: 2 | x (before): 123 | digit = x % 10: 3 | rev = rev*10 + digit: 4 * 10 + 3 = 43 | x / 10: 12",
+              "action": "4 * 10 + 3 = 43",
+              "explanation": "12",
+              "currentResult": "12"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Iter": "3",
+                "x (before)": "12",
+                "digit = x % 10": "2",
+                "rev = rev*10 + digit": "43 * 10 + 2 = 432",
+                "x / 10": "1"
+              },
+              "dataStructureState": "Iter: 3 | x (before): 12 | digit = x % 10: 2 | rev = rev*10 + digit: 43 * 10 + 2 = 432 | x / 10: 1",
+              "action": "43 * 10 + 2 = 432",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Iter": "4",
+                "x (before)": "1",
+                "digit = x % 10": "1",
+                "rev = rev*10 + digit": "432 * 10 + 1 = 4321",
+                "x / 10": "0"
+              },
+              "dataStructureState": "Iter: 4 | x (before): 1 | digit = x % 10: 1 | rev = rev*10 + digit: 432 * 10 + 1 = 4321 | x / 10: 0",
+              "action": "432 * 10 + 1 = 4321",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "stop",
+              "variables": {
+                "Iter": "stop",
+                "x (before)": "0",
+                "digit = x % 10": "-",
+                "rev = rev*10 + digit": "-",
+                "x / 10": "return 4321"
+              },
+              "dataStructureState": "Iter: stop | x (before): 0 | digit = x % 10: - | rev = rev*10 + digit: - | x / 10: return 4321",
+              "action": "-",
+              "explanation": "return 4321",
+              "currentResult": "return 4321"
+            }
+          ]
+        },
+        {
+          "id": "p2-a1-dry2-1",
+          "title": "Overflow check trace (Version 2, n = 1534236469)",
+          "headers": [
+            "Step",
+            "digit",
+            "rev",
+            "Check rev vs INT_MAX/10",
+            "Result"
+          ],
+          "rows": [
+            [
+              "1",
+              "9",
+              "0",
+              "0 <= 214748364",
+              "rev = 9"
+            ],
+            [
+              "2",
+              "6",
+              "9",
+              "9 <= 214748364",
+              "rev = 96"
+            ],
+            [
+              "3",
+              "4",
+              "96",
+              "96 <= 214748364",
+              "rev = 964"
+            ],
+            [
+              "4",
+              "6",
+              "964",
+              "964 <= 214748364",
+              "rev = 9646"
+            ],
+            [
+              "5",
+              "3",
+              "9646",
+              "9646 <= 214748364",
+              "rev = 96463"
+            ],
+            [
+              "6",
+              "2",
+              "96463",
+              "96463 <= 214748364",
+              "rev = 964632"
+            ],
+            [
+              "7",
+              "4",
+              "964632",
+              "964632 <= 214748364",
+              "rev = 9646324"
+            ],
+            [
+              "8",
+              "3",
+              "9646324",
+              "9646324 <= 214748364",
+              "rev = 96463243"
+            ],
+            [
+              "9",
+              "5",
+              "96463243",
+              "96463243 <= 214748364",
+              "rev = 964632435"
+            ],
+            [
+              "10",
+              "1",
+              "964632435",
+              "964632435 > 214748364",
+              "return 0 (would overflow)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "digit": "9",
+                "rev": "0",
+                "Check rev vs INT_MAX/10": "0 <= 214748364",
+                "Result": "rev = 9"
+              },
+              "dataStructureState": "Step: 1 | digit: 9 | rev: 0 | Check rev vs INT_MAX/10: 0 <= 214748364 | Result: rev = 9",
+              "action": "0 <= 214748364",
+              "explanation": "rev = 9",
+              "currentResult": "rev = 9"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "digit": "6",
+                "rev": "9",
+                "Check rev vs INT_MAX/10": "9 <= 214748364",
+                "Result": "rev = 96"
+              },
+              "dataStructureState": "Step: 2 | digit: 6 | rev: 9 | Check rev vs INT_MAX/10: 9 <= 214748364 | Result: rev = 96",
+              "action": "9 <= 214748364",
+              "explanation": "rev = 96",
+              "currentResult": "rev = 96"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "digit": "4",
+                "rev": "96",
+                "Check rev vs INT_MAX/10": "96 <= 214748364",
+                "Result": "rev = 964"
+              },
+              "dataStructureState": "Step: 3 | digit: 4 | rev: 96 | Check rev vs INT_MAX/10: 96 <= 214748364 | Result: rev = 964",
+              "action": "96 <= 214748364",
+              "explanation": "rev = 964",
+              "currentResult": "rev = 964"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "4",
+              "variables": {
+                "Step": "4",
+                "digit": "6",
+                "rev": "964",
+                "Check rev vs INT_MAX/10": "964 <= 214748364",
+                "Result": "rev = 9646"
+              },
+              "dataStructureState": "Step: 4 | digit: 6 | rev: 964 | Check rev vs INT_MAX/10: 964 <= 214748364 | Result: rev = 9646",
+              "action": "964 <= 214748364",
+              "explanation": "rev = 9646",
+              "currentResult": "rev = 9646"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "5",
+              "variables": {
+                "Step": "5",
+                "digit": "3",
+                "rev": "9646",
+                "Check rev vs INT_MAX/10": "9646 <= 214748364",
+                "Result": "rev = 96463"
+              },
+              "dataStructureState": "Step: 5 | digit: 3 | rev: 9646 | Check rev vs INT_MAX/10: 9646 <= 214748364 | Result: rev = 96463",
+              "action": "9646 <= 214748364",
+              "explanation": "rev = 96463",
+              "currentResult": "rev = 96463"
+            },
+            {
+              "stepNumber": 6,
+              "iteration": "6",
+              "variables": {
+                "Step": "6",
+                "digit": "2",
+                "rev": "96463",
+                "Check rev vs INT_MAX/10": "96463 <= 214748364",
+                "Result": "rev = 964632"
+              },
+              "dataStructureState": "Step: 6 | digit: 2 | rev: 96463 | Check rev vs INT_MAX/10: 96463 <= 214748364 | Result: rev = 964632",
+              "action": "96463 <= 214748364",
+              "explanation": "rev = 964632",
+              "currentResult": "rev = 964632"
+            },
+            {
+              "stepNumber": 7,
+              "iteration": "7",
+              "variables": {
+                "Step": "7",
+                "digit": "4",
+                "rev": "964632",
+                "Check rev vs INT_MAX/10": "964632 <= 214748364",
+                "Result": "rev = 9646324"
+              },
+              "dataStructureState": "Step: 7 | digit: 4 | rev: 964632 | Check rev vs INT_MAX/10: 964632 <= 214748364 | Result: rev = 9646324",
+              "action": "964632 <= 214748364",
+              "explanation": "rev = 9646324",
+              "currentResult": "rev = 9646324"
+            },
+            {
+              "stepNumber": 8,
+              "iteration": "8",
+              "variables": {
+                "Step": "8",
+                "digit": "3",
+                "rev": "9646324",
+                "Check rev vs INT_MAX/10": "9646324 <= 214748364",
+                "Result": "rev = 96463243"
+              },
+              "dataStructureState": "Step: 8 | digit: 3 | rev: 9646324 | Check rev vs INT_MAX/10: 9646324 <= 214748364 | Result: rev = 96463243",
+              "action": "9646324 <= 214748364",
+              "explanation": "rev = 96463243",
+              "currentResult": "rev = 96463243"
+            },
+            {
+              "stepNumber": 9,
+              "iteration": "9",
+              "variables": {
+                "Step": "9",
+                "digit": "5",
+                "rev": "96463243",
+                "Check rev vs INT_MAX/10": "96463243 <= 214748364",
+                "Result": "rev = 964632435"
+              },
+              "dataStructureState": "Step: 9 | digit: 5 | rev: 96463243 | Check rev vs INT_MAX/10: 96463243 <= 214748364 | Result: rev = 964632435",
+              "action": "96463243 <= 214748364",
+              "explanation": "rev = 964632435",
+              "currentResult": "rev = 964632435"
+            },
+            {
+              "stepNumber": 10,
+              "iteration": "10",
+              "variables": {
+                "Step": "10",
+                "digit": "1",
+                "rev": "964632435",
+                "Check rev vs INT_MAX/10": "964632435 > 214748364",
+                "Result": "return 0 (would overflow)"
+              },
+              "dataStructureState": "Step: 10 | digit: 1 | rev: 964632435 | Check rev vs INT_MAX/10: 964632435 > 214748364 | Result: return 0 (would overflow)",
+              "action": "964632435 > 214748364",
+              "explanation": "return 0 (would overflow)",
+              "currentResult": "return 0 (would overflow)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "table",
+      "testCases": [
+        {
+          "id": "tc-2-1-1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1234 4321 4321\n-120 -21 -21\n1200 21 21\n0 0 0\n1534236469 9646324351 0\n2147483647 7463847412 0\n-2147483648 -8463847412 0",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Standard",
+      "technique": "Digit-by-digit reversal",
+      "time": "O(log10 n)",
+      "space": "O(1)",
+      "advantage": "Taking digits from the right of n and pushing them onto the right of rev reverses their order, because the first digit removed becomes the most significant digit of rev",
+      "limitation": "The source version used `int rev`, which silently overflows (undefined behaviour) for inputs such as 1534236469"
+    }
+  ],
+  "keyTakeaway": "Peel the last digit with `% 10`, append with `rev*10 + d`, drop with `/ 10`; guard the accumulator against overflow.",
+  "patternClues": "\"Reverse digits\", \"mirror a number\", or any task that rebuilds a number from its own digits.",
+  "edgeCases": [
+    "0",
+    "negative n",
+    "trailing zeros",
+    "INT_MAX / INT_MIN",
+    "reversed value overflows 32 bits"
+  ],
+  "commonMistakes": [
+    "Using `int rev` and overflowing on large input.",
+    "Forgetting that the loop drops trailing zeros (1200 -> 21).",
+    "Doing the overflow check after the multiply (too late, already undefined behaviour)."
+  ],
+  "interviewTips": [
+    "Mention the overflow issue yourself before the interviewer does, then show the pre-multiplication check."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Digit extraction + accumulator (`rev = rev*10 + d`)",
+    "oneLineStatement": "Given an integer `n`, reverse its digits and return the reversed number.",
+    "keyObservation": "Peel the last digit with `% 10`, append with `rev*10 + d`, drop with `/ 10`; guard the accumulator against overflow.",
+    "bestApproach": "Digit-by-digit reversal",
+    "shortAlgorithm": "Set `rev = 0`. -> While `n != 0`: `digit = n % 10`, `rev = rev * 10 + digit`, `n /= 10`. -> Return `rev`.",
+    "importantCode": "long long reverseNumber(int n) {\n    long long rev = 0, x = n;\n    while (x != 0) { rev = rev * 10 + x % 10; x /= 10; }\n    return rev;\n}",
+    "timeComplexity": "O(log10 n)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "0",
+      "negative n",
+      "trailing zeros",
+      "INT_MAX / INT_MIN"
+    ],
+    "commonMistake": "Using `int rev` and overflowing on large input.",
+    "oneLineTakeaway": "`rev = rev*10 + n%10; n /= 10;` in a loop, with a wide accumulator."
+  },
+  "relatedProblems": [
+    1
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Source uses `int rev`. For `n = 1534236469` the reversed value is 9646324351, which overflows `int` (undefined behaviour). Fixed with a `long long` accumulator, plus an overflow-checked 32-bit variant."
+  ]
+}

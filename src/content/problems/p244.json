@@ -1,0 +1,299 @@
+{
+  "id": 244,
+  "sourceNo": "7",
+  "slug": "merge-m-sorted-lists",
+  "title": "Merge M Sorted Lists",
+  "originalTitle": "7. Merge M Sorted Lists",
+  "topic": "Heaps",
+  "topicSlug": "heaps",
+  "subtopic": "K-Way Heap Merge",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Min-Heap K-Way Frontier"
+  ],
+  "sourcePageStart": 970,
+  "sourcePageEnd": 976,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 970–976",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Merge `K` sorted singly linked lists (total `N` nodes) into one sorted linked list in `O(N log K)` time.",
+  "whatToCalculate": "Merged sorted linked list.",
+  "inputFormat": "Vector of `K` sorted `ListNode*` heads.",
+  "outputFormat": "Merged sorted linked list.",
+  "constraints": [
+    "Remember `priority_queue` custom comparator `bool operator()(a, b)` returns `a->val > b->val` (true means `a` has LOWER priority than `b`, putting smallest at top!)",
+    "Filter out `nullptr` heads BEFORE pushing to heap!"
+  ],
+  "observations": [
+    "Hold the active front pointer of each non-empty list in a Min-Heap (`a->val > b->val`); pop min and push `node->next` -> O(N log K)."
+  ],
+  "examples": [
+    {
+      "input": "Vector of `K` sorted `ListNode*` heads.",
+      "output": "`[[1,4,5], [1,3,4], [2,6]]` -> `1 1 2 3 4 4 5 6`.",
+      "explanation": "`[[1,4,5], [1,3,4], [2,6]]` -> `1 1 2 3 4 4 5 6`."
+    }
+  ],
+  "intuition": [
+    "Keep only the current active front node of each of the `K` non-empty lists inside a Min-Heap. Repeatedly extract the smallest front node, attach it to the output chain, and push its `->next` successor."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Collect All Values + Sort",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Flatten all `N` values into a vector, sort, and build new nodes.",
+      "correctnessExplanation": "Ignores existing per-list sorted order.",
+      "algorithmSteps": [
+        "Extract, sort `O(N log N)`, rebuild."
+      ],
+      "cppCode": "struct ListNode {\n    int val;\n    ListNode* next;\n    ListNode(int x, ListNode* n = nullptr) : val(x), next(n) {}\n};\n\nListNode* mkList(const vector<int>& a) {\n    ListNode d(0);\n    ListNode* t = &d;\n    for (int x : a) { t->next = new ListNode(x); t = t->next; }\n    return d.next;\n}\n\nListNode* mergeKBrute(const vector<ListNode*>& lists) {\n    vector<int> vals;\n    for (ListNode* cur : lists) {\n        while (cur) { vals.push_back(cur->val); cur = cur->next; }\n    }\n    sort(vals.begin(), vals.end());\n    ListNode dummy(0);\n    ListNode* tail = &dummy;\n    for (int v : vals) { tail->next = new ListNode(v); tail = tail->next; }\n    return dummy.next;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct ListNode {\n    int val;\n    ListNode* next;\n    ListNode(int x, ListNode* n = nullptr) : val(x), next(n) {}\n};\n\nListNode* mkList(const vector<int>& a) {\n    ListNode d(0);\n    ListNode* t = &d;\n    for (int x : a) { t->next = new ListNode(x); t = t->next; }\n    return d.next;\n}\n\nListNode* mergeKBrute(const vector<ListNode*>& lists) {\n    vector<int> vals;\n    for (ListNode* cur : lists) {\n        while (cur) { vals.push_back(cur->val); cur = cur->next; }\n    }\n    sort(vals.begin(), vals.end());\n    ListNode dummy(0);\n    ListNode* tail = &dummy;\n    for (int v : vals) { tail->next = new ListNode(v); tail = tail->next; }\n    return dummy.next;\n}\n\nint main() {\n    vector<ListNode*> lists = {mkList({1, 4, 5}), mkList({1, 3, 4}), mkList({2, 6})};\n    for (ListNode* c = mergeKBrute(lists); c; c = c->next) cout << c->val << (c->next ? \" \" : \"\\n\");\n    return 0;\n}",
+      "expectedOutput": "1 1 2 3 4 4 5 6",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Does not leverage sorted inputs.",
+      "advantages": [
+        "Ignores existing per-list sorted order."
+      ],
+      "limitations": [
+        "Extra `O(N)` array & allocations."
+      ],
+      "dryRuns": [
+        {
+          "id": "p244-a1-d1",
+          "title": "3 lists",
+          "headers": [
+            "Extracted",
+            "Sorted"
+          ],
+          "rows": [
+            [
+              "[1,4,5,1,3,4,2,6]",
+              "1 1 2 3 4 4 5 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "[1,4,5,1,3,4,2,6]",
+              "variables": {
+                "Extracted": "[1,4,5,1,3,4,2,6]",
+                "Sorted": "1 1 2 3 4 4 5 6"
+              },
+              "dataStructureState": "Extracted: [1,4,5,1,3,4,2,6] | Sorted: 1 1 2 3 4 4 5 6",
+              "action": "[1,4,5,1,3,4,2,6]",
+              "explanation": "1 1 2 3 4 4 5 6",
+              "currentResult": "1 1 2 3 4 4 5 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 1 2 3 4 4 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Min-Heap of `K` List Heads (`O(N log K)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Maintain at most `K` list heads in Min-Heap; pop smallest, attach to tail, and push `node->next` if non-null.",
+      "correctnessExplanation": "Heap size never exceeds `K`, so each of the `N` node extractions costs `O(log K)`.",
+      "algorithmSteps": [
+        "Push every non-null `lists[i]` into Min-Heap.",
+        "While `!pq.empty()`: pop smallest `node`, link `tail->next = node`, push `node->next` if non-null."
+      ],
+      "cppCode": "struct ListNode {\n    int val;\n    ListNode* next;\n    ListNode(int x, ListNode* n = nullptr) : val(x), next(n) {}\n};\n\nListNode* mkList(const vector<int>& a) {\n    ListNode d(0);\n    ListNode* t = &d;\n    for (int x : a) { t->next = new ListNode(x); t = t->next; }\n    return d.next;\n}\n\nstruct NodeGreater {\n    bool operator()(const ListNode* a, const ListNode* b) const {\n        return a->val > b->val;\n    }\n};\n\nListNode* mergeKLists(const vector<ListNode*>& lists) {\n    priority_queue<ListNode*, vector<ListNode*>, NodeGreater> pq;\n    for (ListNode* head : lists) {\n        if (head) pq.push(head);\n    }\n    ListNode dummy(0);\n    ListNode* tail = &dummy;\n    while (!pq.empty()) {\n        ListNode* node = pq.top();\n        pq.pop();\n        tail->next = node;\n        tail = tail->next;\n        if (node->next) pq.push(node->next);\n    }\n    return dummy.next;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct ListNode {\n    int val;\n    ListNode* next;\n    ListNode(int x, ListNode* n = nullptr) : val(x), next(n) {}\n};\n\nListNode* mkList(const vector<int>& a) {\n    ListNode d(0);\n    ListNode* t = &d;\n    for (int x : a) { t->next = new ListNode(x); t = t->next; }\n    return d.next;\n}\n\nstruct NodeGreater {\n    bool operator()(const ListNode* a, const ListNode* b) const {\n        return a->val > b->val;\n    }\n};\n\nListNode* mergeKLists(const vector<ListNode*>& lists) {\n    priority_queue<ListNode*, vector<ListNode*>, NodeGreater> pq;\n    for (ListNode* head : lists) {\n        if (head) pq.push(head);\n    }\n    ListNode dummy(0);\n    ListNode* tail = &dummy;\n    while (!pq.empty()) {\n        ListNode* node = pq.top();\n        pq.pop();\n        tail->next = node;\n        tail = tail->next;\n        if (node->next) pq.push(node->next);\n    }\n    return dummy.next;\n}\n\nint main() {\n    vector<ListNode*> lists = {mkList({1, 4, 5}), mkList({1, 3, 4}), mkList({2, 6})};\n    for (ListNode* c = mergeKLists(lists); c; c = c->next) cout << c->val << (c->next ? \" \" : \"\\n\");\n    return 0;\n}",
+      "expectedOutput": "1 1 2 3 4 4 5 6",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O(N log K)",
+      "spaceComplexity": "O(K) heap",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log K)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(K) heap"
+        }
+      ],
+      "complexityExplanation": "Reuses existing `ListNode` objects with `O(K)` heap memory.",
+      "advantages": [
+        "Heap size never exceeds `K`, so each of the `N` node extractions costs `O(log K)`."
+      ],
+      "limitations": [
+        "Pairwise divide-and-conquer merge achieves `O(N log K)` with `O(1)` heap memory."
+      ],
+      "dryRuns": [
+        {
+          "id": "p244-a2-d1",
+          "title": "[1,4,5], [1,3,4], [2,6]",
+          "headers": [
+            "Heap Tops",
+            "Popped",
+            "Pushed Next"
+          ],
+          "rows": [
+            [
+              "1(L1), 1(L2), 2(L3)",
+              "1(L1)",
+              "4(L1)"
+            ],
+            [
+              "1(L2), 2(L3), 4(L1)",
+              "1(L2)",
+              "3(L2)"
+            ],
+            [
+              "2(L3), 3(L2), 4(L1)",
+              "2(L3)",
+              "6(L3)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1(L1), 1(L2), 2(L3)",
+              "variables": {
+                "Heap Tops": "1(L1), 1(L2), 2(L3)",
+                "Popped": "1(L1)",
+                "Pushed Next": "4(L1)"
+              },
+              "dataStructureState": "Heap Tops: 1(L1), 1(L2), 2(L3) | Popped: 1(L1) | Pushed Next: 4(L1)",
+              "action": "1(L1)",
+              "explanation": "4(L1)",
+              "currentResult": "4(L1)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1(L2), 2(L3), 4(L1)",
+              "variables": {
+                "Heap Tops": "1(L2), 2(L3), 4(L1)",
+                "Popped": "1(L2)",
+                "Pushed Next": "3(L2)"
+              },
+              "dataStructureState": "Heap Tops: 1(L2), 2(L3), 4(L1) | Popped: 1(L2) | Pushed Next: 3(L2)",
+              "action": "1(L2)",
+              "explanation": "3(L2)",
+              "currentResult": "3(L2)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "2(L3), 3(L2), 4(L1)",
+              "variables": {
+                "Heap Tops": "2(L3), 3(L2), 4(L1)",
+                "Popped": "2(L3)",
+                "Pushed Next": "6(L3)"
+              },
+              "dataStructureState": "Heap Tops: 2(L3), 3(L2), 4(L1) | Popped: 2(L3) | Pushed Next: 6(L3)",
+              "action": "2(L3)",
+              "explanation": "6(L3)",
+              "currentResult": "6(L3)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "heap",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "1 1 2 3 4 4 5 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Collect All Values + Sort",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "advantage": "Ignores existing per-list sorted order",
+      "limitation": "Extra `O(N)` array & allocations"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Min-Heap of `K` List Heads (`O(N log K)`)",
+      "time": "O(N log K)",
+      "space": "O(K) heap",
+      "advantage": "Heap size never exceeds `K`, so each of the `N` node extractions costs `O(log K)`",
+      "limitation": "Pairwise divide-and-conquer merge achieves `O(N log K)` with `O(1)` heap memory"
+    }
+  ],
+  "keyTakeaway": "Hold the active front pointer of each non-empty list in a Min-Heap (`a->val > b->val`); pop min and push `node->next` -> O(N log K).",
+  "patternClues": "Merge K sorted linked lists / streams.",
+  "edgeCases": [
+    "Empty input `{}` or `{nullptr, nullptr}`",
+    "Single list"
+  ],
+  "commonMistakes": [
+    "Using `<` instead of `>` in `priority_queue` comparator (turns it into a Max-Heap!).",
+    "Pushing `nullptr` heads from empty lists into the heap -> null dereference in comparator!"
+  ],
+  "interviewTips": [
+    "Mention Divide-and-Conquer pairwise merging (#140-style) drops auxiliary heap space from `O(K)` to `O(log K)` / `O(1)` iterative!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue",
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Min-Heap K-Way Frontier",
+    "oneLineStatement": "Merge `K` sorted singly linked lists (total `N` nodes) into one sorted linked list in `O(N log K)` time.",
+    "keyObservation": "Hold the active front pointer of each non-empty list in a Min-Heap (`a->val > b->val`); pop min and push `node->next` -> O(N log K).",
+    "bestApproach": "Min-Heap of `K` List Heads (`O(N log K)`)",
+    "shortAlgorithm": "Push every non-null `lists[i]` into Min-Heap. -> While `!pq.empty()`: pop smallest `node`, link `tail->next = node`, push `node->next` if non-null.",
+    "importantCode": "struct ListNode {\n    int val;\n    ListNode* next;\n    ListNode(int x, ListNode* n = nullptr) : val(x), next(n) {}\n};\n\nListNode* mkList(const vector<int>& a) {\n    ListNode d(0);\n    ListNode* t = &d;\n    for (int x : a) { t->next = new ListNode(x); t = t->next; }\n    return d.next;\n}\n\nstruct NodeGreater {\n    bool operator()(const ListNode* a, const ListNode* b) const {\n        return a->val > b->val;\n    }\n};\n\nListNode* mergeKLists(const vector<ListNode*>& lists) {\n    priority_queue<ListNode*, vector<ListNode*>, NodeGreater> pq;\n    for (ListNode* head : lists) {\n        if (head) pq.push(head);\n    }\n    ListNode dummy(0);\n    ListNode* tail = &dummy;\n    while (!pq.empty()) {\n        ListNode* node = pq.top();\n        pq.pop();\n        tail->next = node;\n        tail = tail->next;\n        if (node->next) pq.push(node->next);\n    }\n    return dummy.next;\n}",
+    "timeComplexity": "O(N log K)",
+    "spaceComplexity": "O(K) heap",
+    "edgeCases": [
+      "Empty input `{}` or `{nullptr, nullptr}`",
+      "Single list"
+    ],
+    "commonMistake": "Using `<` instead of `>` in `priority_queue` comparator (turns it into a Max-Heap!).",
+    "oneLineTakeaway": "Min-Heap of `K` active heads (`a->val > b->val`) merges in O(N log K)."
+  },
+  "relatedProblems": [
+    140,
+    150
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used stack `ListNode dummy(0)` instead of leaked `new ListNode(0)` and removed Hinglish inline comment."
+  ]
+}

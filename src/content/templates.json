@@ -1,0 +1,128 @@
+[
+  {
+    "id": "t-bs",
+    "title": "Binary Search & Binary Search on Answer",
+    "category": "Binary Search",
+    "description": "Overflow-safe classic search and monotone feasibility template.",
+    "timeComplexity": "O(log N)",
+    "spaceComplexity": "O(1)",
+    "code": "// Classic exact match\nint lo = 0, hi = n - 1;\nwhile (lo <= hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (a[mid] == target) return mid;\n    if (a[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n}\n\n// Binary search on answer (minimise x)\nlong long low = MIN_VAL, high = MAX_VAL, ans = high;\nwhile (low <= high) {\n    long long mid = low + (high - low) / 2;\n    if (feasible(mid)) { ans = mid; high = mid - 1; }\n    else low = mid + 1;\n}"
+  },
+  {
+    "id": "t-tp",
+    "title": "Two Pointers",
+    "category": "Arrays",
+    "description": "Opposite-direction sorted two pointers and slow/fast deduplication.",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "code": "int l = 0, r = n - 1;\nwhile (l < r) {\n    long long sum = (long long)a[l] + a[r];\n    if (sum == target) return {l, r};\n    if (sum < target) l++; else r--;\n}"
+  },
+  {
+    "id": "t-sw",
+    "title": "Sliding Window",
+    "category": "Sliding Window",
+    "description": "Variable-size window for non-negative sums or frequency bounds.",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1) / O(K)",
+    "code": "int left = 0, best = 0;\nlong long sum = 0;\nfor (int right = 0; right < n; right++) {\n    sum += a[right];\n    while (left <= right && sum > k) sum -= a[left++];\n    if (sum == k) best = max(best, right - left + 1);\n}"
+  },
+  {
+    "id": "t-ps",
+    "title": "Prefix Sum + Frequency Map",
+    "category": "Arrays",
+    "description": "Count subarrays with sum K (works with negative numbers).",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "code": "unordered_map<long long, long long> freq;\nfreq[0] = 1;\nlong long pre = 0, cnt = 0;\nfor (int x : a) {\n    pre += x;\n    auto it = freq.find(pre - k);\n    if (it != freq.end()) cnt += it->second;\n    freq[pre]++;\n}"
+  },
+  {
+    "id": "t-bfs-dfs",
+    "title": "Graph BFS & DFS",
+    "category": "Graphs",
+    "description": "Standard adjacency-list traversal templates.",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V)",
+    "code": "void dfs(int u, const vector<vector<int>>& adj, vector<int>& vis) {\n    vis[u] = 1;\n    for (int v : adj[u]) if (!vis[v]) dfs(v, adj, vis);\n}\n\nvoid bfs(int src, const vector<vector<int>>& adj, vector<int>& vis) {\n    queue<int> q; q.push(src); vis[src] = 1;\n    while (!q.empty()) {\n        int u = q.front(); q.pop();\n        for (int v : adj[u]) if (!vis[v]) { vis[v] = 1; q.push(v); }\n    }\n}"
+  },
+  {
+    "id": "t-rec",
+    "title": "Recursion (Pick / Not-Pick)",
+    "category": "Recursion",
+    "description": "Subsequence and subset enumeration skeleton.",
+    "timeComplexity": "O(2^N)",
+    "spaceComplexity": "O(N)",
+    "code": "void solve(int i, const vector<int>& a, vector<int>& cur) {\n    if (i == (int)a.size()) { /* process cur */ return; }\n    cur.push_back(a[i]);\n    solve(i + 1, a, cur);\n    cur.pop_back();\n    solve(i + 1, a, cur);\n}"
+  },
+  {
+    "id": "t-bt",
+    "title": "Backtracking (Combinations with Pruning)",
+    "category": "Recursion",
+    "description": "Loop-based backtracking skipping duplicates.",
+    "timeComplexity": "Exponential",
+    "spaceComplexity": "O(N)",
+    "code": "void backtrack(int start, int rem, const vector<int>& a, vector<int>& cur, vector<vector<int>>& out) {\n    if (rem == 0) { out.push_back(cur); return; }\n    for (int i = start; i < (int)a.size(); i++) {\n        if (i > start && a[i] == a[i - 1]) continue;\n        if (a[i] > rem) break;\n        cur.push_back(a[i]);\n        backtrack(i + 1, rem - a[i], a, cur, out);\n        cur.pop_back();\n    }\n}"
+  },
+  {
+    "id": "t-ll",
+    "title": "Linked List (Middle & Reverse)",
+    "category": "Linked Lists",
+    "description": "Iterative reversal and tortoise-hare midpoint.",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(1)",
+    "code": "ListNode* reverseList(ListNode* head) {\n    ListNode *prev = nullptr, *curr = head;\n    while (curr) {\n        ListNode* nxt = curr->next;\n        curr->next = prev;\n        prev = curr;\n        curr = nxt;\n    }\n    return prev;\n}"
+  },
+  {
+    "id": "t-heap",
+    "title": "Heap / Priority Queue (Top-K)",
+    "category": "Heaps",
+    "description": "Size-K min-heap for Kth largest elements.",
+    "timeComplexity": "O(N log K)",
+    "spaceComplexity": "O(K)",
+    "code": "priority_queue<int, vector<int>, greater<int>> pq;\nfor (int x : a) {\n    pq.push(x);\n    if ((int)pq.size() > k) pq.pop();\n}\nint kthLargest = pq.top();"
+  },
+  {
+    "id": "t-dijkstra",
+    "title": "Dijkstra's Shortest Path",
+    "category": "Graphs",
+    "description": "Non-negative weighted shortest path using min-heap.",
+    "timeComplexity": "O((V + E) log V)",
+    "spaceComplexity": "O(V)",
+    "code": "vector<long long> dist(V, LLONG_MAX);\npriority_queue<pair<long long,int>, vector<pair<long long,int>>, greater<>> pq;\ndist[src] = 0; pq.push({0, src});\nwhile (!pq.empty()) {\n    auto [d, u] = pq.top(); pq.pop();\n    if (d > dist[u]) continue;\n    for (auto [v, w] : adj[u]) {\n        if (d + w < dist[v]) { dist[v] = d + w; pq.push({dist[v], v}); }\n    }\n}"
+  },
+  {
+    "id": "t-topo",
+    "title": "Topological Sort (Kahn's BFS)",
+    "category": "Graphs",
+    "description": "DAG ordering and directed cycle detection.",
+    "timeComplexity": "O(V + E)",
+    "spaceComplexity": "O(V)",
+    "code": "vector<int> indeg(V, 0);\nfor (int u = 0; u < V; u++) for (int v : adj[u]) indeg[v]++;\nqueue<int> q;\nfor (int i = 0; i < V; i++) if (indeg[i] == 0) q.push(i);\nvector<int> topo;\nwhile (!q.empty()) {\n    int u = q.front(); q.pop(); topo.push_back(u);\n    for (int v : adj[u]) if (--indeg[v] == 0) q.push(v);\n}"
+  },
+  {
+    "id": "t-dsu",
+    "title": "Disjoint Set Union (Path Compression + Size)",
+    "category": "Graphs",
+    "description": "Dynamic connectivity in O(alpha(N)) per operation.",
+    "timeComplexity": "O(alpha(N))",
+    "spaceComplexity": "O(N)",
+    "code": "struct DSU {\n    vector<int> p, sz;\n    DSU(int n) : p(n), sz(n, 1) { iota(p.begin(), p.end(), 0); }\n    int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }\n    bool unite(int a, int b) {\n        a = find(a); b = find(b); if (a == b) return false;\n        if (sz[a] < sz[b]) swap(a, b);\n        p[b] = a; sz[a] += sz[b]; return true;\n    }\n};"
+  },
+  {
+    "id": "t-dp",
+    "title": "Dynamic Programming (Memo -> Tabulation)",
+    "category": "Dynamic Programming",
+    "description": "1D DP state transition skeleton.",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N) -> O(1)",
+    "code": "vector<long long> dp(n + 1, 0);\ndp[0] = 0; if (n >= 1) dp[1] = 1;\nfor (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];"
+  },
+  {
+    "id": "t-trie",
+    "title": "Trie (Prefix Tree)",
+    "category": "Tries",
+    "description": "Lowercase English alphabet prefix tree.",
+    "timeComplexity": "O(L)",
+    "spaceComplexity": "O(total chars * 26)",
+    "code": "struct TrieNode {\n    TrieNode* child[26]{};\n    bool isEnd = false;\n};\nvoid insertWord(TrieNode* root, const string& w) {\n    TrieNode* cur = root;\n    for (char c : w) {\n        int idx = c - 'a';\n        if (!cur->child[idx]) cur->child[idx] = new TrieNode();\n        cur = cur->child[idx];\n    }\n    cur->isEnd = true;\n}"
+  }
+]

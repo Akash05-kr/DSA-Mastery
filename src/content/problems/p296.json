@@ -1,0 +1,302 @@
+{
+  "id": 296,
+  "sourceNo": "27",
+  "slug": "count-number-of-nodes-in-a-binary-tree",
+  "title": "Count Number of Nodes in a Binary Tree",
+  "originalTitle": "26. Count Number of Nodes in a Binary Tree",
+  "topic": "Binary Trees",
+  "topicSlug": "binary-trees",
+  "subtopic": "Height & Structural Properties",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Complete Tree Perfect-Subtree Shortcut (`(log N)^2`)"
+  ],
+  "sourcePageStart": 1234,
+  "sourcePageEnd": 1239,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1234–1239",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given the root of a **Complete Binary Tree**, count the total number of nodes in strictly **less than `O(N)`** time.",
+  "whatToCalculate": "Total integer node count.",
+  "inputFormat": "Root pointer `TreeNode* root` to a Complete Binary Tree.",
+  "outputFormat": "Total integer node count.",
+  "constraints": [
+    "At any node in a Complete Binary Tree, AT LEAST ONE of `left` or `right` subtree MUST be a Perfect Binary Tree where `lh == rh`!",
+    "When `lh == rh`, skip recursion and return `(1ULL << lh) - 1` (`2^h - 1`) in `O(1)`!"
+  ],
+  "observations": [
+    "Compare `lh` (all-left) vs `rh` (all-right): `lh == rh` -> `(1ULL << lh) - 1` immediately; at most ONE half recurses -> `O((log N)^2)`!"
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` to a Complete Binary Tree.",
+      "output": "Complete tree `[1, 2, 3, 4, 5, 6]`: at `1`, `lh=3, rh=2` (mismatch -> split); at `2`, `lh=2 == rh=2` (`3` nodes via `2^2 - 1`); at `3`, `lh=2, rh=1` -> `1 + 3 + (1 + 1 + 0) = 6`.",
+      "explanation": "Complete tree `[1, 2, 3, 4, 5, 6]`: at `1`, `lh=3, rh=2` (mismatch -> split); at `2`, `lh=2 == rh=2` (`3` nodes via `2^2 - 1`); at `3`, `lh=2, rh=1` -> `1 + 3 + (1 + 1 + 0) = 6`."
+    }
+  ],
+  "intuition": [
+    "Every Complete Binary Tree subtree splits into at least one Perfect subtree (`lh == rh`) plus one smaller Complete subtree (`T(n) = T(n/2) + O(log n)`).",
+    "Computing leftmost spine height `lh` and rightmost spine height `rh` at each node lets us prune entire perfect halves in `O((log N)^2)` total time!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Full Tree DFS Count (`O(N)`)",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Traverse all nodes incrementing a counter.",
+      "correctnessExplanation": "Works on arbitrary binary trees but ignores Complete property.",
+      "algorithmSteps": [
+        "Preorder `count++`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid countDfs(const TreeNode* root, int& count) {\n    if (!root) return;\n    count++;\n    countDfs(root->left, count);\n    countDfs(root->right, count);\n}\n\nint countNodesBrute(const TreeNode* root) {\n    int count = 0;\n    countDfs(root, count);\n    return count;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nvoid countDfs(const TreeNode* root, int& count) {\n    if (!root) return;\n    count++;\n    countDfs(root->left, count);\n    countDfs(root->right, count);\n}\n\nint countNodesBrute(const TreeNode* root) {\n    int count = 0;\n    countDfs(root, count);\n    return count;\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5; n3.left = &n6;\n    cout << countNodesBrute(&n1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(H)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(H)"
+        }
+      ],
+      "complexityExplanation": "Visits every node.",
+      "advantages": [
+        "Works on arbitrary binary trees but ignores Complete property."
+      ],
+      "limitations": [
+        "Does not achieve sublinear `O((log N)^2)` time required by LeetCode 222."
+      ],
+      "dryRuns": [
+        {
+          "id": "p296-a1-d1",
+          "title": "[1..6]",
+          "headers": [
+            "Visited",
+            "count"
+          ],
+          "rows": [
+            [
+              "1..6",
+              "6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1..6",
+              "variables": {
+                "Visited": "1..6",
+                "count": "6"
+              },
+              "dataStructureState": "Visited: 1..6 | count: 6",
+              "action": "1..6",
+              "explanation": "6",
+              "currentResult": "6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Left/Right Spine Height Shortcut (`O((log N)^2)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compare leftmost depth `lh` and rightmost depth `rh`: if equal return `2^lh - 1`; else recurse `1 + count(left) + count(right)`.",
+      "correctnessExplanation": "In a Complete tree, if `lh == rh`, all levels are 100% full; if `lh != rh`, one side is STILL perfect so at most `O(log N)` recursive calls occur!",
+      "algorithmSteps": [
+        "Compute `lh` following `node->left`, `rh` following `node->right`.",
+        "If `lh == rh` return `(1ULL << lh) - 1`.",
+        "Else return `1 + countNodes(root->left) + countNodes(root->right)`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint leftHeight(const TreeNode* node) {\n    int h = 0;\n    while (node) { h++; node = node->left; }\n    return h;\n}\n\nint rightHeight(const TreeNode* node) {\n    int h = 0;\n    while (node) { h++; node = node->right; }\n    return h;\n}\n\nint countNodes(const TreeNode* root) {\n    if (!root) return 0;\n    int lh = leftHeight(root);\n    int rh = rightHeight(root);\n    if (lh == rh) return (int)((1ULL << lh) - 1);\n    return 1 + countNodes(root->left) + countNodes(root->right);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint leftHeight(const TreeNode* node) {\n    int h = 0;\n    while (node) { h++; node = node->left; }\n    return h;\n}\n\nint rightHeight(const TreeNode* node) {\n    int h = 0;\n    while (node) { h++; node = node->right; }\n    return h;\n}\n\nint countNodes(const TreeNode* root) {\n    if (!root) return 0;\n    int lh = leftHeight(root);\n    int rh = rightHeight(root);\n    if (lh == rh) return (int)((1ULL << lh) - 1);\n    return 1 + countNodes(root->left) + countNodes(root->right);\n}\n\nint main() {\n    TreeNode n1(1), n2(2), n3(3), n4(4), n5(5), n6(6);\n    n1.left = &n2; n1.right = &n3; n2.left = &n4; n2.right = &n5; n3.left = &n6;\n    cout << countNodes(&n1) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O((log N)^2)",
+      "spaceComplexity": "O(log N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O((log N)^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(log N)"
+        }
+      ],
+      "complexityExplanation": "At most `O(log N)` levels deep; each call spends `O(log N)` computing spine heights.",
+      "advantages": [
+        "In a Complete tree, if `lh == rh`, all levels are 100% full; if `lh != rh`, one side is STILL perfect so at most `O(log N)` recursive calls occur!"
+      ],
+      "limitations": [
+        "Assumes input is a valid Complete Binary Tree; uses `(1ULL << lh) - 1` to avoid signed shift UB at `lh == 31`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p296-a2-d1",
+          "title": "[1,2,3,4,5,6]",
+          "headers": [
+            "Subtree Root",
+            "lh",
+            "rh",
+            "Result"
+          ],
+          "rows": [
+            [
+              "2",
+              "2",
+              "2",
+              "lh==rh -> (2^2 - 1) = 3 (pruned!)"
+            ],
+            [
+              "3",
+              "2",
+              "1",
+              "1 + 1 (node 6) + 0 = 2"
+            ],
+            [
+              "1",
+              "3",
+              "2",
+              "1 + 3 + 2 = 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "2",
+              "variables": {
+                "Subtree Root": "2",
+                "lh": "2",
+                "rh": "2",
+                "Result": "lh==rh -> (2^2 - 1) = 3 (pruned!)"
+              },
+              "dataStructureState": "Subtree Root: 2 | lh: 2 | rh: 2 | Result: lh==rh -> (2^2 - 1) = 3 (pruned!)",
+              "action": "2",
+              "explanation": "lh==rh -> (2^2 - 1) = 3 (pruned!)",
+              "currentResult": "lh==rh -> (2^2 - 1) = 3 (pruned!)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "3",
+              "variables": {
+                "Subtree Root": "3",
+                "lh": "2",
+                "rh": "1",
+                "Result": "1 + 1 (node 6) + 0 = 2"
+              },
+              "dataStructureState": "Subtree Root: 3 | lh: 2 | rh: 1 | Result: 1 + 1 (node 6) + 0 = 2",
+              "action": "1",
+              "explanation": "1 + 1 (node 6) + 0 = 2",
+              "currentResult": "1 + 1 (node 6) + 0 = 2"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "1",
+              "variables": {
+                "Subtree Root": "1",
+                "lh": "3",
+                "rh": "2",
+                "Result": "1 + 3 + 2 = 6"
+              },
+              "dataStructureState": "Subtree Root: 1 | lh: 3 | rh: 2 | Result: 1 + 3 + 2 = 6",
+              "action": "2",
+              "explanation": "1 + 3 + 2 = 6",
+              "currentResult": "1 + 3 + 2 = 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Full Tree DFS Count (`O(N)`)",
+      "time": "O(N)",
+      "space": "O(H)",
+      "advantage": "Works on arbitrary binary trees but ignores Complete property",
+      "limitation": "Does not achieve sublinear `O((log N)^2)` time required by LeetCode 222"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Left/Right Spine Height Shortcut (`O((log N)^2)`)",
+      "time": "O((log N)^2)",
+      "space": "O(log N)",
+      "advantage": "In a Complete tree, if `lh == rh`, all levels are 100% full; if `lh != rh`, one side is STILL perfect so at most `O(log N)` recursive calls occur!",
+      "limitation": "Assumes input is a valid Complete Binary Tree; uses `(1ULL << lh) - 1` to avoid signed shift UB at `lh == 31`"
+    }
+  ],
+  "keyTakeaway": "Compare `lh` (all-left) vs `rh` (all-right): `lh == rh` -> `(1ULL << lh) - 1` immediately; at most ONE half recurses -> `O((log N)^2)`!",
+  "patternClues": "Count nodes in Complete Binary Tree faster than O(N).",
+  "edgeCases": [
+    "Null root -> `0`",
+    "Single node -> `lh = rh = 1 -> 1`"
+  ],
+  "commonMistakes": [
+    "Running this on a NON-complete tree — `lh == rh` ONLY implies full subtree in a Complete Binary Tree!",
+    "Note PDF problem 295 & 296 both carried label `26.`."
+  ],
+  "interviewTips": [
+    "Always prove WHY one side always matches `lh == rh` (the incomplete gap sits strictly in EITHER left OR right half!)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Complete Tree Perfect-Subtree Shortcut (`(log N)^2`)",
+    "oneLineStatement": "Given the root of a **Complete Binary Tree**, count the total number of nodes in strictly **less than `O(N)`** time.",
+    "keyObservation": "Compare `lh` (all-left) vs `rh` (all-right): `lh == rh` -> `(1ULL << lh) - 1` immediately; at most ONE half recurses -> `O((log N)^2)`!",
+    "bestApproach": "Left/Right Spine Height Shortcut (`O((log N)^2)`)",
+    "shortAlgorithm": "Compute `lh` following `node->left`, `rh` following `node->right`. -> If `lh == rh` return `(1ULL << lh) - 1`. -> Else return `1 + countNodes(root->left) + countNodes(root->right)`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint leftHeight(const TreeNode* node) {\n    int h = 0;\n    while (node) { h++; node = node->left; }\n    return h;\n}\n\nint rightHeight(const TreeNode* node) {\n    int h = 0;\n    while (node) { h++; node = node->right; }\n    return h;\n}\n\nint countNodes(const TreeNode* root) {\n    if (!root) return 0;\n    int lh = leftHeight(root);\n    int rh = rightHeight(root);\n    if (lh == rh) return (int)((1ULL << lh) - 1);\n    return 1 + countNodes(root->left) + countNodes(root->right);\n}",
+    "timeComplexity": "O((log N)^2)",
+    "spaceComplexity": "O(log N)",
+    "edgeCases": [
+      "Null root -> `0`",
+      "Single node -> `lh = rh = 1 -> 1`"
+    ],
+    "commonMistake": "Running this on a NON-complete tree — `lh == rh` ONLY implies full subtree in a Complete Binary Tree!",
+    "oneLineTakeaway": "`lh == rh ? (1ULL << lh) - 1 : 1 + count(L) + count(R)` -> `O((log N)^2)`."
+  },
+  "relatedProblems": [
+    270,
+    278
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Used `(1ULL << lh) - 1` instead of `(1 << lh) - 1` to avoid signed 32-bit left-shift UB when `lh == 31`."
+  ],
+  "flag": "SOURCE ANOMALY: duplicate number 26 (also Burn Tree)"
+}

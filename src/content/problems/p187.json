@@ -1,0 +1,223 @@
+{
+  "id": 187,
+  "sourceNo": "11",
+  "slug": "power-set-bit-manipulation",
+  "title": "Power Set | Bit Manipulation",
+  "originalTitle": "11. Power Set | Bit Manipulation",
+  "topic": "Bit Manipulation",
+  "topicSlug": "bit-manipulation",
+  "subtopic": "Bitmask Enumeration",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Bitmask Subset Generation"
+  ],
+  "sourcePageStart": 680,
+  "sourcePageEnd": 681,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 680–681",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Generate the complete Power Set (all `2^N` subsets, including the empty set) of distinct integer array `nums` using bit manipulation.",
+  "whatToCalculate": "All `2^N` subsets.",
+  "inputFormat": "Integer array `nums` (`N <= 20`).",
+  "outputFormat": "All `2^N` subsets.",
+  "constraints": [
+    "Bit `i` of `mask in [0, 2^N - 1]` acts as an on/off toggle for `nums[i]`",
+    "Zero recursion stack overhead (`O(1)` auxiliary space beyond the output container)"
+  ],
+  "observations": [
+    "Each `mask in [0, (1<<N)-1]` defines one subset; include `nums[i]` iff `mask & (1 << i)` is set."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums` (`N <= 20`).",
+      "output": "`[5, 7, 8]` -> `[] [5] [7] [5,7] [8] [5,8] [7,8] [5,7,8]`.",
+      "explanation": "`[5, 7, 8]` -> `[] [5] [7] [5,7] [8] [5,8] [7,8] [5,7,8]`."
+    }
+  ],
+  "intuition": [
+    "Enumerate integers `mask` from `0` to `(1 << N) - 1`. In each `mask`, include `nums[i]` whenever bit `i` is `1` (`mask & (1 << i)`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Iterative Bitmask `0 .. (1 << N) - 1`",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Loop `mask = 0 .. (1 << n) - 1` and include `nums[i]` if bit `i` is set.",
+      "correctnessExplanation": "Bijection between `N`-bit integers and subsets produces all `2^N` subsets iteratively.",
+      "algorithmSteps": [
+        "Compute `total = 1 << n`.",
+        "For `mask = 0..total-1`, append `nums[i]` where `(mask >> i) & 1`."
+      ],
+      "cppCode": "vector<vector<int>> powerSetBitmask(const vector<int>& nums) {\n    int n = (int)nums.size();\n    int total = 1 << n;\n    vector<vector<int>> ans;\n    ans.reserve(total);\n    for (int mask = 0; mask < total; mask++) {\n        vector<int> subset;\n        for (int i = 0; i < n; i++) {\n            if (mask & (1 << i)) subset.push_back(nums[i]);\n        }\n        ans.push_back(move(subset));\n    }\n    return ans;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<vector<int>> powerSetBitmask(const vector<int>& nums) {\n    int n = (int)nums.size();\n    int total = 1 << n;\n    vector<vector<int>> ans;\n    ans.reserve(total);\n    for (int mask = 0; mask < total; mask++) {\n        vector<int> subset;\n        for (int i = 0; i < n; i++) {\n            if (mask & (1 << i)) subset.push_back(nums[i]);\n        }\n        ans.push_back(move(subset));\n    }\n    return ans;\n}\n\nint main() {\n    auto res = powerSetBitmask({5, 7, 8});\n    for (const auto& sub : res) {\n        cout << \"[\";\n        for (size_t i = 0; i < sub.size(); i++) cout << (i ? \",\" : \"\") << sub[i];\n        cout << \"] \";\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "[] [5] [7] [5,7] [8] [5,8] [7,8] [5,7,8]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N * 2^N)",
+      "spaceComplexity": "O(N * 2^N) output (O(1) aux)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * 2^N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * 2^N) output (O(1) aux)"
+        }
+      ],
+      "complexityExplanation": "Generates 2^N subsets scanning N bits each.",
+      "advantages": [
+        "Bijection between `N`-bit integers and subsets produces all `2^N` subsets iteratively."
+      ],
+      "limitations": [
+        "Duplicates in `nums` require sorting + backtracking dedup (#166)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p187-d1",
+          "title": "{5, 7, 8}",
+          "headers": [
+            "mask",
+            "Binary",
+            "Subset"
+          ],
+          "rows": [
+            [
+              "0",
+              "000",
+              "[]"
+            ],
+            [
+              "1",
+              "001",
+              "[5]"
+            ],
+            [
+              "5",
+              "101",
+              "[5, 8]"
+            ],
+            [
+              "7",
+              "111",
+              "[5, 7, 8]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "0",
+              "variables": {
+                "mask": "0",
+                "Binary": "000",
+                "Subset": "[]"
+              },
+              "dataStructureState": "mask: 0 | Binary: 000 | Subset: []",
+              "action": "000",
+              "explanation": "[]",
+              "currentResult": "[]"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "1",
+              "variables": {
+                "mask": "1",
+                "Binary": "001",
+                "Subset": "[5]"
+              },
+              "dataStructureState": "mask: 1 | Binary: 001 | Subset: [5]",
+              "action": "001",
+              "explanation": "[5]",
+              "currentResult": "[5]"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "5",
+              "variables": {
+                "mask": "5",
+                "Binary": "101",
+                "Subset": "[5, 8]"
+              },
+              "dataStructureState": "mask: 5 | Binary: 101 | Subset: [5, 8]",
+              "action": "101",
+              "explanation": "[5, 8]",
+              "currentResult": "[5, 8]"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "7",
+              "variables": {
+                "mask": "7",
+                "Binary": "111",
+                "Subset": "[5, 7, 8]"
+              },
+              "dataStructureState": "mask: 7 | Binary: 111 | Subset: [5, 7, 8]",
+              "action": "111",
+              "explanation": "[5, 7, 8]",
+              "currentResult": "[5, 7, 8]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "bit",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[] [5] [7] [5,7] [8] [5,8] [7,8] [5,7,8]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Bitmask `0 .. (1 << N) - 1`",
+      "time": "O(N * 2^N)",
+      "space": "O(N * 2^N) output (O(1) aux)",
+      "advantage": "Bijection between `N`-bit integers and subsets produces all `2^N` subsets iteratively",
+      "limitation": "Duplicates in `nums` require sorting + backtracking dedup (#166)"
+    }
+  ],
+  "keyTakeaway": "Each `mask in [0, (1<<N)-1]` defines one subset; include `nums[i]` iff `mask & (1 << i)` is set.",
+  "patternClues": "Iterative power set without recursion stack.",
+  "edgeCases": [
+    "Empty array -> [[]]",
+    "Bitmask shift overflow when `N >= 31`"
+  ],
+  "commonMistakes": [
+    "Missing `mask = 0` (empty set `[]`) or assuming this deduplicates arrays with duplicate numbers."
+  ],
+  "interviewTips": [
+    "Contrast #187 (distinct array -> bitmask is cleanest O(1) aux) vs #166 (array with duplicates -> backtracking is cleaner)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Bitmask Subset Generation",
+    "oneLineStatement": "Generate the complete Power Set (all `2^N` subsets, including the empty set) of distinct integer array `nums` using bit manipulation.",
+    "keyObservation": "Each `mask in [0, (1<<N)-1]` defines one subset; include `nums[i]` iff `mask & (1 << i)` is set.",
+    "bestApproach": "Iterative Bitmask `0 .. (1 << N) - 1`",
+    "shortAlgorithm": "Compute `total = 1 << n`. -> For `mask = 0..total-1`, append `nums[i]` where `(mask >> i) & 1`.",
+    "importantCode": "vector<vector<int>> powerSetBitmask(const vector<int>& nums) {\n    int n = (int)nums.size();\n    int total = 1 << n;\n    vector<vector<int>> ans;\n    ans.reserve(total);\n    for (int mask = 0; mask < total; mask++) {\n        vector<int> subset;\n        for (int i = 0; i < n; i++) {\n            if (mask & (1 << i)) subset.push_back(nums[i]);\n        }\n        ans.push_back(move(subset));\n    }\n    return ans;\n}",
+    "timeComplexity": "O(N * 2^N)",
+    "spaceComplexity": "O(N * 2^N) output (O(1) aux)",
+    "edgeCases": [
+      "Empty array -> [[]]",
+      "Bitmask shift overflow when `N >= 31`"
+    ],
+    "commonMistake": "Missing `mask = 0` (empty set `[]`) or assuming this deduplicates arrays with duplicate numbers.",
+    "oneLineTakeaway": "Loop `mask = 0..(1<<N)-1`, pick `nums[i]` where bit `i` is 1."
+  },
+  "relatedProblems": [
+    159,
+    166
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

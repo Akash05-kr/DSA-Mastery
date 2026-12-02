@@ -1,0 +1,260 @@
+{
+  "id": 426,
+  "sourceNo": "1",
+  "slug": "implement-trie-1",
+  "title": "Implement Trie – 1",
+  "originalTitle": "1. Implement Trie – 1",
+  "topic": "Tries",
+  "topicSlug": "tries",
+  "subtopic": "Prefix Tree Fundamentals",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Trie",
+    "Prefix Tree",
+    "String Matching"
+  ],
+  "sourcePageStart": 1910,
+  "sourcePageEnd": 1915,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1910–1915",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Design and implement a **Trie (Prefix Tree)** supporting three operations on lowercase English words:\n- `insert(word)`: Inserts `word` into the Trie.\n- `search(word)`: Returns `true` if `word` was previously inserted as a complete word, otherwise `false`.\n- `startsWith(prefix)`: Returns `true` if any inserted word starts with `prefix`.",
+  "whatToCalculate": "Boolean results (`true`/`false`) for each `search` and `startsWith` query.",
+  "inputFormat": "Sequence of operations `insert`, `search`, `startsWith` with lowercase strings.",
+  "outputFormat": "Boolean results (`true`/`false`) for each `search` and `startsWith` query.",
+  "constraints": [
+    "`1 <= word.length, prefix.length <= 2000`; lowercase `'a'..'z'`; up to `3 * 10^4` calls."
+  ],
+  "observations": [
+    "Store terminal flag separately from edge existence so prefixes of longer words don't falsely report as full words."
+  ],
+  "examples": [
+    {
+      "input": "Sequence of operations `insert`, `search`, `startsWith` with lowercase strings.",
+      "output": "**Input**: `insert(\"striver\"), insert(\"striving\"), search(\"striver\"), search(\"striv\"), startsWith(\"striv\")`\n**Output**: `true, false, true`",
+      "explanation": "**Input**: `insert(\"striver\"), insert(\"striving\"), search(\"striver\"), search(\"striv\"), startsWith(\"striv\")`\n**Output**: `true, false, true`"
+    }
+  ],
+  "intuition": [
+    "Instead of hashing entire strings or scanning a list, share common prefixes along a 26-ary tree where each edge corresponds to one character `'a'..'z'`. Each node stores `links[26]` and a terminal boolean `flag` distinguishing full words from mere prefixes."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "26-Way Array Trie with RAII Cleanup",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Navigate character by character from root using `links[ch - 'a']`, allocating missing nodes on `insert` and checking `node->isEnd()` at word termination.",
+      "correctnessExplanation": "Every operation visits at most `L = word.length` nodes, making prefix queries optimal `O(L)` without hash collisions.",
+      "algorithmSteps": [
+        "Define `Node` with `Node* links[26] = {nullptr}` and `bool flag = false`.",
+        "For `insert(word)`: walk from `root`; create child node when `links[ch - 'a'] == nullptr`; mark `node->setEnd()` at the end.",
+        "For `search(word)`: return `false` if any character link is missing, otherwise return `node->isEnd()`.",
+        "For `startsWith(prefix)`: return `false` if any link is missing, otherwise `true`.",
+        "Add recursive cleanup in `~Trie()` so dynamic nodes are freed cleanly."
+      ],
+      "cppCode": "struct Node {\n    Node* links[26] = {nullptr};\n    bool flag = false;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void setEnd() { flag = true; }\n    bool isEnd() const { return flag; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n        }\n        node->setEnd();\n    }\n\n    bool search(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n        }\n        return node->isEnd();\n    }\n\n    bool startsWith(const string& prefix) const {\n        Node* node = root;\n        for (char ch : prefix) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n        }\n        return true;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    Node* links[26] = {nullptr};\n    bool flag = false;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void setEnd() { flag = true; }\n    bool isEnd() const { return flag; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n        }\n        node->setEnd();\n    }\n\n    bool search(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n        }\n        return node->isEnd();\n    }\n\n    bool startsWith(const string& prefix) const {\n        Node* node = root;\n        for (char ch : prefix) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n        }\n        return true;\n    }\n};\n\nint main() {\n    Trie* obj = new Trie();\n    obj->insert(\"striver\");\n    obj->insert(\"striving\");\n    cout << boolalpha;\n    cout << obj->search(\"striver\") << \"\\n\";\n    cout << obj->search(\"striv\") << \"\\n\";\n    cout << obj->startsWith(\"striv\") << \"\\n\";\n    cout << obj->startsWith(\"stri\") << \"\\n\";\n    delete obj;\n    return 0;\n}\n",
+      "expectedOutput": "true\nfalse\ntrue\ntrue",
+      "codeExplanation": [
+        "Distinguish `search` (requires `flag == true`) from `startsWith` (only requires node reachability)."
+      ],
+      "stlUsed": [
+        "boolalpha"
+      ],
+      "timeComplexity": "O(L) per operation",
+      "spaceComplexity": "O(N * L) total characters across distinct prefixes",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(L) per operation"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * L) total characters across distinct prefixes"
+        }
+      ],
+      "complexityExplanation": "Each call touches `L` characters once in constant time per node (`26` array slots).",
+      "advantages": [
+        "Every operation visits at most `L = word.length` nodes, making prefix queries optimal `O(L)` without hash collisions."
+      ],
+      "limitations": [
+        "Fixed `26` pointers per node assumes lowercase ASCII `'a'..'z'`; large alphabets use an ordered/hash map."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "Insert & Search Trace",
+          "headers": [
+            "Operation",
+            "Path Walked",
+            "Terminal Flag",
+            "Result"
+          ],
+          "rows": [
+            [
+              "insert(\"striver\")",
+              "s->t->r->i->v->e->r",
+              "r.flag = true",
+              "-"
+            ],
+            [
+              "insert(\"striving\")",
+              "shared striv -> i->n->g",
+              "g.flag = true",
+              "-"
+            ],
+            [
+              "search(\"striver\")",
+              "root..r",
+              "r.flag == true",
+              "true"
+            ],
+            [
+              "search(\"striv\")",
+              "root..v",
+              "v.flag == false",
+              "false"
+            ],
+            [
+              "startsWith(\"striv\")",
+              "root..v exists",
+              "ignored",
+              "true"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "insert(\"striver\")",
+              "variables": {
+                "Operation": "insert(\"striver\")",
+                "Path Walked": "s->t->r->i->v->e->r",
+                "Terminal Flag": "r.flag = true",
+                "Result": "-"
+              },
+              "dataStructureState": "Operation: insert(\"striver\") | Path Walked: s->t->r->i->v->e->r | Terminal Flag: r.flag = true | Result: -",
+              "action": "r.flag = true",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "insert(\"striving\")",
+              "variables": {
+                "Operation": "insert(\"striving\")",
+                "Path Walked": "shared striv -> i->n->g",
+                "Terminal Flag": "g.flag = true",
+                "Result": "-"
+              },
+              "dataStructureState": "Operation: insert(\"striving\") | Path Walked: shared striv -> i->n->g | Terminal Flag: g.flag = true | Result: -",
+              "action": "g.flag = true",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "search(\"striver\")",
+              "variables": {
+                "Operation": "search(\"striver\")",
+                "Path Walked": "root..r",
+                "Terminal Flag": "r.flag == true",
+                "Result": "true"
+              },
+              "dataStructureState": "Operation: search(\"striver\") | Path Walked: root..r | Terminal Flag: r.flag == true | Result: true",
+              "action": "r.flag == true",
+              "explanation": "true",
+              "currentResult": "true"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "search(\"striv\")",
+              "variables": {
+                "Operation": "search(\"striv\")",
+                "Path Walked": "root..v",
+                "Terminal Flag": "v.flag == false",
+                "Result": "false"
+              },
+              "dataStructureState": "Operation: search(\"striv\") | Path Walked: root..v | Terminal Flag: v.flag == false | Result: false",
+              "action": "v.flag == false",
+              "explanation": "false",
+              "currentResult": "false"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "startsWith(\"striv\")",
+              "variables": {
+                "Operation": "startsWith(\"striv\")",
+                "Path Walked": "root..v exists",
+                "Terminal Flag": "ignored",
+                "Result": "true"
+              },
+              "dataStructureState": "Operation: startsWith(\"striv\") | Path Walked: root..v exists | Terminal Flag: ignored | Result: true",
+              "action": "ignored",
+              "explanation": "true",
+              "currentResult": "true"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "trie",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "true\nfalse\ntrue\ntrue",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "26-Way Array Trie with RAII Cleanup",
+      "time": "O(L) per operation",
+      "space": "O(N * L) total characters across distinct prefixes",
+      "advantage": "Every operation visits at most `L = word",
+      "limitation": "Fixed `26` pointers per node assumes lowercase ASCII `'a'"
+    }
+  ],
+  "keyTakeaway": "Store terminal flag separately from edge existence so prefixes of longer words don't falsely report as full words.",
+  "patternClues": "Exact word lookup + prefix check; Common prefixes shared",
+  "edgeCases": [
+    "Empty word or single-character word",
+    "Prefix that matches an earlier longer word"
+  ],
+  "commonMistakes": [
+    "Returning `true` in `search` without checking `flag`",
+    "Leaving `links[26]` uninitialized"
+  ],
+  "interviewTips": [
+    "Initialize `links[26] = {nullptr}` in-class so no garbage pointer checks happen."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "boolalpha"
+  ],
+  "quickRevision": {
+    "pattern": "Trie, Prefix Tree, String Matching",
+    "oneLineStatement": "Design and implement a **Trie (Prefix Tree)** supporting three operations on lowercase English words:\n- `insert(word)`: Inserts `word` into the Trie.\n- `search(word)`: Returns `true` if `word` was previously inserted as a complete word, otherwise `false`.\n- `startsWith(prefix)`: Returns `true` if any inserted word starts with `prefix`.",
+    "keyObservation": "Store terminal flag separately from edge existence so prefixes of longer words don't falsely report as full words.",
+    "bestApproach": "26-Way Array Trie with RAII Cleanup",
+    "shortAlgorithm": "Define `Node` with `Node* links[26] = {nullptr}` and `bool flag = false`. -> For `insert(word)`: walk from `root`; create child node when `links[ch - 'a'] == nullptr`; mark `node->setEnd()` at the end. -> For `search(word)`: return `false` if any character link is missing, otherwise return `node->isEnd()`. -> For `startsWith(prefix)`: return `false` if any link is missing, otherwise `true`.",
+    "importantCode": "struct Node {\n    Node* links[26] = {nullptr};\n    bool flag = false;\n\n    ~Node() {\n        for (int i = 0; i < 26; i++) delete links[i];\n    }\n\n    bool containsKey(char ch) const { return links[ch - 'a'] != nullptr; }\n    void put(char ch, Node* node) { links[ch - 'a'] = node; }\n    Node* get(char ch) const { return links[ch - 'a']; }\n    void setEnd() { flag = true; }\n    bool isEnd() const { return flag; }\n};\n\nclass Trie {\nprivate:\n    Node* root;\npublic:\n    Trie() { root = new Node(); }\n    ~Trie() { delete root; }\n\n    void insert(const string& word) {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) node->put(ch, new Node());\n            node = node->get(ch);\n        }\n        node->setEnd();\n    }\n\n    bool search(const string& word) const {\n        Node* node = root;\n        for (char ch : word) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n        }\n        return node->isEnd();\n    }\n\n    bool startsWith(const string& prefix) const {\n        Node* node = root;\n        for (char ch : prefix) {\n            if (!node->containsKey(ch)) return false;\n            node = node->get(ch);\n        }\n        return true;\n    }\n};",
+    "timeComplexity": "O(L) per operation",
+    "spaceComplexity": "O(N * L) total characters across distinct prefixes",
+    "edgeCases": [
+      "Empty word or single-character word",
+      "Prefix that matches an earlier longer word"
+    ],
+    "commonMistake": "Returning `true` in `search` without checking `flag`",
+    "oneLineTakeaway": "Walk 26-way character links; check `flag` for exact words and reachability for prefixes."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

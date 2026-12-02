@@ -1,0 +1,233 @@
+{
+  "id": 401,
+  "sourceNo": "31",
+  "slug": "shortest-common-supersequence-dp-31",
+  "title": "Shortest Common Supersequence (DP - 31)",
+  "originalTitle": "Shortest Common Supersequence (DP - 31)",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "subtopic": "LCS Merging & String Reconstruction",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Shortest Common Supersequence",
+    "LCS Backtracking"
+  ],
+  "sourcePageStart": 1788,
+  "sourcePageEnd": 1791,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1788–1791",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given two strings `S1` and `S2`, return their **Shortest Common Supersequence (SCS)**—the shortest string containing both `S1` and `S2` as subsequences.",
+  "whatToCalculate": "A shortest common supersequence string.",
+  "inputFormat": "Two strings `S1` and `S2`.",
+  "outputFormat": "A shortest common supersequence string.",
+  "constraints": [
+    "`1 <= S1.length, S2.length <= 1000`."
+  ],
+  "observations": [
+    "Walk backward from `dp[n][m]`: emit BOTH diagonal matches (once) AND skipped moves, flush `i > 0` / `j > 0`, and reverse."
+  ],
+  "examples": [
+    {
+      "input": "Two strings `S1` and `S2`.",
+      "output": "**Input**: `S1 = \"mno\", S2 = \"nop\"`\n**Output**: `\"mnop\"` (length `3 + 3 - LCS(\"no\") = 4`).",
+      "explanation": "**Input**: `S1 = \"mno\", S2 = \"nop\"`\n**Output**: `\"mnop\"` (length `3 + 3 - LCS(\"no\") = 4`)."
+    }
+  ],
+  "intuition": [
+    "A shortest supersequence writes common `LCS` characters **once** while keeping every non-LCS character of `S1` and `S2` in relative order (`len = n + m - LCS`). Backtrack on the 2D LCS table from `(n, m)`: include matching chars once diagonally, OR emit the skipped char when stepping up (`dp[i-1][j] > dp[i][j-1]`, emit `s1[i-1]`) or left (emit `s2[j-1]`), plus leftovers when one string reaches `0`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "2D LCS Table + Merging Backtrack",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Build `(n+1) x (m+1)` LCS table, trace from `(n, m)` emitting every bypassed character plus matched characters once, flush remaining prefix of either string, and reverse.",
+      "correctnessExplanation": "Guarantees exact length `n + m - LCS` and reconstructs the valid merged string in `O(N * M)` time.",
+      "algorithmSteps": [
+        "Fill 2D LCS `dp[n + 1][m + 1]`.",
+        "Walk `i = n, j = m`: match -> append once and `i--, j--`; up (`dp[i-1][j] > dp[i][j-1]`) -> append `s1[i-1], i--`; else -> append `s2[j-1], j--`.",
+        "Flush remaining `i > 0` chars of `s1` and `j > 0` chars of `s2`, then `reverse(ans)`."
+      ],
+      "cppCode": "class Solution {\npublic:\n    string shortestSupersequence(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        int i = n, j = m;\n        string ans = \"\";\n        while (i > 0 && j > 0) {\n            if (s1[i - 1] == s2[j - 1]) {\n                ans += s1[i - 1];\n                i--; j--;\n            } else if (dp[i - 1][j] > dp[i][j - 1]) {\n                ans += s1[i - 1];\n                i--;\n            } else {\n                ans += s2[j - 1];\n                j--;\n            }\n        }\n        while (i > 0) ans += s1[--i];\n        while (j > 0) ans += s2[--j];\n        reverse(ans.begin(), ans.end());\n        return ans;\n    }\n};",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nclass Solution {\npublic:\n    string shortestSupersequence(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        int i = n, j = m;\n        string ans = \"\";\n        while (i > 0 && j > 0) {\n            if (s1[i - 1] == s2[j - 1]) {\n                ans += s1[i - 1];\n                i--; j--;\n            } else if (dp[i - 1][j] > dp[i][j - 1]) {\n                ans += s1[i - 1];\n                i--;\n            } else {\n                ans += s2[j - 1];\n                j--;\n            }\n        }\n        while (i > 0) ans += s1[--i];\n        while (j > 0) ans += s2[--j];\n        reverse(ans.begin(), ans.end());\n        return ans;\n    }\n};\n\nint main() {\n    Solution obj;\n    cout << obj.shortestSupersequence(\"mno\", \"nop\") << \"\\n\";\n    return 0;\n}\n",
+      "expectedOutput": "mnop",
+      "codeExplanation": [
+        "Unlike Print LCS (`DP-26`), NEVER drop leftover prefixes (`while (i > 0)`, `while (j > 0)`)—every character from BOTH strings must appear!"
+      ],
+      "stlUsed": [],
+      "timeComplexity": "O(N * M)",
+      "spaceComplexity": "O(N * M)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N * M)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N * M)"
+        }
+      ],
+      "complexityExplanation": "Table fill `O(N * M)` plus `O(N + M)` trace.",
+      "advantages": [
+        "Guarantees exact length `n + m - LCS` and reconstructs the valid merged string in `O(N * M)` time."
+      ],
+      "limitations": [
+        "Needs full 2D `dp` table for reconstruction."
+      ],
+      "dryRuns": [
+        {
+          "id": "d1",
+          "title": "SCS Backtrack ('mno' & 'nop')",
+          "headers": [
+            "(i, j)",
+            "Decision",
+            "Appended",
+            "Remaining"
+          ],
+          "rows": [
+            [
+              "(3, 3)",
+              "o != p, dp[2][3]=1 vs dp[3][2]=2 -> left",
+              "'p'",
+              "i=3, j=2"
+            ],
+            [
+              "(3, 2)",
+              "o == o -> diag",
+              "'o'",
+              "i=2, j=1"
+            ],
+            [
+              "(2, 1)",
+              "n == n -> diag",
+              "'n'",
+              "i=1, j=0"
+            ],
+            [
+              "flush i=1",
+              "remaining s1[0]",
+              "'m'",
+              "reverse('ponm') -> 'mnop'"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(3, 3)",
+              "variables": {
+                "(i, j)": "(3, 3)",
+                "Decision": "o != p, dp[2][3]=1 vs dp[3][2]=2 -> left",
+                "Appended": "'p'",
+                "Remaining": "i=3, j=2"
+              },
+              "dataStructureState": "(i, j): (3, 3) | Decision: o != p, dp[2][3]=1 vs dp[3][2]=2 -> left | Appended: 'p' | Remaining: i=3, j=2",
+              "action": "'p'",
+              "explanation": "i=3, j=2",
+              "currentResult": "i=3, j=2"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(3, 2)",
+              "variables": {
+                "(i, j)": "(3, 2)",
+                "Decision": "o == o -> diag",
+                "Appended": "'o'",
+                "Remaining": "i=2, j=1"
+              },
+              "dataStructureState": "(i, j): (3, 2) | Decision: o == o -> diag | Appended: 'o' | Remaining: i=2, j=1",
+              "action": "'o'",
+              "explanation": "i=2, j=1",
+              "currentResult": "i=2, j=1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(2, 1)",
+              "variables": {
+                "(i, j)": "(2, 1)",
+                "Decision": "n == n -> diag",
+                "Appended": "'n'",
+                "Remaining": "i=1, j=0"
+              },
+              "dataStructureState": "(i, j): (2, 1) | Decision: n == n -> diag | Appended: 'n' | Remaining: i=1, j=0",
+              "action": "'n'",
+              "explanation": "i=1, j=0",
+              "currentResult": "i=1, j=0"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "flush i=1",
+              "variables": {
+                "(i, j)": "flush i=1",
+                "Decision": "remaining s1[0]",
+                "Appended": "'m'",
+                "Remaining": "reverse('ponm') -> 'mnop'"
+              },
+              "dataStructureState": "(i, j): flush i=1 | Decision: remaining s1[0] | Appended: 'm' | Remaining: reverse('ponm') -> 'mnop'",
+              "action": "'m'",
+              "explanation": "reverse('ponm') -> 'mnop'",
+              "currentResult": "reverse('ponm') -> 'mnop'"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "dp",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "mnop",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "2D LCS Table + Merging Backtrack",
+      "time": "O(N * M)",
+      "space": "O(N * M)",
+      "advantage": "Guarantees exact length `n + m - LCS` and reconstructs the valid merged string in `O(N * M)` time",
+      "limitation": "Needs full 2D `dp` table for reconstruction"
+    }
+  ],
+  "keyTakeaway": "Walk backward from `dp[n][m]`: emit BOTH diagonal matches (once) AND skipped moves, flush `i > 0` / `j > 0`, and reverse.",
+  "patternClues": "Shortest string having s1 and s2 as subsequences; SCS length = n + m - LCS",
+  "edgeCases": [
+    "Disjoint strings -> `s1 + s2`",
+    "One string is subsequence of the other -> longer string"
+  ],
+  "commonMistakes": [
+    "Forgetting trailing `while (i > 0)` / `while (j > 0)` leftover loops",
+    "Emitting `s2` when stepping up (`i--`) instead of `s1`"
+  ],
+  "interviewTips": [
+    "Remember direction -> character correspondence: moving **`i--`** leaves **`s1[i - 1]`** behind (so append it!); moving **`j--`** leaves **`s2[j - 1]`** behind."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Shortest Common Supersequence, LCS Backtracking",
+    "oneLineStatement": "Given two strings `S1` and `S2`, return their **Shortest Common Supersequence (SCS)**—the shortest string containing both `S1` and `S2` as subsequences.",
+    "keyObservation": "Walk backward from `dp[n][m]`: emit BOTH diagonal matches (once) AND skipped moves, flush `i > 0` / `j > 0`, and reverse.",
+    "bestApproach": "2D LCS Table + Merging Backtrack",
+    "shortAlgorithm": "Fill 2D LCS `dp[n + 1][m + 1]`. -> Walk `i = n, j = m`: match -> append once and `i--, j--`; up (`dp[i-1][j] > dp[i][j-1]`) -> append `s1[i-1], i--`; else -> append `s2[j-1], j--`. -> Flush remaining `i > 0` chars of `s1` and `j > 0` chars of `s2`, then `reverse(ans)`.",
+    "importantCode": "class Solution {\npublic:\n    string shortestSupersequence(const string& s1, const string& s2) {\n        int n = s1.size(), m = s2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (s1[i - 1] == s2[j - 1]) dp[i][j] = 1 + dp[i - 1][j - 1];\n                else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n            }\n        }\n        int i = n, j = m;\n        string ans = \"\";\n        while (i > 0 && j > 0) {\n            if (s1[i - 1] == s2[j - 1]) {\n                ans += s1[i - 1];\n                i--; j--;\n            } else if (dp[i - 1][j] > dp[i][j - 1]) {\n                ans += s1[i - 1];\n                i--;\n            } else {\n                ans += s2[j - 1];\n                j--;\n            }\n        }\n        while (i > 0) ans += s1[--i];\n        while (j > 0) ans += s2[--j];\n        reverse(ans.begin(), ans.end());\n        return ans;\n    }\n};",
+    "timeComplexity": "O(N * M)",
+    "spaceComplexity": "O(N * M)",
+    "edgeCases": [
+      "Disjoint strings -> `s1 + s2`",
+      "One string is subsequence of the other -> longer string"
+    ],
+    "commonMistake": "Forgetting trailing `while (i > 0)` / `while (j > 0)` leftover loops",
+    "oneLineTakeaway": "Backtrack on 2D LCS table emitting matches once and non-matches as stepped, flush prefixes, and reverse."
+  },
+  "relatedProblems": [],
+  "externalLinks": [],
+  "corrections": []
+}

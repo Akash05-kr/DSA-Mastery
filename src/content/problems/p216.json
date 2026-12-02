@@ -1,0 +1,206 @@
+{
+  "id": 216,
+  "sourceNo": "22",
+  "slug": "asteroid-collision",
+  "title": "Asteroid Collision",
+  "originalTitle": "22. Asteroid Collision",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Stack Simulation",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Collision Stack (`+` Right / `-` Left)"
+  ],
+  "sourcePageStart": 796,
+  "sourcePageEnd": 799,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 796–799",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Simulate collisions between moving asteroids (`+` moves right, `-` moves left, equal speed): smaller explodes, equal-size both explode, same direction never collides.",
+  "whatToCalculate": "Surviving asteroid state.",
+  "inputFormat": "Integer array `asteroids` (non-zero sizes).",
+  "outputFormat": "Surviving asteroid state.",
+  "constraints": [
+    "Collision ONLY happens when stack top moves RIGHT (`> 0`) and incoming moves LEFT (`< 0`)!",
+    "`[-2, 2]` (left followed by right) NEVER collide — they move apart!"
+  ],
+  "observations": [
+    "Collisions only occur on `[..., +]` followed by `-`; smash smaller `+` tops, handle tie, survive if stack empty or `< 0`."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `asteroids` (non-zero sizes).",
+      "output": "`[10, 20, -10] -> [10, 20]`; `[2, -2] -> []`; `[-2, -1, 1, 2] -> [-2, -1, 1, 2]`.",
+      "explanation": "`[10, 20, -10] -> [10, 20]`; `[2, -2] -> []`; `[-2, -1, 1, 2] -> [-2, -1, 1, 2]`."
+    }
+  ],
+  "intuition": [
+    "Use a `vector<int>` as a stack. Positive (`> 0`) values always push cleanly. Negative (`< 0`) values collide rightward against positive stack tops (`st.back() > 0`) until destroyed or past all positive elements."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Stack Collision Simulation",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "On `< 0`, pop smaller positive stack tops, cancel equal size, and push only if surviving.",
+      "correctnessExplanation": "Every asteroid enters and leaves the stack at most once -> O(N) total collisions.",
+      "algorithmSteps": [
+        "If `a > 0`, push.",
+        "Else pop while `!empty && st.back() > 0 && st.back() < -a`.",
+        "If `st.back() == -a`, pop both; else if empty or `st.back() < 0`, push `a`."
+      ],
+      "cppCode": "vector<int> asteroidCollision(const vector<int>& asteroids) {\n    vector<int> st;\n    for (int a : asteroids) {\n        if (a > 0) {\n            st.push_back(a);\n        } else {\n            while (!st.empty() && st.back() > 0 && st.back() < -a) {\n                st.pop_back();\n            }\n            if (!st.empty() && st.back() == -a) {\n                st.pop_back();\n            } else if (st.empty() || st.back() < 0) {\n                st.push_back(a);\n            }\n        }\n    }\n    return st;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> asteroidCollision(const vector<int>& asteroids) {\n    vector<int> st;\n    for (int a : asteroids) {\n        if (a > 0) {\n            st.push_back(a);\n        } else {\n            while (!st.empty() && st.back() > 0 && st.back() < -a) {\n                st.pop_back();\n            }\n            if (!st.empty() && st.back() == -a) {\n                st.pop_back();\n            } else if (st.empty() || st.back() < 0) {\n                st.push_back(a);\n            }\n        }\n    }\n    return st;\n}\n\nint main() {\n    auto r1 = asteroidCollision({10, 20, -10});\n    cout << \"[\"; for (size_t i = 0; i < r1.size(); i++) cout << (i ? \",\" : \"\") << r1[i]; cout << \"]\\n\";\n    auto r2 = asteroidCollision({2, -2});\n    cout << \"[\"; for (size_t i = 0; i < r2.size(); i++) cout << (i ? \",\" : \"\") << r2[i]; cout << \"]\\n\";\n    auto r3 = asteroidCollision({-2, -1, 1, 2});\n    cout << \"[\"; for (size_t i = 0; i < r3.size(); i++) cout << (i ? \",\" : \"\") << r3[i]; cout << \"]\\n\";\n    return 0;\n}",
+      "expectedOutput": "[10,20]\n[]\n[-2,-1,1,2]",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(2N) = O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(2N) = O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Each asteroid pushed and popped at most once.",
+      "advantages": [
+        "Every asteroid enters and leaves the stack at most once -> O(N) total collisions."
+      ],
+      "limitations": [
+        "Using `vector<int>` avoids reversing `std::stack` at the end."
+      ],
+      "dryRuns": [
+        {
+          "id": "p216-d1",
+          "title": "[5, 10, -5]",
+          "headers": [
+            "Asteroid",
+            "Stack",
+            "Collision"
+          ],
+          "rows": [
+            [
+              "5",
+              "[5]",
+              "rightward push"
+            ],
+            [
+              "10",
+              "[5, 10]",
+              "rightward push"
+            ],
+            [
+              "-5",
+              "[5, 10]",
+              "|-5| < 10 -> -5 explodes"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "5",
+              "variables": {
+                "Asteroid": "5",
+                "Stack": "[5]",
+                "Collision": "rightward push"
+              },
+              "dataStructureState": "Asteroid: 5 | Stack: [5] | Collision: rightward push",
+              "action": "[5]",
+              "explanation": "rightward push",
+              "currentResult": "rightward push"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "10",
+              "variables": {
+                "Asteroid": "10",
+                "Stack": "[5, 10]",
+                "Collision": "rightward push"
+              },
+              "dataStructureState": "Asteroid: 10 | Stack: [5, 10] | Collision: rightward push",
+              "action": "[5, 10]",
+              "explanation": "rightward push",
+              "currentResult": "rightward push"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "-5",
+              "variables": {
+                "Asteroid": "-5",
+                "Stack": "[5, 10]",
+                "Collision": "|-5| < 10 -> -5 explodes"
+              },
+              "dataStructureState": "Asteroid: -5 | Stack: [5, 10] | Collision: |-5| < 10 -> -5 explodes",
+              "action": "[5, 10]",
+              "explanation": "|-5| < 10 -> -5 explodes",
+              "currentResult": "|-5| < 10 -> -5 explodes"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "[10,20]\n[]\n[-2,-1,1,2]",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Stack Collision Simulation",
+      "time": "O(2N) = O(N)",
+      "space": "O(N)",
+      "advantage": "Every asteroid enters and leaves the stack at most once -> O(N) total collisions",
+      "limitation": "Using `vector<int>` avoids reversing `std::stack` at the end"
+    }
+  ],
+  "keyTakeaway": "Collisions only occur on `[..., +]` followed by `-`; smash smaller `+` tops, handle tie, survive if stack empty or `< 0`.",
+  "patternClues": "Simulate pairwise opposing-direction collisions.",
+  "edgeCases": [
+    "Equal opposing `[2, -2] -> []`",
+    "Diverging `[-2, 5] -> [-2, 5]`"
+  ],
+  "commonMistakes": [
+    "Colliding when `st.back() < 0 && a > 0` (`-` then `+` move AWAY from each other!).",
+    "Using `abs(INT_MIN)` without `long long` if `-2^31` could appear."
+  ],
+  "interviewTips": [
+    "Using `vector<int>` as the stack returns the exact left-to-right final sequence with zero extra copy."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Collision Stack (`+` Right / `-` Left)",
+    "oneLineStatement": "Simulate collisions between moving asteroids (`+` moves right, `-` moves left, equal speed): smaller explodes, equal-size both explode, same direction never collides.",
+    "keyObservation": "Collisions only occur on `[..., +]` followed by `-`; smash smaller `+` tops, handle tie, survive if stack empty or `< 0`.",
+    "bestApproach": "Stack Collision Simulation",
+    "shortAlgorithm": "If `a > 0`, push. -> Else pop while `!empty && st.back() > 0 && st.back() < -a`. -> If `st.back() == -a`, pop both; else if empty or `st.back() < 0`, push `a`.",
+    "importantCode": "vector<int> asteroidCollision(const vector<int>& asteroids) {\n    vector<int> st;\n    for (int a : asteroids) {\n        if (a > 0) {\n            st.push_back(a);\n        } else {\n            while (!st.empty() && st.back() > 0 && st.back() < -a) {\n                st.pop_back();\n            }\n            if (!st.empty() && st.back() == -a) {\n                st.pop_back();\n            } else if (st.empty() || st.back() < 0) {\n                st.push_back(a);\n            }\n        }\n    }\n    return st;\n}",
+    "timeComplexity": "O(2N) = O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Equal opposing `[2, -2] -> []`",
+      "Diverging `[-2, 5] -> [-2, 5]`"
+    ],
+    "commonMistake": "Colliding when `st.back() < 0 && a > 0` (`-` then `+` move AWAY from each other!).",
+    "oneLineTakeaway": "Only `+` followed by `-` collides; smash smaller `+`, cancel tie, survive otherwise."
+  },
+  "relatedProblems": [
+    201
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

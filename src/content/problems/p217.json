@@ -1,0 +1,297 @@
+{
+  "id": 217,
+  "sourceNo": "23",
+  "slug": "sum-of-subarray-ranges",
+  "title": "Sum of Subarray Ranges",
+  "originalTitle": "23. Sum of Subarray Ranges",
+  "topic": "Stack and Queues",
+  "topicSlug": "stack-and-queues",
+  "subtopic": "Monotonic Stack Contribution",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Sum(Subarray Max) - Sum(Subarray Min)"
+  ],
+  "sourcePageStart": 800,
+  "sourcePageEnd": 808,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 800–808",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Compute the sum of `(max - min)` across all contiguous non-empty subarrays of `nums`.",
+  "whatToCalculate": "64-bit `long long` sum of all subarray ranges.",
+  "inputFormat": "Integer array `nums`.",
+  "outputFormat": "64-bit `long long` sum of all subarray ranges.",
+  "constraints": [
+    "Split `sum(max - min)` into `sum(max) - sum(min)` cleanly by linearity of expectation/summation!",
+    "Cast contribution product `(long long)(i - L) * (R - i) * arr[i]` to 64-bit BEFORE multiplying!"
+  ],
+  "observations": [
+    "`sum(max - min) = sum(subarray max) - sum(subarray min)` using #215 monotonic stack contribution twice."
+  ],
+  "examples": [
+    {
+      "input": "Integer array `nums`.",
+      "output": "`[1, 2, 3] -> 4`; `[4, -2, -3, 4, 1] -> 59`.",
+      "explanation": "`[1, 2, 3] -> 4`; `[4, -2, -3, 4, 1] -> 59`."
+    }
+  ],
+  "intuition": [
+    "Reuse #215 (`Sum of Subarray Minimums`) twice: once summing how many subarrays each element maximizes (`PGEE` + `NGE`), minus how many it minimizes (`PSEE` + `NSE`)."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Nested Subarray Running Min/Max",
+      "classification": "brute",
+      "sourceType": "source",
+      "intuition": "Fix `i`, extend `j >= i` updating `mn, mx`, accumulate `(long long)mx - mn`.",
+      "correctnessExplanation": "Direct definition check.",
+      "algorithmSteps": [
+        "Update `mn, mx` and add difference."
+      ],
+      "cppCode": "long long subArrayRangesBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    long long sum = 0;\n    for (int i = 0; i < n; i++) {\n        int mn = arr[i], mx = arr[i];\n        for (int j = i; j < n; j++) {\n            mn = min(mn, arr[j]);\n            mx = max(mx, arr[j]);\n            sum += (long long)mx - mn;\n        }\n    }\n    return sum;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long subArrayRangesBrute(const vector<int>& arr) {\n    int n = (int)arr.size();\n    long long sum = 0;\n    for (int i = 0; i < n; i++) {\n        int mn = arr[i], mx = arr[i];\n        for (int j = i; j < n; j++) {\n            mn = min(mn, arr[j]);\n            mx = max(mx, arr[j]);\n            sum += (long long)mx - mn;\n        }\n    }\n    return sum;\n}\n\nint main() {\n    cout << subArrayRangesBrute({1, 2, 3}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(N^2)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N^2)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Quadratic loops.",
+      "advantages": [
+        "Direct definition check."
+      ],
+      "limitations": [
+        "TLE for `N = 1000..10^5`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p217-a1-d1",
+          "title": "[1,2,3]",
+          "headers": [
+            "[1,2],[2,3],[1,2,3]",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "1 + 1 + 2",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1 + 1 + 2",
+              "variables": {
+                "[1,2],[2,3],[1,2,3]": "1 + 1 + 2",
+                "Sum": "4"
+              },
+              "dataStructureState": "[1,2],[2,3],[1,2,3]: 1 + 1 + 2 | Sum: 4",
+              "action": "1 + 1 + 2",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    },
+    {
+      "id": "a2",
+      "name": "Parameterized Monotonic Stack (`SumMax - SumMin`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Compute `sumExtremes(true) - sumExtremes(false)` via shared monotonic stack helper.",
+      "correctnessExplanation": "Extracting a unified boolean helper avoids duplicating 4 separate stack functions cleanly.",
+      "algorithmSteps": [
+        "Compute `rightBound` (strict pop `<=`/`>=`) and `leftBound` (inclusive pop `<`/`>`).",
+        "Sum `(long long)(i - L) * (R - i) * arr[i]`.",
+        "Return `sumMax - sumMin`."
+      ],
+      "cppCode": "long long sumExtremes(const vector<int>& arr, bool findMax) {\n    int n = (int)arr.size();\n    vector<int> rightBound(n, n), leftBound(n, -1);\n    stack<int> st;\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && (findMax ? arr[st.top()] <= arr[i] : arr[st.top()] >= arr[i])) st.pop();\n        rightBound[i] = st.empty() ? n : st.top();\n        st.push(i);\n    }\n    while (!st.empty()) st.pop();\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && (findMax ? arr[st.top()] < arr[i] : arr[st.top()] > arr[i])) st.pop();\n        leftBound[i] = st.empty() ? -1 : st.top();\n        st.push(i);\n    }\n    long long ans = 0;\n    for (int i = 0; i < n; i++) {\n        ans += (long long)(i - leftBound[i]) * (rightBound[i] - i) * arr[i];\n    }\n    return ans;\n}\n\nlong long subArrayRanges(const vector<int>& arr) {\n    return sumExtremes(arr, true) - sumExtremes(arr, false);\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long sumExtremes(const vector<int>& arr, bool findMax) {\n    int n = (int)arr.size();\n    vector<int> rightBound(n, n), leftBound(n, -1);\n    stack<int> st;\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && (findMax ? arr[st.top()] <= arr[i] : arr[st.top()] >= arr[i])) st.pop();\n        rightBound[i] = st.empty() ? n : st.top();\n        st.push(i);\n    }\n    while (!st.empty()) st.pop();\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && (findMax ? arr[st.top()] < arr[i] : arr[st.top()] > arr[i])) st.pop();\n        leftBound[i] = st.empty() ? -1 : st.top();\n        st.push(i);\n    }\n    long long ans = 0;\n    for (int i = 0; i < n; i++) {\n        ans += (long long)(i - leftBound[i]) * (rightBound[i] - i) * arr[i];\n    }\n    return ans;\n}\n\nlong long subArrayRanges(const vector<int>& arr) {\n    return sumExtremes(arr, true) - sumExtremes(arr, false);\n}\n\nint main() {\n    cout << subArrayRanges({1, 2, 3}) << \"\\n\";\n    cout << subArrayRanges({4, -2, -3, 4, 1}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "4\n59",
+      "codeExplanation": [],
+      "stlUsed": [
+        "stack"
+      ],
+      "timeComplexity": "O(N)",
+      "spaceComplexity": "O(N)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(N)"
+        }
+      ],
+      "complexityExplanation": "Four linear stack scans (`O(N)` total).",
+      "advantages": [
+        "Extracting a unified boolean helper avoids duplicating 4 separate stack functions cleanly."
+      ],
+      "limitations": [
+        "Must use `long long` for product and final sum."
+      ],
+      "dryRuns": [
+        {
+          "id": "p217-a2-d1",
+          "title": "[1, 2, 3]",
+          "headers": [
+            "Component",
+            "Contributions (i=0,1,2)",
+            "Sum"
+          ],
+          "rows": [
+            [
+              "Sum of Max",
+              "1*1*1 + 2*1*2 + 3*1*3",
+              "14"
+            ],
+            [
+              "Sum of Min",
+              "1*3*1 + 1*2*2 + 1*1*3",
+              "10"
+            ],
+            [
+              "Range Total",
+              "14 - 10",
+              "4"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "Sum of Max",
+              "variables": {
+                "Component": "Sum of Max",
+                "Contributions (i=0,1,2)": "1*1*1 + 2*1*2 + 3*1*3",
+                "Sum": "14"
+              },
+              "dataStructureState": "Component: Sum of Max | Contributions (i=0,1,2): 1*1*1 + 2*1*2 + 3*1*3 | Sum: 14",
+              "action": "1*1*1 + 2*1*2 + 3*1*3",
+              "explanation": "14",
+              "currentResult": "14"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "Sum of Min",
+              "variables": {
+                "Component": "Sum of Min",
+                "Contributions (i=0,1,2)": "1*3*1 + 1*2*2 + 1*1*3",
+                "Sum": "10"
+              },
+              "dataStructureState": "Component: Sum of Min | Contributions (i=0,1,2): 1*3*1 + 1*2*2 + 1*1*3 | Sum: 10",
+              "action": "1*3*1 + 1*2*2 + 1*1*3",
+              "explanation": "10",
+              "currentResult": "10"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "Range Total",
+              "variables": {
+                "Component": "Range Total",
+                "Contributions (i=0,1,2)": "14 - 10",
+                "Sum": "4"
+              },
+              "dataStructureState": "Component: Range Total | Contributions (i=0,1,2): 14 - 10 | Sum: 4",
+              "action": "14 - 10",
+              "explanation": "4",
+              "currentResult": "4"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "stack-queue",
+      "testCases": [
+        {
+          "id": "tc-a2",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "4\n59",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Brute Force",
+      "technique": "Nested Subarray Running Min/Max",
+      "time": "O(N^2)",
+      "space": "O(1)",
+      "advantage": "Direct definition check",
+      "limitation": "TLE for `N = 1000"
+    },
+    {
+      "approach": "Optimal",
+      "technique": "Parameterized Monotonic Stack (`SumMax - SumMin`)",
+      "time": "O(N)",
+      "space": "O(N)",
+      "advantage": "Extracting a unified boolean helper avoids duplicating 4 separate stack functions cleanly",
+      "limitation": "Must use `long long` for product and final sum"
+    }
+  ],
+  "keyTakeaway": "`sum(max - min) = sum(subarray max) - sum(subarray min)` using #215 monotonic stack contribution twice.",
+  "patternClues": "Sum of `(max - min)` over all subarrays in O(N).",
+  "edgeCases": [
+    "Duplicates (`asymmetric tie-break`)",
+    "Negative values",
+    "1 element -> 0"
+  ],
+  "commonMistakes": [
+    "Multiplying `long long left * right * (int)arr[i]` without ensuring `left`/`right` stay `long long`, or overflow in brute `largest - smallest` when elements span `[INT_MIN, INT_MAX]`."
+  ],
+  "interviewTips": [
+    "Notice how parameterizing `sumExtremes(arr, findMax)` eliminates 4 nearly-identical `findNSE/PSEE/NGE/PGEE` functions!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "stack"
+  ],
+  "quickRevision": {
+    "pattern": "Sum(Subarray Max) - Sum(Subarray Min)",
+    "oneLineStatement": "Compute the sum of `(max - min)` across all contiguous non-empty subarrays of `nums`.",
+    "keyObservation": "`sum(max - min) = sum(subarray max) - sum(subarray min)` using #215 monotonic stack contribution twice.",
+    "bestApproach": "Parameterized Monotonic Stack (`SumMax - SumMin`)",
+    "shortAlgorithm": "Compute `rightBound` (strict pop `<=`/`>=`) and `leftBound` (inclusive pop `<`/`>`). -> Sum `(long long)(i - L) * (R - i) * arr[i]`. -> Return `sumMax - sumMin`.",
+    "importantCode": "long long sumExtremes(const vector<int>& arr, bool findMax) {\n    int n = (int)arr.size();\n    vector<int> rightBound(n, n), leftBound(n, -1);\n    stack<int> st;\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.empty() && (findMax ? arr[st.top()] <= arr[i] : arr[st.top()] >= arr[i])) st.pop();\n        rightBound[i] = st.empty() ? n : st.top();\n        st.push(i);\n    }\n    while (!st.empty()) st.pop();\n    for (int i = 0; i < n; i++) {\n        while (!st.empty() && (findMax ? arr[st.top()] < arr[i] : arr[st.top()] > arr[i])) st.pop();\n        leftBound[i] = st.empty() ? -1 : st.top();\n        st.push(i);\n    }\n    long long ans = 0;\n    for (int i = 0; i < n; i++) {\n        ans += (long long)(i - leftBound[i]) * (rightBound[i] - i) * arr[i];\n    }\n    return ans;\n}\n\nlong long subArrayRanges(const vector<int>& arr) {\n    return sumExtremes(arr, true) - sumExtremes(arr, false);\n}",
+    "timeComplexity": "O(N)",
+    "spaceComplexity": "O(N)",
+    "edgeCases": [
+      "Duplicates (`asymmetric tie-break`)",
+      "Negative values",
+      "1 element -> 0"
+    ],
+    "commonMistake": "Multiplying `long long left * right * (int)arr[i]` without ensuring `left`/`right` stay `long long`, or overflow in brute `largest - smallest` when elements span `[INT_MIN, INT_MAX]`.",
+    "oneLineTakeaway": "`sumExtremes(arr, true) - sumExtremes(arr, false)` in O(N), 64-bit safe."
+  },
+  "relatedProblems": [
+    215
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Unified 4 duplicate stack passes into one parameterized `sumExtremes(arr, bool)` helper and tested `[4,-2,-3,4,1] -> 59`."
+  ]
+}

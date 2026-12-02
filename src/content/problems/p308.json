@@ -1,0 +1,231 @@
+{
+  "id": 308,
+  "sourceNo": "5",
+  "slug": "floor-in-a-binary-search-tree",
+  "title": "Floor in a Binary Search Tree",
+  "originalTitle": "5. Floor in a Binary Search Tree",
+  "topic": "Binary Search Trees",
+  "topicSlug": "binary-search-trees",
+  "subtopic": "BST Queries & Updates",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Iterative Candidate-Recording Descent"
+  ],
+  "sourcePageStart": 1291,
+  "sourcePageEnd": 1294,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1291–1294",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Find the **Floor** of a `key` in a Binary Search Tree: the largest node value in the BST that is **less than or equal to** `key` (return `-1` if no such node exists).",
+  "whatToCalculate": "Largest value `<= key`, or `-1`.",
+  "inputFormat": "Root pointer `TreeNode* root` and integer `key`.",
+  "outputFormat": "Largest value `<= key`, or `-1`.",
+  "constraints": [
+    "Save `floorVal = root->val` BEFORE stepping `right` whenever `root->val < key`"
+  ],
+  "observations": [
+    "Equal -> return; `key < val` -> go left; `key > val` -> **record `floor = val`** and go right (`O(H), O(1)`)."
+  ],
+  "examples": [
+    {
+      "input": "Root pointer `TreeNode* root` and integer `key`.",
+      "output": "BST `[10, 5, 13, 3, 6, 9]`: `floor(8) = 6`, `floor(2) = -1`.",
+      "explanation": "BST `[10, 5, 13, 3, 6, 9]`: `floor(8) = 6`, `floor(2) = -1`."
+    }
+  ],
+  "intuition": [
+    "Exact mirror of Ceil (#307): when `root->val > key`, `root` is too large so step `left` discarding it; when `root->val < key`, `root` IS a valid `<= key` candidate, so save `floorVal = root->val` and step `right` hoping to find a larger value still `<= key`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Iterative Floor Descent (`O(H)`, `O(1)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Return `key` if equal; move `left` if `root->val > key`; save `floor = root->val` and move `right` if `root->val < key`.",
+      "correctnessExplanation": "Every right step strictly increases candidate values while staying `<= key`, converging to the maximum valid floor.",
+      "algorithmSteps": [
+        "Init `floorVal = -1`.",
+        "While `root`: equal -> return `key`; `key > root->val` -> `floorVal = root->val; root = root->right;`; else `root = root->left;`."
+      ],
+      "cppCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint floorInBST(const TreeNode* root, int key) {\n    int floorVal = -1;\n    while (root != nullptr) {\n        if (root->val == key) return root->val;\n        if (key > root->val) {\n            floorVal = root->val; // Valid candidate (<= key); try finding larger on right\n            root = root->right;\n        } else {\n            root = root->left;\n        }\n    }\n    return floorVal;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint floorInBST(const TreeNode* root, int key) {\n    int floorVal = -1;\n    while (root != nullptr) {\n        if (root->val == key) return root->val;\n        if (key > root->val) {\n            floorVal = root->val; // Valid candidate (<= key); try finding larger on right\n            root = root->right;\n        } else {\n            root = root->left;\n        }\n    }\n    return floorVal;\n}\n\nint main() {\n    TreeNode n10(10), n5(5), n13(13), n3(3), n6(6), n9(9);\n    n10.left = &n5; n10.right = &n13; n5.left = &n3; n5.right = &n6; n6.right = &n9;\n    cout << floorInBST(&n10, 8) << \"\\n\";\n    cout << floorInBST(&n10, 2) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "6\n-1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(H)",
+      "spaceComplexity": "O(1)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(H)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1)"
+        }
+      ],
+      "complexityExplanation": "Follows single root-to-leaf path in constant extra space.",
+      "advantages": [
+        "Every right step strictly increases candidate values while staying `<= key`, converging to the maximum valid floor."
+      ],
+      "limitations": [
+        "Uses `-1` when no value `<= key` exists."
+      ],
+      "dryRuns": [
+        {
+          "id": "p308-d1",
+          "title": "BST [10,5,13,3,6,9], key=8",
+          "headers": [
+            "Node",
+            "Comparison",
+            "floorVal",
+            "Move"
+          ],
+          "rows": [
+            [
+              "10",
+              "8 < 10 (too big)",
+              "-1",
+              "left -> 5"
+            ],
+            [
+              "5",
+              "8 > 5 (candidate!)",
+              "5",
+              "right -> 6"
+            ],
+            [
+              "6",
+              "8 > 6 (better!)",
+              "6",
+              "right -> 9"
+            ],
+            [
+              "9",
+              "8 < 9 (too big)",
+              "6",
+              "left -> null => return 6"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "10",
+              "variables": {
+                "Node": "10",
+                "Comparison": "8 < 10 (too big)",
+                "floorVal": "-1",
+                "Move": "left -> 5"
+              },
+              "dataStructureState": "Node: 10 | Comparison: 8 < 10 (too big) | floorVal: -1 | Move: left -> 5",
+              "action": "-1",
+              "explanation": "left -> 5",
+              "currentResult": "left -> 5"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "5",
+              "variables": {
+                "Node": "5",
+                "Comparison": "8 > 5 (candidate!)",
+                "floorVal": "5",
+                "Move": "right -> 6"
+              },
+              "dataStructureState": "Node: 5 | Comparison: 8 > 5 (candidate!) | floorVal: 5 | Move: right -> 6",
+              "action": "5",
+              "explanation": "right -> 6",
+              "currentResult": "right -> 6"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "6",
+              "variables": {
+                "Node": "6",
+                "Comparison": "8 > 6 (better!)",
+                "floorVal": "6",
+                "Move": "right -> 9"
+              },
+              "dataStructureState": "Node: 6 | Comparison: 8 > 6 (better!) | floorVal: 6 | Move: right -> 9",
+              "action": "6",
+              "explanation": "right -> 9",
+              "currentResult": "right -> 9"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "9",
+              "variables": {
+                "Node": "9",
+                "Comparison": "8 < 9 (too big)",
+                "floorVal": "6",
+                "Move": "left -> null => return 6"
+              },
+              "dataStructureState": "Node: 9 | Comparison: 8 < 9 (too big) | floorVal: 6 | Move: left -> null => return 6",
+              "action": "6",
+              "explanation": "left -> null => return 6",
+              "currentResult": "left -> null => return 6"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "tree",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "6\n-1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Iterative Floor Descent (`O(H)`, `O(1)`)",
+      "time": "O(H)",
+      "space": "O(1)",
+      "advantage": "Every right step strictly increases candidate values while staying `<= key`, converging to the maximum valid floor",
+      "limitation": "Uses `-1` when no value `<= key` exists"
+    }
+  ],
+  "keyTakeaway": "Equal -> return; `key < val` -> go left; `key > val` -> **record `floor = val`** and go right (`O(H), O(1)`).",
+  "patternClues": "Largest value <= target key in a BST.",
+  "edgeCases": [
+    "key smaller than min element -> `-1`",
+    "Exact hit -> `key`"
+  ],
+  "commonMistakes": [
+    "Recording `floorVal` when moving `left` instead of `right`."
+  ],
+  "interviewTips": [
+    "Note Floor & Ceil together cleanly implement lower_bound / upper_bound on a dynamic BST!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Iterative Candidate-Recording Descent",
+    "oneLineStatement": "Find the **Floor** of a `key` in a Binary Search Tree: the largest node value in the BST that is **less than or equal to** `key` (return `-1` if no such node exists).",
+    "keyObservation": "Equal -> return; `key < val` -> go left; `key > val` -> **record `floor = val`** and go right (`O(H), O(1)`).",
+    "bestApproach": "Iterative Floor Descent (`O(H)`, `O(1)`)",
+    "shortAlgorithm": "Init `floorVal = -1`. -> While `root`: equal -> return `key`; `key > root->val` -> `floorVal = root->val; root = root->right;`; else `root = root->left;`.",
+    "importantCode": "struct TreeNode {\n    int val;\n    TreeNode *left = nullptr, *right = nullptr;\n    TreeNode(int x) : val(x) {}\n};\nint floorInBST(const TreeNode* root, int key) {\n    int floorVal = -1;\n    while (root != nullptr) {\n        if (root->val == key) return root->val;\n        if (key > root->val) {\n            floorVal = root->val; // Valid candidate (<= key); try finding larger on right\n            root = root->right;\n        } else {\n            root = root->left;\n        }\n    }\n    return floorVal;\n}",
+    "timeComplexity": "O(H)",
+    "spaceComplexity": "O(1)",
+    "edgeCases": [
+      "key smaller than min element -> `-1`",
+      "Exact hit -> `key`"
+    ],
+    "commonMistake": "Recording `floorVal` when moving `left` instead of `right`.",
+    "oneLineTakeaway": "Record `floor = root->val` only when moving `right` (`val < key`), returning on exact hit in `O(H), O(1)`."
+  },
+  "relatedProblems": [
+    307,
+    305
+  ],
+  "externalLinks": [],
+  "corrections": []
+}

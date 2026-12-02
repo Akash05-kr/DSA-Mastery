@@ -1,0 +1,215 @@
+{
+  "id": 144,
+  "sourceNo": "22",
+  "slug": "add-two-numbers-represented-as-linked-lists",
+  "title": "Add two numbers represented as Linked Lists",
+  "originalTitle": "21. Add two numbers represented as Linked Lists",
+  "topic": "Linked Lists",
+  "topicSlug": "linked-lists",
+  "subtopic": "Linked List Arithmetic",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Elementary Digit-by-Digit Addition"
+  ],
+  "sourcePageStart": 511,
+  "sourcePageEnd": 513,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 511–513",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Two non-negative integers are stored in reverse digit order (ones digit at head) in two linked lists. Add them and return the sum as a reverse-digit linked list.",
+  "whatToCalculate": "Head of reversed-digit sum linked list.",
+  "inputFormat": "Two reversed-digit list heads `l1` and `l2`.",
+  "outputFormat": "Head of reversed-digit sum linked list.",
+  "constraints": [
+    "Loop condition `while (l1 || l2 || carry)` handles unequal lengths and final carry uniformly in one loop!"
+  ],
+  "observations": [
+    "`while (l1 || l2 || carry)` + stack `dummy` handles different lengths and final carries cleanly."
+  ],
+  "examples": [
+    {
+      "input": "Two reversed-digit list heads `l1` and `l2`.",
+      "output": "`(2 -> 4 -> 3) + (5 -> 6 -> 4)` -> `7 -> 0 -> 8` (`342 + 465 = 807`).",
+      "explanation": "`(2 -> 4 -> 3) + (5 -> 6 -> 4)` -> `7 -> 0 -> 8` (`342 + 465 = 807`)."
+    }
+  ],
+  "intuition": [
+    "Because digits are already stored least-significant first, simulate elementary addition directly from head to tail with a `carry` variable and a stack `dummy` head."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Dummy Head Digit-by-Digit Addition",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Walk both lists while either pointer is non-null or `carry > 0`, emitting `sum % 10` nodes.",
+      "correctnessExplanation": "`|| carry` in the single `while` condition automatically appends a trailing `1` carry node if needed.",
+      "algorithmSteps": [
+        "Create stack `Node dummy(0)` and `cur = &dummy`, `carry = 0`.",
+        "While `l1 || l2 || carry`: add available digits + carry, set `carry = sum / 10`, append `new Node(sum % 10)`."
+      ],
+      "cppCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* addTwoNumbers(Node* l1, Node* l2) {\n    Node dummy(0);\n    Node* cur = &dummy;\n    int carry = 0;\n    while (l1 != nullptr || l2 != nullptr || carry != 0) {\n        int sum = carry;\n        if (l1) { sum += l1->data; l1 = l1->next; }\n        if (l2) { sum += l2->data; l2 = l2->next; }\n        carry = sum / 10;\n        cur->next = new Node(sum % 10);\n        cur = cur->next;\n    }\n    return dummy.next;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* addTwoNumbers(Node* l1, Node* l2) {\n    Node dummy(0);\n    Node* cur = &dummy;\n    int carry = 0;\n    while (l1 != nullptr || l2 != nullptr || carry != 0) {\n        int sum = carry;\n        if (l1) { sum += l1->data; l1 = l1->next; }\n        if (l2) { sum += l2->data; l2 = l2->next; }\n        carry = sum / 10;\n        cur->next = new Node(sum % 10);\n        cur = cur->next;\n    }\n    return dummy.next;\n}\n\nint main() {\n    printLL(addTwoNumbers(buildLL({2, 4, 3}), buildLL({5, 6, 4})));\n    printLL(addTwoNumbers(buildLL({9, 9, 9}), buildLL({1})));\n    return 0;\n}",
+      "expectedOutput": "7 -> 0 -> 8\n0 -> 0 -> 0 -> 1",
+      "codeExplanation": [],
+      "stlUsed": [],
+      "timeComplexity": "O(max(N, M))",
+      "spaceComplexity": "O(max(N, M)) output (O(1) aux)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(max(N, M))"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(max(N, M)) output (O(1) aux)"
+        }
+      ],
+      "complexityExplanation": "Each node in longer list visited once.",
+      "advantages": [
+        "`|| carry` in the single `while` condition automatically appends a trailing `1` carry node if needed."
+      ],
+      "limitations": [
+        "If input lists are forward-ordered (LC 445), reverse both inputs (or use two stacks) first."
+      ],
+      "dryRuns": [
+        {
+          "id": "p144-d1",
+          "title": "(2->4->3) + (5->6->4)",
+          "headers": [
+            "Step",
+            "sum",
+            "digit",
+            "carry"
+          ],
+          "rows": [
+            [
+              "1",
+              "2+5+0 = 7",
+              "7",
+              "0"
+            ],
+            [
+              "2",
+              "4+6+0 = 10",
+              "0",
+              "1"
+            ],
+            [
+              "3",
+              "3+4+1 = 8",
+              "8",
+              "0"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "1",
+              "variables": {
+                "Step": "1",
+                "sum": "2+5+0 = 7",
+                "digit": "7",
+                "carry": "0"
+              },
+              "dataStructureState": "Step: 1 | sum: 2+5+0 = 7 | digit: 7 | carry: 0",
+              "action": "7",
+              "explanation": "0",
+              "currentResult": "0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "2",
+              "variables": {
+                "Step": "2",
+                "sum": "4+6+0 = 10",
+                "digit": "0",
+                "carry": "1"
+              },
+              "dataStructureState": "Step: 2 | sum: 4+6+0 = 10 | digit: 0 | carry: 1",
+              "action": "0",
+              "explanation": "1",
+              "currentResult": "1"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "3",
+              "variables": {
+                "Step": "3",
+                "sum": "3+4+1 = 8",
+                "digit": "8",
+                "carry": "0"
+              },
+              "dataStructureState": "Step: 3 | sum: 3+4+1 = 8 | digit: 8 | carry: 0",
+              "action": "8",
+              "explanation": "0",
+              "currentResult": "0"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "linked-list",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "7 -> 0 -> 8\n0 -> 0 -> 0 -> 1",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Dummy Head Digit-by-Digit Addition",
+      "time": "O(max(N, M))",
+      "space": "O(max(N, M)) output (O(1) aux)",
+      "advantage": "`|| carry` in the single `while` condition automatically appends a trailing `1` carry node if needed",
+      "limitation": "If input lists are forward-ordered (LC 445), reverse both inputs (or use two stacks) first"
+    }
+  ],
+  "keyTakeaway": "`while (l1 || l2 || carry)` + stack `dummy` handles different lengths and final carries cleanly.",
+  "patternClues": "Add two numbers stored in reverse-order linked lists.",
+  "edgeCases": [
+    "Unequal lengths (`999 + 1`)",
+    "Leading carry (`5 + 5 -> 0 -> 1`)",
+    "Zero + zero"
+  ],
+  "commonMistakes": [
+    "Stopping when `l1 || l2` and forgetting final `carry == 1` (e.g., `999 + 1`).",
+    "Leaking `new Node(-1)` dummy pointer."
+  ],
+  "interviewTips": [
+    "Always check follow-up: what if digits are stored in *forward* order? Use stacks or reverse lists + LC2!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [],
+  "quickRevision": {
+    "pattern": "Elementary Digit-by-Digit Addition",
+    "oneLineStatement": "Two non-negative integers are stored in reverse digit order (ones digit at head) in two linked lists. Add them and return the sum as a reverse-digit linked list.",
+    "keyObservation": "`while (l1 || l2 || carry)` + stack `dummy` handles different lengths and final carries cleanly.",
+    "bestApproach": "Dummy Head Digit-by-Digit Addition",
+    "shortAlgorithm": "Create stack `Node dummy(0)` and `cur = &dummy`, `carry = 0`. -> While `l1 || l2 || carry`: add available digits + carry, set `carry = sum / 10`, append `new Node(sum % 10)`.",
+    "importantCode": "struct Node {\n    int data;\n    Node* next;\n    Node(int d, Node* n = nullptr) : data(d), next(n) {}\n};\n\nNode* buildLL(const vector<int>& arr) {\n    Node dummy(0);\n    Node* tail = &dummy;\n    for (int x : arr) { tail->next = new Node(x); tail = tail->next; }\n    return dummy.next;\n}\n\nvoid printLL(Node* head) {\n    for (Node* cur = head; cur; cur = cur->next) {\n        cout << cur->data << (cur->next ? \" -> \" : \"\");\n    }\n    cout << \"\\n\";\n}\n\nNode* addTwoNumbers(Node* l1, Node* l2) {\n    Node dummy(0);\n    Node* cur = &dummy;\n    int carry = 0;\n    while (l1 != nullptr || l2 != nullptr || carry != 0) {\n        int sum = carry;\n        if (l1) { sum += l1->data; l1 = l1->next; }\n        if (l2) { sum += l2->data; l2 = l2->next; }\n        carry = sum / 10;\n        cur->next = new Node(sum % 10);\n        cur = cur->next;\n    }\n    return dummy.next;\n}",
+    "timeComplexity": "O(max(N, M))",
+    "spaceComplexity": "O(max(N, M)) output (O(1) aux)",
+    "edgeCases": [
+      "Unequal lengths (`999 + 1`)",
+      "Leading carry (`5 + 5 -> 0 -> 1`)",
+      "Zero + zero"
+    ],
+    "commonMistake": "Stopping when `l1 || l2` and forgetting final `carry == 1` (e.g., `999 + 1`).",
+    "oneLineTakeaway": "`while (l1 || l2 || carry)` with stack `dummy` adds aligned reverse-order digits."
+  },
+  "relatedProblems": [
+    143
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced leaked `new Node()` dummy with stack-allocated `Node dummy(0)`."
+  ]
+}

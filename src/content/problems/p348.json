@@ -1,0 +1,251 @@
+{
+  "id": 348,
+  "sourceNo": "29",
+  "slug": "dijkstras-algorithm-using-priority-queue-g-32",
+  "title": "Dijkstra’s Algorithm – Using Priority Queue : G-32",
+  "originalTitle": "29. Dijkstra’s Algorithm – Using Priority Queue : G-32",
+  "topic": "Graphs",
+  "topicSlug": "graphs",
+  "subtopic": "Shortest Path Algorithms",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Dijkstra via Min-Heap `priority_queue` (Lazy Deletion)"
+  ],
+  "sourcePageStart": 1500,
+  "sourcePageEnd": 1505,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1500–1505",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Implement standard **Dijkstra's Algorithm** using a Min-Heap `priority_queue` (`greater<pair<int,int>>`) with lazy duplicate skipping (`if (currDist > dist[node]) continue;`).",
+  "whatToCalculate": "Shortest distance vector from `src`.",
+  "inputFormat": "`V`, non-negative weighted `adj`, and `src`.",
+  "outputFormat": "Shortest distance vector from `src`.",
+  "constraints": [
+    "ALWAYS include `if (currDist > dist[node]) continue;` right after `pq.pop()` — otherwise stale entries re-relax edges (`O(E^2)` slowdowns in dense graphs!)",
+    "Never use plain FIFO `queue` for weighted graphs — Dijkstra needs Min-Heap!"
+  ],
+  "observations": [
+    "Min-Heap `{dist, node}` + lazy skip `if (currDist > dist[node]) continue;` + `long long` if sums > 2e9!"
+  ],
+  "examples": [
+    {
+      "input": "`V`, non-negative weighted `adj`, and `src`.",
+      "output": "5-node DAG/digraph from `0` -> `0 2 3 9 6`.",
+      "explanation": "5-node DAG/digraph from `0` -> `0 2 3 9 6`."
+    }
+  ],
+  "intuition": [
+    "Since `priority_queue` doesn't support `erase` on arbitrary pairs, simply push `{newDist, next}` on every relaxation and lazily skip any popped pair whose `currDist > dist[node]` because a better path has already settled `node`!"
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Min-Heap `priority_queue` Dijkstra (`O((V + E) log V)`)",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Pop `{currDist, node}` from Min-Heap; skip if `currDist > dist[node]`; relax neighbors pushing `{dist[next], next}`.",
+      "correctnessExplanation": "Contiguous `vector`-backed binary heap outperforms `std::set` in practice with the same `O(E log V)` asymptotic bound.",
+      "algorithmSteps": [
+        "Init `dist(V, 1e9)`, `dist[src] = 0`, `pq.push({0, src})`.",
+        "Pop `{currDist, node}`; `if (currDist > dist[node]) continue;`.",
+        "Relax `dist[node] + wt < dist[next]` and push `{dist[next], next}`."
+      ],
+      "cppCode": "vector<int> dijkstraPQ(int V, const vector<vector<pair<int, int>>>& adj, int src) {\n    const int INF = 1e9;\n    vector<int> dist(V, INF);\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    dist[src] = 0;\n    pq.push({0, src});\n    while (!pq.empty()) {\n        auto [currDist, node] = pq.top();\n        pq.pop();\n        if (currDist > dist[node]) continue; // Skip outdated lazy duplicate\n        for (auto [next, wt] : adj[node]) {\n            if (dist[node] + wt < dist[next]) {\n                dist[next] = dist[node] + wt;\n                pq.push({dist[next], next});\n            }\n        }\n    }\n    return dist;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> dijkstraPQ(int V, const vector<vector<pair<int, int>>>& adj, int src) {\n    const int INF = 1e9;\n    vector<int> dist(V, INF);\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    dist[src] = 0;\n    pq.push({0, src});\n    while (!pq.empty()) {\n        auto [currDist, node] = pq.top();\n        pq.pop();\n        if (currDist > dist[node]) continue; // Skip outdated lazy duplicate\n        for (auto [next, wt] : adj[node]) {\n            if (dist[node] + wt < dist[next]) {\n                dist[next] = dist[node] + wt;\n                pq.push({dist[next], next});\n            }\n        }\n    }\n    return dist;\n}\n\nint main() {\n    int V = 5;\n    vector<vector<pair<int, int>>> adj(V);\n    adj[0].push_back({1, 2}); adj[0].push_back({2, 4});\n    adj[1].push_back({2, 1}); adj[1].push_back({3, 7});\n    adj[2].push_back({4, 3}); adj[3].push_back({4, 2});\n    auto dist = dijkstraPQ(V, adj, 0);\n    for (size_t i = 0; i < dist.size(); i++) cout << (i ? \" \" : \"\") << dist[i];\n    cout << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "0 2 3 9 6",
+      "codeExplanation": [],
+      "stlUsed": [
+        "priority_queue"
+      ],
+      "timeComplexity": "O((V + E) log V)",
+      "spaceComplexity": "O(V + E)",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O((V + E) log V)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(V + E)"
+        }
+      ],
+      "complexityExplanation": "At most `O(E)` entries enter `pq`, each costing `O(log E) = O(log V)`.",
+      "advantages": [
+        "Contiguous `vector`-backed binary heap outperforms `std::set` in practice with the same `O(E log V)` asymptotic bound."
+      ],
+      "limitations": [
+        "Use `long long` (`LLONG_MAX`) whenever summed edge weights could exceed `2e9`."
+      ],
+      "dryRuns": [
+        {
+          "id": "p348-d1",
+          "title": "5 vertices from 0",
+          "headers": [
+            "Popped (d, node)",
+            "dist[] Update",
+            "pq Push"
+          ],
+          "rows": [
+            [
+              "(0, 0)",
+              "dist[1]=2, dist[2]=4",
+              "(2,1), (4,2)"
+            ],
+            [
+              "(2, 1)",
+              "dist[2]=3!, dist[3]=9",
+              "(3,2), (9,3)"
+            ],
+            [
+              "(3, 2)",
+              "dist[4]=6",
+              "(6,4)"
+            ],
+            [
+              "(4, 2)",
+              "4 > dist[2](3) -> SKIP stale!",
+              "-"
+            ],
+            [
+              "(6, 4) -> (9, 3)",
+              "final",
+              "[0, 2, 3, 9, 6]"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(0, 0)",
+              "variables": {
+                "Popped (d, node)": "(0, 0)",
+                "dist[] Update": "dist[1]=2, dist[2]=4",
+                "pq Push": "(2,1), (4,2)"
+              },
+              "dataStructureState": "Popped (d, node): (0, 0) | dist[] Update: dist[1]=2, dist[2]=4 | pq Push: (2,1), (4,2)",
+              "action": "dist[1]=2, dist[2]=4",
+              "explanation": "(2,1), (4,2)",
+              "currentResult": "(2,1), (4,2)"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(2, 1)",
+              "variables": {
+                "Popped (d, node)": "(2, 1)",
+                "dist[] Update": "dist[2]=3!, dist[3]=9",
+                "pq Push": "(3,2), (9,3)"
+              },
+              "dataStructureState": "Popped (d, node): (2, 1) | dist[] Update: dist[2]=3!, dist[3]=9 | pq Push: (3,2), (9,3)",
+              "action": "dist[2]=3!, dist[3]=9",
+              "explanation": "(3,2), (9,3)",
+              "currentResult": "(3,2), (9,3)"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(3, 2)",
+              "variables": {
+                "Popped (d, node)": "(3, 2)",
+                "dist[] Update": "dist[4]=6",
+                "pq Push": "(6,4)"
+              },
+              "dataStructureState": "Popped (d, node): (3, 2) | dist[] Update: dist[4]=6 | pq Push: (6,4)",
+              "action": "dist[4]=6",
+              "explanation": "(6,4)",
+              "currentResult": "(6,4)"
+            },
+            {
+              "stepNumber": 4,
+              "iteration": "(4, 2)",
+              "variables": {
+                "Popped (d, node)": "(4, 2)",
+                "dist[] Update": "4 > dist[2](3) -> SKIP stale!",
+                "pq Push": "-"
+              },
+              "dataStructureState": "Popped (d, node): (4, 2) | dist[] Update: 4 > dist[2](3) -> SKIP stale! | pq Push: -",
+              "action": "4 > dist[2](3) -> SKIP stale!",
+              "explanation": "-",
+              "currentResult": "-"
+            },
+            {
+              "stepNumber": 5,
+              "iteration": "(6, 4) -> (9, 3)",
+              "variables": {
+                "Popped (d, node)": "(6, 4) -> (9, 3)",
+                "dist[] Update": "final",
+                "pq Push": "[0, 2, 3, 9, 6]"
+              },
+              "dataStructureState": "Popped (d, node): (6, 4) -> (9, 3) | dist[] Update: final | pq Push: [0, 2, 3, 9, 6]",
+              "action": "final",
+              "explanation": "[0, 2, 3, 9, 6]",
+              "currentResult": "[0, 2, 3, 9, 6]"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "graph",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "0 2 3 9 6",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Min-Heap `priority_queue` Dijkstra (`O((V + E) log V)`)",
+      "time": "O((V + E) log V)",
+      "space": "O(V + E)",
+      "advantage": "Contiguous `vector`-backed binary heap outperforms `std::set` in practice with the same `O(E log V)` asymptotic bound",
+      "limitation": "Use `long long` (`LLONG_MAX`) whenever summed edge weights could exceed `2e9`"
+    }
+  ],
+  "keyTakeaway": "Min-Heap `{dist, node}` + lazy skip `if (currDist > dist[node]) continue;` + `long long` if sums > 2e9!",
+  "patternClues": "Weighted non-negative single-source shortest path.",
+  "edgeCases": [
+    "Disconnected vertex remains `INF` (`1e9` or `-1`)",
+    "Large sums -> promote `dist` to `long long`"
+  ],
+  "commonMistakes": [
+    "Omitting `if (currDist > dist[node]) continue;` -> causes `O(V * E)` redundant relaxations on dense updates!",
+    "Note PDF Example 2 (p. 1502) had edge weights swapped between table/text (`2--1` wt `1`, `1--3` vs `0`); PDF C++ code cleanly tests the 5-node digraph outputting `0 2 3 9 6`."
+  ],
+  "interviewTips": [
+    "Interviewers almost always prefer asking WHY `priority_queue` is faster than plain `queue` AND why Dijkstra fails on negative weights!"
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "priority_queue"
+  ],
+  "quickRevision": {
+    "pattern": "Dijkstra via Min-Heap `priority_queue` (Lazy Deletion)",
+    "oneLineStatement": "Implement standard **Dijkstra's Algorithm** using a Min-Heap `priority_queue` (`greater<pair<int,int>>`) with lazy duplicate skipping (`if (currDist > dist[node]) continue;`).",
+    "keyObservation": "Min-Heap `{dist, node}` + lazy skip `if (currDist > dist[node]) continue;` + `long long` if sums > 2e9!",
+    "bestApproach": "Min-Heap `priority_queue` Dijkstra (`O((V + E) log V)`)",
+    "shortAlgorithm": "Init `dist(V, 1e9)`, `dist[src] = 0`, `pq.push({0, src})`. -> Pop `{currDist, node}`; `if (currDist > dist[node]) continue;`. -> Relax `dist[node] + wt < dist[next]` and push `{dist[next], next}`.",
+    "importantCode": "vector<int> dijkstraPQ(int V, const vector<vector<pair<int, int>>>& adj, int src) {\n    const int INF = 1e9;\n    vector<int> dist(V, INF);\n    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;\n    dist[src] = 0;\n    pq.push({0, src});\n    while (!pq.empty()) {\n        auto [currDist, node] = pq.top();\n        pq.pop();\n        if (currDist > dist[node]) continue; // Skip outdated lazy duplicate\n        for (auto [next, wt] : adj[node]) {\n            if (dist[node] + wt < dist[next]) {\n                dist[next] = dist[node] + wt;\n                pq.push({dist[next], next});\n            }\n        }\n    }\n    return dist;\n}",
+    "timeComplexity": "O((V + E) log V)",
+    "spaceComplexity": "O(V + E)",
+    "edgeCases": [
+      "Disconnected vertex remains `INF` (`1e9` or `-1`)",
+      "Large sums -> promote `dist` to `long long`"
+    ],
+    "commonMistake": "Omitting `if (currDist > dist[node]) continue;` -> causes `O(V * E)` redundant relaxations on dense updates!",
+    "oneLineTakeaway": "Min-Heap `{dist, node}` with `currDist > dist[node]` lazy skip gives `O((V+E) log V)` shortest paths."
+  },
+  "relatedProblems": [
+    347,
+    349,
+    350,
+    353
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Removed trailing space on output cleanly."
+  ]
+}

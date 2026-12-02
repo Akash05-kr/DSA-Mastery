@@ -1,0 +1,218 @@
+{
+  "id": 255,
+  "sourceNo": "2",
+  "slug": "fractional-knapsack-problem-greedy-approach",
+  "title": "Fractional Knapsack Problem : Greedy Approach",
+  "originalTitle": "2. Fractional Knapsack Problem : Greedy Approach",
+  "topic": "Greedy Algorithms",
+  "topicSlug": "greedy-algorithms",
+  "subtopic": "Ratio Sorting Greedy",
+  "kind": "problem",
+  "difficulty": "Unverified",
+  "patterns": [
+    "Value/Weight Density Sort"
+  ],
+  "sourcePageStart": 1042,
+  "sourcePageEnd": 1044,
+  "sourceAttribution": "Striver A2Z Full Notes (Vinay Kajla), pp. 1042–1044",
+  "contentStatus": "created",
+  "verificationStatus": "tested",
+  "problemStatement": "Given `N` items `(value, weight)` and knapsack capacity `W` where fractions of items may be taken, maximize total value.",
+  "whatToCalculate": "Maximum achievable value (to 6 decimal places).",
+  "inputFormat": "Capacity `W` and item list.",
+  "outputFormat": "Maximum achievable value (to 6 decimal places).",
+  "constraints": [
+    "Fractional splitting makes Greedy **exact** (whereas 0/1 Knapsack without splitting requires DP!)",
+    "Cross-multiply `(long long)a.value * b.weight > (long long)b.value * a.weight` to compare ratios with zero floating-point precision loss!"
+  ],
+  "observations": [
+    "Sort descending by `value / weight` (use cross-product `1LL*a.v*b.w > 1LL*b.v*a.w`!) and pack greedily."
+  ],
+  "examples": [
+    {
+      "input": "Capacity `W` and item list.",
+      "output": "`W = 50`, `{{100,20},{60,10},{120,30}}` -> `240.000000` (`60 + 100 + 2/3*120`).",
+      "explanation": "`W = 50`, `{{100,20},{60,10},{120,30}}` -> `240.000000` (`60 + 100 + 2/3*120`)."
+    }
+  ],
+  "intuition": [
+    "Compute value density `value / weight` and take items in descending ratio order greedily until capacity `W` runs out, taking a fraction of the last item if needed."
+  ],
+  "approaches": [
+    {
+      "id": "a1",
+      "name": "Descending Value/Weight Density Greedy",
+      "classification": "optimal",
+      "sourceType": "source",
+      "intuition": "Sort descending by `value / weight` via exact 64-bit cross-multiplication and pack greedily.",
+      "correctnessExplanation": "Every unit of capacity filled with maximum remaining density strictly maximizes value.",
+      "algorithmSteps": [
+        "Sort descending by `a.val * b.wt > b.val * a.wt`.",
+        "Take full item while fitting, otherwise take proportional `(val / (double)wt) * remain` and break."
+      ],
+      "cppCode": "struct Item {\n    int value, weight;\n};\n\ndouble fractionalKnapsack(int W, vector<Item> items) {\n    sort(items.begin(), items.end(), [](const Item& a, const Item& b) {\n        return (long long)a.value * b.weight > (long long)b.value * a.weight;\n    });\n    int curWeight = 0;\n    double finalValue = 0.0;\n    for (const auto& it : items) {\n        if (curWeight + it.weight <= W) {\n            curWeight += it.weight;\n            finalValue += it.value;\n        } else {\n            int rem = W - curWeight;\n            if (it.weight > 0) finalValue += (it.value / (double)it.weight) * rem;\n            break;\n        }\n    }\n    return finalValue;\n}",
+      "executableCppCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Item {\n    int value, weight;\n};\n\ndouble fractionalKnapsack(int W, vector<Item> items) {\n    sort(items.begin(), items.end(), [](const Item& a, const Item& b) {\n        return (long long)a.value * b.weight > (long long)b.value * a.weight;\n    });\n    int curWeight = 0;\n    double finalValue = 0.0;\n    for (const auto& it : items) {\n        if (curWeight + it.weight <= W) {\n            curWeight += it.weight;\n            finalValue += it.value;\n        } else {\n            int rem = W - curWeight;\n            if (it.weight > 0) finalValue += (it.value / (double)it.weight) * rem;\n            break;\n        }\n    }\n    return finalValue;\n}\n\nint main() {\n    cout << fixed << setprecision(6) << fractionalKnapsack(50, {{100, 20}, {60, 10}, {120, 30}}) << \"\\n\";\n    return 0;\n}",
+      "expectedOutput": "240.000000",
+      "codeExplanation": [],
+      "stlUsed": [
+        "sort"
+      ],
+      "timeComplexity": "O(N log N)",
+      "spaceComplexity": "O(1) aux",
+      "complexityCases": [
+        {
+          "caseLabel": "Time",
+          "complexity": "O(N log N)"
+        },
+        {
+          "caseLabel": "Auxiliary space",
+          "complexity": "O(1) aux"
+        }
+      ],
+      "complexityExplanation": "Sorting items by ratio dominates linear packing.",
+      "advantages": [
+        "Every unit of capacity filled with maximum remaining density strictly maximizes value."
+      ],
+      "limitations": [
+        "Fails for indivisible 0/1 Knapsack (needs DP!)."
+      ],
+      "dryRuns": [
+        {
+          "id": "p255-d1",
+          "title": "W=50",
+          "headers": [
+            "Item (v,w)",
+            "Ratio",
+            "Taken w",
+            "Value Added"
+          ],
+          "rows": [
+            [
+              "(60, 10)",
+              "6.0",
+              "10 (rem 40)",
+              "60.0"
+            ],
+            [
+              "(100, 20)",
+              "5.0",
+              "20 (rem 20)",
+              "160.0"
+            ],
+            [
+              "(120, 30)",
+              "4.0",
+              "20/30 fraction",
+              "240.0 (full!)"
+            ]
+          ],
+          "steps": [
+            {
+              "stepNumber": 1,
+              "iteration": "(60, 10)",
+              "variables": {
+                "Item (v,w)": "(60, 10)",
+                "Ratio": "6.0",
+                "Taken w": "10 (rem 40)",
+                "Value Added": "60.0"
+              },
+              "dataStructureState": "Item (v,w): (60, 10) | Ratio: 6.0 | Taken w: 10 (rem 40) | Value Added: 60.0",
+              "action": "10 (rem 40)",
+              "explanation": "60.0",
+              "currentResult": "60.0"
+            },
+            {
+              "stepNumber": 2,
+              "iteration": "(100, 20)",
+              "variables": {
+                "Item (v,w)": "(100, 20)",
+                "Ratio": "5.0",
+                "Taken w": "20 (rem 20)",
+                "Value Added": "160.0"
+              },
+              "dataStructureState": "Item (v,w): (100, 20) | Ratio: 5.0 | Taken w: 20 (rem 20) | Value Added: 160.0",
+              "action": "20 (rem 20)",
+              "explanation": "160.0",
+              "currentResult": "160.0"
+            },
+            {
+              "stepNumber": 3,
+              "iteration": "(120, 30)",
+              "variables": {
+                "Item (v,w)": "(120, 30)",
+                "Ratio": "4.0",
+                "Taken w": "20/30 fraction",
+                "Value Added": "240.0 (full!)"
+              },
+              "dataStructureState": "Item (v,w): (120, 30) | Ratio: 4.0 | Taken w: 20/30 fraction | Value Added: 240.0 (full!)",
+              "action": "20/30 fraction",
+              "explanation": "240.0 (full!)",
+              "currentResult": "240.0 (full!)"
+            }
+          ]
+        }
+      ],
+      "visualizationType": "array",
+      "testCases": [
+        {
+          "id": "tc-a1",
+          "name": "Verified suite",
+          "input": "",
+          "expectedOutput": "240.000000",
+          "category": "normal"
+        }
+      ],
+      "verificationStatus": "tested"
+    }
+  ],
+  "comparison": [
+    {
+      "approach": "Optimal",
+      "technique": "Descending Value/Weight Density Greedy",
+      "time": "O(N log N)",
+      "space": "O(1) aux",
+      "advantage": "Every unit of capacity filled with maximum remaining density strictly maximizes value",
+      "limitation": "Fails for indivisible 0/1 Knapsack (needs DP!)"
+    }
+  ],
+  "keyTakeaway": "Sort descending by `value / weight` (use cross-product `1LL*a.v*b.w > 1LL*b.v*a.w`!) and pack greedily.",
+  "patternClues": "Fractional Knapsack in O(N log N).",
+  "edgeCases": [
+    "W == 0 -> 0.0",
+    "Exact integer cross-multiplication avoids float division rounding issues"
+  ],
+  "commonMistakes": [
+    "Applying this greedy ratio rule to **0/1 Knapsack** (`W=50, items={(60,10),(100,20),(120,30)}`: greedy takes `10+20=160` missing `20+30=220`!).",
+    "Using C99 VLA `Item arr[n]`."
+  ],
+  "interviewTips": [
+    "Always explain WHY Fractional Knapsack is Greedy while 0/1 Knapsack is DP (divisibility prevents leftover dead capacity)."
+  ],
+  "interviewFollowUps": [],
+  "stlFunctions": [
+    "sort"
+  ],
+  "quickRevision": {
+    "pattern": "Value/Weight Density Sort",
+    "oneLineStatement": "Given `N` items `(value, weight)` and knapsack capacity `W` where fractions of items may be taken, maximize total value.",
+    "keyObservation": "Sort descending by `value / weight` (use cross-product `1LL*a.v*b.w > 1LL*b.v*a.w`!) and pack greedily.",
+    "bestApproach": "Descending Value/Weight Density Greedy",
+    "shortAlgorithm": "Sort descending by `a.val * b.wt > b.val * a.wt`. -> Take full item while fitting, otherwise take proportional `(val / (double)wt) * remain` and break.",
+    "importantCode": "struct Item {\n    int value, weight;\n};\n\ndouble fractionalKnapsack(int W, vector<Item> items) {\n    sort(items.begin(), items.end(), [](const Item& a, const Item& b) {\n        return (long long)a.value * b.weight > (long long)b.value * a.weight;\n    });\n    int curWeight = 0;\n    double finalValue = 0.0;\n    for (const auto& it : items) {\n        if (curWeight + it.weight <= W) {\n            curWeight += it.weight;\n            finalValue += it.value;\n        } else {\n            int rem = W - curWeight;\n            if (it.weight > 0) finalValue += (it.value / (double)it.weight) * rem;\n            break;\n        }\n    }\n    return finalValue;\n}",
+    "timeComplexity": "O(N log N)",
+    "spaceComplexity": "O(1) aux",
+    "edgeCases": [
+      "W == 0 -> 0.0",
+      "Exact integer cross-multiplication avoids float division rounding issues"
+    ],
+    "commonMistake": "Applying this greedy ratio rule to **0/1 Knapsack** (`W=50, items={(60,10),(100,20),(120,30)}`: greedy takes `10+20=160` missing `20+30=220`!).",
+    "oneLineTakeaway": "Sort descending by `value / weight` cross-product and take fractions on last fit."
+  },
+  "relatedProblems": [
+    405
+  ],
+  "externalLinks": [],
+  "corrections": [
+    "Replaced VLA `Item arr[n]` + stray `/comp(...)` typo with `std::vector<Item>` and exact 64-bit cross-multiplication comparator."
+  ]
+}
