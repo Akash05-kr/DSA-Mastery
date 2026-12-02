@@ -103,21 +103,6 @@ See [`.env.example`](.env.example) for the complete template:
 
 ---
 
-## Deployment
-
-### Railway (Recommended — Includes Live `g++` + Persistent Storage)
-The repository includes [`Dockerfile`](Dockerfile) and [`railway.toml`](railway.toml) pre-configured with Node 20, Alpine `g++` + `libstdc++`, persistent volume path `/app/.data/users`, and healthcheck `/api/health`:
-
-1. Create a Railway project from GitHub (`Akash05-kr/DSA-Mastery`).
-2. Attach a persistent volume mounted at `/app/.data`.
-3. Add `AUTH_SECRET` (plus optional Twilio SMS and `LLM_API_KEY` variables).
-4. Generate a public domain under **Settings → Networking**.
-
-### Vercel
-1. Import `Akash05-kr/DSA-Mastery` into [Vercel](https://vercel.com/new).
-2. Add `AUTH_SECRET` and connect **Upstash Redis** (or **Supabase**) for persistent user progress across serverless invocations.
-3. Optionally configure `JUDGE0_API_URL` / `JUDGE0_API_KEY` for remote C++ execution and `LLM_API_KEY` for the AI coach.
-
 ---
 
 ## Scripts
