@@ -48,12 +48,13 @@ npm run build
 
 The platform is **open for public browsing** (problems, dry runs, flashcards, pattern guides, and AI hints) and asks learners for a **1-step Name + Phone + 6-digit OTP verification** before submitting code or saving progress, personalizing the dashboard and syncing their solved status, notes, confidence ratings, and submission runs.
 
-### Option A: Deploy with Live `g++` + Persistent Storage (Recommended — Railway / Render / Fly.io)
-Using the included [`Dockerfile`](Dockerfile), your public site runs with **native `g++` (C++17 execution)** AND **persistent JSON user storage** without needing external databases:
-1. Connect your GitHub repo (`Akash05-kr/DSA-Mastery`) to **Railway** or **Render** (select Docker runtime).
+### Option A: Deploy with Live `g++` + Persistent Storage (Recommended — Railway)
+Using the included [`Dockerfile`](Dockerfile), [`railway.toml`](railway.toml), and `/api/health`, your public site deploys on Railway with **native `g++` (C++17 execution)** AND **persistent JSON user storage** without needing external databases:
+1. Create a new project in [Railway](https://railway.app/new) from GitHub repo **`Akash05-kr/DSA-Mastery`** (`railway.toml` configures the Dockerfile builder and `/api/health` check automatically).
 2. Add a persistent volume mounted at `/app/.data` so saved user accounts & progress survive redeploys.
 3. Add environment variable `AUTH_SECRET` (any 32+ char random string).
 4. Optional env vars: `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` for AI hints, and `TWILIO_*` or `OTP_WEBHOOK_URL` for live SMS OTPs (without Twilio/Webhook, Instant Demo OTP works automatically so anyone can sign in).
+5. In Railway **Settings → Networking**, click **Generate Domain** to publish your public HTTPS URL.
 
 ### Option B: Deploy to Vercel (Global CDN)
 1. Import `Akash05-kr/DSA-Mastery` in [Vercel](https://vercel.com/new) and click **Deploy**.

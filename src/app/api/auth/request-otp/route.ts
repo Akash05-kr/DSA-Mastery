@@ -5,6 +5,7 @@ import {
   OTP_TTL_SEC,
   createOtpChallengeToken,
   generateSixDigitOtp,
+  isSecureRequest,
   maskPhone,
   normalizePhone,
 } from "@/lib/auth";
@@ -156,7 +157,7 @@ export async function POST(req: NextRequest) {
     value: challengeToken,
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureRequest(req),
     path: "/",
     maxAge: OTP_TTL_SEC,
   });

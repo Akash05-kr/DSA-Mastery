@@ -196,3 +196,11 @@ export function getSessionFromRequest(req: NextRequest): AuthSession | null {
   const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
   return verifySessionToken(token);
 }
+
+export function isSecureRequest(req: NextRequest): boolean {
+  const forwardedProto = req.headers.get("x-forwarded-proto");
+  if (forwardedProto) {
+    return forwardedProto.split(",")[0].trim() === "https";
+  }
+  return req.nextUrl.protocol === "https:";
+}

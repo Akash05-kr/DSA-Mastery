@@ -7,6 +7,7 @@ import {
   SESSION_TTL_SEC,
   createSessionToken,
   deriveUserId,
+  isSecureRequest,
   maskPhone,
   resignOtpChallengeWithAttempts,
   verifyOtpChallengeToken,
@@ -82,7 +83,7 @@ export async function POST(req: NextRequest) {
         value: resignOtpChallengeWithAttempts(challenge, nextAttempts),
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: isSecureRequest(req),
         path: "/",
         maxAge: remainingSec,
       });
@@ -128,7 +129,7 @@ export async function POST(req: NextRequest) {
     value: sessionToken,
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureRequest(req),
     path: "/",
     maxAge: SESSION_TTL_SEC,
   });
